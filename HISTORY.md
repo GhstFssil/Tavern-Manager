@@ -19,3 +19,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-04 21:09 | main (docs) | Shared-branch rule (Ricky): every session first merges main and next (Poly: and every Nightly-*) into its working branch; sweeps take main and each other, never next; docs-only pushes start from main
 - 2026-12-05 12:10 | main (docs) | Added DOCS-SCORECARD.md, the running scorecard the nightly docs benchmark keeps for all four projects (Ricky asked)
 - 2026-12-05 12:16 | main (docs) | Added SWEEPS.md and SWEEP-DOCS.md so the docs benchmark works like the Poly Runner and BSH sweeps, with a short prompt pointing at them (Ricky asked)
+- 2026-12-06 06:05 | main (docs) | docs: first nightly docs benchmark; scored four repos (Lifebrained 3/7, Poly 2/8, BSH 4/8, Tavern 4/8), 17 recommendations in DOCS-SCORECARD.md
