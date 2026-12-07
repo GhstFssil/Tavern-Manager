@@ -54,7 +54,7 @@ Recommendations and questions move forward only in the night's own session: afte
 Your final message, and the same text through SendUserMessage if this session has it. Plain language for Ricky, no code or jargon: which sweep, the date, what it did, anything it could not finish or push. The sweep file says what else goes in it and how it ends.
 
 ## The scheduled tasks
-One Claude Code scheduled task per sweep (America/Chicago): docs 5:37, after the Poly Runner and BSH Companion sweeps, so it sees their docs. Each task's prompt is the one below, with the sweep's name and file filled in:
+One Claude Code scheduled task per sweep (America/Chicago): docs 6:00, after the Poly Runner and BSH Companion sweeps, so it sees their docs. Each task's prompt is the one below, with the sweep's name and file filled in:
 ```
 You are the nightly <sweep name> sweep for Ricky's Unassuming Tavern landing page (GitHub: GhstFssil/Tavern-Manager). Nobody is watching this session: never ask questions.
 

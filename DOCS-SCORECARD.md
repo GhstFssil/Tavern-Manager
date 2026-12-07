@@ -72,3 +72,5 @@ All passed: every path in each ARCHITECTURE.md exists (Poly's `latest.json` is m
 8. [decision] Poly Runner, README.md: add a short feature summary (characters, Path Editor, Rig Editor, Physics Engine, the Downloads page), or drop the features check for Poly.
 9. [decision] Poly Runner, CLAUDE.md Shipping: say publishing the same way as the other three ("merge `main` into `next`, bump the label, then push `next` to `main`"), keeping "his request is the go-ahead".
 10. [decision] Tavern, SWEEPS.md and the scheduled task: move the docs sweep from 5:37 to about 6:15, so Poly Runner's 4:17 tests sweep (done 05:32 tonight) always lands first.
+
+Applied (2026-12-07): 1, 2 (and a CLAUDE.md rule in all four: HANDOFF.md doesn't count BACKLOG.md entries), 3, 4, 5, 6, 8 (README features check dropped for Poly Runner in SWEEP-DOCS.md), 9 (wording shaped like the others; Poly still merges `next` into `main` with `--no-ff`, as ARCHITECTURE.md says). 10: the task runs at 6:00, not 5:37; SWEEPS.md said 5:37 and is corrected, so the 28-minute gap after Poly Runner's tests sweep was real. Not applied: 7 (Ricky: no).
