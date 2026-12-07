@@ -26,10 +26,10 @@ Each repo's score is passes / checks scored.
 Compare the four repos' copies of the shared rules (Session economy, Docs, Testing, Shipping, Rules maintenance) and list each wording difference, saying whether it looks intended (a real project difference) or like drift. For each doc type, name the repo with the best example and why, in one line.
 
 ## The recommendations
-Number every recommendation; each names the repo, the file and the exact change, marked [fact] (a plain error) or [decision] (Ricky's call, e.g. any CLAUDE.md wording).
+Never raise again anything listed under "Declined" in DOCS-SCORECARD.md, and don't fail or warn a check for it. Number every recommendation; each names the repo, the file and the exact change, marked [fact] (a plain error) or [decision] (Ricky's call, e.g. any CLAUDE.md wording).
 
 ## DOCS-SCORECARD.md
-Append tonight's row to "Scores" (date, each score, worst problem); never edit earlier rows. Replace "Latest night" with the checks that failed or warned (by repo, with evidence), the comparison, and the numbered recommendations. Then SWEEPS.md, Writing to main. When Ricky answers in this session (SWEEPS.md, Answers from Ricky), add `Applied (YYYY-MM-DD): <numbers>` at the end of "Latest night", the same way.
+Append tonight's row to "Scores" (date, each score, worst problem); never edit earlier rows. Replace "Latest night" with the checks that failed or warned (by repo, with evidence), the comparison, and the numbered recommendations. Then SWEEPS.md, Writing to main. When Ricky answers in this session (SWEEPS.md, Answers from Ricky), add `Applied (YYYY-MM-DD): <numbers>` at the end of "Latest night", the same way. Each one he declines also gets a line under "Declined" (kept across nights, never overwritten): the date, the repo, the file and what was declined.
 
 ## The message
 Name the sweep "docs benchmark". After the shared part (SWEEPS.md): one line per repo with tonight's score, the change since the last row, and its worst problem; then every failing and warning check, by repo; then the comparison. End with all the recommendations, numbered as in the scorecard, and ask Ricky which numbers to apply in this session. That question is the one exception to "never ask": the run is over.

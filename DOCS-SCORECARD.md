@@ -9,6 +9,10 @@ One row per night, appended (never edit earlier rows). A score is checks passed 
 | 2026-12-06 | 3/7 | 2/8 | 4/8 | 4/8 | Poly Runner CLAUDE.md has 33 rules against its ~25 limit |
 | 2026-12-07 | 3/7 | 3/8 | 7/8 | 7/8 | Poly Runner HANDOFF.md last updated 2026-12-05, misses the 12-06 docs work |
 
+## Declined
+Recommendations Ricky said no to; the benchmark never raises them again (SWEEP-DOCS.md). Kept across nights.
+- 2026-12-07: Lifebrained, README.md: adding Pattern View and the week-start setting to the feature list (asked 2026-12-06 and 2026-12-07).
+
 ## Latest night
 Overwritten each night: every failing and warning check, by project, with its evidence, then the cross-project comparison and the numbered recommendations.
 
@@ -74,3 +78,5 @@ All passed: every path in each ARCHITECTURE.md exists (Poly's `latest.json` is m
 10. [decision] Tavern, SWEEPS.md and the scheduled task: move the docs sweep from 5:37 to about 6:15, so Poly Runner's 4:17 tests sweep (done 05:32 tonight) always lands first.
 
 Applied (2026-12-07): 1, 2 (and a CLAUDE.md rule in all four: HANDOFF.md doesn't count BACKLOG.md entries), 3, 4, 5, 6, 8 (README features check dropped for Poly Runner in SWEEP-DOCS.md), 9 (wording shaped like the others; Poly still merges `next` into `main` with `--no-ff`, as ARCHITECTURE.md says). 10: the task runs at 6:00, not 5:37; SWEEPS.md said 5:37 and is corrected, so the 28-minute gap after Poly Runner's tests sweep was real. Not applied: 7 (Ricky: no).
+
+Applied (2026-12-07): handoff date rule added to the HANDOFF bullet in all four CLAUDE.md files; declined recommendations now listed under "Declined" and never re-raised (SWEEP-DOCS.md); 7 is the first entry.
