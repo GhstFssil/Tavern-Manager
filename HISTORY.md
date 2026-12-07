@@ -25,3 +25,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-06 18:54 | main (docs) | docs: Ricky applied recommendations 1 and 2 (Poly Runner and BSH CLAUDE.md trims); scorecard notes it
 - 2026-12-06 19:59 | main (docs) | HANDOFF: backlog editor plan (server service for bare repos + backlog.html), agreed with Ricky, not started
 - 2026-12-06 20:47 | main (docs) | Added PROJECT-TASKS.md (multi-session tasks: plan in BACKLOG.md, review, chained scheduled phase sessions) and the HANDOFF task lock; CLAUDE.md points to it; sweeps stand down while a task runs
+- 2026-12-07 06:04 | main (docs) | docs: nightly benchmark 2026-12-07 (Lifebrained 3/7, Poly 3/8, BSH 7/8, Tavern 7/8), 10 recommendations

@@ -7,83 +7,68 @@ One row per night, appended (never edit earlier rows). A score is checks passed 
 | Night | Lifebrained | Poly Runner | BSH Companion | Tavern | Worst problem tonight |
 |---|---|---|---|---|---|
 | 2026-12-06 | 3/7 | 2/8 | 4/8 | 4/8 | Poly Runner CLAUDE.md has 33 rules against its ~25 limit |
+| 2026-12-07 | 3/7 | 3/8 | 7/8 | 7/8 | Poly Runner HANDOFF.md last updated 2026-12-05, misses the 12-06 docs work |
 
 ## Latest night
 Overwritten each night: every failing and warning check, by project, with its evidence, then the cross-project comparison and the numbered recommendations.
 
-**2026-12-06 (first night, so no change to compare).** Checks scored: 8 per project, 7 for Lifebrained (no sweeps, so no sweep-docs check).
+**2026-12-07.** Checks scored: 8 per project, 7 for Lifebrained (no sweeps). Change since 2026-12-06: Lifebrained 0, Poly Runner +1, BSH Companion +3, Tavern +3. Most of last night's fixes held; the new PROJECT-TASKS.md bullets (two per CLAUDE.md) pushed three repos back over the ~25-rule limit.
 
 ### Failing and warning checks
 **Lifebrained (3/7)**
-- HANDOFF.md, fail: Next step 1 ("Ricky: delete the `edit-entries` branch") and the Done note are already done; GitHub has no `edit-entries` branch any more.
-- HISTORY.md, warn: 5 of Ricky's GitHub-web "Update BACKLOG.md" commits (2026-11-29 to 12-02) have no line; every Claude commit has one.
-- ARCHITECTURE.md, warn: says `app.js` is ~2,100 lines; it is 2,385.
-- README.md, warn: no current version, and the feature list leaves out Pattern View (Patterns tab) and the week-start setting (v5).
+- CLAUDE.md, warn: 27 rules against "under ~25" (all named files exist).
+- HANDOFF.md, warn: Next step 2 says "Backlog has 1 open item"; there are 3 (Ricky added two on 2026-12-06 21:32).
+- HISTORY.md, warn: Ricky's GitHub-web "Update BACKLOG.md" of 2026-12-06 21:32 has no line (it came after the catch-up line); every other commit has one.
+- README.md, warn: the opening feature list still leaves out Pattern View (Patterns tab) and the week-start setting (v5).
+- (Not scored: BACKLOG.md on `next` lacks Ricky's two new entries; `next` is simply behind `main` until the next session merges.)
 
-**Poly Runner (2/8)**
-- CLAUDE.md, fail: 33 rules against "under ~25" (all named files and commands exist).
-- BACKLOG.md, fail: 3 Planned entries have no `(who, date)` (faceplant collision, level start animations, level progression); 3 dates written `2026-12-5`; the 2026-12-04 "Flaky ... view3d_picking" entry is overtaken by "No test: View 3D picking" (test deleted); "(2026-12-04-perf) core/sidestep.py is flaky" repeats "(2026-12-04-tests) No test: Sidestep".
-- HISTORY.md, warn: lines for phase 7a/7b say 15:40/16:05, commits were 15:13/15:17 (and 2026-12-03 HANDOFF: 20:05 vs 19:20); the v216 publish line (16:18) sits after 17:45 lines; one Nightly-bugs line appears 3 times (union merges); 3 Ricky web BACKLOG edits have no line.
-- ARCHITECTURE.md, warn: Docs list leaves out `PHYSICS.md` and `PHYSICS-PHASE7-PLAN.md`, and calls `PHYSICS-PHASE6-PLAN.md` a plan "to start once phases 4 and 5 are done" (phase 6 shipped in v216).
-- README.md, warn: no current version (v217) and no features, only run/test/update pointers.
-- Sweep docs, warn: table, times and prompt match the five SWEEP-*.md files; but test names `characters/hover_pose`, `characters/shipped_defaults` and several sandbox tests use terms GLOSSARY.md doesn't list (the tests sweep flagged it too).
+**Poly Runner (3/8)**
+- HANDOFF.md, fail: "Last updated 2026-12-05 21:15", newest commit on `next` 2026-12-07 05:32; the 2026-12-06 docs work (benchmark answers, CLAUDE.md 32 -> 26 rules, PROJECT-TASKS.md and the task lock) isn't in it.
+- CLAUDE.md, warn: 28 rules against "under ~25" (26 after last night's trim, plus the two PROJECT-TASKS bullets); all named files and commands exist.
+- BACKLOG.md, warn: "(C261205) tests: Some sandbox test names use feature words that GLOSSARY.md doesn't list..." and "(C261206) tests: Two characters test names aren't GLOSSARY.md terms..." ask a question Ricky answered on 2026-12-06 (test names need not be GLOSSARY terms; CLAUDE.md now says "encouraged, not required").
+- HISTORY.md, warn: Ricky's web "Update BACKLOG.md" of 2026-12-01 11:46 has no line (the catch-up line lists 12-01 20:45 and 21:04 and 12-05 19:22, not this one). Sweep lines out of time order (union merges) and the repeated 12-05 01:25 line are already corrected by last night's line.
+- README.md, warn: no features, only run/test/update pointers.
 
-**BSH Companion (4/8)**
-- CLAUDE.md, warn: 29 rules against "under ~25" (all named files exist).
-- HANDOFF.md, warn: "In progress" says both "Nightly backlog sweep ... Ricky creates the scheduled task himself" and "Nothing."; the sweep has already run two nights (2026-12-05, 12-06).
-- HISTORY.md, warn: 1 Ricky web "Update BACKLOG.md" commit (2026-12-01) has no line; all Claude commits do.
+**BSH Companion (7/8)**
+- CLAUDE.md, warn: 27 rules against "under ~25" (25 after last night's trim, plus the two PROJECT-TASKS bullets); all named files exist.
 
-**Tavern (4/8)**
-- BACKLOG.md, warn: one date written `2026-12-5` (ballot-candidates idea).
-- HISTORY.md, warn: 2 Ricky web "Update BACKLOG.md" commits (2026-11-29, 12-05) have no line.
-- ARCHITECTURE.md, warn: says `app.js` is ~80 lines; it is 57.
-- README.md, warn: no current version (v5).
-- (Passed, but now stale: HANDOFF "In progress" still waits for Ricky to create this sweep's task; it ran tonight.)
+**Tavern (7/8)**
+- HANDOFF.md, warn: "Last updated 2026-12-07", but it was written 2026-12-06 19:59 Chicago time (the UTC date was used).
+- Note: this sweep runs at 5:37; tonight Poly Runner's tests sweep pushed at 05:32, only five minutes earlier. A slow night would make this sweep score Poly Runner before its last sweep lands.
 
-All passed: cross-doc checks (version, address, branches agree in every repo); no HISTORY.md deletions in any repo; HANDOFF and BACKLOG on `next` match `main` everywhere.
+All passed: every path in each ARCHITECTURE.md exists (Poly's `latest.json` is made by `pages.yml`); versions agree (Lifebrained 6 / `lifebrained-v6`, BSH 6 / `bloodsoup-v62`, Poly v217, Tavern 5); hosting addresses and branches agree in HANDOFF, ARCHITECTURE and README; sweep tables, times and prompts match their SWEEP-*.md files (Poly, BSH, Tavern); BACKLOG entries all use `(XYYMMDD)` with no duplicates; no deletions in any HISTORY.md; HANDOFF.md matches on `main` and `next` everywhere.
 
 ### Comparison of the shared rules
-- Session economy, "Ambiguous requirements": BSH and Poly add "Unattended: write the question in the report..." Intended (they have code sweeps).
-- Docs, ARCHITECTURE line: BSH and Poly name what it holds; Lifebrained and Tavern say "stable project facts". Intended.
-- Docs, BACKLOG: BSH and Poly add the sweep tag `(YYYY-MM-DD-<tag>)`. Intended. Tavern's docs sweep logs no BACKLOG entries, so fine.
-- Docs, HISTORY: Tavern starts 2026-11-21 (repo began later). Intended. BSH and Poly say "The nightly sweeps add their own line every night"; Tavern doesn't, though its docs sweep now does. Drift.
+- Session economy, "Ambiguous requirements": BSH and Poly add "Unattended: write the question in the report...". Intended (code sweeps; Tavern's docs sweep is covered by its SWEEPS.md).
+- Docs, ARCHITECTURE line: BSH and Poly name what it holds. Intended.
+- Docs, BACKLOG: BSH and Poly add the sweep form `(CYYMMDD) <tag>: text`. Intended.
+- Docs, PROJECT-TASKS.md and task lock: the same two bullets in all four. Same.
+- Docs, HISTORY: start dates, Poly's audit-notes/CHANGELOG pointers, and the sweep line ("nightly sweeps" in BSH/Poly, "nightly docs sweep" in Tavern, none in Lifebrained). Intended.
 - Testing: different per project. Intended.
-- Shipping, shared branches: BSH and Poly add `Nightly-*` and an unattended conflict rule. Intended.
-- Shipping, publishing: Lifebrained, BSH, Tavern "merge `main` into `next`, bump, push `next` to `main`"; Poly "merge `next` into `main`" (`--no-ff`). Same intent, different wording. Drift.
-- Shipping, zips: Poly "Never send a zip or publish an artifact unless asked"; the others "Never give Ricky zips or artifacts unless he asks". Drift.
-- Shipping, end of session docs push: its own bullet in three repos, folded into the docs-only bullet in Poly. Drift (harmless).
-- Shipping, attribution: only Poly has "Commit messages end with the attribution lines". Drift.
-- Shipping, bumps: `APP_VERSION` + `CACHE` (Lifebrained, BSH), `APP_VERSION` only (Tavern, no service worker), the version label (Poly). Intended.
+- Shipping, shared branches: BSH and Poly add `Nightly-*` and the unattended conflict rule. Intended.
+- Shipping, publishing: Lifebrained, BSH, Tavern "Publish only when Ricky says so: merge `main` into `next`, bump..., then push `next` to `main`"; Poly "Publish means merging `next` into `main` as the next version, only when Ricky asks (his request is the go-ahead; otherwise ask first)". Same intent, different wording. Drift.
+- Shipping, docs-only and end-of-session pushes: two bullets in three repos, one in Poly. Drift (harmless).
+- Shipping, zips/artifacts: now the same in all four (fixed since last night).
+- Shipping, bumps: `APP_VERSION` + `CACHE` (Lifebrained, BSH), `APP_VERSION` only (Tavern), the version label (Poly). Intended.
 - Rules maintenance: the same in all four.
 
 ### Best example of each doc
-- CLAUDE.md: Tavern. 23 rules, everything it names exists.
-- HANDOFF.md: Poly Runner. Short, current, decisions say who made them, gotchas are concrete.
-- BACKLOG.md: BSH Companion. Every entry tagged, and a clear "Built on Nightly-backlog" section.
-- HISTORY.md: Lifebrained. Every Claude commit has a line at the right time, in order.
+- CLAUDE.md: Tavern. 25 rules, everything it names exists.
+- HANDOFF.md: BSH Companion. Current, "Done" includes the sweep and the code change, decisions say who and when.
+- BACKLOG.md: BSH Companion. Every entry coded, built items and Ricky's questions in their own sections.
+- HISTORY.md: BSH Companion. Every commit of the week has a line, in order, sweeps included.
 - ARCHITECTURE.md: BSH Companion. "Rules as implemented" and "Features as implemented" match the code; every path exists.
-- README.md: BSH Companion. Current version and a section per version's features.
+- README.md: BSH Companion. A section per version's features.
 - Sweep docs: BSH Companion. One sweep; table, time and prompt agree.
 
 ### Recommendations
-1. [decision] Poly Runner, CLAUDE.md: trim 33 rules to about 25. For example, move the three Testing bullets on folders, names and the check contract into ARCHITECTURE.md "Run and test" with a one-line pointer, merge the two Nightly-sweep bullets under Project, and merge the docs-only and end-of-session bullets under Shipping.
-2. [decision] BSH Companion, CLAUDE.md: trim 29 rules to about 25. For example, move "Nightly sweeps: one decimal bump..." to ARCHITECTURE.md Deploy (already detailed there), and merge the two Nightly-sweep bullets under Project.
-3. [fact] Lifebrained, HANDOFF.md: remove Next step 1 and the "`edit-entries` still needs deleting" note in Done; the branch is gone.
-4. [fact] BSH Companion, HANDOFF.md: in "In progress", drop "Nothing." and "Ricky creates the scheduled task himself"; the backlog sweep runs nightly (move it to Done).
-5. [fact] Tavern, HANDOFF.md: move the docs benchmark from "In progress" to Done (first night 2026-12-06); Next step 1 now only needs the push-access part.
-6. [fact] Poly Runner, BACKLOG.md: add `(who, date)` to the three untagged Planned entries (faceplant collision, level start animations, level progression); Ricky to say who and roughly when.
-7. [fact] Poly Runner, BACKLOG.md: delete "(2026-12-04-perf) core/sidestep.py is flaky" (covered by "No test: Sidestep"), and cut the `view3d_picking` half of the 2026-12-04 "Flaky on v214" entry (covered by "No test: View 3D picking").
-8. [fact] Poly Runner (3 entries) and Tavern (1 entry), BACKLOG.md: write `2026-12-5` as `2026-12-05`.
-9. [decision] All four repos, HISTORY.md: Ricky's GitHub-web "Update BACKLOG.md" edits get no line (11 this week). Either say in CLAUDE.md that Ricky's own web edits are exempt, or have the next session add one catch-up line per repo.
-10. [fact] Poly Runner, HISTORY.md: append one correction line: phase 7a/7b were committed 15:13/15:17 (not 15:40/16:05), and the 2026-12-05 01:25 Nightly-bugs line appears three times by mistake.
-11. [fact] Poly Runner, ARCHITECTURE.md Docs: add `PHYSICS.md` and `PHYSICS-PHASE7-PLAN.md`; call `PHYSICS-PHASE6-PLAN.md` done (shipped in v216).
-12. [fact] Tavern, ARCHITECTURE.md: `app.js` "~80 lines" to "~60 lines". Lifebrained, ARCHITECTURE.md: "~2,100 lines" to "~2,400 lines".
-13. [fact] Lifebrained, README.md: add Pattern View (Patterns tab) and the week-start setting to the opening feature list.
-14. [decision] Lifebrained, Poly Runner, Tavern, README.md: state the current version in one line (as BSH does), or drop "current version" from this benchmark's README check.
-15. [decision] Poly Runner, GLOSSARY.md: add "Hover Pose" and "Shipped Defaults" (names of `tests/characters/` tests), or rename those tests to listed terms.
-16. [decision] Tavern, CLAUDE.md Docs: add "The nightly docs sweep adds its own line every night" to the HISTORY rule, as in BSH and Poly.
-17. [decision] Shared rules: pick one wording in all four CLAUDE.md files for the zips/artifacts rule and the commit-attribution rule (Poly only).
-
-Applied (2026-12-06): 3, 4, 5, 6 (with 8: every BACKLOG entry now uses the `(XYYMMDD)` code, CLAUDE.md and sweep docs in all four repos updated), 7, 9, 10, 11 (and the phase 7 plan marked done), 12, 14 (README version check dropped from SWEEP-DOCS.md), 15, 16, 17 (Poly: zips wording made the same, its attribution bullet dropped). Drafted only, awaiting Ricky: 1, 2. Not applied: 13 (Ricky asked why).
-
-Applied (2026-12-06): 1, 2 (Poly Runner CLAUDE.md 32 -> 26 rules, testing details moved to ARCHITECTURE.md; BSH Companion CLAUDE.md 29 -> 25 rules).
+1. [fact] Poly Runner, HANDOFF.md: update "Last updated", and add to Done the 2026-12-06 docs work (benchmark answers, CLAUDE.md trimmed to 26 rules, PROJECT-TASKS.md and the task lock).
+2. [fact] Lifebrained, HANDOFF.md: Next step 2 "Backlog has 1 open item" -> "3 open items".
+3. [fact] Tavern, HANDOFF.md: "Last updated 2026-12-07" -> "2026-12-06" (Chicago date).
+4. [fact] Lifebrained and Poly Runner, HISTORY.md: one catch-up line each: Lifebrained for Ricky's web BACKLOG.md edit of 2026-12-06 21:32; Poly Runner for 2026-12-01 11:46.
+5. [decision] Poly Runner, BACKLOG.md: delete the two GLOSSARY test-name entries (C261205 sandbox names, C261206 characters names), since test names need not be GLOSSARY terms; or keep them if Ricky wants those terms added anyway.
+6. [decision] All four CLAUDE.md files: merge the two PROJECT-TASKS bullets into one: "A task too large for one session follows PROJECT-TASKS.md (plan, review with Ricky, scheduled phase sessions); HANDOFF.md states when it begins and ends, and no other work starts while a started task has no end (task lock)." Brings BSH to 26, Lifebrained 26, Poly 27, Tavern 24; one more merge each in the first three would reach 25.
+7. [decision] Lifebrained, README.md: add Pattern View (Patterns tab) and the week-start setting to the opening feature list (it lists every other feature, so these read as missing). Last night's 13, re-asked.
+8. [decision] Poly Runner, README.md: add a short feature summary (characters, Path Editor, Rig Editor, Physics Engine, the Downloads page), or drop the features check for Poly.
+9. [decision] Poly Runner, CLAUDE.md Shipping: say publishing the same way as the other three ("merge `main` into `next`, bump the label, then push `next` to `main`"), keeping "his request is the go-ahead".
+10. [decision] Tavern, SWEEPS.md and the scheduled task: move the docs sweep from 5:37 to about 6:15, so Poly Runner's 4:17 tests sweep (done 05:32 tonight) always lands first.
