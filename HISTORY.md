@@ -23,3 +23,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-06 18:47 | main (docs) | catch-up: Ricky's GitHub-web BACKLOG.md edits of 2026-11-29 11:50 and 2026-12-05 09:48 had no line (docs benchmark item 9)
 - 2026-12-06 18:47 | main (docs) | Docs benchmark answers applied (Ricky): (XYYMMDD) BACKLOG code in CLAUDE.md and BACKLOG; CLAUDE.md HISTORY rule names the docs sweep's nightly line; HANDOFF and ARCHITECTURE fixes; SWEEP-DOCS drops the README version check; scorecard notes what was applied
 - 2026-12-06 18:54 | main (docs) | docs: Ricky applied recommendations 1 and 2 (Poly Runner and BSH CLAUDE.md trims); scorecard notes it
+- 2026-12-06 19:59 | main (docs) | HANDOFF: backlog editor plan (server service for bare repos + backlog.html), agreed with Ricky, not started
