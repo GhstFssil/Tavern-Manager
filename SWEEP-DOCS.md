@@ -14,12 +14,12 @@ In each repo, on `main`: CLAUDE.md, HANDOFF.md, BACKLOG.md, ARCHITECTURE.md, REA
 Score each pass / warn / fail, with one line of evidence:
 - CLAUDE.md: within its ~25-rule limit; every file, path, script and command it names exists.
 - HANDOFF.md: under 40 lines; has Goal, Done, In progress, Decisions, Next steps, Gotchas; "Last updated" no more than a day older than the newest commit on `next`; "Next steps" not already done.
-- BACKLOG.md: entries match `- [ ] (who, YYYY-MM-DD) text` (sweeps: `(YYYY-MM-DD-<tag>)`; BSH-Companion's "Built on Nightly-backlog" entries use `- [x]`); none already done in the code; no duplicates.
+- BACKLOG.md: entries match `- [ ] (XYYMMDD) text`, X = C (Claude) or R (Ricky) (sweeps: `(CYYMMDD) <tag>: text`; BSH-Companion's "Built on Nightly-backlog" entries use `- [x]`); none already done in the code; no duplicates.
 - HISTORY.md: every non-merge commit on `main` and `next` in the last 7 days has a matching line in the right format; `git log -p` on HISTORY.md shows only additions.
 - ARCHITECTURE.md: every path and file it names exists; versions and cache names match `APP_VERSION` / `CACHE` (Poly-Runner: the `<div class="ver">` label); the structure it describes matches the code.
-- README.md (and USER_GUIDE.md): current version and features; no instructions that no longer work.
+- README.md (and USER_GUIDE.md): current features (no version check); no instructions that no longer work.
 - Sweep docs (every repo with a SWEEPS.md): its table, times and prompt match its SWEEP-*.md files. Poly-Runner: GLOSSARY terms used as spelled.
-- Cross-doc: HANDOFF, ARCHITECTURE and README agree on version, hosting address and branches.
+- Cross-doc: HANDOFF and ARCHITECTURE agree on version; HANDOFF, ARCHITECTURE and README agree on hosting address and branches.
 Each repo's score is passes / checks scored.
 
 ## The comparison

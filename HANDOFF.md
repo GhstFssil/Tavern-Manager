@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-05 (docs scorecard file). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-06 (docs benchmark first night and Ricky's answers). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: pixel-art tavern floor, title sign, three buttons to Poly Runner, Bloodsoup Hell and Lifebrained on their own subdomains, all served by GitHub Pages (interim bridge before the home server, Master Controller plan item 7).
@@ -9,9 +9,10 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - 2026-11-23: torches and sign chains removed; published as v4.
 - 2026-11-28: Poly Runner door (`subdomain: 'poly-runner'` -> https://poly-runner.theunassumingtavern.dev/, the Downloads page); published as v5.
 - 2026-12-04: docs consistency pass across all four repos (plan step 2): Netlify references gone, one Shipping wording in every CLAUDE.md (Ricky approved), README/ARCHITECTURE match `config.js`. Then a shared-branch rule in every CLAUDE.md (start work by merging `main`, `next` and, in Poly, `Nightly-*`; sweeps never take `next`).
+- 2026-12-06: nightly docs benchmark running (SWEEPS.md, SWEEP-DOCS.md; writes only `DOCS-SCORECARD.md` here). First night's answers applied across the four repos, incl. the `(XYYMMDD)` BACKLOG code.
 
 ## In progress
-- Nightly docs benchmark (Ricky creates the scheduled task; prompt in SWEEPS.md, The scheduled tasks): rules in SWEEPS.md and SWEEP-DOCS.md; it writes only `DOCS-SCORECARD.md` here, docs-only to `main`, then merges `main` into `next`.
+- Nothing.
 
 ## Decisions
 - `config.js` holds the domain and subdomains (Poly Runner: `poly-runner`, no GitHub Page fallback). Never guess an address.
@@ -19,7 +20,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Version bumps only with a push that makes a release; docs-only pushes go straight to `main` (CLAUDE.md, Shipping).
 
 ## Next steps (agreed plan, 2026-11-23)
-1. Push/add-repo permissions: check the nightly sweep scheduled tasks' repo sources and push access; a startup step that attaches all four repos with push; test with a manual run.
+1. Push/add-repo permissions: a startup step that attaches all four repos with push (the sweeps themselves now run).
 2. One Tavern account: design doc first (one main Supabase project, a schema per app, merge users by email, dry run on a copy). Open question: now or once Supabase is self-hosted.
 3. Future Projects in BACKLOG.md to move into the Master Controller plan.
 
