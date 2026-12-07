@@ -14,8 +14,8 @@ Landing page for "the Unassuming Tavern", the front door to Poly Runner, Bloodso
 ## Docs
 - Read HANDOFF.md first for the current state. Stable project facts live in ARCHITECTURE.md, not in conversation. Read only the section you need.
 - HANDOFF.md (repo root; overwrite each time; Goal, Done, In progress, Decisions, Next steps, Gotchas; under 40 lines): update after each completed step or major decision. If the session gets long, off-topic or cluttered, say so in one line, update HANDOFF.md first, then recommend a fresh session.
-- BACKLOG.md: either of us logs bugs and ideas as `- [ ] (who, YYYY-MM-DD) text`. Don't act on entries unasked. Delete an entry when it's done.
-- HISTORY.md: append-only record of every change since 2026-11-21. In the same commit as each change, add one line: `echo '- YYYY-MM-DD HH:MM | branch or version | what changed (and why, briefly)' >> HISTORY.md` (America/Chicago time). Never edit or delete earlier lines (correct with a new line). It is long, so don't read it unless Ricky asks.
+- BACKLOG.md: either of us logs bugs and ideas as `- [ ] (XYYMMDD) text`, X = who (C Claude, R Ricky), e.g. `(C261206)`. Don't act on entries unasked. Delete an entry when it's done.
+- HISTORY.md: append-only record of every change since 2026-11-21. In the same commit as each change, add one line: `echo '- YYYY-MM-DD HH:MM | branch or version | what changed (and why, briefly)' >> HISTORY.md` (America/Chicago time). Never edit or delete earlier lines (correct with a new line). It is long, so don't read it unless Ricky asks. The nightly docs sweep adds its own line every night.
 
 ## Testing
 - After a change, run only the quick targeted check: headless Chromium at 390px and 1280px, no console errors, all three doors present. After touching `config.js` or `doorUrl()` in `app.js`, also check the resolved links (domain + subdomain, GitHub Page fallback, blank = locked, non-https ignored). Ask before any broad sweep.

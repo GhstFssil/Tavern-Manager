@@ -20,3 +20,5 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-05 12:10 | main (docs) | Added DOCS-SCORECARD.md, the running scorecard the nightly docs benchmark keeps for all four projects (Ricky asked)
 - 2026-12-05 12:16 | main (docs) | Added SWEEPS.md and SWEEP-DOCS.md so the docs benchmark works like the Poly Runner and BSH sweeps, with a short prompt pointing at them (Ricky asked)
 - 2026-12-06 06:05 | main (docs) | docs: first nightly docs benchmark; scored four repos (Lifebrained 3/7, Poly 2/8, BSH 4/8, Tavern 4/8), 17 recommendations in DOCS-SCORECARD.md
+- 2026-12-06 18:47 | main (docs) | catch-up: Ricky's GitHub-web BACKLOG.md edits of 2026-11-29 11:50 and 2026-12-05 09:48 had no line (docs benchmark item 9)
+- 2026-12-06 18:47 | main (docs) | Docs benchmark answers applied (Ricky): (XYYMMDD) BACKLOG code in CLAUDE.md and BACKLOG; CLAUDE.md HISTORY rule names the docs sweep's nightly line; HANDOFF and ARCHITECTURE fixes; SWEEP-DOCS drops the README version check; scorecard notes what was applied

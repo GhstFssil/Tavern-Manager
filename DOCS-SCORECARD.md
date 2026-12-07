@@ -83,3 +83,5 @@ All passed: cross-doc checks (version, address, branches agree in every repo); n
 15. [decision] Poly Runner, GLOSSARY.md: add "Hover Pose" and "Shipped Defaults" (names of `tests/characters/` tests), or rename those tests to listed terms.
 16. [decision] Tavern, CLAUDE.md Docs: add "The nightly docs sweep adds its own line every night" to the HISTORY rule, as in BSH and Poly.
 17. [decision] Shared rules: pick one wording in all four CLAUDE.md files for the zips/artifacts rule and the commit-attribution rule (Poly only).
+
+Applied (2026-12-06): 3, 4, 5, 6 (with 8: every BACKLOG entry now uses the `(XYYMMDD)` code, CLAUDE.md and sweep docs in all four repos updated), 7, 9, 10, 11 (and the phase 7 plan marked done), 12, 14 (README version check dropped from SWEEP-DOCS.md), 15, 16, 17 (Poly: zips wording made the same, its attribution bullet dropped). Drafted only, awaiting Ricky: 1, 2. Not applied: 13 (Ricky asked why).
