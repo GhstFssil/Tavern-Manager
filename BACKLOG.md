@@ -7,7 +7,6 @@ _none logged yet_
 
 ## Ideas
 - [ ] (R261121) Merge the separate accounts on the apps into one master Tavern account which is used for both (unified Supabase project; data from current accounts should carry over seamlessly).
-- [ ] (R261121) Solve the add repo and push permissions issue once and for all, so nightly sweeps can run again and I don't have to randomly force retries or explicitly specify pushes.
 
 ## Watch (untested)
 
