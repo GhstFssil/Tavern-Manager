@@ -85,3 +85,5 @@ All passed: cross-doc checks (version, address, branches agree in every repo); n
 17. [decision] Shared rules: pick one wording in all four CLAUDE.md files for the zips/artifacts rule and the commit-attribution rule (Poly only).
 
 Applied (2026-12-06): 3, 4, 5, 6 (with 8: every BACKLOG entry now uses the `(XYYMMDD)` code, CLAUDE.md and sweep docs in all four repos updated), 7, 9, 10, 11 (and the phase 7 plan marked done), 12, 14 (README version check dropped from SWEEP-DOCS.md), 15, 16, 17 (Poly: zips wording made the same, its attribution bullet dropped). Drafted only, awaiting Ricky: 1, 2. Not applied: 13 (Ricky asked why).
+
+Applied (2026-12-06): 1, 2 (Poly Runner CLAUDE.md 32 -> 26 rules, testing details moved to ARCHITECTURE.md; BSH Companion CLAUDE.md 29 -> 25 rules).
