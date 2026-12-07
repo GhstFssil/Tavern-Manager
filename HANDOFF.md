@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-06 (docs benchmark first night and Ricky's answers). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-07 (backlog editor plan agreed, not started). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: pixel-art tavern floor, title sign, three buttons to Poly Runner, Bloodsoup Hell and Lifebrained on their own subdomains, all served by GitHub Pages (interim bridge before the home server, Master Controller plan item 7).
@@ -12,7 +12,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - 2026-12-06: nightly docs benchmark running (SWEEPS.md, SWEEP-DOCS.md; writes only `DOCS-SCORECARD.md` here). First night's answers applied across the four repos, incl. the `(XYYMMDD)` BACKLOG code.
 
 ## In progress
-- Nothing.
+- Nothing. Backlog editor planned (below), not started; Ricky to say go.
 
 ## Decisions
 - `config.js` holds the domain and subdomains (Poly Runner: `poly-runner`, no GitHub Page fallback). Never guess an address.
@@ -23,6 +23,12 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 1. Push/add-repo permissions: a startup step that attaches all four repos with push (the sweeps themselves now run).
 2. One Tavern account: design doc first (one main Supabase project, a schema per app, merge users by email, dry run on a copy). Open question: now or once Supabase is self-hosted.
 3. Future Projects in BACKLOG.md to move into the Master Controller plan.
+4. Backlog editor (planned 2026-12-07; repos move to Ricky's home server as bare SSH repos in ~1-1.5 weeks, so no GitHub version):
+   a. `tools/backlog-service/`: stdlib Python service beside the bare repos: list repos, load `main:BACKLOG.md`, save only if `main` is unchanged (else 409); each save is one commit with BACKLOG.md + its HISTORY.md line (plumbing, no worktree). Auth: one secret kept on Ricky's device. Tests against sandbox bare repos.
+   b. `backlog.html` + small link from the landing: four tabs, add/edit/delete/move entries, auto `(RYYMMDD)`; locked while the service address in `config.js` is blank. Check at 390/1280, light/dark, against the sandbox service.
+   c. Ask Ricky before changing "no backend/saved data" in CLAUDE.md and ARCHITECTURE.md.
+   d. At the move: get server OS, Python 3, address; add setup notes (service, HTTPS, secret); publish as v6. All on `next` until then.
+   e. Later: Tavern account login instead of the secret (fits step 2); page moves to the server with the landing.
 
 ## Gotchas
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
