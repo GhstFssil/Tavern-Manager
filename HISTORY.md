@@ -29,3 +29,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-07 09:13 | main (docs) | docs: Ricky's answers to the 2026-12-07 benchmark: CLAUDE.md (no BACKLOG counts in HANDOFF, PROJECT-TASKS bullets merged), HANDOFF date fixed to 2026-12-06, SWEEPS.md time 5:37 -> 6:00 (the task's real time), SWEEP-DOCS drops Poly's README features check; scorecard notes it
 - 2026-12-07 09:18 | main (docs) | CLAUDE.md HANDOFF rule: "Last updated" in Chicago date and time, docs-only sessions update it too; SWEEP-DOCS: declined recommendations listed in the scorecard and never re-raised (Ricky)
 - 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
+- 2026-12-07 11:47 | main (docs) | HANDOFF Next steps trimmed (startup step done, Master Controller doc obsolete); backlog editor and Tavern account plans unified into BACKLOG.md "Task: Tavern server" for review (Ricky)
