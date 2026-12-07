@@ -2,12 +2,50 @@
 Either of us adds items here (bugs, ideas, questions). Newest at the top of each section. Delete an item when it's done (HISTORY.md records the change).
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`.
 
+## Task: Tavern server
+Status: planned 2026-12-07, awaiting Ricky's review (PROJECT-TASKS.md, Review). Not started; no task lock.
+
+### Goal
+Get ready for the repos moving to Ricky's home server (bare SSH repos, around 2026-12-14 to 12-17; no GitHub version): a backlog editor that edits every repo's BACKLOG.md from the landing, then one Tavern account across the apps (R261121: one master account, unified Supabase project, current accounts' data carries over).
+
+### Where things stand
+Landing v5, static, no backend. Nothing built yet.
+
+### Phases
+1. Backlog service (`tools/` only, ships nothing)
+   - [ ] `tools/backlog-service/`: stdlib Python beside the bare repos: list repos, load `main:BACKLOG.md`, save only if `main` is unchanged (else 409). Smoke: list, load.
+   - [ ] Each save is one commit with BACKLOG.md + its HISTORY.md line (git plumbing, no worktree). Smoke: save, then 409 on a stale save.
+   - [ ] Auth: one secret kept on Ricky's device. Smoke: rejected without it.
+   - Done when: tests against sandbox bare repos pass.
+2. Backlog page (on `next`, unpublished)
+   - [ ] `backlog.html`: four tabs, add/edit/delete/move entries, auto `(RYYMMDD)`; locked while the service address in `config.js` is blank. Smoke: loads, locked.
+   - [ ] Small link from the landing. Smoke: link present, three doors still present.
+   - Done when: CLAUDE.md checks pass, plus light/dark, against the sandbox service.
+3. Docs
+   - [ ] ARCHITECTURE.md and README: the service, the page, setup notes (service, HTTPS, secret) with blanks for the server details.
+   - [ ] CLAUDE.md "no backend" wording, only per Q1.
+4. Tavern account design doc (docs only)
+   - [ ] One main Supabase project, a schema per app, merge users by email, dry run on a copy; covers Lifebrained and BSH-Companion; login replaces the backlog secret.
+
+After the task (interactive, at the move): server OS, Python 3, address; fill the setup notes; publish as v6. Building the account follows the design doc.
+
+### Tests
+Phase 1: service tests on sandbox bare repos. Phase 2: CLAUDE.md quick check + the page against the sandbox service.
+
+### Risks
+- A save racing another commit to `main` (sweeps, sessions): the 409 check covers it.
+- The secret on the device is the only lock until the account exists.
+
+### Questions
+- Q1: CLAUDE.md says no backend or saved data. Change it to name the backlog service? Recommended: yes, one line; Ricky approves the wording.
+- Q2: Build the Tavern account now or once Supabase is self-hosted? Recommended: design doc now (phase 4), build after self-hosting.
+
+### Reports
+
 ## Bugs
 _none logged yet_
 
 ## Ideas
-- [ ] (R261121) Merge the separate accounts on the apps into one master Tavern account which is used for both (unified Supabase project; data from current accounts should carry over seamlessly).
-- [ ] (R261121) Solve the add repo and push permissions issue once and for all, so nightly sweeps can run again and I don't have to randomly force retries or explicitly specify pushes.
 
 ## Watch (untested)
 
