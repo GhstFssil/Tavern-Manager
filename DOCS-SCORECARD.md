@@ -80,3 +80,5 @@ All passed: every path in each ARCHITECTURE.md exists (Poly's `latest.json` is m
 Applied (2026-12-07): 1, 2 (and a CLAUDE.md rule in all four: HANDOFF.md doesn't count BACKLOG.md entries), 3, 4, 5, 6, 8 (README features check dropped for Poly Runner in SWEEP-DOCS.md), 9 (wording shaped like the others; Poly still merges `next` into `main` with `--no-ff`, as ARCHITECTURE.md says). 10: the task runs at 6:00, not 5:37; SWEEPS.md said 5:37 and is corrected, so the 28-minute gap after Poly Runner's tests sweep was real. Not applied: 7 (Ricky: no).
 
 Applied (2026-12-07): handoff date rule added to the HANDOFF bullet in all four CLAUDE.md files; declined recommendations now listed under "Declined" and never re-raised (SWEEP-DOCS.md); 7 is the first entry.
+
+Applied (2026-12-07): the CLAUDE.md limit is now 25 +/- 3 rules (22 to 28) in all four repos and in this benchmark (Ricky), so tonight's 26 to 28 counts would pass.
