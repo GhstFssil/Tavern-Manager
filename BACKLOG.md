@@ -20,17 +20,19 @@ Lifebrained and BSH-Companion each have their own Supabase project (BSH has othe
 ### Part A: Tavern account (Supabase stays)
 A1 (Ricky) Inventory and design
 - [x] Claude writes read-only inventory SQL (users, tables, row counts, sizes); Ricky runs it in both projects.
-- [ ] `docs/tavern-account.md`: main project, tables per app, roles, migration and rollback (draft written; changed: tables stay in `public` with app prefixes, roles in `tavern_roles`). Done when Ricky approves it.
-A2 (auto) Account SQL
-- [ ] `supabase/tavern-account.sql` (this repo, idempotent): `tavern_profiles`, signup trigger, RLS; role set only in the SQL editor. Smoke: mock tests.
-- [ ] Lifebrained's tables in the main project (from `supabase-setup.sql`). Smoke: mock tests.
+- [x] `docs/tavern-account.md`: main project, tables per app, roles, migration and rollback. Approved 2026-12-08. Done when Ricky approves it.
+A2 (auto) Account SQL (design: `docs/tavern-account.md`, approved 2026-12-08)
+- [ ] `supabase/tavern-account.sql` (this repo, idempotent): `tavern_roles (user_id, role)` with role `dev` only, read-own-row rule, no write rules; `public.is_dev()`. BSH's `profiles` and its trigger stay as they are. Smoke: against a local Postgres loaded with BSH's SQL (stub `auth` schema; see A1 report).
+- [ ] Lifebrained's `supabase-setup.sql` runs cleanly on top of BSH's SQL in that same database (no clashes). Smoke: both load, RLS on.
 A3 (auto) Migration
-- [ ] Script: copies Ricky's Lifebrained account and data into the main project by email, keeping `rev` exactly (else his devices see a sync conflict). Smoke: dry run against the mock, rows and JSON equal.
+- [ ] `tools/lifebrained-export.sql` (run in the OLD project): writes one SQL text block inserting his `lifebrained_state` row (`data`, `rev`, `updated_at` exact) and all backups, user found by email; refuses if a row already exists. Smoke: dry run old -> new local databases, rows and JSON equal, second run refused.
+- [ ] Check query (counts and sizes) for both sides.
 A4 (auto) App changes (on `next`, unpublished)
-- [ ] Lifebrained points at the main project; both apps' sign-in screens say "Tavern account". Smoke: each app's sign-in tests.
+- [ ] Lifebrained: sign-up asks username and display name (BSH's rules); "Tavern account" wording; before the server copy replaces local data with unsynced changes, save the local copy as a backup. Config still points at the old project until A6. Smoke: Lifebrained's checks, light/dark.
+- [ ] BSH: "Tavern account" wording. Smoke: BSH's sign-in tests.
 A5 (auto) New logins (sign-in stays local to each app)
-- [ ] Landing: sign in/out, dev badge for dev accounts; locked while unconfigured. Smoke: CLAUDE.md checks.
-- [ ] Poly Runner: sign in/out in the menus, no other use yet. Smoke: area tests.
+- [ ] Landing: `vendor/supabase.js`, sign in/out, username and dev badge; locked while the Tavern project in `config.js` is blank (filled at A6). Needs Q1 (no-backend wording): until Ricky answers, build it and leave CLAUDE.md alone. Smoke: CLAUDE.md checks.
+- [ ] Poly Runner: sign in/out in the menus, nothing stored yet, vendored library. Smoke: area tests.
 A6 (Ricky) Cut-over
 - [ ] Ricky backs up both projects, runs the SQL and the migration; Claude publishes the four apps; check Ricky's data together. Old Lifebrained project retired after a week.
 
@@ -77,6 +79,7 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 - Q3: How does the Old Beast take the weekly copy (OS, always on or woken)? Recommended: it pulls over SSH when on; a missed week is logged, not fatal.
 
 ### Reports
+- A1 (2026-12-08 17:47): inventories in (BSH 4 accounts, Lifebrained 1, no name clashes); design approved (BSH project = Tavern project, tables stay in `public`, `tavern_roles`, Lifebrained data moves by email; Ricky signs in to Lifebrained with his BSH password). Mock: Postgres 16 is installed; run as user `postgres` with a stub `auth` schema (users, identities, `auth.uid()`), then load the repos' SQL.
 
 ## Bugs
 _none logged yet_
