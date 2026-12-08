@@ -1,5 +1,6 @@
 # Handoff
-Last updated 2026-12-07 20:34 (Task: Tavern server planned in full; not started). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 12:52 (Part A of Task: Tavern server started; A1 waiting on Ricky). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A1 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: pixel-art tavern floor, title sign, three buttons to Poly Runner, Bloodsoup Hell and Lifebrained on their own subdomains, all served by GitHub Pages (interim bridge before the home server, Master Controller plan item 7).
@@ -12,7 +13,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - 2026-12-06: nightly docs benchmark running (SWEEPS.md, SWEEP-DOCS.md; writes only `DOCS-SCORECARD.md` here). First night's answers applied across the four repos, incl. the `(XYYMMDD)` BACKLOG code.
 
 ## In progress
-- Nothing.
+- A1 (Ricky phase): inventory query written (`tools/supabase-inventory.sql`, on `next`), tested on mock copies of both databases.
 
 ## Decisions
 - Task: Tavern server (Tavern account, home server, backlog editor) has its own workflow, only for that task: auto and Ricky phases, chain stops before a Ricky phase, lock only while a part runs, lock line in every repo the part touches (BACKLOG.md, Task: Tavern server, Workflow).
@@ -21,7 +22,8 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Version bumps only with a push that makes a release; docs-only pushes go straight to `main` (CLAUDE.md, Shipping).
 
 ## Next steps
-1. Ricky approves the plan write-up in BACKLOG.md, Task: Tavern server. Then A1 starts (Ricky phase, interactive): set the Part A lock in the four repos' HANDOFF.md; Claude writes the inventory SQL for both Supabase projects.
+1. Waiting on Ricky: A1. Run `tools/supabase-inventory.sql` in both Supabase projects (read-only) and give Claude the results, saying which is which.
+2. Claude then writes `docs/tavern-account.md` (design) for Ricky's approval; that ends A1.
 
 ## Gotchas
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.

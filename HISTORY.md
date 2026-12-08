@@ -34,3 +34,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 06:03 | main (docs) | docs: nightly benchmark 2026-12-08 (Lifebrained 6/7, Poly 7/8, BSH 7/8, Tavern 7/8), 5 recommendations
 - 2026-12-08 07:02 | main (docs) | catch-up: Ricky's GitHub-web BACKLOG.md edit of 2026-12-07 11:37 (removed the add-repo and push-permissions entry) had no line (docs benchmark 2026-12-08 item 3)
 - 2026-12-08 07:02 | main (docs) | SWEEP-DOCS.md: Poly-Runner's "Built on Nightly-backlog" [x] entries pass the BACKLOG check like BSH's (Ricky, docs benchmark 2026-12-08 item 5)
+- 2026-12-08 12:52 | main (docs) | Task: Tavern server Part A started (lock in HANDOFF.md); A1 waiting on Ricky to run the inventory query (Ricky)

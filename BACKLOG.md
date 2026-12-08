@@ -3,7 +3,7 @@ Either of us adds items here (bugs, ideas, questions). Newest at the top of each
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`.
 
 ## Task: Tavern server
-Status: plan approved in outline 2026-12-07; Ricky to approve this write-up. Not started; no task lock.
+Status: approved 2026-12-07; Part A started 2026-12-08 12:52.
 
 ### Goal
 One Tavern account across all four apps (still on Supabase), the project moved off GitHub onto Ricky's home server (mini PC) with backups, then a dev-only backlog editor on the landing.
