@@ -19,8 +19,8 @@ Lifebrained and BSH-Companion each have their own Supabase project (BSH has othe
 
 ### Part A: Tavern account (Supabase stays)
 A1 (Ricky) Inventory and design
-- [ ] Claude writes read-only inventory SQL (users, tables, row counts, sizes); Ricky runs it in both projects.
-- [ ] `docs/tavern-account.md`: main project, schema per app, `tavern_profiles` (role `user`/`dev`), migration and rollback. Done when Ricky approves it.
+- [x] Claude writes read-only inventory SQL (users, tables, row counts, sizes); Ricky runs it in both projects.
+- [ ] `docs/tavern-account.md`: main project, tables per app, roles, migration and rollback (draft written; changed: tables stay in `public` with app prefixes, roles in `tavern_roles`). Done when Ricky approves it.
 A2 (auto) Account SQL
 - [ ] `supabase/tavern-account.sql` (this repo, idempotent): `tavern_profiles`, signup trigger, RLS; role set only in the SQL editor. Smoke: mock tests.
 - [ ] Lifebrained's tables in the main project (from `supabase-setup.sql`). Smoke: mock tests.

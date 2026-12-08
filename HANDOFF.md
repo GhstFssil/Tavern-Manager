@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-08 12:52 (Part A of Task: Tavern server started; A1 waiting on Ricky). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 17:43 (A1: inventory in, design drafted). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A1 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
 
 ## Goal
@@ -13,7 +13,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - 2026-12-06: nightly docs benchmark running (SWEEPS.md, SWEEP-DOCS.md; writes only `DOCS-SCORECARD.md` here). First night's answers applied across the four repos, incl. the `(XYYMMDD)` BACKLOG code.
 
 ## In progress
-- A1 (Ricky phase): inventory query written (`tools/supabase-inventory.sql`, on `next`), tested on mock copies of both databases.
+- A1 (Ricky phase): both inventories in (2026-12-08); design drafted in `docs/tavern-account.md`.
 
 ## Decisions
 - Task: Tavern server (Tavern account, home server, backlog editor) has its own workflow, only for that task: auto and Ricky phases, chain stops before a Ricky phase, lock only while a part runs, lock line in every repo the part touches (BACKLOG.md, Task: Tavern server, Workflow).
@@ -22,8 +22,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Version bumps only with a push that makes a release; docs-only pushes go straight to `main` (CLAUDE.md, Shipping).
 
 ## Next steps
-1. Waiting on Ricky: A1. Run `tools/supabase-inventory.sql` in both Supabase projects (read-only) and give Claude the results, saying which is which.
-2. Claude then writes `docs/tavern-account.md` (design) for Ricky's approval; that ends A1.
+1. Waiting on Ricky: approve `docs/tavern-account.md` (decisions 1-6, his Lifebrained password). That ends A1; then A2-A5 run as a chain of auto phases.
 
 ## Gotchas
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
