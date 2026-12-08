@@ -36,3 +36,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 07:02 | main (docs) | SWEEP-DOCS.md: Poly-Runner's "Built on Nightly-backlog" [x] entries pass the BACKLOG check like BSH's (Ricky, docs benchmark 2026-12-08 item 5)
 - 2026-12-08 12:52 | main (docs) | Task: Tavern server Part A started (lock in HANDOFF.md); A1 waiting on Ricky to run the inventory query (Ricky)
 - 2026-12-08 12:52 | next | tools/supabase-inventory.sql: read-only inventory of a Supabase project for Task: Tavern server A1 (tested on mock copies of both databases)
+- 2026-12-08 17:43 | main (docs) | docs/tavern-account.md: Tavern account design draft from the A1 inventories (BSH project becomes the Tavern project; Lifebrained data moves by email; roles in tavern_roles)
