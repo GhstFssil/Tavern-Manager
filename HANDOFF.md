@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-07 11:47 (Next steps trimmed; plans unified into BACKLOG.md, Task: Tavern server). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-07 20:34 (Task: Tavern server planned in full; not started). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: pixel-art tavern floor, title sign, three buttons to Poly Runner, Bloodsoup Hell and Lifebrained on their own subdomains, all served by GitHub Pages (interim bridge before the home server, Master Controller plan item 7).
@@ -15,12 +15,13 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Nothing.
 
 ## Decisions
+- Task: Tavern server (Tavern account, home server, backlog editor) has its own workflow, only for that task: auto and Ricky phases, chain stops before a Ricky phase, lock only while a part runs, lock line in every repo the part touches (BACKLOG.md, Task: Tavern server, Workflow).
 - `config.js` holds the domain and subdomains (Poly Runner: `poly-runner`, no GitHub Page fallback). Never guess an address.
 - No service worker, backend or saved data (not a PWA). Repo is public for free Pages.
 - Version bumps only with a push that makes a release; docs-only pushes go straight to `main` (CLAUDE.md, Shipping).
 
 ## Next steps
-1. Ricky reviews the plan in BACKLOG.md, Task: Tavern server (backlog editor, then one Tavern account; PROJECT-TASKS.md, Review). On approval: set the task lock, schedule phase 1.
+1. Ricky approves the plan write-up in BACKLOG.md, Task: Tavern server. Then A1 starts (Ricky phase, interactive): set the Part A lock in the four repos' HANDOFF.md; Claude writes the inventory SQL for both Supabase projects.
 
 ## Gotchas
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
