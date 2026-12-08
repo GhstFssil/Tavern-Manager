@@ -62,3 +62,5 @@ All passed: every file, path and command named in each CLAUDE.md and ARCHITECTUR
 3. [fact] Tavern, HISTORY.md: one catch-up line for Ricky's GitHub-web BACKLOG.md edit of 2026-12-07 11:37 (removed the add-repo and push-permissions entry).
 4. [decision] Poly Runner, GLOSSARY.md: add "Breath": under water, five bubbles below the hearts, one pops every 10 s, the last sends her back; refills out of the water (`BREATH_N`, `drawBreath`, `breathReset`, src/ui/health.js).
 5. [decision] Tavern, SWEEP-DOCS.md, BACKLOG check: "BSH-Companion's "Built on Nightly-backlog" entries use `- [x]`" -> "BSH-Companion's and Poly-Runner's ...", since Poly now has the same section.
+
+Applied (2026-12-08): 1, 2, 3, 4, 5.
