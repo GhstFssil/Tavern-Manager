@@ -1,11 +1,12 @@
 # Handoff
-Last updated 2026-12-08 17:43 (A1: inventory in, design drafted). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
-Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A1 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
+Last updated 2026-12-08 17:47 (A1 done; A2 scheduled). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A2 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: pixel-art tavern floor, title sign, three buttons to Poly Runner, Bloodsoup Hell and Lifebrained on their own subdomains, all served by GitHub Pages (interim bridge before the home server, Master Controller plan item 7).
 
 ## Done
+- A1 (2026-12-08): inventories in, `docs/tavern-account.md` approved.
 - 2026-11-21/22: page built and published as v1-v3; DNS and Pages custom domains live for the landing, Lifebrained and BSH-Companion (see HISTORY.md).
 - 2026-11-23: torches and sign chains removed; published as v4.
 - 2026-11-28: Poly Runner door (`subdomain: 'poly-runner'` -> https://poly-runner.theunassumingtavern.dev/, the Downloads page); published as v5.
@@ -13,7 +14,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - 2026-12-06: nightly docs benchmark running (SWEEPS.md, SWEEP-DOCS.md; writes only `DOCS-SCORECARD.md` here). First night's answers applied across the four repos, incl. the `(XYYMMDD)` BACKLOG code.
 
 ## In progress
-- A1 (Ricky phase): both inventories in (2026-12-08); design drafted in `docs/tavern-account.md`.
+- A2-A5 run as a chain of scheduled sessions (auto phases); each pushes after every sub-step.
 
 ## Decisions
 - Task: Tavern server (Tavern account, home server, backlog editor) has its own workflow, only for that task: auto and Ricky phases, chain stops before a Ricky phase, lock only while a part runs, lock line in every repo the part touches (BACKLOG.md, Task: Tavern server, Workflow).
@@ -22,7 +23,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Version bumps only with a push that makes a release; docs-only pushes go straight to `main` (CLAUDE.md, Shipping).
 
 ## Next steps
-1. Waiting on Ricky: approve `docs/tavern-account.md` (decisions 1-6, his Lifebrained password). That ends A1; then A2-A5 run as a chain of auto phases.
+1. A2 (auto) is scheduled; A3-A5 follow on their own. The chain stops before A6 (Ricky: cut-over).
 
 ## Gotchas
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
