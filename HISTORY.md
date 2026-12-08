@@ -31,3 +31,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
 - 2026-12-07 11:47 | main (docs) | HANDOFF Next steps trimmed (startup step done, Master Controller doc obsolete); backlog editor and Tavern account plans unified into BACKLOG.md "Task: Tavern server" for review (Ricky)
 - 2026-12-07 20:34 | main (docs) | BACKLOG.md Task: Tavern server widened to the whole project: Tavern account, home server move with three backup layers, then the backlog editor; own workflow (auto/Ricky phases, lock per part) in the plan and HANDOFF.md (Ricky)
+- 2026-12-08 06:03 | main (docs) | docs: nightly benchmark 2026-12-08 (Lifebrained 6/7, Poly 7/8, BSH 7/8, Tavern 7/8), 5 recommendations
