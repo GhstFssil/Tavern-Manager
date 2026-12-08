@@ -30,3 +30,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-07 09:18 | main (docs) | CLAUDE.md HANDOFF rule: "Last updated" in Chicago date and time, docs-only sessions update it too; SWEEP-DOCS: declined recommendations listed in the scorecard and never re-raised (Ricky)
 - 2026-12-07 10:23 | main (docs) | CLAUDE.md rule limit: 25 +/- 3 rules (22 to 28) instead of "under ~25" (Ricky)
 - 2026-12-07 11:47 | main (docs) | HANDOFF Next steps trimmed (startup step done, Master Controller doc obsolete); backlog editor and Tavern account plans unified into BACKLOG.md "Task: Tavern server" for review (Ricky)
+- 2026-12-07 20:34 | main (docs) | BACKLOG.md Task: Tavern server widened to the whole project: Tavern account, home server move with three backup layers, then the backlog editor; own workflow (auto/Ricky phases, lock per part) in the plan and HANDOFF.md (Ricky)

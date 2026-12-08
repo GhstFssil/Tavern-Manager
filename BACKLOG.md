@@ -3,42 +3,78 @@ Either of us adds items here (bugs, ideas, questions). Newest at the top of each
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`.
 
 ## Task: Tavern server
-Status: planned 2026-12-07, awaiting Ricky's review (PROJECT-TASKS.md, Review). Not started; no task lock.
+Status: plan approved in outline 2026-12-07; Ricky to approve this write-up. Not started; no task lock.
 
 ### Goal
-Get ready for the repos moving to Ricky's home server (bare SSH repos, around 2026-12-14 to 12-17; no GitHub version): a backlog editor that edits every repo's BACKLOG.md from the landing, then one Tavern account across the apps (R261121: one master account, unified Supabase project, current accounts' data carries over).
+One Tavern account across all four apps (still on Supabase), the project moved off GitHub onto Ricky's home server (mini PC) with backups, then a dev-only backlog editor on the landing.
 
 ### Where things stand
-Landing v5, static, no backend. Nothing built yet.
+Lifebrained and BSH-Companion each have their own Supabase project (BSH has other players and username login; Lifebrained has only Ricky's account). Landing v5, static. GitHub hosts the repos, Pages (three sites), releases (Actions) and every Claude session and sweep.
 
-### Phases
-1. Backlog service (`tools/` only, ships nothing)
-   - [ ] `tools/backlog-service/`: stdlib Python beside the bare repos: list repos, load `main:BACKLOG.md`, save only if `main` is unchanged (else 409). Smoke: list, load.
-   - [ ] Each save is one commit with BACKLOG.md + its HISTORY.md line (git plumbing, no worktree). Smoke: save, then 409 on a stale save.
-   - [ ] Auth: one secret kept on Ricky's device. Smoke: rejected without it.
-   - Done when: tests against sandbox bare repos pass.
-2. Backlog page (on `next`, unpublished)
-   - [ ] `backlog.html`: four tabs, add/edit/delete/move entries, auto `(RYYMMDD)`; locked while the service address in `config.js` is blank. Smoke: loads, locked.
-   - [ ] Small link from the landing. Smoke: link present, three doors still present.
-   - Done when: CLAUDE.md checks pass, plus light/dark, against the sandbox service.
-3. Docs
-   - [ ] ARCHITECTURE.md and README: the service, the page, setup notes (service, HTTPS, secret) with blanks for the server details.
-   - [ ] CLAUDE.md "no backend" wording, only per Q1.
-4. Tavern account design doc (docs only)
-   - [ ] One main Supabase project, a schema per app, merge users by email, dry run on a copy; covers Lifebrained and BSH-Companion; login replaces the backlog secret.
+### Workflow (exceptions to PROJECT-TASKS.md, this task only)
+- Phases are **auto** (scheduled, unattended, PROJECT-TASKS.md section 3) or **Ricky** (interactive; needs Ricky's actions).
+- An auto phase schedules the next phase only if it is also auto. Before a Ricky phase the chain stops: HANDOFF.md Next steps says `Waiting on Ricky: <phase>` with his checklist, and the session sends a push notification.
+- Lock only while a part (A, B, C) runs: set at its first phase, ended at its last. Between parts, other work may go on. While locked, the lock line goes in the HANDOFF.md of every repo the part touches (and on their `main`).
+- The plan and its reports live here; per-repo changes follow each repo's own CLAUDE.md (tests, HISTORY.md, version bumps).
 
-After the task (interactive, at the move): server OS, Python 3, address; fill the setup notes; publish as v6. Building the account follows the design doc.
+### Part A: Tavern account (Supabase stays)
+A1 (Ricky) Inventory and design
+- [ ] Claude writes read-only inventory SQL (users, tables, row counts, sizes); Ricky runs it in both projects.
+- [ ] `docs/tavern-account.md`: main project, schema per app, `tavern_profiles` (role `user`/`dev`), migration and rollback. Done when Ricky approves it.
+A2 (auto) Account SQL
+- [ ] `supabase/tavern-account.sql` (this repo, idempotent): `tavern_profiles`, signup trigger, RLS; role set only in the SQL editor. Smoke: mock tests.
+- [ ] Lifebrained's tables in the main project (from `supabase-setup.sql`). Smoke: mock tests.
+A3 (auto) Migration
+- [ ] Script: copies Ricky's Lifebrained account and data into the main project by email, keeping `rev` exactly (else his devices see a sync conflict). Smoke: dry run against the mock, rows and JSON equal.
+A4 (auto) App changes (on `next`, unpublished)
+- [ ] Lifebrained points at the main project; both apps' sign-in screens say "Tavern account". Smoke: each app's sign-in tests.
+A5 (auto) New logins (sign-in stays local to each app)
+- [ ] Landing: sign in/out, dev badge for dev accounts; locked while unconfigured. Smoke: CLAUDE.md checks.
+- [ ] Poly Runner: sign in/out in the menus, no other use yet. Smoke: area tests.
+A6 (Ricky) Cut-over
+- [ ] Ricky backs up both projects, runs the SQL and the migration; Claude publishes the four apps; check Ricky's data together. Old Lifebrained project retired after a week.
+
+### Part B: Home server
+B1 (auto) Setup guide
+- [ ] `docs/server-setup.md`: benchmark (CPU, memory, disk health and speed), Debian 13 headless install, SSH keys, firewall, automatic security updates, Claude Code + Remote Control.
+B2 (Ricky) Install
+- [ ] Benchmark, check for a second drive, wipe, install, follow the guide. Done when a session can attach to the server.
+B3 (Ricky + Claude on the server) Repos and hosting
+- [ ] Bare repos with every branch; working copies for Claude Code.
+- [ ] Web server for the three sites and the landing; Cloudflare Tunnel (no open ports, home IP hidden); DNS moves.
+- [ ] Git hooks replace Pages publishing and release.yml (tag, zip, SQL per repo).
+- [ ] Nightly sweeps and scheduled phase sessions move to Claude Code on the server (local scheduled jobs).
+B4 (Ricky + Claude) Backups
+- [ ] Layer 1: nightly snapshot to the second drive, if there is one.
+- [ ] Layer 2: nightly copy to Ricky's Google Drive (off-site).
+- [ ] Layer 3: weekly copy to the Old Beast (14-year-old desktop, 1 TB drive; never mission critical).
+- [ ] All layers include the repos and Supabase dumps. Done when a restore from each is tested.
+B5 (Ricky) Unplug GitHub
+- [ ] About a week side by side, then archive the GitHub repos (read-only, not deleted); Pages off.
+- [ ] Every repo's docs updated (ARCHITECTURE.md, CLAUDE.md with Ricky's approval, SWEEPS.md).
+
+### Part C: Backlog editor
+C1 (auto) Service
+- [ ] `tools/backlog-service/`: stdlib Python beside the bare repos: list repos, load `main:BACKLOG.md`, save only if `main` is unchanged (else 409); each save is one commit with BACKLOG.md + its HISTORY.md line (plumbing, no worktree). Smoke: list, load, save, 409.
+- [ ] Auth: checks the Tavern sign-in with Supabase; only dev accounts may save. Smoke: user rejected, dev allowed.
+C2 (auto) Page
+- [ ] Dev-only backlog page on the landing: four tabs, add/edit/delete/move entries, auto `(RYYMMDD)`. Smoke: CLAUDE.md checks; hidden for user accounts.
+C3 (Ricky) Deploy and publish.
 
 ### Tests
-Phase 1: service tests on sandbox bare repos. Phase 2: CLAUDE.md quick check + the page against the sandbox service.
+Each repo's own suite for what it touches; SQL and migration against the mock; the service against sandbox bare repos; restores from each backup layer.
 
 ### Risks
-- A save racing another commit to `main` (sweeps, sessions): the 409 check covers it.
-- The secret on the device is the only lock until the account exists.
+- Migration must keep Lifebrained's `rev` and backups, or sync breaks.
+- Old Beast is unreliable: never the only copy.
+- Google Drive access from the server needs a token kept on the server only.
+- "Under 10 MB" counts files; full git history (Poly Runner's 3.4 MB game file, many commits) may be larger. Measure at B3.
 
 ### Questions
-- Q1: CLAUDE.md says no backend or saved data. Change it to name the backlog service? Recommended: yes, one line; Ricky approves the wording.
-- Q2: Build the Tavern account now or once Supabase is self-hosted? Recommended: design doc now (phase 4), build after self-hosting.
+- Settled 2026-12-07 (Ricky): only BSH accounts exist besides Ricky's Lifebrained account; sign-in local to each app; Claude Code on the server, cloud sessions only for special cases; lock only while a part runs; these workflow exceptions live only here and in HANDOFF.md. Recommendations approved: BSH's project is the main one; Debian 13; Cloudflare Tunnel; archive GitHub, don't delete.
+- Q1: Landing CLAUDE.md says no backend or saved data. Change it at A5 to allow the Tavern sign-in (and at C2 the service)? Recommended: yes, one line, Ricky approves the wording.
+- Q2: How does the server write to Google Drive? Recommended: rclone, limited to one app folder.
+- Q3: How does the Old Beast take the weekly copy (OS, always on or woken)? Recommended: it pulls over SSH when on; a missed week is logged, not fatal.
 
 ### Reports
 
