@@ -79,3 +79,5 @@ All passed: every file, path and command named in each CLAUDE.md exists. Version
 12. [decision] Lifebrained, ARCHITECTURE.md Backend: "kept untouched as the rollback for a week" -> "until Ricky retires it", to match HANDOFF (Ricky: which is right?).
 13. [decision] BSH Companion, SWEEPS.md:82: check the backlog task's real start time in the scheduled tasks and fix "0:23" if it's wrong (commits suggest about 2:30).
 14. [decision] BSH Companion and Poly Runner, CLAUDE.md publish rule: add "delete the BACKLOG.md entries parked under Built on Nightly-backlog" to the Nightly-merge steps, so a merge can't skip it again (BSH missed it in 6.1).
+
+Applied (2026-12-09): 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 (Ricky: "until I retire it"), 13 (Ricky: the backlog task starts at midnight, so SWEEPS.md says 0:00), 14 (added to the existing bump rule in each CLAUDE.md; rule counts unchanged).
