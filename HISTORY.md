@@ -49,3 +49,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 18:29 | next | Tavern server A5: landing sign-in (vendor/supabase.js from BSH, config.js tavernUrl/tavernKey blank so it stays hidden; username, DEV badge, sign out) and tests/account-smoke.js
 - 2026-12-08 18:29 | next | Tavern server: A5 landing sub-step checked off
 - 2026-12-08 18:34 | next | Tavern server: A5 done (Poly sub-step checked off, A5 report); chain stopped, HANDOFF says Waiting on Ricky: A6 with his checklist
+- 2026-12-08 18:34 | main (docs) | Task: Tavern server: A5 done, chain stopped before A6; HANDOFF.md Next steps: Waiting on Ricky: A6 (cut-over) checklist
