@@ -1,11 +1,12 @@
 # Handoff
-Last updated 2026-12-08 18:09 (A3 done; A4 next, run in the same session). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
-Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A4 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
+Last updated 2026-12-08 18:26 (A4 done; A5 next, same session). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A5 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: pixel-art tavern floor, title sign, three buttons to Poly Runner, Bloodsoup Hell and Lifebrained on their own subdomains, all served by GitHub Pages (interim bridge before the home server, Master Controller plan item 7).
 
 ## Done
+- A4 (2026-12-09): Lifebrained Tavern account sign-up, wording and backup-before-replace; BSH "Tavern account" wording. On each repo's `next`, unpublished.
 - A3 (2026-12-08): `tools/lifebrained-export.sql` + `tools/lifebrained-check.sql`, smoke `tests/tavern-migrate.sh` (13 checks). On `next`, unpublished.
 - A2 (2026-12-08): `supabase/tavern-account.sql` (roles, `is_dev()`) and `tests/tavern-sql.sh` (mock Postgres smoke, 20 checks); Lifebrained's SQL fits on BSH's. On `next`, unpublished.
 - A1 (2026-12-08): inventories in, `docs/tavern-account.md` approved.
@@ -25,7 +26,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Version bumps only with a push that makes a release; docs-only pushes go straight to `main` (CLAUDE.md, Shipping).
 
 ## Next steps
-1. A4 (auto): app changes in Lifebrained and BSH; then A5. Stop before A6 (Ricky: cut-over).
+1. A5 (auto): landing and Poly Runner sign-in. Stop before A6 (Ricky: cut-over).
 
 ## Gotchas
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
