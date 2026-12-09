@@ -42,3 +42,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 18:26 | main (docs) | Task: Tavern server: A4 done (report, plan checked off), lock line to A5
 - 2026-12-08 18:27 | main (docs) | HANDOFF.md: A4 Done line dated in Chicago time (was the UTC date)
 - 2026-12-08 18:34 | main (docs) | Task: Tavern server: A5 done, chain stopped before A6; HANDOFF.md Next steps: Waiting on Ricky: A6 (cut-over) checklist
+- 2026-12-08 19:03 | main (docs) | CLAUDE.md Project line: landing's only backend is the Tavern sign-in, keeps no data of its own (Q1, Ricky approved the wording); A6 steps 1-8 done by Ricky (import fingerprints match), waiting on publish
