@@ -6,7 +6,7 @@ Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A5 of A1-A6 | pla
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: pixel-art tavern floor, title sign, three buttons to Poly Runner, Bloodsoup Hell and Lifebrained on their own subdomains, all served by GitHub Pages (interim bridge before the home server, Master Controller plan item 7).
 
 ## Done
-- A4 (2026-12-09): Lifebrained Tavern account sign-up, wording and backup-before-replace; BSH "Tavern account" wording. On each repo's `next`, unpublished.
+- A4 (2026-12-08): Lifebrained Tavern account sign-up, wording and backup-before-replace; BSH "Tavern account" wording. On each repo's `next`, unpublished.
 - A3 (2026-12-08): `tools/lifebrained-export.sql` + `tools/lifebrained-check.sql`, smoke `tests/tavern-migrate.sh` (13 checks). On `next`, unpublished.
 - A2 (2026-12-08): `supabase/tavern-account.sql` (roles, `is_dev()`) and `tests/tavern-sql.sh` (mock Postgres smoke, 20 checks); Lifebrained's SQL fits on BSH's. On `next`, unpublished.
 - A1 (2026-12-08): inventories in, `docs/tavern-account.md` approved.
