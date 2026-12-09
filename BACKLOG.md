@@ -26,7 +26,7 @@ A2 (auto) Account SQL (design: `docs/tavern-account.md`, approved 2026-12-08)
 - [x] Lifebrained's `supabase-setup.sql` runs cleanly on top of BSH's SQL in that same database (no clashes). Smoke: both load, RLS on.
 A3 (auto) Migration
 - [x] `tools/lifebrained-export.sql` (run in the OLD project): writes one SQL text block inserting his `lifebrained_state` row (`data`, `rev`, `updated_at` exact) and all backups, user found by email; refuses if a row already exists. Smoke: dry run old -> new local databases, rows and JSON equal, second run refused.
-- [ ] Check query (counts and sizes) for both sides.
+- [x] Check query (counts and sizes) for both sides: `tools/lifebrained-check.sql` (rows, bytes, rev, latest time, fingerprint).
 A4 (auto) App changes (on `next`, unpublished)
 - [ ] Lifebrained: sign-up asks username and display name (BSH's rules); "Tavern account" wording; before the server copy replaces local data with unsynced changes, save the local copy as a backup. Config still points at the old project until A6. Smoke: Lifebrained's checks, light/dark.
 - [ ] BSH: "Tavern account" wording. Smoke: BSH's sign-in tests.
