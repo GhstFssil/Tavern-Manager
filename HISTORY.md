@@ -41,3 +41,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 18:03 | claude/server-project-phase-a2-hph7wo | Tavern server A2: supabase/tavern-account.sql (tavern_roles, dev only, read-own-row, no write rules; is_dev()) and tests/tavern-sql.sh smoke (local Postgres, BSH + Lifebrained SQL, 20 checks)
 - 2026-12-08 18:03 | claude/server-project-phase-a2-hph7wo | Tavern server A2: Lifebrained supabase-setup.sql checked on top of BSH's SQL (tests/tavern-sql.sh loads it twice, RLS on, own-rows only); no SQL change needed
 - 2026-12-08 18:04 | main (docs) | Tavern server A2 ended: report, plan check-offs, HANDOFF lock line to A3 (A3 not scheduled yet)
+- 2026-12-08 18:08 | claude/server-project-phase-a2-hph7wo | Tavern server A3: tools/lifebrained-export.sql (old project -> one all-or-nothing import block, user by email, refuses if data exists or no account); tests/tavern-migrate.sh old->new dry run; auth stub moved to tests/supabase-stub.sql

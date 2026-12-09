@@ -25,7 +25,7 @@ A2 (auto) Account SQL (design: `docs/tavern-account.md`, approved 2026-12-08)
 - [x] `supabase/tavern-account.sql` (this repo, idempotent): `tavern_roles (user_id, role)` with role `dev` only, read-own-row rule, no write rules; `public.is_dev()`. BSH's `profiles` and its trigger stay as they are. Smoke: against a local Postgres loaded with BSH's SQL (stub `auth` schema; see A1 report).
 - [x] Lifebrained's `supabase-setup.sql` runs cleanly on top of BSH's SQL in that same database (no clashes). Smoke: both load, RLS on.
 A3 (auto) Migration
-- [ ] `tools/lifebrained-export.sql` (run in the OLD project): writes one SQL text block inserting his `lifebrained_state` row (`data`, `rev`, `updated_at` exact) and all backups, user found by email; refuses if a row already exists. Smoke: dry run old -> new local databases, rows and JSON equal, second run refused.
+- [x] `tools/lifebrained-export.sql` (run in the OLD project): writes one SQL text block inserting his `lifebrained_state` row (`data`, `rev`, `updated_at` exact) and all backups, user found by email; refuses if a row already exists. Smoke: dry run old -> new local databases, rows and JSON equal, second run refused.
 - [ ] Check query (counts and sizes) for both sides.
 A4 (auto) App changes (on `next`, unpublished)
 - [ ] Lifebrained: sign-up asks username and display name (BSH's rules); "Tavern account" wording; before the server copy replaces local data with unsynced changes, save the local copy as a backup. Config still points at the old project until A6. Smoke: Lifebrained's checks, light/dark.
