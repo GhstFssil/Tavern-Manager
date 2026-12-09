@@ -59,3 +59,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 20:38 | main (docs) | Tavern server: Part A done (Ricky: data check good, Part B starts without the week's wait); B1 docs/server-setup.md written for the AK3V mini PC; BACKLOG, HANDOFF, ARCHITECTURE updated.
 - 2026-12-09 06:25 | main (docs) | docs: nightly benchmark 2026-12-09 (Lifebrained 5/7, Poly 3/8, BSH 5/8, Tavern 6/8), 14 recommendations
 - 2026-12-09 09:43 | main (docs) | Docs benchmark 2026-12-09 answers (Ricky): HANDOFF Goal now Part B, ARCHITECTURE app.js ~200 lines; all 14 recommendations applied across the four repos, scorecard notes it
+- 2026-12-09 11:42 | main (docs) | docs: benchmark rerun 2026-12-09 (Lifebrained 7/7, Poly 8/8, BSH 7/8, Tavern 7/8), all 14 morning fixes verified, 2 recommendations
