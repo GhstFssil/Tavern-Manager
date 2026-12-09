@@ -88,7 +88,7 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 - A6 (2026-12-08 19:12): Ricky ran the SQL, import and check (fingerprints match); Q1 settled. Published landing v6, Lifebrained v7, BSH 7, Poly Runner v218, all on the Tavern project. Left: Lifebrained redirect URL in BSH's Supabase auth settings, data check on devices, old project retired after a week.
 
 ## Bugs
-_none logged yet_
+- [ ] (R261208) Tavern sign-in with email fails, username works (seen after the A6 publish; field says "Username or email"). Landing, BSH and Poly all branch on '@' and send the trimmed, lowercased email to signInWithPassword, so check first whether the email typed matches the one on the account (the username lookup returns the stored one), then the email path in each app.
 
 ## Ideas
 
