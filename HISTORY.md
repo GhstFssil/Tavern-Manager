@@ -37,3 +37,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 12:52 | main (docs) | Task: Tavern server Part A started (lock in HANDOFF.md); A1 waiting on Ricky to run the inventory query (Ricky)
 - 2026-12-08 17:43 | main (docs) | docs/tavern-account.md: Tavern account design draft from the A1 inventories (BSH project becomes the Tavern project; Lifebrained data moves by email; roles in tavern_roles)
 - 2026-12-08 17:47 | main (docs) | Task: Tavern server: A1 done (design approved), A2-A5 sub-steps updated to the design, lock moved to A2 (Ricky)
+- 2026-12-08 18:04 | main (docs) | Tavern server A2 ended: report, plan check-offs, HANDOFF lock line to A3 (A3 not scheduled yet)

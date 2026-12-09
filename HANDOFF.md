@@ -1,11 +1,12 @@
 # Handoff
-Last updated 2026-12-08 17:47 (A1 done; A2 scheduled). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
-Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A2 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
+Last updated 2026-12-08 18:04 (A2 done; A3 not yet scheduled). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A3 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: pixel-art tavern floor, title sign, three buttons to Poly Runner, Bloodsoup Hell and Lifebrained on their own subdomains, all served by GitHub Pages (interim bridge before the home server, Master Controller plan item 7).
 
 ## Done
+- A2 (2026-12-08): `supabase/tavern-account.sql` (roles, `is_dev()`) and `tests/tavern-sql.sh` (mock Postgres smoke, 20 checks); Lifebrained's SQL fits on BSH's. On `next`, unpublished.
 - A1 (2026-12-08): inventories in, `docs/tavern-account.md` approved.
 - 2026-11-21/22: page built and published as v1-v3; DNS and Pages custom domains live for the landing, Lifebrained and BSH-Companion (see HISTORY.md).
 - 2026-11-23: torches and sign chains removed; published as v4.
@@ -23,10 +24,11 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Version bumps only with a push that makes a release; docs-only pushes go straight to `main` (CLAUDE.md, Shipping).
 
 ## Next steps
-1. A2 (auto) is scheduled; A3-A5 follow on their own. The chain stops before A6 (Ricky: cut-over).
+1. A3 (auto) needs scheduling (held while Ricky checks push access for chained sessions); A4-A5 then follow on their own. The chain stops before A6 (Ricky: cut-over).
 
 ## Gotchas
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
+- SQL smoke: `sh tests/tavern-sql.sh` (needs `service postgresql start` and the sibling repos beside this one).
 - Tag pushes from the Claude session get 403; the release workflow makes tags.
 - Floor is 192x192 and scales in whole-number steps; on tall phones only a slice shows (by design).
 - Locked buttons use `aria-disabled`, not `disabled`, so they stay tappable and show the toast.
