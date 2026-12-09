@@ -1,27 +1,27 @@
 # Handoff
-Last updated 2026-12-08 19:37 (CLAUDE.md: check before saying a thing can be done; PROJECT-TASKS.md and the task lock removed; A6: all four published, waiting on Ricky's data check). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 20:38 (Part A done; Part B started: B1 server setup guide written). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part A (one Tavern account across the four apps, on BSH's Supabase project).
 
 ## Done
-- A2-A5 (2026-12-08, one interactive session): `supabase/tavern-account.sql` (roles, `is_dev()`); Lifebrained export/check SQL; Lifebrained sign-up + backup-before-replace, BSH wording; landing and Poly Runner sign-in. All on each repo's `next`, unpublished. Reports: BACKLOG.md, Task: Tavern server.
-- A1 (2026-12-08): inventories in, `docs/tavern-account.md` approved.
-- Landing published as v6 (2026-12-08, Tavern sign-in live; v5 2026-11-28). Earlier history: HISTORY.md.
+- B1 (2026-12-08): `docs/server-setup.md`, the home server guide for the Ouvislite AK3V (N3350, 4 GB, 64 GB eMMC): live-stick benchmark (Claude Code test first), Debian 13 headless, SSH keys, ufw, unattended upgrades, Claude Code + Remote Control in tmux.
+- Part A done 2026-12-08 (Ricky: data check good). All four apps on the Tavern project (BSH's Supabase project): landing v6, Lifebrained v7, BSH 7, Poly Runner v218.
+- A1-A5 (2026-12-08): account SQL, Lifebrained migration, app changes, new logins. Earlier history: HISTORY.md.
 
 ## In progress
-- Nothing running. Unpublished on `next`: landing sign-in (`vendor/supabase.js`, `config.js` `tavernUrl`/`tavernKey` blank, `tests/`).
+- B2 (Ricky): follow `docs/server-setup.md`, send the results table (section 9).
 
 ## Decisions
-- Ricky (2026-12-08): PROJECT-TASKS.md and the task lock removed in all four repos: scheduled sessions can't get the repos attached, so chained phase sessions don't work. Task: Tavern server phases run in sessions Ricky starts (BACKLOG.md, Workflow).
-- Sign-in on the landing and in Poly Runner stays hidden, and the library unloaded, until the Tavern project's URL and key are set (A6).
-- Tavern project = BSH's project; its URL and publishable key are already in BSH's `config.js`.
+- Ricky (2026-12-08): Part B starts without waiting out A6's week. The old Lifebrained project stays as the rollback until Ricky retires it.
+- Ricky (2026-12-08): no scheduled phase sessions (they can't get the repos attached); Task: Tavern server phases run in sessions Ricky starts (BACKLOG.md, Workflow).
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-A6 (cut-over): Ricky's steps 1-8 done; all four published 2026-12-08 (landing v6, Lifebrained v7, BSH 7, Poly Runner v218), all pointing at BSH's Supabase project (the Tavern project).
-1. Waiting on Ricky: add `https://lifebrained.theunassumingtavern.dev` to the BSH project's Authentication > URL Configuration > Redirect URLs (Lifebrained's reset/sign-up emails); sign in to Lifebrained on each device (BSH password) and check the data with Claude; try the landing and Poly Runner sign-in (dev badge).
-2. A week after a good check: retire the old Lifebrained project and tick A6 (Part A done).
+1. Ricky: B2. If Claude Code fails on the live stick (N3350 has no AVX), stop before wiping and tell Claude: the plan changes.
+2. B3 (Ricky + Claude on the server): bare repos, web server, Cloudflare Tunnel, git hooks for releases, sweeps as local jobs. Measure full git history size there.
+3. Before B4: answer Q2 (Google Drive via rclone?) and Q3 (Old Beast pulls over SSH?) in BACKLOG.md.
+4. Ricky, when he chooses: retire the old Lifebrained project.
 
 ## Gotchas
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.

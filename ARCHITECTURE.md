@@ -13,6 +13,7 @@
 - `vendor/supabase.js`: supabase-js 2.119.0 browser build, the same file BSH-Companion vendors (MIT, `vendor/supabase-LICENSE.txt`); loaded only when the Tavern project is configured.
 - `supabase/tavern-account.sql`: `tavern_roles` and `is_dev()` for the Tavern project (Task: Tavern server).
 - `tools/supabase-inventory.sql`, `tools/lifebrained-export.sql`, `tools/lifebrained-check.sql`: run by Ricky in the Supabase SQL editor (inventory; Lifebrained move; before/after check).
+- `docs/`: Task: Tavern server design and guides (`tavern-account.md`, Part A design; `server-setup.md`, home server install, B1).
 - `tools/make_floor.py`: needs Pillow and numpy.
 - `CNAME`: the custom domain, one line, nothing else.
 

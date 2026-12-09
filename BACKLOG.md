@@ -3,7 +3,7 @@ Either of us adds items here (bugs, ideas, questions). Newest at the top of each
 Format: `- [ ] (XYYMMDD) short description; where/how to reproduce`, X = who (C Claude, R Ricky), e.g. `(C261206)`.
 
 ## Task: Tavern server
-Status: approved 2026-12-07; Part A started 2026-12-08 12:52.
+Status: approved 2026-12-07; Part A started 2026-12-08 12:52, done 2026-12-08; Part B started 2026-12-08.
 
 ### Goal
 One Tavern account across all four apps (still on Supabase), the project moved off GitHub onto Ricky's home server (mini PC) with backups, then a dev-only backlog editor on the landing.
@@ -32,11 +32,11 @@ A5 (Claude) New logins (sign-in stays local to each app)
 - [x] Landing: `vendor/supabase.js`, sign in/out, username and dev badge; locked while the Tavern project in `config.js` is blank (filled at A6). Needs Q1 (no-backend wording): until Ricky answers, build it and leave CLAUDE.md alone. Smoke: CLAUDE.md checks.
 - [x] Poly Runner: sign in/out in the menus, nothing stored yet, vendored library. Smoke: area tests.
 A6 (Ricky) Cut-over
-- [ ] Ricky backs up both projects, runs the SQL and the migration; Claude publishes the four apps; check Ricky's data together. Old Lifebrained project retired after a week.
+- [x] Ricky backs up both projects, runs the SQL and the migration; Claude publishes the four apps; check Ricky's data together. Done 2026-12-08 (Ricky: data check good; Part B starts without waiting out the week). Old Lifebrained project stays as the rollback until Ricky retires it.
 
 ### Part B: Home server
 B1 (Claude) Setup guide
-- [ ] `docs/server-setup.md`: benchmark (CPU, memory, disk health and speed), Debian 13 headless install, SSH keys, firewall, automatic security updates, Claude Code + Remote Control.
+- [x] `docs/server-setup.md`: benchmark (CPU, memory, disk health and speed), Debian 13 headless install, SSH keys, firewall, automatic security updates, Claude Code + Remote Control.
 B2 (Ricky) Install
 - [ ] Benchmark, check for a second drive, wipe, install, follow the guide. Done when a session can attach to the server.
 B3 (Ricky + Claude on the server) Repos and hosting
@@ -77,6 +77,7 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 - Q3: How does the Old Beast take the weekly copy (OS, always on or woken)? Recommended: it pulls over SSH when on; a missed week is logged, not fatal.
 
 ### Reports
+- B1 (2026-12-08 20:38): `docs/server-setup.md` written for the Ouvislite AK3V (N3350, 4 GB, 64 GB eMMC). Benchmark runs from the Debian live stick before the wipe, including a Claude Code test first: the N3350 has no AVX, untested here. Also zram swap, journald cap, eMMC wear check, power-on after power loss. B2 is Ricky's: follow the guide, send the results table.
 - A5 (2026-12-08 18:34): both sub-steps done, on `next`. Landing cd3a075: corner sign-in (username or email, username, DEV badge, sign out), `vendor/supabase.js` = BSH's 2.119.0, loaded only once `tavernUrl`/`tavernKey` in `config.js` are set (blank now: page unchanged); `node tests/account-smoke.js .` 24/24. Poly Runner 78c1aa8: Tavern Account on main + pause menus, library built in as inert text (+226 KB), hidden while `TAVERN_URL`/`TAVERN_KEY` are blank; ui area 11 pass + 1 flaky (`copy_settings`, logged in its BACKLOG). Q1 still open: landing CLAUDE.md untouched. Chain stopped: A6 is Ricky's.
 - A4 (2026-12-08 18:26): both sub-steps done (Lifebrained 81c4fb6, BSH eebdbcc, on `next`). Lifebrained: sign-up asks display name + username (BSH rules, metadata `name`/`username`, availability checked only where `username_available` exists, password 8+); "Tavern account" wording; unsynced device data goes to Cloud backups + `lifebrained-kept-copy` before another account's copy replaces it. BSH: wording + guide.
 - A4 tests: Lifebrained mock-Supabase smoke at 390px light/dark 27/27 (sign-up, taken username, backup before replace). BSH `run-all.js`: clean on rerun; first run had one timing fail in `wa.js` (combat, untouched; passes alone twice).
