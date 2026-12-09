@@ -9,7 +9,7 @@ Status: approved 2026-12-07; Part A started 2026-12-08 12:52, done 2026-12-08; P
 One Tavern account across all four apps (still on Supabase), the project moved off GitHub onto Ricky's home server (mini PC) with backups, then a dev-only backlog editor on the landing.
 
 ### Where things stand
-Lifebrained and BSH-Companion each have their own Supabase project (BSH has other players and username login; Lifebrained has only Ricky's account). Landing v5, static. GitHub hosts the repos, Pages (three sites), releases (Actions) and every Claude session and sweep.
+Part A done 2026-12-08: one Tavern account on BSH's Supabase project across the four apps; landing v6 with the Tavern sign-in. Part B: B1 guide written, B2 (Ricky's install) next. GitHub still hosts the repos, Pages, releases and every Claude session and sweep.
 
 ### Workflow
 - Phases are **Claude** (Claude works in a session Ricky starts with the repos attached) or **Ricky** (needs Ricky's actions). No scheduled phase sessions: they can't get the repos attached.

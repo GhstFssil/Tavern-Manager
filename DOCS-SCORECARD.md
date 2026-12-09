@@ -52,3 +52,5 @@ All passed: Lifebrained 7/7 and Poly Runner 8/8. HANDOFF "Last updated" within a
 ### Recommendations
 1. [fact] Tavern, BACKLOG.md, Task "Where things stand": replace with "Part A done 2026-12-08: one Tavern account on BSH's Supabase project across the four apps; landing v6 with the Tavern sign-in. Part B: B1 guide written, B2 (Ricky's install) next. GitHub still hosts the repos, Pages, releases and every Claude session and sweep."
 2. [fact] BSH Companion, HANDOFF.md Next steps 1: "Ricky picks which BACKLOG items to build; the Bugs entry (app math vs 0.3.1) is the obvious first." -> "Ricky: merge `Nightly-backlog` (dead characters' turns skipped; percentage changes multiply), then pick BACKLOG items; the remaining Bugs entry (rule text vs 0.3.1) is the obvious first." Update "Last updated".
+
+Applied (2026-12-09): 1, 2.
