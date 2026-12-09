@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-08 19:29 (PROJECT-TASKS.md and the task lock removed; A6: all four published, waiting on Ricky's data check). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 19:37 (CLAUDE.md: check before saying a thing can be done; PROJECT-TASKS.md and the task lock removed; A6: all four published, waiting on Ricky's data check). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part A (one Tavern account across the four apps, on BSH's Supabase project).

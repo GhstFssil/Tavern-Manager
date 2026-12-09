@@ -9,6 +9,7 @@ Landing page for "the Unassuming Tavern", the front door to Poly Runner, Bloodso
 - After two failed attempts at the same fix, stop, summarize what was tried, recommend reverting or starting fresh.
 - Replies short: outcome first, no recaps, don't paste back code visible in the file.
 - Ambiguous requirements: ask one focused question (only if the choice is costly to redo and unclear).
+- Before saying you can do something (a tool, schedule, permission or environment feature), check that it actually works here; if you can't check, say so.
 - When a task is done, say so and suggest continuing here or starting fresh.
 
 ## Docs

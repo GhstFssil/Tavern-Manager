@@ -55,3 +55,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 19:12 | main (docs) | Task: Tavern server A6: all four apps published on the Tavern project; waiting on Ricky's redirect URL and data check
 - 2026-12-08 19:22 | main (docs) | BACKLOG: logged Ricky's bug: Tavern sign-in fails with email, works with username
 - 2026-12-08 19:29 | main (docs) | Removed PROJECT-TASKS.md and every reference (CLAUDE.md task rule, SWEEPS.md task lock, HANDOFF lock line): scheduled sessions cannot get the repos attached, so chained phase sessions do not work (Ricky).
+- 2026-12-08 19:37 | main (docs) | CLAUDE.md: new rule, check that a tool, schedule or environment feature works before saying it can be done (Ricky approved, after the chained phase sessions failed).
