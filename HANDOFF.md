@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-08 19:03 (A6: Ricky's steps 1-8 done; waiting on "publish"). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 19:12 (A6: all four published; waiting on Ricky's data check). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A6 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
 
 ## Goal
@@ -20,9 +20,9 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-A6 (cut-over) in progress. Ricky's steps 1-8 done 2026-12-08: devices synced and exported, both projects backed up, Tavern SQL run in BSH's project, Ricky set as dev, Lifebrained data imported and check fingerprints match, Q1 answered (landing CLAUDE.md updated). Lifebrained sign-in: same password as BSH.
-1. Waiting on Ricky: say "publish". Then Claude puts BSH's URL and publishable key (from BSH's `config.js`) into Lifebrained, the landing and Poly Runner, publishes all four (version bumps), and checks Ricky's data with him.
-2. Old Lifebrained project retired a week after publishing; then end the Part A lock in all four repos.
+A6 (cut-over): Ricky's steps 1-8 done; all four published 2026-12-08 (landing v6, Lifebrained v7, BSH 7, Poly Runner v218), all pointing at BSH's Supabase project (the Tavern project).
+1. Waiting on Ricky: add `https://lifebrained.theunassumingtavern.dev` to the BSH project's Authentication > URL Configuration > Redirect URLs (Lifebrained's reset/sign-up emails); sign in to Lifebrained on each device (BSH password) and check the data with Claude; try the landing and Poly Runner sign-in (dev badge).
+2. A week after a good check: retire the old Lifebrained project, tick A6, end the Part A lock in all four repos.
 
 ## Gotchas
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.

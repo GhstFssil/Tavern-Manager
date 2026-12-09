@@ -85,6 +85,7 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 - A2 (2026-12-08 18:04): both sub-steps done. `supabase/tavern-account.sql` (`tavern_roles`, dev only, read-own-row, no write grants; `is_dev()`); Lifebrained's SQL loads on BSH's with no change. `sh tests/tavern-sql.sh` (local Postgres 16, Supabase-like default grants): 20/20 pass; landing quick check OK at 390/1280. A3 not scheduled yet (Ricky reviewing push access for chained sessions).
 - A3 (2026-12-08 18:09): both sub-steps done. `tools/lifebrained-export.sql` (old project -> one all-or-nothing import block; refuses if data exists or no account) and `tools/lifebrained-check.sql` (rows, bytes, rev, fingerprint). `sh tests/tavern-migrate.sh` (old -> new mock, awkward JSON, 17 backups): 13/13 pass; `tests/tavern-sql.sh` 20/20.
 - A1 (2026-12-08 17:47): inventories in (BSH 4 accounts, Lifebrained 1, no name clashes); design approved (BSH project = Tavern project, tables stay in `public`, `tavern_roles`, Lifebrained data moves by email; Ricky signs in to Lifebrained with his BSH password). Mock: Postgres 16 is installed; run as user `postgres` with a stub `auth` schema (users, identities, `auth.uid()`), then load the repos' SQL.
+- A6 (2026-12-08 19:12): Ricky ran the SQL, import and check (fingerprints match); Q1 settled. Published landing v6, Lifebrained v7, BSH 7, Poly Runner v218, all on the Tavern project. Left: Lifebrained redirect URL in BSH's Supabase auth settings, data check on devices, old project retired after a week.
 
 ## Bugs
 _none logged yet_

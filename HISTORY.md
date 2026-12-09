@@ -52,3 +52,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 18:34 | main (docs) | Task: Tavern server: A5 done, chain stopped before A6; HANDOFF.md Next steps: Waiting on Ricky: A6 (cut-over) checklist
 - 2026-12-08 19:03 | main (docs) | CLAUDE.md Project line: landing's only backend is the Tavern sign-in, keeps no data of its own (Q1, Ricky approved the wording); A6 steps 1-8 done by Ricky (import fingerprints match), waiting on publish
 - 2026-12-08 19:05 | v6 | Tavern sign-in live: config.js tavernUrl/tavernKey set to the Tavern (BSH) project, publishable key only (Task: Tavern server A6); APP_VERSION 6; smoke test swaps config per case; README/ARCHITECTURE note the sign-in
+- 2026-12-08 19:12 | main (docs) | Task: Tavern server A6: all four apps published on the Tavern project; waiting on Ricky's redirect URL and data check
