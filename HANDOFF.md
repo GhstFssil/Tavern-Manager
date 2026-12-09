@@ -1,11 +1,11 @@
 # Handoff
-Last updated 2026-12-09 11:45 (docs benchmark rerun answers: BACKLOG "Where things stand" current, BSH HANDOFF next step; before that: Part A done, B1 server setup guide written). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-09 14:14 (server benchmark dropped from the plan at Ricky's request; before that: docs benchmark rerun answers, Part A done, B1 guide written). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part B (home server; Part A, one Tavern account across the four apps on BSH's Supabase project, done 2026-12-08).
 
 ## Done
-- B1 (2026-12-08): `docs/server-setup.md`, the home server guide for the Ouvislite AK3V (N3350, 4 GB, 64 GB eMMC): live-stick benchmark (Claude Code test first), Debian 13 headless, SSH keys, ufw, unattended upgrades, Claude Code + Remote Control in tmux.
+- B1 (2026-12-08): `docs/server-setup.md`, the home server guide for the Ouvislite AK3V (N3350, 4 GB, 64 GB eMMC): live-stick checks (Claude Code runs, second drive), Debian 13 headless, SSH keys, ufw, unattended upgrades, Claude Code + Remote Control in tmux.
 - Part A done 2026-12-08 (Ricky: data check good). All four apps on the Tavern project (BSH's Supabase project): landing v6, Lifebrained v7, BSH 7, Poly Runner v218.
 - A1-A5 (2026-12-08): account SQL, Lifebrained migration, app changes, new logins. Earlier history: HISTORY.md.
 
@@ -13,6 +13,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - B2 (Ricky): follow `docs/server-setup.md`, send the results table (section 9).
 
 ## Decisions
+- Ricky (2026-12-09): no hardware benchmark of the mini PC (it works; B4 backs up). The live-stick Claude Code check stays (no AVX).
 - Ricky (2026-12-08): Part B starts without waiting out A6's week. The old Lifebrained project stays as the rollback until Ricky retires it.
 - Ricky (2026-12-08): no scheduled phase sessions (they can't get the repos attached); Task: Tavern server phases run in sessions Ricky starts (BACKLOG.md, Workflow).
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.

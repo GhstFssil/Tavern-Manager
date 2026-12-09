@@ -9,7 +9,7 @@ What that means:
 - **Enough for the job.** Serving four static sites, git, and one Claude Code session at a time is light. Claude Code does its thinking in the cloud; the box only runs commands.
 - **Slow at browser tests.** Playwright checks (Chromium) will run, but slowly. Run one browser at a time, and expect Poly Runner's full suite to take much longer than in a cloud session.
 - **Memory is tight.** We add compressed swap in RAM (zram, step 4) so a test run can't knock the box over.
-- **eMMC is soldered storage.** It wears out with writes and has no SMART. We check its wear in step 2 and keep logs small. A second drive (a 2.5" SATA bay under the bottom panel, if this model has one) would carry B4's first backup layer.
+- **eMMC is soldered storage.** It wears out with writes and has no SMART, so we keep logs small (step 4). A second drive (a 2.5" SATA bay under the bottom panel, if this model has one) would carry B4's first backup layer.
 - **Risk to test first: Claude Code on an old CPU.** The N3350 has no AVX instructions. Claude Code is mostly tested on newer CPUs. I can't check from here whether it runs on this one, so step 2 tests it **before** anything is wiped.
 
 ## 1. What you need
@@ -21,32 +21,19 @@ What that means:
 
 Make the USB stick: download the Debian 13 live image `debian-live-13.*-amd64-standard.iso` (console only, no desktop; it also contains the installer) from debian.org (Get Debian > Live images). Write it to the stick with balenaEtcher or Rufus (in Rufus choose DD mode if it asks).
 
-## 2. Benchmark from the live stick (nothing is changed on the box)
-Boot from the stick: power on and tap the boot menu key (usually F7 or F11; Esc or Del opens the BIOS, where you can pick the boot device). Choose **Live system**. It logs in by itself (user `user`, password `live`).
+## 2. Two quick checks from the live stick (nothing is changed on the box)
+No benchmark (Ricky, 2026-12-09: the box works, and B4 backs everything up). Only these two, before the wipe:
 
-Get the tools (Ethernet normally connects by itself; check with `ping -c1 deb.debian.org`):
-```
-sudo apt update
-sudo apt install -y smartmontools mmc-utils fio sysbench stress-ng lm-sensors memtester curl
-```
+Boot from the stick: power on and tap the boot menu key (usually F7 or F11; Esc or Del opens the BIOS, where you can pick the boot device). Choose **Live system**. It logs in by itself (user `user`, password `live`). Ethernet normally connects by itself; check with `ping -c1 deb.debian.org`.
 
-Run these and write down the results (table at the end):
-1. **Hardware:** `lscpu | grep -E 'Model name|^CPU\(s\)'`, `free -h`, `lsblk -d -o NAME,SIZE,MODEL,TRAN,ROTA`. The eMMC shows as `mmcblk0`. Any `sda` that isn't the USB stick is a second drive. Look at the bottom panel too: a 2.5" bay counts as "room for a second drive".
-2. **Claude Code runs here?** (the key test)
+1. **Claude Code runs here?**
    ```
+   sudo apt update && sudo apt install -y curl
    curl -fsSL https://claude.ai/install.sh | bash
    ~/.local/bin/claude --version
    ```
    A version number means yes. "Illegal instruction" or a crash means no: stop here and tell Claude before wiping anything. The box can still serve the sites, but the plan changes.
-3. **eMMC wear:** `sudo mmc extcsd read /dev/mmcblk0 | grep -E 'LIFE_TIME|PRE_EOL'`. Life time `0x01` = 0-10% used, `0x02` = 10-20%, and so on. Pre-EOL `0x01` = normal; `0x02` or `0x03` = worn, so don't use it as the main drive.
-4. **Disk read speed** (read-only, safe):
-   `sudo fio --name=seq --filename=/dev/mmcblk0 --readonly --rw=read --bs=1M --size=1G --direct=1 | grep -E 'READ:'`
-   `sudo fio --name=rand --filename=/dev/mmcblk0 --readonly --rw=randread --bs=4k --size=256M --direct=1 | grep -E 'IOPS'`
-5. **CPU:** `sysbench cpu --threads=2 --time=30 run | grep 'events per second'`
-6. **Memory health:** `sudo memtester 2G 1` (takes 10-20 minutes; every line should say "ok").
-7. **Heat under load:** `stress-ng --cpu 2 --timeout 10m --metrics-brief &` then `watch -n 10 sensors`. Note the highest core temperature. Above about 90 C means it needs more airflow before it runs 24/7.
-
-Write speed is tested after the install (step 4), because testing it now would mean writing over the drive.
+2. **Second drive?** `lsblk -d -o NAME,SIZE,MODEL,TRAN`. The eMMC shows as `mmcblk0`. Any `sda` that isn't the USB stick is a second drive. Look at the bottom panel too: a 2.5" bay counts as "room for a second drive" (B4's first backup layer).
 
 ## 3. BIOS settings
 Open the BIOS (Del or Esc at power on). Find and set:
@@ -68,7 +55,7 @@ Boot the stick again and choose **Start installer** (the text installer is fine)
 Log in at the console, then:
 ```
 sudo apt update && sudo apt full-upgrade -y
-sudo apt install -y git tmux curl avahi-daemon zram-tools ufw unattended-upgrades apt-listchanges fio
+sudo apt install -y git tmux curl avahi-daemon zram-tools ufw unattended-upgrades apt-listchanges
 sudo timedatectl set-timezone America/Chicago
 echo -e 'ALGO=zstd\nPERCENT=50' | sudo tee /etc/default/zramswap && sudo systemctl restart zramswap
 sudo mkdir -p /etc/systemd/journald.conf.d && echo -e '[Journal]\nSystemMaxUse=200M' | sudo tee /etc/systemd/journald.conf.d/size.conf
@@ -78,8 +65,6 @@ ip -4 addr show | grep inet
 - zram gives about 2 GB of compressed swap in RAM. `swapon --show` should list `/dev/zram0`.
 - The journald cap keeps logs from wearing the eMMC.
 - Note the address on the `inet` line that isn't `127.0.0.1` (like `192.168.1.50/24`). In the router, give the box a **DHCP reservation** so that address never changes.
-
-**Write speed:** `fio --name=w --filename=$HOME/fio.tmp --rw=write --bs=1M --size=1G --direct=1 --end_fsync=1 | grep WRITE: ; rm -f ~/fio.tmp`
 
 ## 5. SSH keys (log in without a password)
 On **your computer** (Windows: PowerShell; Mac/Linux: Terminal):
@@ -145,14 +130,6 @@ Detach with Ctrl-b then d. (`tmux attach -t claude` brings it back.) At B3 this 
 | Item | Result |
 |---|---|
 | Claude Code `--version` on the live stick | |
-| CPU / cores (`lscpu`) | |
-| RAM (`free -h`) | |
-| Drives (`lsblk`), second drive or bay? | |
-| eMMC life time A / B, Pre-EOL | |
-| Sequential read MB/s; random read IOPS | |
-| Write MB/s (after the install) | |
-| sysbench events/s (2 threads) | |
-| memtester | |
-| Highest temperature under load | |
+| Second drive or bay? | |
 | Server address (reserved) | |
 | Remote Control done check | |

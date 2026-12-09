@@ -36,9 +36,9 @@ A6 (Ricky) Cut-over
 
 ### Part B: Home server
 B1 (Claude) Setup guide
-- [x] `docs/server-setup.md`: benchmark (CPU, memory, disk health and speed), Debian 13 headless install, SSH keys, firewall, automatic security updates, Claude Code + Remote Control.
+- [x] `docs/server-setup.md`: Debian 13 headless install, SSH keys, firewall, automatic security updates, Claude Code + Remote Control.
 B2 (Ricky) Install
-- [ ] Benchmark, check for a second drive, wipe, install, follow the guide. Done when a session can attach to the server.
+- [ ] Check Claude Code runs and look for a second drive (live stick), wipe, install, follow the guide. Done when a session can attach to the server.
 B3 (Ricky + Claude on the server) Repos and hosting
 - [ ] Bare repos with every branch; working copies for Claude Code.
 - [ ] Web server for the three sites and the landing; Cloudflare Tunnel (no open ports, home IP hidden); DNS moves.
