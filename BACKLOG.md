@@ -22,7 +22,7 @@ A1 (Ricky) Inventory and design
 - [x] Claude writes read-only inventory SQL (users, tables, row counts, sizes); Ricky runs it in both projects.
 - [x] `docs/tavern-account.md`: main project, tables per app, roles, migration and rollback. Approved 2026-12-08. Done when Ricky approves it.
 A2 (auto) Account SQL (design: `docs/tavern-account.md`, approved 2026-12-08)
-- [ ] `supabase/tavern-account.sql` (this repo, idempotent): `tavern_roles (user_id, role)` with role `dev` only, read-own-row rule, no write rules; `public.is_dev()`. BSH's `profiles` and its trigger stay as they are. Smoke: against a local Postgres loaded with BSH's SQL (stub `auth` schema; see A1 report).
+- [x] `supabase/tavern-account.sql` (this repo, idempotent): `tavern_roles (user_id, role)` with role `dev` only, read-own-row rule, no write rules; `public.is_dev()`. BSH's `profiles` and its trigger stay as they are. Smoke: against a local Postgres loaded with BSH's SQL (stub `auth` schema; see A1 report).
 - [ ] Lifebrained's `supabase-setup.sql` runs cleanly on top of BSH's SQL in that same database (no clashes). Smoke: both load, RLS on.
 A3 (auto) Migration
 - [ ] `tools/lifebrained-export.sql` (run in the OLD project): writes one SQL text block inserting his `lifebrained_state` row (`data`, `rev`, `updated_at` exact) and all backups, user found by email; refuses if a row already exists. Smoke: dry run old -> new local databases, rows and JSON equal, second run refused.
