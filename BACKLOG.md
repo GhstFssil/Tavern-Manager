@@ -31,7 +31,7 @@ A4 (auto) App changes (on `next`, unpublished)
 - [x] Lifebrained: sign-up asks username and display name (BSH's rules); "Tavern account" wording; before the server copy replaces local data with unsynced changes, save the local copy as a backup. Config still points at the old project until A6. Smoke: Lifebrained's checks, light/dark.
 - [x] BSH: "Tavern account" wording. Smoke: BSH's sign-in tests.
 A5 (auto) New logins (sign-in stays local to each app)
-- [ ] Landing: `vendor/supabase.js`, sign in/out, username and dev badge; locked while the Tavern project in `config.js` is blank (filled at A6). Needs Q1 (no-backend wording): until Ricky answers, build it and leave CLAUDE.md alone. Smoke: CLAUDE.md checks.
+- [x] Landing: `vendor/supabase.js`, sign in/out, username and dev badge; locked while the Tavern project in `config.js` is blank (filled at A6). Needs Q1 (no-backend wording): until Ricky answers, build it and leave CLAUDE.md alone. Smoke: CLAUDE.md checks.
 - [ ] Poly Runner: sign in/out in the menus, nothing stored yet, vendored library. Smoke: area tests.
 A6 (Ricky) Cut-over
 - [ ] Ricky backs up both projects, runs the SQL and the migration; Claude publishes the four apps; check Ricky's data together. Old Lifebrained project retired after a week.
