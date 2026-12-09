@@ -14,7 +14,7 @@ A sweep whose Branch is "none" changes no code and keeps no branch: it writes on
 - Git identity: `git config user.email noreply@anthropic.com` and `git config user.name "Tavern nightly sweep"`. Never use or write Ricky's email. Commit messages end with the attribution lines this session was given; if none were given, `Co-Authored-By: Claude <noreply@anthropic.com>`.
 - Never: change the page, `config.js`, assets, looks or design; edit CLAUDE.md; bump `APP_VERSION`; send a zip or publish anything; force-push, rebase or rewrite a branch; push tags.
 - Other repositories a sweep reads are read-only to it, unless its sweep file says otherwise.
-- Task lock: if HANDOFF.md on `main` shows a started task with no end (PROJECT-TASKS.md), change nothing, say so in the message, and stop. Never build from a `## Task:` section of BACKLOG.md.
+- Never build from a `## Task:` section of BACKLOG.md.
 
 ## Names
 - Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-06-docs`.
