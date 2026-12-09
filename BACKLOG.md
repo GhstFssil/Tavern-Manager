@@ -25,8 +25,8 @@ A2 (auto) Account SQL (design: `docs/tavern-account.md`, approved 2026-12-08)
 - [x] `supabase/tavern-account.sql` (this repo, idempotent): `tavern_roles (user_id, role)` with role `dev` only, read-own-row rule, no write rules; `public.is_dev()`. BSH's `profiles` and its trigger stay as they are. Smoke: against a local Postgres loaded with BSH's SQL (stub `auth` schema; see A1 report).
 - [x] Lifebrained's `supabase-setup.sql` runs cleanly on top of BSH's SQL in that same database (no clashes). Smoke: both load, RLS on.
 A3 (auto) Migration
-- [ ] `tools/lifebrained-export.sql` (run in the OLD project): writes one SQL text block inserting his `lifebrained_state` row (`data`, `rev`, `updated_at` exact) and all backups, user found by email; refuses if a row already exists. Smoke: dry run old -> new local databases, rows and JSON equal, second run refused.
-- [ ] Check query (counts and sizes) for both sides.
+- [x] `tools/lifebrained-export.sql` (run in the OLD project): writes one SQL text block inserting his `lifebrained_state` row (`data`, `rev`, `updated_at` exact) and all backups, user found by email; refuses if a row already exists. Smoke: dry run old -> new local databases, rows and JSON equal, second run refused.
+- [x] Check query (counts and sizes) for both sides: `tools/lifebrained-check.sql` (rows, bytes, rev, latest time, fingerprint).
 A4 (auto) App changes (on `next`, unpublished)
 - [ ] Lifebrained: sign-up asks username and display name (BSH's rules); "Tavern account" wording; before the server copy replaces local data with unsynced changes, save the local copy as a backup. Config still points at the old project until A6. Smoke: Lifebrained's checks, light/dark.
 - [ ] BSH: "Tavern account" wording. Smoke: BSH's sign-in tests.
@@ -80,6 +80,7 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 
 ### Reports
 - A2 (2026-12-08 18:04): both sub-steps done. `supabase/tavern-account.sql` (`tavern_roles`, dev only, read-own-row, no write grants; `is_dev()`); Lifebrained's SQL loads on BSH's with no change. `sh tests/tavern-sql.sh` (local Postgres 16, Supabase-like default grants): 20/20 pass; landing quick check OK at 390/1280. A3 not scheduled yet (Ricky reviewing push access for chained sessions).
+- A3 (2026-12-08 18:09): both sub-steps done. `tools/lifebrained-export.sql` (old project -> one all-or-nothing import block; refuses if data exists or no account) and `tools/lifebrained-check.sql` (rows, bytes, rev, fingerprint). `sh tests/tavern-migrate.sh` (old -> new mock, awkward JSON, 17 backups): 13/13 pass; `tests/tavern-sql.sh` 20/20.
 - A1 (2026-12-08 17:47): inventories in (BSH 4 accounts, Lifebrained 1, no name clashes); design approved (BSH project = Tavern project, tables stay in `public`, `tavern_roles`, Lifebrained data moves by email; Ricky signs in to Lifebrained with his BSH password). Mock: Postgres 16 is installed; run as user `postgres` with a stub `auth` schema (users, identities, `auth.uid()`), then load the repos' SQL.
 
 ## Bugs

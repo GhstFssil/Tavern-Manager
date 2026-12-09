@@ -1,11 +1,12 @@
 # Handoff
-Last updated 2026-12-08 18:04 (A2 done; A3 not yet scheduled). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
-Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A3 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
+Last updated 2026-12-08 18:09 (A3 done; A4 next, run in the same session). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A4 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: pixel-art tavern floor, title sign, three buttons to Poly Runner, Bloodsoup Hell and Lifebrained on their own subdomains, all served by GitHub Pages (interim bridge before the home server, Master Controller plan item 7).
 
 ## Done
+- A3 (2026-12-08): `tools/lifebrained-export.sql` + `tools/lifebrained-check.sql`, smoke `tests/tavern-migrate.sh` (13 checks). On `next`, unpublished.
 - A2 (2026-12-08): `supabase/tavern-account.sql` (roles, `is_dev()`) and `tests/tavern-sql.sh` (mock Postgres smoke, 20 checks); Lifebrained's SQL fits on BSH's. On `next`, unpublished.
 - A1 (2026-12-08): inventories in, `docs/tavern-account.md` approved.
 - 2026-11-21/22: page built and published as v1-v3; DNS and Pages custom domains live for the landing, Lifebrained and BSH-Companion (see HISTORY.md).
@@ -15,7 +16,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - 2026-12-06: nightly docs benchmark running (SWEEPS.md, SWEEP-DOCS.md; writes only `DOCS-SCORECARD.md` here). First night's answers applied across the four repos, incl. the `(XYYMMDD)` BACKLOG code.
 
 ## In progress
-- A2-A5 run as a chain of scheduled sessions (auto phases); each pushes after every sub-step.
+- A2-A5 (auto) run back to back in the interactive session Ricky started (2026-12-08: scheduled fresh sessions had no push access), until a Ricky phase.
 
 ## Decisions
 - Task: Tavern server (Tavern account, home server, backlog editor) has its own workflow, only for that task: auto and Ricky phases, chain stops before a Ricky phase, lock only while a part runs, lock line in every repo the part touches (BACKLOG.md, Task: Tavern server, Workflow).
@@ -24,11 +25,12 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Version bumps only with a push that makes a release; docs-only pushes go straight to `main` (CLAUDE.md, Shipping).
 
 ## Next steps
-1. A3 (auto) needs scheduling (held while Ricky checks push access for chained sessions); A4-A5 then follow on their own. The chain stops before A6 (Ricky: cut-over).
+1. A4 (auto): app changes in Lifebrained and BSH; then A5. Stop before A6 (Ricky: cut-over).
 
 ## Gotchas
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
-- SQL smoke: `sh tests/tavern-sql.sh` (needs `service postgresql start` and the sibling repos beside this one).
+- SQL smoke: `sh tests/tavern-sql.sh` and `sh tests/tavern-migrate.sh` (need `service postgresql start` and the sibling repos beside this one).
+- Scheduled sessions that start fresh get no push access (git proxy 403, no `add_repo`); fire phases into a session that has the repos.
 - Tag pushes from the Claude session get 403; the release workflow makes tags.
 - Floor is 192x192 and scales in whole-number steps; on tall phones only a slice shows (by design).
 - Locked buttons use `aria-disabled`, not `disabled`, so they stay tappable and show the toast.
