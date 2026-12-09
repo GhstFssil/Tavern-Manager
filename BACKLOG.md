@@ -79,6 +79,7 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 - Q3: How does the Old Beast take the weekly copy (OS, always on or woken)? Recommended: it pulls over SSH when on; a missed week is logged, not fatal.
 
 ### Reports
+- A2 (2026-12-08 18:04): both sub-steps done. `supabase/tavern-account.sql` (`tavern_roles`, dev only, read-own-row, no write grants; `is_dev()`); Lifebrained's SQL loads on BSH's with no change. `sh tests/tavern-sql.sh` (local Postgres 16, Supabase-like default grants): 20/20 pass; landing quick check OK at 390/1280. A3 not scheduled yet (Ricky reviewing push access for chained sessions).
 - A1 (2026-12-08 17:47): inventories in (BSH 4 accounts, Lifebrained 1, no name clashes); design approved (BSH project = Tavern project, tables stay in `public`, `tavern_roles`, Lifebrained data moves by email; Ricky signs in to Lifebrained with his BSH password). Mock: Postgres 16 is installed; run as user `postgres` with a stub `auth` schema (users, identities, `auth.uid()`), then load the repos' SQL.
 
 ## Bugs
