@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-08 18:34 (A5 done; chain stopped: waiting on Ricky for A6). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-08 19:03 (A6: Ricky's steps 1-8 done; waiting on "publish"). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A6 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
 
 ## Goal
@@ -20,16 +20,9 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-Waiting on Ricky: A6 (cut-over). Your checklist, in order:
-1. On every Lifebrained device: wait for "Synced", then export a copy (Settings).
-2. Back up both Supabase projects (BSH and Lifebrained).
-3. Lifebrained password: use your BSH password, or reset it after the move? (either is fine; tell Claude)
-4. In the BSH project's SQL editor, run `supabase/tavern-account.sql` (this repo), then Lifebrained's `supabase-setup.sql`.
-5. Same editor: make yourself dev with the snippet at the top of `tavern-account.sql` (your email).
-6. In the OLD Lifebrained project, run `tools/lifebrained-export.sql` with your email on its marked line; copy the whole result cell, paste it into the BSH project's editor and run it.
-7. Run `tools/lifebrained-check.sql` (your email) in both projects: the results must match.
-8. Answer Q1 (landing CLAUDE.md "no backend" line; BACKLOG.md, Questions).
-9. Say "publish": Claude puts BSH's URL and publishable key into Lifebrained, the landing and Poly Runner, publishes all four, and checks your data with you. Old Lifebrained project retired a week later.
+A6 (cut-over) in progress. Ricky's steps 1-8 done 2026-12-08: devices synced and exported, both projects backed up, Tavern SQL run in BSH's project, Ricky set as dev, Lifebrained data imported and check fingerprints match, Q1 answered (landing CLAUDE.md updated). Lifebrained sign-in: same password as BSH.
+1. Waiting on Ricky: say "publish". Then Claude puts BSH's URL and publishable key (from BSH's `config.js`) into Lifebrained, the landing and Poly Runner, publishes all four (version bumps), and checks Ricky's data with him.
+2. Old Lifebrained project retired a week after publishing; then end the Part A lock in all four repos.
 
 ## Gotchas
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.

@@ -74,7 +74,7 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 
 ### Questions
 - Settled 2026-12-07 (Ricky): only BSH accounts exist besides Ricky's Lifebrained account; sign-in local to each app; Claude Code on the server, cloud sessions only for special cases; lock only while a part runs; these workflow exceptions live only here and in HANDOFF.md. Recommendations approved: BSH's project is the main one; Debian 13; Cloudflare Tunnel; archive GitHub, don't delete.
-- Q1: Landing CLAUDE.md says no backend or saved data. Change it at A5 to allow the Tavern sign-in (and at C2 the service)? Recommended: yes, one line, Ricky approves the wording.
+- Q1 settled 2026-12-08 (Ricky): yes; landing CLAUDE.md now says its only backend is the Tavern sign-in and it keeps no data of its own (revisit the wording at C2 for the service).
 - Q2: How does the server write to Google Drive? Recommended: rclone, limited to one app folder.
 - Q3: How does the Old Beast take the weekly copy (OS, always on or woken)? Recommended: it pulls over SSH when on; a missed week is logged, not fatal.
 
