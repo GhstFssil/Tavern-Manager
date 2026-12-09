@@ -1,6 +1,6 @@
 # The Unassuming Tavern (landing page)
 
-A single static page: a worn wooden tavern floor in 32-bit pixel art, a title sign reading "the Unassuming Tavern", and three bright orange and teal buttons that open Poly Runner, Bloodsoup Hell and Lifebrained. No build step, no backend.
+A single static page: a worn wooden tavern floor in 32-bit pixel art, a title sign reading "the Unassuming Tavern", and three bright orange and teal buttons that open Poly Runner, Bloodsoup Hell and Lifebrained. No build step. Its only backend is the Tavern account sign-in (corner of the page; the shared Supabase project in `config.js`); it keeps no data of its own.
 
 ## Deploy (GitHub Pages)
 1. Repo Settings > Pages: Source "Deploy from a branch", branch `main`, folder `/ (root)`.

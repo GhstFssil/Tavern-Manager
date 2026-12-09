@@ -8,7 +8,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 ## Done
 - A2-A5 (2026-12-08, one interactive session): `supabase/tavern-account.sql` (roles, `is_dev()`); Lifebrained export/check SQL; Lifebrained sign-up + backup-before-replace, BSH wording; landing and Poly Runner sign-in. All on each repo's `next`, unpublished. Reports: BACKLOG.md, Task: Tavern server.
 - A1 (2026-12-08): inventories in, `docs/tavern-account.md` approved.
-- Landing published as v5 (2026-11-28). Earlier history: HISTORY.md.
+- Landing published as v6 (2026-12-08, Tavern sign-in live; v5 2026-11-28). Earlier history: HISTORY.md.
 
 ## In progress
 - Nothing running. Unpublished on `next`: landing sign-in (`vendor/supabase.js`, `config.js` `tavernUrl`/`tavernKey` blank, `tests/`).

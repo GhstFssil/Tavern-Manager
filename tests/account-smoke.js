@@ -1,4 +1,4 @@
-// Landing smoke test: blank config (no sign-in, library not loaded) and a mocked Tavern project (sign in by username, dev badge, reload, sign out), at 390px and 1280px.
+// Landing smoke test (config.js values are swapped in per case): blank config (no sign-in, library not loaded) and a mocked Tavern project (sign in by username, dev badge, reload, sign out), at 390px and 1280px.
 // Run from the repo root: node tests/account-smoke.js .   (writes a screenshot to the current folder)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -14,6 +14,8 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
     const p = await b.newPage({ viewport: { width: w, height: 844 } }); const errs = []; let lib = false;
     p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', e => errs.push(e.message));
     p.on('request', q => { if (q.url().includes('vendor/supabase.js')) lib = true; });
+    await p.route('**/config.js', async rt => { const r = await rt.fetch(); let s = await r.text();
+      s = s.replace(/tavernUrl: '[^']*'/, "tavernUrl: ''").replace(/tavernKey: '[^']*'/, "tavernKey: ''"); rt.fulfill({ response: r, body: s }); });
     await p.goto(base); await p.waitForSelector('#doors a, #doors button'); await p.waitForTimeout(300);
     ok(await p.locator('#doors li').count() === 3, w + 'px blank: three doors');
     ok(errs.length === 0, w + 'px blank: no console errors ' + errs.join('|'));
@@ -24,7 +26,7 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
     const p = await b.newPage({ viewport: { width: w, height: 844 } }); const errs = []; const hits = [];
     p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', e => errs.push(e.message));
     await p.route('**/config.js', async rt => { const r = await rt.fetch(); let s = await r.text();
-      s = s.replace("tavernUrl: ''", "tavernUrl: 'https://mock.supabase.co'").replace("tavernKey: ''", "tavernKey: 'sb_publishable_test'"); rt.fulfill({ response: r, body: s }); });
+      s = s.replace(/tavernUrl: '[^']*'/, "tavernUrl: 'https://mock.supabase.co'").replace(/tavernKey: '[^']*'/, "tavernKey: 'sb_publishable_test'"); rt.fulfill({ response: r, body: s }); });
     const user = { id: '00000000-0000-0000-0000-00000000000a', aud: 'authenticated', role: 'authenticated', email: 'dev@x.test', user_metadata: {}, app_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
     const json = (rt, o, st) => rt.fulfill({ status: st || 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(o) });
     await p.route('https://mock.supabase.co/**', rt => { const u = rt.request().url(); hits.push(rt.request().method() + ' ' + u.replace('https://mock.supabase.co', ''));
