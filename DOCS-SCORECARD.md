@@ -10,6 +10,7 @@ One row per night, appended (never edit earlier rows). A score is checks passed 
 | 2026-12-07 | 3/7 | 3/8 | 7/8 | 7/8 | Poly Runner HANDOFF.md last updated 2026-12-05, misses the 12-06 docs work |
 | 2026-12-08 | 6/7 | 7/8 | 7/8 | 7/8 | BSH Companion HANDOFF.md last updated 2026-12-06 18:55, misses the 12-07 CLAUDE.md changes |
 | 2026-12-09 | 5/7 | 3/8 | 5/8 | 6/8 | BSH Companion BACKLOG.md still lists 8 items as "not yet published" that shipped in 6.1 |
+| 2026-12-09 (2nd run) | 7/7 | 8/8 | 7/8 | 7/8 | Tavern BACKLOG.md "Where things stand" still describes the setup before Part A (separate projects, landing v5) |
 
 ## Declined
 Recommendations Ricky said no to; the benchmark never raises them again (SWEEP-DOCS.md). Kept across nights.
@@ -18,66 +19,36 @@ Recommendations Ricky said no to; the benchmark never raises them again (SWEEP-D
 ## Latest night
 Overwritten each night: every failing and warning check, by project, with its evidence, then the cross-project comparison and the numbered recommendations.
 
-**2026-12-09.** Checks scored: 8 per project, 7 for Lifebrained (no sweeps). Change since 2026-12-08: Lifebrained -1, Poly Runner -4, BSH Companion -2, Tavern -1. A busy day: Tavern server Part A shipped everywhere (landing v6, Lifebrained v7, BSH 7, Poly Runner v218), PROJECT-TASKS.md and the task lock were removed, and a new "check a capability first" rule went into all four CLAUDE.md files. Most of tonight's problems are docs that didn't keep up with that. Every CLAUDE.md is still inside 25 +/- 3 (Lifebrained 26, Poly 27, BSH 26, Tavern 24), and every path each one names exists.
+**2026-12-09 (second run, started by hand at 11:40).** Checks scored: 8 per project, 7 for Lifebrained (no sweeps). Change since this morning's row: Lifebrained +2, Poly Runner +5, BSH Companion +2, Tavern +1. All 14 of this morning's recommendations are in place on `main` and `next` (checked one by one). Since then: Poly's tests and backlog sweeps now write missing tests (SWEEPS.md table, SWEEP-TESTS.md and SWEEP-BACKLOG.md agree), and BSH recorded Ricky's Bleed/Wound Token answer. Every CLAUDE.md is inside 25 +/- 3 (Lifebrained 26, Poly 27, BSH 26, Tavern 24), and every path and script each one names exists.
 
 ### Failing and warning checks
-**Lifebrained (5/7)**
-- ARCHITECTURE.md, warn: the app.js "Order:" list leaves out the "Pattern View" (app.js:1363) and "Pattern View data" (app.js:1508) sections. Backend says the old project is kept "as the rollback for a week", but HANDOFF says "until Ricky retires it". `lifebrained-kept-copy` isn't listed under the other keys.
-- README.md, warn: the intro says "no build step, no backend", but the app syncs through the Tavern project. "Accounts and sync" doesn't mention the Tavern account or that sign-up now asks for a username and display name. The setup steps don't say Lifebrained must be listed under Redirect URLs on the shared project; without that, reset emails open BSH's site (HANDOFF Gotchas).
+**BSH Companion (7/8)**
+- HANDOFF.md, warn: Next steps 1 says "the Bugs entry (app math vs 0.3.1) is the obvious first", but the math part is already built on `Nightly-backlog` (7280d28, a1aae93, parked in BACKLOG under "Built on Nightly-backlog"); the Bugs entry left on `main` is only the out-of-date rule text (Shift, Respite "Trained", bow/crossbow range). What waits on Ricky first is merging `Nightly-backlog`.
 
-**Poly Runner (3/8)**
-- Sweep docs, fail: the SWEEPS.md table (line 12) says backlog builds "up to two BACKLOG.md items". SWEEP-BACKLOG.md line 3 has said "up to four" since 2026-12-08 19:56.
-- HANDOFF.md, warn: "In progress" still lists "v218 published 2026-12-08" (done). Done still says "Sweeps paused by Ricky during the lock" and "PROJECT-TASKS.md and the task lock added", while Decisions records both removed.
-- BACKLOG.md, warn: "(C261204) tests: No test: Sidestep ... deleted" is done: `tests/core/sidestep.py` has been back on `main` since 2026-12-06, and the (C261206) entry says so.
-- HISTORY.md, warn: Ricky's GitHub-web "Update SWEEPS.md" of 2026-12-08 19:50 (removed the "Known leftovers" section, 37107ab) has no line.
-- ARCHITECTURE.md, warn: "Branches and versions" lists five `Nightly-*` branches, not `Nightly-backlog` (ls-remote shows six). The Files lists leave out the manifest parts `characters/lock-heading.js` and `ui/dash-line.js`. `ui/tavern-account.js` appears only in the vendor bullet, and its test `tests/ui/tavern_account.py` isn't mentioned.
+**Tavern (7/8)**
+- BACKLOG.md, warn: Task "Where things stand" (line 12) still says Lifebrained and BSH each have their own Supabase project and "Landing v5, static". Part A is done (one Tavern project, landing v6 with the sign-in; Reports A6, HANDOFF Done).
 
-**BSH Companion (5/8)**
-- BACKLOG.md, fail: "Built on Nightly-backlog (not yet published)" still holds the 8 entries C261205 to C261208, which shipped in 6.1 (b3e5f1c is in `main`; `isDead`/`diedFromHp` are live in engine.js). ARCHITECTURE Deploy says to delete them at the merge. The two C261209 entries are still unmerged and correct.
-- ARCHITECTURE.md, warn: Files still says only "`config.js`: Supabase URL + publishable key". Since v7 that is the shared Tavern project (README "Tavern account (version 7)", HANDOFF Done).
-- Sweep docs, warn: SWEEPS.md:82 gives backlog's time as 0:23, but on 12-06 through 12-09 its first commit lands at about 2:37 Chicago. The real schedule can't be seen from here.
-
-**Tavern (6/8)**
-- HANDOFF.md, warn: Goal still says "Now: Task: Tavern server, Part A", but Part A is done and B2 is in progress (Done, In progress).
-- ARCHITECTURE.md, warn: Files says `app.js` is "~60 lines"; it is 201 since the A5 sign-in.
-
-All passed: every file, path and command named in each CLAUDE.md exists. Versions agree (Lifebrained 7 / `lifebrained-v7`, BSH 7 / `bloodsoup-v64`, Poly v218, Tavern 6). Hosting addresses and branches agree in HANDOFF, ARCHITECTURE and README everywhere. Every "Last updated" is within a day of its newest `next` commit. HANDOFF.md and BACKLOG.md match on `main` and `next` everywhere. No HISTORY.md lost a line this week, and every other commit of the last 7 days has its line. The only remaining PROJECT-TASKS mentions are Decisions lines recording its removal (and Poly's two stale Done lines above). BSH's README and USER_GUIDE cover v7 and the 0.3.1 rules (death at 0 HP, crits before AC). Poly's GLOSSARY has "Breath" and "Tavern Account".
+All passed: Lifebrained 7/7 and Poly Runner 8/8. HANDOFF "Last updated" within a day of the newest `next` commit everywhere (BSH 09:43 vs 11:18). HANDOFF.md and BACKLOG.md match on `main` and `next` in all four. Every non-merge commit of the last 7 days has its HISTORY.md line (including Poly 11:38 and BSH 11:18), and no HISTORY.md lost a line. Versions agree (Lifebrained 7 / `lifebrained-v7`, BSH 7 / `bloodsoup-v64`, Poly v218, Tavern 6). BSH's two "Built on Nightly-backlog" entries match the unmerged `Nightly-backlog` commits. Poly's ARCHITECTURE now names every manifest part and all six `Nightly-*` branches.
 
 ### Comparison of the shared rules
-- Session economy: the new "Before saying you can do something..." rule is word for word the same in all four. Same.
-- Session economy, "Ambiguous requirements": BSH and Poly add "Unattended: write the question in the report...". Intended (code sweeps).
-- Docs: the task-lock bullet is gone from all four (PROJECT-TASKS.md removed 2026-12-08). The HANDOFF bullets are the same; the ARCHITECTURE line names its contents in BSH and Poly; Poly adds GLOSSARY.md; BSH and Poly add the sweep BACKLOG form; HISTORY start dates and sweep-line wording differ. Intended.
+- Session economy: the same in all four, except BSH and Poly add "Unattended: write the question in the report..." to "Ambiguous requirements". Intended (code sweeps).
+- Docs: the HANDOFF bullets are the same; the ARCHITECTURE line names its contents in BSH and Poly; Poly adds GLOSSARY.md; BSH and Poly add the sweep BACKLOG form; HISTORY start dates and sweep-line wording differ. Intended.
 - Testing: different per project. Intended.
-- Project: Tavern's line now names the Tavern sign-in as its only backend. Intended.
 - Shipping, shared branches: BSH and Poly add `Nightly-*` and the unattended conflict rule. Intended.
 - Shipping, publishing: same shape in all four, with project extras (BSH README/SQL note, Tavern Pages note, Poly `--no-ff` and "his request is the go-ahead"). Intended.
-- Shipping, docs-only and end-of-session pushes: two bullets in Lifebrained, BSH and Tavern, one combined bullet in Poly. Drift (harmless, and splitting would put Poly at 28).
-- Shipping, bumps: `APP_VERSION` + `CACHE` (Lifebrained, BSH), `APP_VERSION` only (Tavern), the version label (Poly). Intended.
+- Shipping, bumps: `APP_VERSION` + `CACHE` (Lifebrained, BSH), `APP_VERSION` only (Tavern), the version label (Poly). New today in BSH and Poly: Nightly merges also delete the "Built on Nightly-backlog" entries. Intended (only they have that sweep).
+- Shipping, docs-only and end-of-session pushes: two bullets in Lifebrained, BSH and Tavern, one combined bullet in Poly. Drift (harmless; splitting would put Poly at 28).
 - Rules maintenance: the same in all four.
 
 ### Best example of each doc
 - CLAUDE.md: Tavern. 24 rules, and everything it names exists.
-- HANDOFF.md: Lifebrained. Updated to the minute of its newest commit, every section current, both Next steps open.
+- HANDOFF.md: Poly Runner. Updated with today's sweep change, In progress and Next steps both open questions for Ricky, nothing stale.
 - BACKLOG.md: Lifebrained. Three entries, all coded, none done, nothing stale.
-- HISTORY.md: Tavern. Every commit of the week has a line, including the 18 Tavern server commits of 2026-12-08, with catch-ups for web edits.
-- ARCHITECTURE.md: Tavern. Every file it names exists, including the new SQL, tools, docs and tests. One small stale count.
-- README.md: BSH Companion. A section per version, and it already covers v7 and the 0.3.1 rules.
-- Sweep docs: Tavern. One sweep; table, time and prompt agree.
+- HISTORY.md: Tavern. Every commit of the week has a line, with catch-ups for web edits.
+- ARCHITECTURE.md: Poly Runner. Every manifest part and nightly branch named, test layout and branch rules in one place.
+- README.md: BSH Companion. A section per version, covering v7 and the 0.3.1 rules.
+- Sweep docs: Poly Runner. Six sweeps; table, caps, times and prompt agree after today's change.
 
 ### Recommendations
-1. [fact] BSH Companion, BACKLOG.md: delete the 8 entries C261205 to C261208 under "Built on Nightly-backlog" (published in 6.1); keep the two C261209 entries.
-2. [fact] Poly Runner, SWEEPS.md line 12: "up to two BACKLOG.md items built" -> "up to four BACKLOG.md items built".
-3. [fact] Lifebrained, README.md: intro "no build step, no backend" -> "no build step; optional sync through the Tavern account". "Accounts and sync": say people sign in with a Tavern account (the same account as the other Tavern apps; sign-up also asks a display name and a username). Supabase setup: add that on the Tavern project, https://lifebrained.theunassumingtavern.dev must be listed under Authentication > URL Configuration > Redirect URLs (Site URL stays BSH's), and mark step 3 as for a fresh project only.
-4. [fact] Poly Runner, HANDOFF.md: move "v218 published 2026-12-08" from In progress to Done. Drop "Sweeps paused by Ricky during the lock" and "PROJECT-TASKS.md and the task lock added" from Done (Decisions already records the removal). Update "Last updated".
-5. [fact] Poly Runner, BACKLOG.md: delete "(C261204) tests: No test: Sidestep ..." (the test is back on `main`). Delete the (C261206) Sidestep note too, unless Ricky wants to keep it.
-6. [fact] Poly Runner, ARCHITECTURE.md: add `Nightly-backlog` to the branch list in Branches and versions. Add `lock-heading.js` to the `src/characters/` list, and `dash-line.js` and `tavern-account.js` (Tavern Account sign-in; test `tests/ui/tavern_account.py`) to the `src/ui/` list.
-7. [fact] Poly Runner, HISTORY.md: one catch-up line for Ricky's GitHub-web SWEEPS.md edit of 2026-12-08 19:50 (removed the "Known leftovers" section).
-8. [fact] BSH Companion, ARCHITECTURE.md Files: "`config.js`: Supabase URL + publishable key" -> "...of the shared Tavern project (since version 7: one Tavern account for BSH, Lifebrained, Poly Runner and the landing page)".
-9. [fact] Tavern, HANDOFF.md Goal: "Now: Task: Tavern server, Part A (...)" -> "Now: Task: Tavern server, Part B (home server; Part A, the Tavern account, done 2026-12-08)".
-10. [fact] Tavern, ARCHITECTURE.md Files: `app.js` "(~60 lines)" -> "(~200 lines)".
-11. [fact] Lifebrained, ARCHITECTURE.md: add "Pattern View" and "Pattern View data" to the app.js "Order:" list. Add `lifebrained-kept-copy` to the other localStorage keys.
-12. [decision] Lifebrained, ARCHITECTURE.md Backend: "kept untouched as the rollback for a week" -> "until Ricky retires it", to match HANDOFF (Ricky: which is right?).
-13. [decision] BSH Companion, SWEEPS.md:82: check the backlog task's real start time in the scheduled tasks and fix "0:23" if it's wrong (commits suggest about 2:30).
-14. [decision] BSH Companion and Poly Runner, CLAUDE.md publish rule: add "delete the BACKLOG.md entries parked under Built on Nightly-backlog" to the Nightly-merge steps, so a merge can't skip it again (BSH missed it in 6.1).
-
-Applied (2026-12-09): 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 (Ricky: "until I retire it"), 13 (Ricky: the backlog task starts at midnight, so SWEEPS.md says 0:00), 14 (added to the existing bump rule in each CLAUDE.md; rule counts unchanged).
+1. [fact] Tavern, BACKLOG.md, Task "Where things stand": replace with "Part A done 2026-12-08: one Tavern account on BSH's Supabase project across the four apps; landing v6 with the Tavern sign-in. Part B: B1 guide written, B2 (Ricky's install) next. GitHub still hosts the repos, Pages, releases and every Claude session and sweep."
+2. [fact] BSH Companion, HANDOFF.md Next steps 1: "Ricky picks which BACKLOG items to build; the Bugs entry (app math vs 0.3.1) is the obvious first." -> "Ricky: merge `Nightly-backlog` (dead characters' turns skipped; percentage changes multiply), then pick BACKLOG items; the remaining Bugs entry (rule text vs 0.3.1) is the obvious first." Update "Last updated".
