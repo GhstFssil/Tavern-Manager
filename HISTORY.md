@@ -39,3 +39,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 17:47 | main (docs) | Task: Tavern server: A1 done (design approved), A2-A5 sub-steps updated to the design, lock moved to A2 (Ricky)
 - 2026-12-08 18:04 | main (docs) | Tavern server A2 ended: report, plan check-offs, HANDOFF lock line to A3 (A3 not scheduled yet)
 - 2026-12-08 18:09 | main (docs) | Tavern server A3 ended: report, HANDOFF lock line to A4 (A2-A5 now run in Ricky's interactive session, not scheduled)
+- 2026-12-08 18:26 | main (docs) | Task: Tavern server: A4 done (report, plan checked off), lock line to A5
