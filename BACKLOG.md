@@ -32,7 +32,7 @@ A4 (auto) App changes (on `next`, unpublished)
 - [x] BSH: "Tavern account" wording. Smoke: BSH's sign-in tests.
 A5 (auto) New logins (sign-in stays local to each app)
 - [x] Landing: `vendor/supabase.js`, sign in/out, username and dev badge; locked while the Tavern project in `config.js` is blank (filled at A6). Needs Q1 (no-backend wording): until Ricky answers, build it and leave CLAUDE.md alone. Smoke: CLAUDE.md checks.
-- [ ] Poly Runner: sign in/out in the menus, nothing stored yet, vendored library. Smoke: area tests.
+- [x] Poly Runner: sign in/out in the menus, nothing stored yet, vendored library. Smoke: area tests.
 A6 (Ricky) Cut-over
 - [ ] Ricky backs up both projects, runs the SQL and the migration; Claude publishes the four apps; check Ricky's data together. Old Lifebrained project retired after a week.
 
@@ -79,6 +79,7 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 - Q3: How does the Old Beast take the weekly copy (OS, always on or woken)? Recommended: it pulls over SSH when on; a missed week is logged, not fatal.
 
 ### Reports
+- A5 (2026-12-08 18:34): both sub-steps done, on `next`. Landing cd3a075: corner sign-in (username or email, username, DEV badge, sign out), `vendor/supabase.js` = BSH's 2.119.0, loaded only once `tavernUrl`/`tavernKey` in `config.js` are set (blank now: page unchanged); `node tests/account-smoke.js .` 24/24. Poly Runner 78c1aa8: Tavern Account on main + pause menus, library built in as inert text (+226 KB), hidden while `TAVERN_URL`/`TAVERN_KEY` are blank; ui area 11 pass + 1 flaky (`copy_settings`, logged in its BACKLOG). Q1 still open: landing CLAUDE.md untouched. Chain stopped: A6 is Ricky's.
 - A4 (2026-12-08 18:26): both sub-steps done (Lifebrained 81c4fb6, BSH eebdbcc, on `next`). Lifebrained: sign-up asks display name + username (BSH rules, metadata `name`/`username`, availability checked only where `username_available` exists, password 8+); "Tavern account" wording; unsynced device data goes to Cloud backups + `lifebrained-kept-copy` before another account's copy replaces it. BSH: wording + guide.
 - A4 tests: Lifebrained mock-Supabase smoke at 390px light/dark 27/27 (sign-up, taken username, backup before replace). BSH `run-all.js`: clean on rerun; first run had one timing fail in `wa.js` (combat, untouched; passes alone twice).
 - A2 (2026-12-08 18:04): both sub-steps done. `supabase/tavern-account.sql` (`tavern_roles`, dev only, read-own-row, no write grants; `is_dev()`); Lifebrained's SQL loads on BSH's with no change. `sh tests/tavern-sql.sh` (local Postgres 16, Supabase-like default grants): 20/20 pass; landing quick check OK at 390/1280. A3 not scheduled yet (Ricky reviewing push access for chained sessions).

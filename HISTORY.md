@@ -48,3 +48,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 18:27 | main (docs) | HANDOFF.md: A4 Done line dated in Chicago time (was the UTC date)
 - 2026-12-08 18:29 | next | Tavern server A5: landing sign-in (vendor/supabase.js from BSH, config.js tavernUrl/tavernKey blank so it stays hidden; username, DEV badge, sign out) and tests/account-smoke.js
 - 2026-12-08 18:29 | next | Tavern server: A5 landing sub-step checked off
+- 2026-12-08 18:34 | next | Tavern server: A5 done (Poly sub-step checked off, A5 report); chain stopped, HANDOFF says Waiting on Ricky: A6 with his checklist
