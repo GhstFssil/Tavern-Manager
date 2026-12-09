@@ -1,37 +1,39 @@
 # Handoff
-Last updated 2026-12-08 18:26 (A4 done; A5 next, same session). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
-Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A5 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
+Last updated 2026-12-08 18:34 (A5 done; chain stopped: waiting on Ricky for A6). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Task: Tavern server | started 2026-12-08 12:52 | Part A, phase A6 of A1-A6 | plan: BACKLOG.md, Task: Tavern server
 
 ## Goal
-Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: pixel-art tavern floor, title sign, three buttons to Poly Runner, Bloodsoup Hell and Lifebrained on their own subdomains, all served by GitHub Pages (interim bridge before the home server, Master Controller plan item 7).
+Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part A (one Tavern account across the four apps, on BSH's Supabase project).
 
 ## Done
-- A4 (2026-12-08): Lifebrained Tavern account sign-up, wording and backup-before-replace; BSH "Tavern account" wording. On each repo's `next`, unpublished.
-- A3 (2026-12-08): `tools/lifebrained-export.sql` + `tools/lifebrained-check.sql`, smoke `tests/tavern-migrate.sh` (13 checks). On `next`, unpublished.
-- A2 (2026-12-08): `supabase/tavern-account.sql` (roles, `is_dev()`) and `tests/tavern-sql.sh` (mock Postgres smoke, 20 checks); Lifebrained's SQL fits on BSH's. On `next`, unpublished.
+- A2-A5 (2026-12-08, one interactive session): `supabase/tavern-account.sql` (roles, `is_dev()`); Lifebrained export/check SQL; Lifebrained sign-up + backup-before-replace, BSH wording; landing and Poly Runner sign-in. All on each repo's `next`, unpublished. Reports: BACKLOG.md, Task: Tavern server.
 - A1 (2026-12-08): inventories in, `docs/tavern-account.md` approved.
-- 2026-11-21/22: page built and published as v1-v3; DNS and Pages custom domains live for the landing, Lifebrained and BSH-Companion (see HISTORY.md).
-- 2026-11-23: torches and sign chains removed; published as v4.
-- 2026-11-28: Poly Runner door (`subdomain: 'poly-runner'` -> https://poly-runner.theunassumingtavern.dev/, the Downloads page); published as v5.
-- 2026-12-04: docs consistency pass across all four repos (plan step 2): Netlify references gone, one Shipping wording in every CLAUDE.md (Ricky approved), README/ARCHITECTURE match `config.js`. Then a shared-branch rule in every CLAUDE.md (start work by merging `main`, `next` and, in Poly, `Nightly-*`; sweeps never take `next`).
-- 2026-12-06: nightly docs benchmark running (SWEEPS.md, SWEEP-DOCS.md; writes only `DOCS-SCORECARD.md` here). First night's answers applied across the four repos, incl. the `(XYYMMDD)` BACKLOG code.
+- Landing published as v5 (2026-11-28). Earlier history: HISTORY.md.
 
 ## In progress
-- A2-A5 (auto) run back to back in the interactive session Ricky started (2026-12-08: scheduled fresh sessions had no push access), until a Ricky phase.
+- Nothing running. Unpublished on `next`: landing sign-in (`vendor/supabase.js`, `config.js` `tavernUrl`/`tavernKey` blank, `tests/`).
 
 ## Decisions
-- Task: Tavern server (Tavern account, home server, backlog editor) has its own workflow, only for that task: auto and Ricky phases, chain stops before a Ricky phase, lock only while a part runs, lock line in every repo the part touches (BACKLOG.md, Task: Tavern server, Workflow).
-- `config.js` holds the domain and subdomains (Poly Runner: `poly-runner`, no GitHub Page fallback). Never guess an address.
-- No service worker, backend or saved data (not a PWA). Repo is public for free Pages.
-- Version bumps only with a push that makes a release; docs-only pushes go straight to `main` (CLAUDE.md, Shipping).
+- Task: Tavern server has its own workflow (BACKLOG.md, Task: Tavern server, Workflow): auto and Ricky phases, chain stops before a Ricky phase, lock line in every repo the part touches.
+- Sign-in on the landing and in Poly Runner stays hidden, and the library unloaded, until the Tavern project's URL and key are set (A6).
+- Tavern project = BSH's project; its URL and publishable key are already in BSH's `config.js`.
+- Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. A5 (auto): landing and Poly Runner sign-in. Stop before A6 (Ricky: cut-over).
+Waiting on Ricky: A6 (cut-over). Your checklist, in order:
+1. On every Lifebrained device: wait for "Synced", then export a copy (Settings).
+2. Back up both Supabase projects (BSH and Lifebrained).
+3. Lifebrained password: use your BSH password, or reset it after the move? (either is fine; tell Claude)
+4. In the BSH project's SQL editor, run `supabase/tavern-account.sql` (this repo), then Lifebrained's `supabase-setup.sql`.
+5. Same editor: make yourself dev with the snippet at the top of `tavern-account.sql` (your email).
+6. In the OLD Lifebrained project, run `tools/lifebrained-export.sql` with your email on its marked line; copy the whole result cell, paste it into the BSH project's editor and run it.
+7. Run `tools/lifebrained-check.sql` (your email) in both projects: the results must match.
+8. Answer Q1 (landing CLAUDE.md "no backend" line; BACKLOG.md, Questions).
+9. Say "publish": Claude puts BSH's URL and publishable key into Lifebrained, the landing and Poly Runner, publishes all four, and checks your data with you. Old Lifebrained project retired a week later.
 
 ## Gotchas
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
-- SQL smoke: `sh tests/tavern-sql.sh` and `sh tests/tavern-migrate.sh` (need `service postgresql start` and the sibling repos beside this one).
+- Tests: `node tests/account-smoke.js .` (Playwright); `sh tests/tavern-sql.sh`, `sh tests/tavern-migrate.sh` (need `service postgresql start` and the sibling repos beside this one).
 - Scheduled sessions that start fresh get no push access (git proxy 403, no `add_repo`); fire phases into a session that has the repos.
 - Tag pushes from the Claude session get 403; the release workflow makes tags.
-- Floor is 192x192 and scales in whole-number steps; on tall phones only a slice shows (by design).
 - Locked buttons use `aria-disabled`, not `disabled`, so they stay tappable and show the toast.
