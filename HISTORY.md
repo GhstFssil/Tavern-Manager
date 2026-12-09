@@ -46,3 +46,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-08 18:09 | main (docs) | Tavern server A3 ended: report, HANDOFF lock line to A4 (A2-A5 now run in Ricky's interactive session, not scheduled)
 - 2026-12-08 18:26 | main (docs) | Task: Tavern server: A4 done (report, plan checked off), lock line to A5
 - 2026-12-08 18:27 | main (docs) | HANDOFF.md: A4 Done line dated in Chicago time (was the UTC date)
+- 2026-12-08 18:29 | next | Tavern server A5: landing sign-in (vendor/supabase.js from BSH, config.js tavernUrl/tavernKey blank so it stays hidden; username, DEV badge, sign out) and tests/account-smoke.js

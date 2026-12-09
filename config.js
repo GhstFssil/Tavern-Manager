@@ -15,6 +15,11 @@ window.TAVERN_CONFIG = {
   // Your custom domain, no https:// and no trailing slash. Example: 'example.com'
   domain: 'theunassumingtavern.dev',
 
+  // Tavern account sign-in (the Tavern Supabase project). Leave both '' to hide sign-in; the doors work either way.
+  // Project URL, e.g. 'https://abcdefgh.supabase.co', and its PUBLISHABLE key only (never the secret/service_role key).
+  tavernUrl: '',
+  tavernKey: '',
+
   sites: [
     {
       id: 'poly-runner',
