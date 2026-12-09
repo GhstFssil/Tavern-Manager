@@ -60,3 +60,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-09 06:25 | main (docs) | docs: nightly benchmark 2026-12-09 (Lifebrained 5/7, Poly 3/8, BSH 5/8, Tavern 6/8), 14 recommendations
 - 2026-12-09 09:43 | main (docs) | Docs benchmark 2026-12-09 answers (Ricky): HANDOFF Goal now Part B, ARCHITECTURE app.js ~200 lines; all 14 recommendations applied across the four repos, scorecard notes it
 - 2026-12-09 11:42 | main (docs) | docs: benchmark rerun 2026-12-09 (Lifebrained 7/7, Poly 8/8, BSH 7/8, Tavern 7/8), all 14 morning fixes verified, 2 recommendations
+- 2026-12-09 11:45 | main (docs) | Docs benchmark rerun 2026-12-09 answers (Ricky): BACKLOG "Where things stand" describes Part A done and Part B; BSH HANDOFF next step; scorecard notes both applied
