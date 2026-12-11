@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-09 14:14 (server benchmark dropped from the plan at Ricky's request; before that: docs benchmark rerun answers, Part A done, B1 guide written). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-10 19:58 (server guide: Debian on the added 512 GB SSD, and installing away from the router; before that: benchmark dropped, Part A done, B1 guide written). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part B (home server; Part A, one Tavern account across the four apps on BSH's Supabase project, done 2026-12-08).
@@ -13,6 +13,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - B2 (Ricky): follow `docs/server-setup.md`, send the results table (section 9).
 
 ## Decisions
+- Ricky (2026-12-10): Debian goes on the added 512 GB SSD, not the 64 GB eMMC (eMMC left alone for now). The box is set up at the TV (far from the router) via phone USB tethering or Wi-Fi, then moved to Ethernet (`docs/server-setup.md`, step 2).
 - Ricky (2026-12-09): no hardware benchmark of the mini PC (it works; B4 backs up). The live-stick Claude Code check stays (no AVX).
 - Ricky (2026-12-08): Part B starts without waiting out A6's week. The old Lifebrained project stays as the rollback until Ricky retires it.
 - Ricky (2026-12-08): no scheduled phase sessions (they can't get the repos attached); Task: Tavern server phases run in sessions Ricky starts (BACKLOG.md, Workflow).
@@ -21,7 +22,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 ## Next steps
 1. Ricky: B2. If Claude Code fails on the live stick (N3350 has no AVX), stop before wiping and tell Claude: the plan changes.
 2. B3 (Ricky + Claude on the server): bare repos, web server, Cloudflare Tunnel, git hooks for releases, sweeps as local jobs. Measure full git history size there.
-3. Before B4: answer Q2 (Google Drive via rclone?) and Q3 (Old Beast pulls over SSH?) in BACKLOG.md.
+3. Before B4: pick a new first backup layer (the SSD is now the main drive: eMMC or USB drive?); answer Q2 (Google Drive via rclone?) and Q3 (Old Beast pulls over SSH?) in BACKLOG.md.
 4. Ricky, when he chooses: retire the old Lifebrained project.
 
 ## Gotchas

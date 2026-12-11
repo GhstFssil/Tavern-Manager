@@ -3,28 +3,37 @@
 Ricky follows this at the mini PC; Claude wrote it (B1). B2 is done when a Claude Code session on the phone or desktop app can attach to the server. Repos, web hosting, the Cloudflare Tunnel and backups come later (B3, B4).
 
 ## 0. The box
-Ouvislite AK3V: Intel Celeron N3350 (Apollo Lake, 2 cores, 1.1 GHz, bursts to 2.4 GHz, 6 W), 4 GB RAM (probably soldered, so no upgrade), 64 GB eMMC, 12 V 2.5 A power.
+Ouvislite AK3V: Intel Celeron N3350 (Apollo Lake, 2 cores, 1.1 GHz, bursts to 2.4 GHz, 6 W), 4 GB RAM (probably soldered, so no upgrade), 64 GB eMMC plus an added 512 GB SSD, 12 V 2.5 A power.
 
 What that means:
 - **Enough for the job.** Serving four static sites, git, and one Claude Code session at a time is light. Claude Code does its thinking in the cloud; the box only runs commands.
 - **Slow at browser tests.** Playwright checks (Chromium) will run, but slowly. Run one browser at a time, and expect Poly Runner's full suite to take much longer than in a cloud session.
 - **Memory is tight.** We add compressed swap in RAM (zram, step 4) so a test run can't knock the box over.
-- **eMMC is soldered storage.** It wears out with writes and has no SMART, so we keep logs small (step 4). A second drive (a 2.5" SATA bay under the bottom panel, if this model has one) would carry B4's first backup layer.
+- **Debian goes on the 512 GB SSD** (Ricky, 2026-12-10), not the eMMC: the SSD is faster and bigger and wears better (the eMMC has no SMART). We still keep logs small (step 4). The eMMC is left alone for now; B4 picks a new first backup layer (the eMMC or a USB drive), since the SSD is now the main drive.
 - **Risk to test first: Claude Code on an old CPU.** The N3350 has no AVX instructions. Claude Code is mostly tested on newer CPUs. I can't check from here whether it runs on this one, so step 2 tests it **before** anything is wiped.
 
 ## 1. What you need
 - A USB stick (4 GB or more; it gets erased).
 - An Ethernet cable to the router (steadier than Wi-Fi for a server).
+- Internet at the screen, if the screen is far from the router: see "Installing away from the router" below.
 - A keyboard and monitor (HDMI) for the install only. Afterwards the box runs with neither.
 - Your usual computer, for SSH and to hold the SSH key.
-- Anything on the mini PC you want to keep: copy it off now. Step 4 wipes the whole drive.
+- Anything on the mini PC you want to keep: copy it off now. Step 4 wipes the whole SSD (the eMMC stays as it is).
 
 Make the USB stick: download the Debian 13 live image `debian-live-13.*-amd64-standard.iso` (console only, no desktop; it also contains the installer) from debian.org (Get Debian > Live images). Write it to the stick with balenaEtcher or Rufus (in Rufus choose DD mode if it asks).
 
 ## 2. Two quick checks from the live stick (nothing is changed on the box)
 No benchmark (Ricky, 2026-12-09: the box works, and B4 backs everything up). Only these two, before the wipe:
 
-Boot from the stick: power on and tap the boot menu key (usually F7 or F11; Esc or Del opens the BIOS, where you can pick the boot device). Choose **Live system**. It logs in by itself (user `user`, password `live`). Ethernet normally connects by itself; check with `ping -c1 deb.debian.org`.
+Boot from the stick: power on and tap the boot menu key (usually F7 or F11; Esc or Del opens the BIOS, where you can pick the boot device). Choose **Live system**. It logs in by itself (user `user`, password `live`). Ethernet (or phone USB tethering, see below) normally connects by itself; check with `ping -c1 deb.debian.org`.
+
+### Installing away from the router
+If the screen and the router are in different rooms, set up the box at the screen with other internet, then move it. It needs internet at the screen for step 2's test and step 4's installs (above all the SSH server, the only way in once it has no screen).
+- **Best: phone USB tethering.** Plug an Android phone into the box by USB and turn on USB tethering (Settings > Network > Hotspot & tethering). Debian treats it like an Ethernet cable, on the live stick and in the installer. iPhones often don't work this way; use Wi-Fi then.
+- **Or Wi-Fi in the installer**, if it lists your network (it shows Wi-Fi only when the card is recognized).
+- **Before moving it** (after step 4's commands), let the Ethernet port connect by itself: `ip -br link` shows its name (starts with `en`, like `enp1s0`), then, with that name: `printf 'allow-hotplug enp1s0\niface enp1s0 inet dhcp\n' | sudo tee /etc/network/interfaces.d/ethernet`. Debian only sets up the connection used during the install.
+- **At the router:** plug in Ethernet, power on, and from your computer `ssh ricky@tavern.local`. Do step 4's address and DHCP reservation now (the address changes on Ethernet), then carry on from step 5 over SSH; no screen needed.
+- No internet at the screen at all: the install still works, but the SSH server may be missing, and you'd need a screen at the router once (or a long cable).
 
 1. **Claude Code runs here?**
    ```
@@ -33,12 +42,12 @@ Boot from the stick: power on and tap the boot menu key (usually F7 or F11; Esc 
    ~/.local/bin/claude --version
    ```
    A version number means yes. "Illegal instruction" or a crash means no: stop here and tell Claude before wiping anything. The box can still serve the sites, but the plan changes.
-2. **Second drive?** `lsblk -d -o NAME,SIZE,MODEL,TRAN`. The eMMC shows as `mmcblk0`. Any `sda` that isn't the USB stick is a second drive. Look at the bottom panel too: a 2.5" bay counts as "room for a second drive" (B4's first backup layer).
+2. **Which disk is which?** `lsblk -d -o NAME,SIZE,MODEL,TRAN`. The eMMC shows as `mmcblk0` (about 64 GB), the SSD as about 512 GB (often `sda`), and the USB stick at the stick's size (it can also be `sda` or `sdb`). Go by the size, and note the SSD's name for step 4.
 
 ## 3. BIOS settings
 Open the BIOS (Del or Esc at power on). Find and set:
 - **Restore on AC power loss: Power On**, so the box comes back by itself after a power cut. It's often under Chipset or Power.
-- **Boot order:** the eMMC first after the install (the USB stick is only for now).
+- **Boot order:** the SSD first after the install (the USB stick is only for now). Otherwise the box may keep starting whatever is on the eMMC.
 - Leave Secure Boot as it is; Debian boots either way.
 
 ## 4. Install Debian 13 (headless)
@@ -47,9 +56,9 @@ Boot the stick again and choose **Start installer** (the text installer is fine)
 - Hostname: `tavern`. Domain: leave blank.
 - **Root password: leave blank.** Your user then gets `sudo`, and root can't log in.
 - Your user: name `ricky` (or your choice; the rest of this guide says `ricky`), with a strong password. After step 5 you only need it for `sudo`.
-- Partitioning: **Guided - use entire disk**, pick **mmcblk0** (the 64 GB eMMC, *not* the USB stick), **All files in one partition**. Confirm the wipe.
+- Partitioning: **Guided - use entire disk**, pick the **512 GB SSD** (by size: *not* `mmcblk0`, the eMMC, and *not* the USB stick), **All files in one partition**. Confirm the wipe.
 - Software selection: untick everything except **SSH server** and **standard system utilities**. No desktop.
-- GRUB: install to the eMMC.
+- GRUB: install to the SSD. If the box won't boot Debian afterwards (some cheap BIOSes don't boot from an added drive), stop and tell Claude: the fix is to put only the small boot partition on the eMMC.
 - Remove the stick when it says so; the box reboots into Debian.
 
 Log in at the console, then:
@@ -63,7 +72,7 @@ ip -4 addr show | grep inet
 ```
 - `avahi-daemon` makes the box reachable as `tavern.local` on the home network.
 - zram gives about 2 GB of compressed swap in RAM. `swapon --show` should list `/dev/zram0`.
-- The journald cap keeps logs from wearing the eMMC.
+- The journald cap keeps logs from wearing the SSD.
 - Note the address on the `inet` line that isn't `127.0.0.1` (like `192.168.1.50/24`). In the router, give the box a **DHCP reservation** so that address never changes.
 
 ## 5. SSH keys (log in without a password)
@@ -130,6 +139,6 @@ Detach with Ctrl-b then d. (`tmux attach -t claude` brings it back.) At B3 this 
 | Item | Result |
 |---|---|
 | Claude Code `--version` on the live stick | |
-| Second drive or bay? | |
+| `lsblk` (disk names and sizes) | |
 | Server address (reserved) | |
 | Remote Control done check | |
