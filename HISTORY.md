@@ -81,3 +81,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 17:46 | next (tools) | tools/server: copies of the tunnel config and cloudflared-tavern.service (B3 part 4)
 - 2026-12-11 17:55 | main (docs) | B3 part 4 done: all four names moved from GitHub Pages to the Cloudflare Tunnel (Ricky); Poly Runner downloads kept in /srv/www/.downloads until part 5; server-setup step 13 (incl. how to move back), HANDOFF, BACKLOG
 - 2026-12-11 17:57 | next (tools) | tools/server: deploy keeps Poly Runner downloads from /srv/www/.downloads; tunnel config with the four real names
+- 2026-12-11 18:05 | main (docs) | B3 part 5 done: server release script (same rules and files as each release.yml; Poly Runner built without node; downloads page from it), checked against GitHub releases; server-setup step 14, BACKLOG, HANDOFF

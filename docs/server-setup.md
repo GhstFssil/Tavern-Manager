@@ -195,3 +195,12 @@ Ricky moved DNS to Cloudflare and signed `cloudflared` in; Claude did the rest (
 - Moving back to GitHub Pages (in the Cloudflare dashboard, DNS only, not proxied): apex A records 185.199.108.153, .109, .110, .111; `poly-runner`, `bsh-companion`, `lifebrained` CNAME to `ghstfssil.github.io`.
 - Poly Runner's downloads (`latest.json`, `files/`) were copied from Pages into `/srv/www/.downloads/poly-runner`, and `deploy` puts them beside the site. A new Poly Runner release reaches the server only once part 5 is done (until then, copy them again).
 - Plain http isn't redirected to https (the tunnel token can't change zone settings). Browsers use https for `.dev` anyway; to be thorough, turn on SSL/TLS > Edge Certificates > Always Use HTTPS in the dashboard.
+
+## 14. Releases (B3)
+Done by Claude 2026-12-11. `/srv/git/hooks/release <repo>` is the server's copy of each repo's `release.yml`:
+- Same rules: landing, BSH and Lifebrained release when a `main` change touches anything but `.md` files, `tests/`, `tools/`, `.gitignore`, `.gitattributes`; Poly Runner when `poly-runner.html`, `desktop/`, `tools/build_release.py` or its `release.yml` change.
+- Same results, in `/srv/releases/<repo>/<tag>/`: the zip (Poly Runner: game and desktop zips, built by its own `tools/build_release.py`), the SQL file (BSH `campaigns.sql`, Lifebrained `supabase-setup.sql`), `notes.md`, and `release.json` (tag, commit, date). The tag `vN` goes into `/srv/git/<repo>.git`, on the released commit; it is never moved.
+- Poly Runner's three.js and fonts come straight from the npm registry (no node needed), cached in `/srv/releases/.deps`. After a build, its downloads page (`latest.json`, `files/`) is refreshed and redeployed.
+- It runs by itself after a push of `main` to the server (in the background) or a `main` that arrives from GitHub (15-minute sync). By hand: `/srv/git/hooks/release <repo> --force`. Every run is one line in `/srv/releases/release.log`.
+- Checked 2026-12-11: the current releases (landing v6, BSH v7, Lifebrained v7, Poly Runner v218) rebuilt on the server match GitHub's file for file, SQL included.
+- Until B5, GitHub's `release.yml` still makes its own releases from the same commits (same tags); the server doesn't push tags to GitHub. At B5 the `release.yml` and `pages.yml` files go.
