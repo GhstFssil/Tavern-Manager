@@ -10,5 +10,9 @@ for d in /srv/git/*.git; do
   r=$(basename "$d" .git)
   if [ -d /srv/www ] && { [ "$(git -C "$d" rev-parse -q --verify main)" != "$before" ] || [ ! -d "/srv/www/$r" ]; }; then
     /srv/git/hooks/deploy "$r" >/dev/null 2>>"$log" || echo "$(date '+%F %T') $r deploy failed" >> "$log"
+    after=$(git -C "$d" rev-parse -q --verify main)
+    if [ -n "$before" ] && [ "$after" != "$before" ]; then
+      /srv/git/hooks/release "$r" "$before" "$after" >/dev/null 2>&1   # logs to /srv/releases/release.log
+    fi
   fi
 done

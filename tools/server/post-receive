@@ -15,5 +15,8 @@ while read old new ref; do
   fi
   if [ "$ref" = refs/heads/main ] && [ "$new" != "$zero" ] && [ -d /srv/www ]; then
     /srv/git/hooks/deploy "${repo%.git}" 2>&1 || echo "Deploy of ${repo%.git} FAILED"
+    if [ "$old" != "$zero" ]; then   # release in the background; result in /srv/releases/release.log
+      setsid nohup /srv/git/hooks/release "${repo%.git}" "$old" "$new" >/dev/null 2>&1 &
+    fi
   fi
 done

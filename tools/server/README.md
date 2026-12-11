@@ -5,6 +5,7 @@ Copies of what runs on the home server (`docs/server-setup.md`, steps 10-13). Th
 |---|---|
 | `post-receive` | `/srv/git/hooks/` (linked into each `/srv/git/<repo>.git/hooks/`): forward pushes to GitHub, deploy `main` |
 | `sync-from-github` | `/srv/git/hooks/`: fetch GitHub-side pushes, deploy a changed `main` |
+| `release` | `/srv/git/hooks/`: a repo's release (release.yml's rules) into `/srv/releases/<repo>/<tag>/` |
 | `deploy` | `/srv/git/hooks/`: put a repo's `main` live in `/srv/www/<repo>` |
 | `Caddyfile` | `/srv/www/Caddyfile` (imported by `/etc/caddy/Caddyfile`) |
 | `claude-remote.service`, `git-sync.service`, `git-sync.timer` | `~/.config/systemd/user/` |

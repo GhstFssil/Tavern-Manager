@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""release <repo> [<old> <new>] [--force]: the server's stand-in for each repo's release.yml (B3 part 5).
+
+With <old> <new> (a main update), it releases only if the change touches what that repo's
+release.yml watches; --force (or no commits given) releases main as it is now.
+Results: /srv/releases/<repo>/<tag>/ (zips, SQL, notes.md, release.json); the tag goes into
+/srv/git/<repo>.git (lightweight, on the released commit; never moved once made).
+Poly Runner: builds with its tools/build_release.py, then refreshes its downloads page
+(/srv/www/.downloads/poly-runner) and redeploys it. Output: /srv/releases/release.log.
+"""
+import datetime, fnmatch, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile, urllib.request
+
+REL = '/srv/releases'
+NPM = [('three', '0.128.0'), ('@fontsource/rubik', '5.3.0'), ('@fontsource/dm-mono', '5.3.0'),
+       ('@fontsource/press-start-2p', '5.3.0'), ('@fontsource/ibm-plex-sans', '5.3.0'),
+       ('@fontsource/ibm-plex-mono', '5.3.0')]
+APPS = {  # repo: (zip name, title, extra paths excluded from the zip, SQL file, zip line, SQL line)
+    'tavern-manager': ('tavern-landing', 'Tavern Landing', '', None,
+                       'the site files (archive copy; the server publishes main by itself).', ''),
+    'bsh-companion': ('bloodsoup-companion', 'BLOODSOUP HELL Companion', 'supabase|', 'supabase/campaigns.sql',
+                      'the app, ready to upload to any static host.',
+                      'the database script. Re-run it in the Supabase SQL editor only if the changes below touch the database.'),
+    'lifebrained': ('lifebrained', 'Lifebrained', 'supabase|', 'supabase-setup.sql',
+                    'the app files (archive copy; the server publishes main by itself).',
+                    'the database script. Re-run it in the Supabase SQL editor only if the changes below touch the database.'),
+}
+IGNORE = ['*.md', 'tests/*', 'tools/*', '.gitignore', '.gitattributes']          # release.yml paths-ignore
+POLY_PATHS = ['poly-runner.html', 'desktop/*', 'tools/build_release.py', '.github/workflows/release.yml']
+
+
+def git(repo, *args, data=False):
+    out = subprocess.run(['git', '-C', '/srv/git/%s.git' % repo] + list(args), check=True, capture_output=True)
+    return out.stdout if data else out.stdout.decode().strip()
+
+
+def wanted(repo, old, new):
+    files = git(repo, 'diff', '--name-only', old, new).splitlines()
+    if repo == 'poly-runner':
+        return any(fnmatch.fnmatchcase(f, p) for f in files for p in POLY_PATHS)
+    return any(not any(fnmatch.fnmatchcase(f, p) for p in IGNORE) for f in files)
+
+
+def tag_and_record(repo, tag, commit, outdir, notes):
+    try:
+        have = git(repo, 'rev-parse', '-q', '--verify', 'refs/tags/%s^{commit}' % tag)
+    except subprocess.CalledProcessError:
+        have = ''
+    if not have:
+        git(repo, 'update-ref', 'refs/tags/' + tag, commit)
+    elif have != commit:
+        log('%s: tag %s already on %s; kept (files rebuilt from %s, as release.yml does)' % (repo, tag, have[:7], commit[:7]))
+    open(os.path.join(outdir, 'notes.md'), 'w').write(notes)
+    now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    old = {}
+    meta = os.path.join(outdir, 'release.json')
+    if os.path.exists(meta):
+        old = json.load(open(meta))
+    json.dump({'tag': tag, 'commit': have or commit, 'built_from': commit, 'date': old.get('date', now), 'rebuilt': now},
+              open(meta, 'w'), indent=1)
+    return old.get('date', now)
+
+
+def previous(repo, tag):
+    best = None
+    d = os.path.join(REL, repo)
+    for t in os.listdir(d) if os.path.isdir(d) else []:
+        m = os.path.join(d, t, 'release.json')
+        if t != tag and os.path.exists(m):
+            date = json.load(open(m))['date']
+            if best is None or date > best[0]:
+                best = (date, t)
+    return best and best[1]
+
+
+def changes(repo, tag):
+    prev = previous(repo, tag)
+    try:
+        if prev:
+            git(repo, 'rev-parse', '-q', '--verify', 'refs/tags/' + prev)
+            return git(repo, 'log', '--no-merges', '--format=- %s', '%s..main' % prev)
+    except subprocess.CalledProcessError:
+        pass
+    return git(repo, 'log', '--no-merges', '--format=- %s', '-n', '10', 'main')
+
+
+def release_app(repo):
+    name, title, excl, sql, zipline, sqlline = APPS[repo]
+    commit = git(repo, 'rev-parse', 'main')
+    m = re.search(r"APP_VERSION *= *'([^']+)'", git(repo, 'show', 'main:app.js'))
+    if not m:
+        raise SystemExit('%s: APP_VERSION not found in app.js' % repo)
+    tag = 'v' + m.group(1)
+    skip = re.compile(r'^(tests|tools|%s\.github)/|\.md$|\.sql$|^\.git' % excl)
+    files = [f for f in git(repo, 'ls-tree', '-r', '--name-only', 'main').splitlines() if not skip.search(f)]
+    outdir = os.path.join(REL, repo, tag)
+    os.makedirs(outdir, exist_ok=True)
+    z = os.path.join(outdir, '%s-%s.zip' % (name, tag))
+    git(repo, 'archive', '--format=zip', '-o', z, 'main', '--', *files)
+    lines = ['%s %s. Built from commit %s.' % (title, tag, commit[:7]), '', '- %s-%s.zip: %s' % (name, tag, zipline)]
+    if sql:
+        open(os.path.join(outdir, os.path.basename(sql)), 'wb').write(git(repo, 'show', 'main:' + sql, data=True))
+        lines.append('- %s: %s' % (os.path.basename(sql), sqlline))
+    lines += ['', 'Changes:', changes(repo, tag)]
+    tag_and_record(repo, tag, commit, outdir, '\n'.join(lines) + '\n')
+    return tag
+
+
+def npm_deps():
+    base = os.path.join(REL, '.deps', 'node_modules')
+    for pkg, ver in NPM:
+        dest = os.path.join(base, pkg)
+        stamp = os.path.join(dest, '.version')
+        if os.path.exists(stamp) and open(stamp).read() == ver:
+            continue
+        url = 'https://registry.npmjs.org/%s/-/%s-%s.tgz' % (pkg, pkg.split('/')[-1], ver)
+        data = urllib.request.urlopen(url, timeout=120).read()
+        shutil.rmtree(dest, ignore_errors=True)
+        tmp = dest + '.tmp'
+        shutil.rmtree(tmp, ignore_errors=True)
+        with tarfile.open(fileobj=io.BytesIO(data)) as t:
+            t.extractall(tmp, filter='data')
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        os.rename(os.path.join(tmp, 'package'), dest)
+        os.rmdir(tmp)
+        open(stamp, 'w').write(ver)
+    return os.path.join(base, 'three'), os.path.join(base, '@fontsource')
+
+
+def release_poly():
+    repo = 'poly-runner'
+    commit = git(repo, 'rev-parse', 'main')
+    three, fonts = npm_deps()
+    with tempfile.TemporaryDirectory(dir=REL) as tmp:
+        src, out = os.path.join(tmp, 'src'), os.path.join(tmp, 'out')
+        os.makedirs(src)
+        tar = git(repo, 'archive', 'main', data=True)
+        with tarfile.open(fileobj=io.BytesIO(tar)) as t:
+            t.extractall(src, filter='data')
+        r = subprocess.run(['python3', 'tools/build_release.py', three, fonts, out], cwd=src,
+                           capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != 'GITHUB_OUTPUT'})
+        if r.returncode:
+            raise SystemExit('poly-runner build failed:\n' + r.stdout + r.stderr)
+        ver = r.stdout.split()[0]
+        app = json.load(open(os.path.join(src, 'desktop', 'package.json')))['version']
+        outdir = os.path.join(REL, repo, ver)
+        os.makedirs(outdir, exist_ok=True)
+        zips = sorted(f for f in os.listdir(out) if f.endswith('.zip'))
+        for f in zips:
+            shutil.copy(os.path.join(out, f), os.path.join(outdir, f))
+    notes = ('Poly Runner %s, desktop app %s. Built from commit %s.\n'
+             '- polyrunner-game-%s.zip: the game folder. For the desktop app, paste its contents over ~/.config/PolyRunner/game '
+             '(or use Game > Use built-in version after installing the app below). It also runs on its own: open game/index.html in a browser.\n'
+             '- polyrunner-desktop-%s.zip: the desktop app with this game built in. Unzip it and run: bash build-and-install.sh\n'
+             % (ver, app, commit[:7], ver, app))
+    date = tag_and_record(repo, ver, commit, outdir, notes)
+    # Downloads page: this release's zips beside it, as pages.yml did.
+    dl = '/srv/www/.downloads/poly-runner'
+    new = dl + '.new'
+    shutil.rmtree(new, ignore_errors=True)
+    os.makedirs(new + '/files')
+    for f in zips:
+        shutil.copy(os.path.join(outdir, f), new + '/files/' + f)
+    size = lambda f: {'name': f, 'size': os.path.getsize(os.path.join(outdir, f))}
+    game = next((f for f in zips if f.startswith('polyrunner-game-')), None)
+    desk = next((f for f in zips if f.startswith('polyrunner-desktop-')), None)
+    json.dump({'version': ver, 'app': app, 'date': date, 'game': game and size(game), 'desktop': desk and size(desk)},
+              open(new + '/latest.json', 'w'), indent=1)
+    old = dl + '.old'
+    shutil.rmtree(old, ignore_errors=True)
+    if os.path.exists(dl):
+        os.rename(dl, old)
+    os.rename(new, dl)
+    shutil.rmtree(old, ignore_errors=True)
+    subprocess.run(['/srv/git/hooks/deploy', repo], check=True, capture_output=True)
+    return ver
+
+
+def log(msg):
+    stamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    with open(os.path.join(REL, 'release.log'), 'a') as f:
+        f.write('%s %s\n' % (stamp, msg))
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != '--force']
+    force = '--force' in sys.argv[1:]
+    if not args or (args[0] not in APPS and args[0] != 'poly-runner'):
+        raise SystemExit(__doc__)
+    repo = args[0]
+    if len(args) == 3 and not force and not wanted(repo, args[1], args[2]):
+        return
+    try:
+        tag = release_poly() if repo == 'poly-runner' else release_app(repo)
+        log('%s: released %s from %s' % (repo, tag, git(repo, 'rev-parse', '--short', 'main')))
+        print('Released: %s %s' % (repo, tag))
+    except BaseException as e:
+        log('%s: release FAILED: %s' % (repo, e))
+        raise
+
+
+if __name__ == '__main__':
+    main()
