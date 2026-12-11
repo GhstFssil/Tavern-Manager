@@ -152,7 +152,7 @@ Detach with Ctrl-b then d. (`tmux attach -t claude` brings it back.) At B3 this 
 | Remote Control done check | Passed (2026-12-10) |
 
 ## 10. Remote Control as a service (B3)
-Claude wrote the service file on the box (2026-12-11): `~/.config/systemd/user/claude-remote.service`. It runs `claude remote-control` in `~/work` as you, starts at boot and restarts 30 s after a crash. It is not on yet: only one Remote Control may serve `~/work`, and the tmux one is the one serving this conversation.
+Claude wrote the service file on the box (2026-12-11): `~/.config/systemd/user/claude-remote.service`. It runs `claude remote-control --permission-mode bypassPermissions` (no approval prompts, Ricky's choice 2026-12-11; drop the flag to get them back) in `~/work` as you, starts at boot and restarts 30 s after a crash. It is not on yet: only one Remote Control may serve `~/work`, and the tmux one is the one serving this conversation.
 
 Do this over SSH from your computer, not from a Claude session (step 2 ends every session on the box):
 ```

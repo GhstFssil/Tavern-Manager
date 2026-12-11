@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-11 13:00 (B3 part 3 done: Caddy serves the four sites on the home network). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-11 16:52 (B3 part 4 under way: cloudflared installed and signed in; Claude now has sudo and no approval prompts).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part B (home server; Part A, one Tavern account across the four apps on BSH's Supabase project, done 2026-12-08).
@@ -12,10 +12,11 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 
 ## In progress
 - B3 parts 1-3 of 6 done 2026-12-11 (order: service, bare repos, Caddy web server, Cloudflare Tunnel, release hooks, sweeps). Remote Control: user service `claude-remote`. Repos: `/srv/git/<repo>.git` (18 MB in all), working copies `~/work/<repo>` with `origin` = server, `github` = GitHub; details `docs/server-setup.md` step 11. Web: Caddy, `/srv/www/<repo>` deployed from `main` (step 12); scripts copied to `tools/server/` on `next`.
-- Open question for Ricky before part 4: Cloudflare account, and is the domain's DNS on Cloudflare?
-- Box: no passwordless sudo (Ricky runs installs); no node (so no Playwright checks on the box yet), cloudflared or rclone.
+- Part 4 (tunnel): DNS is on Cloudflare. `cloudflared` installed (auto-updated), signed in (`~/.cloudflared/cert.pem`). Next: `cloudflared tunnel create tavern`, run it as a user service like `claude-remote`, test on new name `test.theunassumingtavern.dev` (landing, `httpHostHeader`), then move the four real names only on Ricky's go. Today they point at GitHub Pages (apex A 185.199.108-111.153; subdomains to GitHub); switching back = point them there again.
+- Box: Claude has passwordless sudo (`/etc/sudoers.d/90-ricky-nopasswd`) and Remote Control runs with `--permission-mode bypassPermissions`. No node (so no Playwright checks on the box yet) or rclone.
 
 ## Decisions
+- Ricky (2026-12-11): Claude on the server gets full passwordless sudo and no approval prompts (bypassPermissions); risk accepted, nothing on the box he can't afford to lose; a regular security sweep comes later (BACKLOG, Ideas).
 - Ricky (2026-12-11): backups are the eMMC (layer 1, nightly) and Google Drive via rclone (layer 2, off-site), and that's all for now; Old Beast (Q3) parked.
 - Ricky (2026-12-10): unattended-upgrades reboots at 13:30, and it stays there (not moved at B3). No DHCP reservation: the T-Mobile gateway has none; the box is reached as `tavern.local`.
 - Ricky (2026-12-10): Debian goes on the added 512 GB SSD, not the 64 GB eMMC (eMMC left alone for now). The box is set up at the TV (far from the router) via phone USB tethering or Wi-Fi, then moved to Ethernet (`docs/server-setup.md`, step 2).
@@ -25,7 +26,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. B3 part 4: Cloudflare Tunnel. Waiting on Ricky: Cloudflare account, and is the domain's DNS on Cloudflare? Then release hooks (part 5, incl. Poly Runner downloads), sweeps (part 6).
+1. B3 part 4: create the tunnel and test it (see In progress). Then release hooks (part 5, incl. Poly Runner downloads), sweeps (part 6).
 2. B4: eMMC + Google Drive backups (plan settled), restore tested from each.
 3. Ricky, when he chooses: retire the old Lifebrained project.
 
