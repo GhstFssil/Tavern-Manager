@@ -8,7 +8,6 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - B2 (Ricky, 2026-12-10): Debian 13 on the SSD, wired only (Wi-Fi commented out), SSH keys with password logins off, ufw (SSH from the home network only), unattended upgrades, Claude Code 2.1.345 with Remote Control in tmux; done check passed. Results: `docs/server-setup.md`, step 9.
 - B1 (2026-12-08): `docs/server-setup.md`, the home server guide for the Ouvislite AK3V (N3350, 4 GB, 64 GB eMMC): live-stick checks (Claude Code runs, second drive), Debian 13 headless, SSH keys, ufw, unattended upgrades, Claude Code + Remote Control in tmux.
 - Part A done 2026-12-08 (Ricky: data check good). All four apps on the Tavern project (BSH's Supabase project): landing v6, Lifebrained v7, BSH 7, Poly Runner v218.
-- A1-A5 (2026-12-08): account SQL, Lifebrained migration, app changes, new logins. Earlier history: HISTORY.md.
 
 ## In progress
 - B3 parts 1-3 of 6 done 2026-12-11 (order: service, bare repos, Caddy web server, Cloudflare Tunnel, release hooks, sweeps). Remote Control: user service `claude-remote`. Repos: `/srv/git/<repo>.git` (18 MB in all), working copies `~/work/<repo>` with `origin` = server, `github` = GitHub; details `docs/server-setup.md` step 11. Web: Caddy, `/srv/www/<repo>` deployed from `main` (step 12); scripts copied to `tools/server/` on `next`.
