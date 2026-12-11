@@ -165,3 +165,13 @@ journalctl --user -u claude-remote -n 20             # its output, if something 
 Done 2026-12-11 (Ricky): runs fine with no terminal; after a reboot the first start can fail (`getaddrinfo EAI_AGAIN`, network not up yet) and the 30 s retry connects. If it ever keeps exiting, go back to tmux (step 8) and tell Claude what the journal says.
 
 **Done check:** the server shows up in the Claude app again; then `sudo reboot`, wait two minutes, and it shows up again without SSH.
+
+## 11. Repos on the server (B3)
+Done by Claude 2026-12-11 (Ricky made `/srv/git`):
+- `/srv/git/<repo>.git`: bare copies of all four repos (`tavern-manager`, `bsh-companion`, `poly-runner`, `lifebrained`), every branch and tag. Full history 18 MB in all (Poly Runner 15 MB).
+- `~/work/<repo>`: Claude Code's working copies. `origin` is the server copy; `github` is GitHub (for reading only).
+- Every push to the server is forwarded to GitHub by `/srv/git/hooks/post-receive` (linked into each repo), so Pages, releases and cloud sessions carry on until B5. It never forces: if GitHub has moved on, the push says "NOT forwarded" and `/srv/git/forward.log` says why.
+- `git-sync.timer` (user timer, every 15 min) fetches pushes made on GitHub (cloud sessions) into the server copies, also never forcing; refusals go to the same log.
+- GitHub login: a fine-grained token (four repos, Contents + Workflows read/write, 90 days, made 2026-12-11) in `~/.git-credentials`. When it expires, make a new one and run the step from the B3 chat again (`read -rsp`, then `printf` into the file).
+
+If `forward.log` shows a refusal, both sides changed the same branch: tell Claude, who merges and pushes again.

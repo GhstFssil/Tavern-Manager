@@ -72,3 +72,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 10:24 | main (docs) | B3 started: server-setup.md step 10 (Remote Control as a systemd user service, switch-over steps for Ricky); HANDOFF updated
 - 2026-12-11 10:41 | main (docs) | BACKLOG: B3 item for fewer permission prompts on the server (auto mode on the service + allow list), Ricky asked
 - 2026-12-11 12:00 | main (docs) | B3 part 1 done: Remote Control service on, reboot check passed (first start after boot retries once, DNS not up yet); server-setup step 10 and HANDOFF updated
+- 2026-12-11 12:30 | main (docs) | B3 part 2 done: bare repos in /srv/git (18 MB, every branch), pushes forwarded to GitHub, 15-min sync back, working copies in ~/work; server-setup step 11, BACKLOG, HANDOFF
