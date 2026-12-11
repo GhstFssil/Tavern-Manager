@@ -1,0 +1,19 @@
+#!/bin/sh
+# Forward each pushed ref to GitHub (side-by-side until B5). Never forces:
+# if GitHub has moved on (a cloud session pushed there), the forward is
+# refused and logged, and the server copy stays as pushed.
+log=/srv/git/forward.log
+repo=$(basename "$PWD")
+zero=0000000000000000000000000000000000000000
+while read old new ref; do
+  if [ "$new" = "$zero" ]; then spec=":$ref"; else spec="$new:$ref"; fi
+  if out=$(GIT_TERMINAL_PROMPT=0 git push -q github "$spec" 2>&1); then
+    echo "GitHub: $ref forwarded"
+  else
+    echo "GitHub: $ref NOT forwarded (see $log)"
+    printf '%s %s %s %s\n%s\n' "$(date '+%F %T')" "$repo" "$ref" "${new%"${new#???????}"}" "$out" >> "$log"
+  fi
+  if [ "$ref" = refs/heads/main ] && [ "$new" != "$zero" ] && [ -d /srv/www ]; then
+    /srv/git/hooks/deploy "${repo%.git}" 2>&1 || echo "Deploy of ${repo%.git} FAILED"
+  fi
+done

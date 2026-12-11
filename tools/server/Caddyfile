@@ -1,0 +1,27 @@
+# Tavern sites (B3). Plain http: Cloudflare's tunnel does the https part.
+# /etc/caddy/Caddyfile only imports /srv/www/Caddyfile (a copy of this);
+# reload without sudo: caddy reload --config /etc/caddy/Caddyfile
+(site) {
+	file_server {
+		hide .*
+	}
+	header Cache-Control "max-age=600"
+	header -Server
+	encode gzip
+}
+http://theunassumingtavern.dev, http://tavern.local {
+	root * /srv/www/tavern-manager
+	import site
+}
+http://poly-runner.theunassumingtavern.dev, http://tavern.local:8081 {
+	root * /srv/www/poly-runner
+	import site
+}
+http://bsh-companion.theunassumingtavern.dev, http://tavern.local:8082 {
+	root * /srv/www/bsh-companion
+	import site
+}
+http://lifebrained.theunassumingtavern.dev, http://tavern.local:8083 {
+	root * /srv/www/lifebrained
+	import site
+}

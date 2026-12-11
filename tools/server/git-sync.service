@@ -1,0 +1,6 @@
+[Unit]
+Description=Fetch GitHub-side pushes into /srv/git (side by side until B5)
+
+[Service]
+Type=oneshot
+ExecStart=/srv/git/hooks/sync-from-github

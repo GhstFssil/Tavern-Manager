@@ -1,0 +1,12 @@
+#!/bin/sh
+# deploy <repo>: put <repo>'s main branch live in /srv/www/<repo>, all at once.
+# Poly Runner's site is its site/ folder (downloads come from releases: B3 part 5).
+set -e
+repo=$1; git=/srv/git/$repo.git; www=/srv/www
+case $repo in poly-runner) tree=main:site ;; *) tree=main ;; esac
+rm -rf "$www/.$repo.new" "$www/.$repo.old"; mkdir "$www/.$repo.new"
+git -C "$git" archive "$tree" | tar -x -C "$www/.$repo.new"
+chmod -R a+rX "$www/.$repo.new"
+[ -d "$www/$repo" ] && mv "$www/$repo" "$www/.$repo.old"
+mv "$www/.$repo.new" "$www/$repo"; rm -rf "$www/.$repo.old"
+echo "Live: $repo at $(git -C "$git" rev-parse --short main)"

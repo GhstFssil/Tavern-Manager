@@ -75,3 +75,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 12:30 | main (docs) | B3 part 2 done: bare repos in /srv/git (18 MB, every branch), pushes forwarded to GitHub, 15-min sync back, working copies in ~/work; server-setup step 11, BACKLOG, HANDOFF
 - 2026-12-11 12:41 | main (docs) | BACKLOG idea: run server terminal commands from the phone, ideally via the landing page (Ricky)
 - 2026-12-11 13:00 | main (docs) | B3 part 3 done: Caddy serves the four sites from /srv/www, deployed from main on push or sync; server-setup step 12, BACKLOG, HANDOFF
+- 2026-12-11 13:03 | next (tools) | tools/server/: copies of the home server scripts and unit files (B3 parts 1-3), so they live in git

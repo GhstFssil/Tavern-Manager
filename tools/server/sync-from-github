@@ -1,0 +1,14 @@
+#!/bin/sh
+# Bring GitHub-side pushes (cloud sessions) into the server repos. Never forces:
+# a branch that moved differently on both sides is left alone and logged.
+log=/srv/git/forward.log
+for d in /srv/git/*.git; do
+  before=$(git -C "$d" rev-parse -q --verify main)
+  if ! out=$(GIT_TERMINAL_PROMPT=0 git -C "$d" fetch -q github 2>&1); then
+    printf '%s %s sync from GitHub refused\n%s\n' "$(date '+%F %T')" "$(basename "$d")" "$out" >> "$log"
+  fi
+  r=$(basename "$d" .git)
+  if [ -d /srv/www ] && { [ "$(git -C "$d" rev-parse -q --verify main)" != "$before" ] || [ ! -d "/srv/www/$r" ]; }; then
+    /srv/git/hooks/deploy "$r" >/dev/null 2>>"$log" || echo "$(date '+%F %T') $r deploy failed" >> "$log"
+  fi
+done
