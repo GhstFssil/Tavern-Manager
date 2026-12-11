@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-10 19:58 (server guide: Debian on the added 512 GB SSD, and installing away from the router; before that: benchmark dropped, Part A done, B1 guide written). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-11 03:20 (server guide: step 4 now installs openssh-server, since the live installer skips software selection; Ricky mid-B2: Debian on the SSD, Claude Code runs on the N3350, box moved to Ethernet). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part B (home server; Part A, one Tavern account across the four apps on BSH's Supabase project, done 2026-12-08).
@@ -10,7 +10,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - A1-A5 (2026-12-08): account SQL, Lifebrained migration, app changes, new logins. Earlier history: HISTORY.md.
 
 ## In progress
-- B2 (Ricky): follow `docs/server-setup.md`, send the results table (section 9).
+- B2 (Ricky, 2026-12-11): Debian on the SSD, Claude Code runs (no AVX problem), Ethernet set up; SSH server missing (live installer has no software selection), being installed. Then steps 5-8.
 
 ## Decisions
 - Ricky (2026-12-10): Debian goes on the added 512 GB SSD, not the 64 GB eMMC (eMMC left alone for now). The box is set up at the TV (far from the router) via phone USB tethering or Wi-Fi, then moved to Ethernet (`docs/server-setup.md`, step 2).
