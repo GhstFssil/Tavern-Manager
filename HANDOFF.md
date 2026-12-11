@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-11 17:55 (B3 part 4 done: all four names served from the home server through the tunnel).
+Last updated 2026-12-11 18:05 (B3 part 5 done: releases built on the server).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part B (home server; Part A, one Tavern account across the four apps on BSH's Supabase project, done 2026-12-08).
@@ -10,8 +10,9 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Part A done 2026-12-08 (Ricky: data check good). All four apps on the Tavern project (BSH's Supabase project): landing v6, Lifebrained v7, BSH 7, Poly Runner v218.
 
 ## In progress
-- B3 parts 1-4 of 6 done 2026-12-11 (order: service, bare repos, Caddy web server, Cloudflare Tunnel, release hooks, sweeps). Remote Control: user service `claude-remote`. Repos: `/srv/git/<repo>.git` (18 MB in all), working copies `~/work/<repo>` with `origin` = server, `github` = GitHub; details `docs/server-setup.md` step 11. Web: Caddy, `/srv/www/<repo>` deployed from `main` (step 12); scripts copied to `tools/server/` on `next`.
-- Part 4 done 2026-12-11: tunnel `tavern` (user service `cloudflared-tavern`) serves all four names from Caddy; GitHub Pages no longer serves them (move back: `docs/server-setup.md` step 13). Poly Runner downloads copied by hand to `/srv/www/.downloads/poly-runner` until part 5.
+- B3 parts 1-5 of 6 done 2026-12-11 (order: service, bare repos, Caddy web server, Cloudflare Tunnel, release hooks, sweeps). Remote Control: user service `claude-remote`. Repos: `/srv/git/<repo>.git` (18 MB in all), working copies `~/work/<repo>` with `origin` = server, `github` = GitHub; details `docs/server-setup.md` step 11. Web: Caddy, `/srv/www/<repo>` deployed from `main` (step 12); scripts copied to `tools/server/` on `next`.
+- Part 4 done 2026-12-11: tunnel `tavern` (user service `cloudflared-tavern`) serves all four names from Caddy; GitHub Pages no longer serves them (move back: `docs/server-setup.md` step 13).
+- Part 5 done 2026-12-11: `/srv/git/hooks/release` makes each repo's release in `/srv/releases/<repo>/<tag>/` and tags the server repo (step 14); Poly Runner's downloads page comes from it. GitHub's release.yml runs side by side until B5.
 - Box: Claude has passwordless sudo (`/etc/sudoers.d/90-ricky-nopasswd`) and Remote Control runs with `--permission-mode bypassPermissions`. No node (so no Playwright checks on the box yet) or rclone.
 
 ## Decisions
@@ -25,7 +26,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. B3 part 5: release hooks (tag, zip, SQL; Poly Runner downloads into `/srv/www/.downloads`), then sweeps (part 6).
+1. B3 part 6: nightly sweeps as local scheduled jobs on the server (read `SWEEPS.md` and each repo's `SWEEP-*.md` first).
 2. B4: eMMC + Google Drive backups (plan settled), restore tested from each.
 3. Ricky, when he chooses: retire the old Lifebrained project.
 
@@ -35,5 +36,5 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
 - Tests: `node tests/account-smoke.js .` (Playwright); `sh tests/tavern-sql.sh`, `sh tests/tavern-migrate.sh` (need `service postgresql start` and the sibling repos beside this one).
 - Scheduled sessions that start fresh get no push access (git proxy 403, no `add_repo`); fire phases into a session that has the repos.
-- Tag pushes from the Claude session get 403; the release workflow makes tags.
+- Tags: GitHub's release.yml makes GitHub's; the server's release script makes the server's (same commit). Never push tags to GitHub.
 - Locked buttons use `aria-disabled`, not `disabled`, so they stay tappable and show the toast.
