@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-11 03:20 (server guide: step 4 now installs openssh-server, since the live installer skips software selection; Ricky mid-B2: Debian on the SSD, Claude Code runs on the N3350, box moved to Ethernet). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-10 21:28 (server guide reviewed and corrected from Ricky's install; before that: step 4 now installs openssh-server, since the live installer skips software selection; Ricky mid-B2: Debian on the SSD, Claude Code runs on the N3350, box moved to Ethernet). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part B (home server; Part A, one Tavern account across the four apps on BSH's Supabase project, done 2026-12-08).
