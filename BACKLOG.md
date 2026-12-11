@@ -41,7 +41,7 @@ B2 (Ricky) Install
 - [ ] Check Claude Code runs and look for a second drive (live stick), wipe, install, follow the guide. Done when a session can attach to the server.
 B3 (Ricky + Claude on the server) Repos and hosting
 - [x] Bare repos with every branch; working copies for Claude Code. Done 2026-12-11 (`docs/server-setup.md`, step 11).
-- [ ] Web server for the three sites and the landing; Cloudflare Tunnel (no open ports, home IP hidden); DNS moves.
+- [ ] Web server for the three sites and the landing; Cloudflare Tunnel (no open ports, home IP hidden); DNS moves. Web server done 2026-12-11 (Caddy, `docs/server-setup.md` step 12); tunnel and DNS left.
 - [ ] Git hooks replace Pages publishing and release.yml (tag, zip, SQL per repo).
 - [ ] Nightly sweeps move to Claude Code on the server (local scheduled jobs).
 - [ ] (R261211) Fewer permission prompts on the server: `--permission-mode auto` on `claude-remote.service`'s ExecStart (applies at the step 10 switch-over), plus a short allow list in `~/.claude/settings.json` for read-only commands (git status/log/diff, ls, systemctl --user status, journalctl). Pushes, deletes and service changes still ask; never `bypassPermissions`.
@@ -79,6 +79,7 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 
 ### Reports
 - B3 parts 1-2 (2026-12-11 12:30): Remote Control is a user service (`claude-remote`, linger on), reboot check passed. `/srv/git` holds bare copies of the four repos (18 MB); pushes there forward to GitHub (never forced), a 15-min timer fetches GitHub-side pushes back; `~/work` working copies push to the server. Next: part 3, Caddy.
+- B3 part 3 (2026-12-11 13:00): Caddy serves all four sites from `/srv/www` (byte-identical to Pages), deployed from `main` on push or sync. Poly Runner downloads wait for part 5. Next: part 4, tunnel (Ricky: Cloudflare account and DNS?).
 - B1 (2026-12-08 20:38): `docs/server-setup.md` written for the Ouvislite AK3V (N3350, 4 GB, 64 GB eMMC). Benchmark runs from the Debian live stick before the wipe, including a Claude Code test first: the N3350 has no AVX, untested here. Also zram swap, journald cap, eMMC wear check, power-on after power loss. B2 is Ricky's: follow the guide, send the results table.
 - A5 (2026-12-08 18:34): both sub-steps done, on `next`. Landing cd3a075: corner sign-in (username or email, username, DEV badge, sign out), `vendor/supabase.js` = BSH's 2.119.0, loaded only once `tavernUrl`/`tavernKey` in `config.js` are set (blank now: page unchanged); `node tests/account-smoke.js .` 24/24. Poly Runner 78c1aa8: Tavern Account on main + pause menus, library built in as inert text (+226 KB), hidden while `TAVERN_URL`/`TAVERN_KEY` are blank; ui area 11 pass + 1 flaky (`copy_settings`, logged in its BACKLOG). Q1 still open: landing CLAUDE.md untouched. Chain stopped: A6 is Ricky's.
 - A4 (2026-12-08 18:26): both sub-steps done (Lifebrained 81c4fb6, BSH eebdbcc, on `next`). Lifebrained: sign-up asks display name + username (BSH rules, metadata `name`/`username`, availability checked only where `username_available` exists, password 8+); "Tavern account" wording; unsynced device data goes to Cloud backups + `lifebrained-kept-copy` before another account's copy replaces it. BSH: wording + guide.
