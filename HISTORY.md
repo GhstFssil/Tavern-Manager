@@ -66,3 +66,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-10 19:58 | main (docs) | server-setup.md: Debian on the added 512 GB SSD instead of the eMMC, and a route for installing away from the router (phone tethering/Wi-Fi, then Ethernet); Ricky's setup at the TV
 - 2026-12-11 03:20 | main (docs) | server-setup.md: the live image installer has no software selection, so step 4 installs openssh-server itself (Ricky found SSH missing at the router)
 - 2026-12-10 21:28 | main (docs) | server-setup.md review after Ricky's install: away-from-router section moved into step 1, Aptio BIOS boot-order steps, GRUB rescue fix, console font tip, sudo swapon, Wi-Fi-off step, ufw prompt, existing-key and trust-folder notes, skip reinstall in step 8
+- 2026-12-10 21:29 | main (docs) | correction: the openssh-server line above dated 2026-12-11 03:20 was really about 2026-12-10 21:20 Chicago time
