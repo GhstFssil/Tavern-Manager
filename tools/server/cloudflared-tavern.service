@@ -1,0 +1,13 @@
+[Unit]
+Description=Cloudflare Tunnel "tavern" (public names -> Caddy on :80)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/cloudflared --no-autoupdate --config %h/.cloudflared/config.yml tunnel run
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

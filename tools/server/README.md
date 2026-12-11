@@ -1,5 +1,5 @@
 # Server files (B3)
-Copies of what runs on the home server (`docs/server-setup.md`, steps 10-12). The server's own copies are the live ones; after changing one there, copy it here.
+Copies of what runs on the home server (`docs/server-setup.md`, steps 10-13). The server's own copies are the live ones; after changing one there, copy it here.
 
 | File | Lives at |
 |---|---|
@@ -8,3 +8,5 @@ Copies of what runs on the home server (`docs/server-setup.md`, steps 10-12). Th
 | `deploy` | `/srv/git/hooks/`: put a repo's `main` live in `/srv/www/<repo>` |
 | `Caddyfile` | `/srv/www/Caddyfile` (imported by `/etc/caddy/Caddyfile`) |
 | `claude-remote.service`, `git-sync.service`, `git-sync.timer` | `~/.config/systemd/user/` |
+| `cloudflared-config.yml` | `~/.cloudflared/config.yml`: which public names the tunnel sends to Caddy (the secret JSON beside it is never copied here) |
+| `cloudflared-tavern.service` | `~/.config/systemd/user/` |

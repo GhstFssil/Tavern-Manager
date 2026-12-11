@@ -1,0 +1,10 @@
+# Tavern tunnel (B3 part 4). Cloudflare does https; Caddy serves plain http on :80.
+# Only names listed here reach the box; anything else gets 404.
+tunnel: 7ecd06eb-d21a-4344-b421-78da0ec824cd
+credentials-file: /home/ricky/.cloudflared/7ecd06eb-d21a-4344-b421-78da0ec824cd.json
+ingress:
+  - hostname: test.theunassumingtavern.dev
+    service: http://localhost:80
+    originRequest:
+      httpHostHeader: theunassumingtavern.dev
+  - service: http_status:404
