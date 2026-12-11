@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-11 09:11 (backup plan settled: eMMC is layer 1, Google Drive via rclone layer 2, no Old Beast for now). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-11 12:30 (B3 part 2 done: repos live on the server, pushes forward to GitHub). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part B (home server; Part A, one Tavern account across the four apps on BSH's Supabase project, done 2026-12-08).
@@ -11,7 +11,9 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - A1-A5 (2026-12-08): account SQL, Lifebrained migration, app changes, new logins. Earlier history: HISTORY.md.
 
 ## In progress
-- Nothing. Next is B3.
+- B3 parts 1-2 of 6 done 2026-12-11 (order: service, bare repos, Caddy web server, Cloudflare Tunnel, release hooks, sweeps). Remote Control: user service `claude-remote`. Repos: `/srv/git/<repo>.git` (18 MB in all), working copies `~/work/<repo>` with `origin` = server, `github` = GitHub; details `docs/server-setup.md` step 11.
+- Open question for Ricky before part 4: Cloudflare account, and is the domain's DNS on Cloudflare?
+- Box: no passwordless sudo (Ricky runs installs); no node, Caddy, cloudflared or rclone yet.
 
 ## Decisions
 - Ricky (2026-12-11): backups are the eMMC (layer 1, nightly) and Google Drive via rclone (layer 2, off-site), and that's all for now; Old Beast (Q3) parked.
@@ -23,12 +25,13 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. B3 (Ricky + Claude on the server): bare repos, web server, Cloudflare Tunnel, git hooks for releases, sweeps as local jobs. Measure full git history size there.
+1. B3 part 3: Ricky installs Caddy (`sudo apt install caddy`); Claude serves the four sites from `main`, tested at `tavern.local`. Then tunnel, hooks, sweeps.
 2. B4: eMMC + Google Drive backups (plan settled), restore tested from each.
 3. Ricky, when he chooses: retire the old Lifebrained project.
 
 ## Gotchas
-- Server: Remote Control runs in tmux (`tmux attach -t claude`) and doesn't come back after a reboot (13:30 when updates need one) until B3 makes it a service. Check `timedatectl` shows America/Chicago.
+- Server pushes go to `origin` (`/srv/git`), which forwards to GitHub; `/srv/git/forward.log` lists any refused forward or sync (both sides changed a branch: merge and push again). GitHub token expires 2027-03-11.
+- Server: Remote Control is `systemctl --user` service `claude-remote` (logs: `journalctl --user -u claude-remote`); restarting it ends every session on the box, so do it over SSH. Check `timedatectl` shows America/Chicago.
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
 - Tests: `node tests/account-smoke.js .` (Playwright); `sh tests/tavern-sql.sh`, `sh tests/tavern-migrate.sh` (need `service postgresql start` and the sibling repos beside this one).
 - Scheduled sessions that start fresh get no push access (git proxy 403, no `add_repo`); fire phases into a session that has the repos.

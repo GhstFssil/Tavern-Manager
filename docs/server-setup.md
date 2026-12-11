@@ -121,7 +121,7 @@ Answer **Yes**. Then let it restart by itself when an update needs a reboot:
 printf 'Unattended-Upgrade::Automatic-Reboot "true";\nUnattended-Upgrade::Automatic-Reboot-Time "13:30";\n' | sudo tee /etc/apt/apt.conf.d/52tavern-reboot
 sudo unattended-upgrade --dry-run --debug 2>&1 | tail -5
 ```
-13:30 is Ricky's choice (2026-12-10); keep it. It is the server's local time, so check that `timedatectl` shows `America/Chicago` (`sudo timedatectl set-timezone America/Chicago` if not). A reboot stops Remote Control until B3 makes it a service.
+13:30 is Ricky's choice (2026-12-10); keep it. It is the server's local time, so check that `timedatectl` shows `America/Chicago` (`sudo timedatectl set-timezone America/Chicago` if not). A reboot stops Remote Control until step 10 makes it a service.
 
 ## 8. Claude Code and Remote Control
 On the server (over SSH). If Claude Code is already installed on the server and on the PATH (`claude --version` works), skip to `mkdir`:
@@ -139,7 +139,7 @@ Start Remote Control in a `tmux` window, so it keeps running after you close SSH
 tmux new -s claude
 cd ~/work && claude remote-control
 ```
-Detach with Ctrl-b then d. (`tmux attach -t claude` brings it back.) At B3 this becomes a service that starts at boot, with the repo working copies as its folders.
+Detach with Ctrl-b then d. (`tmux attach -t claude` brings it back.) At B3 this becomes a service that starts at boot (step 10).
 
 **Done check (B2):** open the Claude app on your phone or desktop, find the server's session in Claude Code, and ask it to run `uname -a && free -h && df -h /`. An answer from `tavern` means B2 is done.
 
@@ -150,3 +150,28 @@ Detach with Ctrl-b then d. (`tmux attach -t claude` brings it back.) At B3 this 
 | `lsblk` (disk names and sizes) | `sda` 476.9G SSD: `/boot/efi`, `/` 472.1G, 3.8G swap; `mmcblk1` 58.2G eMMC, old partitions untouched (looks like Windows); `zram0` 1.8G swap |
 | Server address (reserved) | None: the T-Mobile gateway has no DHCP reservation; use `tavern.local` |
 | Remote Control done check | Passed (2026-12-10) |
+
+## 10. Remote Control as a service (B3)
+Claude wrote the service file on the box (2026-12-11): `~/.config/systemd/user/claude-remote.service`. It runs `claude remote-control` in `~/work` as you, starts at boot and restarts 30 s after a crash. It is not on yet: only one Remote Control may serve `~/work`, and the tmux one is the one serving this conversation.
+
+Do this over SSH from your computer, not from a Claude session (step 2 ends every session on the box):
+```
+sudo loginctl enable-linger ricky                    # your services run at boot without a login
+tmux kill-session -t claude                          # stop the old one
+systemctl --user enable --now claude-remote          # start the service, and at every boot
+systemctl --user status claude-remote                # should say "active (running)"
+journalctl --user -u claude-remote -n 20             # its output, if something looks wrong
+```
+Done 2026-12-11 (Ricky): runs fine with no terminal; after a reboot the first start can fail (`getaddrinfo EAI_AGAIN`, network not up yet) and the 30 s retry connects. If it ever keeps exiting, go back to tmux (step 8) and tell Claude what the journal says.
+
+**Done check:** the server shows up in the Claude app again; then `sudo reboot`, wait two minutes, and it shows up again without SSH.
+
+## 11. Repos on the server (B3)
+Done by Claude 2026-12-11 (Ricky made `/srv/git`):
+- `/srv/git/<repo>.git`: bare copies of all four repos (`tavern-manager`, `bsh-companion`, `poly-runner`, `lifebrained`), every branch and tag. Full history 18 MB in all (Poly Runner 15 MB).
+- `~/work/<repo>`: Claude Code's working copies. `origin` is the server copy; `github` is GitHub (for reading only).
+- Every push to the server is forwarded to GitHub by `/srv/git/hooks/post-receive` (linked into each repo), so Pages, releases and cloud sessions carry on until B5. It never forces: if GitHub has moved on, the push says "NOT forwarded" and `/srv/git/forward.log` says why.
+- `git-sync.timer` (user timer, every 15 min) fetches pushes made on GitHub (cloud sessions) into the server copies, also never forcing; refusals go to the same log.
+- GitHub login: a fine-grained token (four repos, Contents + Workflows read/write, 90 days, made 2026-12-11) in `~/.git-credentials`. When it expires, make a new one and run the step from the B3 chat again (`read -rsp`, then `printf` into the file).
+
+If `forward.log` shows a refusal, both sides changed the same branch: tell Claude, who merges and pushes again.
