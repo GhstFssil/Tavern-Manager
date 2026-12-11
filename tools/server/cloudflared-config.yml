@@ -3,6 +3,14 @@
 tunnel: 7ecd06eb-d21a-4344-b421-78da0ec824cd
 credentials-file: /home/ricky/.cloudflared/7ecd06eb-d21a-4344-b421-78da0ec824cd.json
 ingress:
+  - hostname: theunassumingtavern.dev
+    service: http://localhost:80
+  - hostname: poly-runner.theunassumingtavern.dev
+    service: http://localhost:80
+  - hostname: bsh-companion.theunassumingtavern.dev
+    service: http://localhost:80
+  - hostname: lifebrained.theunassumingtavern.dev
+    service: http://localhost:80
   - hostname: test.theunassumingtavern.dev
     service: http://localhost:80
     originRequest:
