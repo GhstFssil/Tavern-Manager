@@ -45,9 +45,9 @@ B3 (Ricky + Claude on the server) Repos and hosting
 - [ ] Git hooks replace Pages publishing and release.yml (tag, zip, SQL per repo).
 - [ ] Nightly sweeps move to Claude Code on the server (local scheduled jobs).
 B4 (Ricky + Claude) Backups
-- [ ] Layer 1: nightly snapshot to the second drive, if there is one.
+- [ ] Layer 1: nightly snapshot to the 64 GB eMMC (Ricky, 2026-12-11).
 - [ ] Layer 2: nightly copy to Ricky's Google Drive (off-site).
-- [ ] Layer 3: weekly copy to the Old Beast (14-year-old desktop, 1 TB drive; never mission critical).
+- [ ] Layer 3 (not now, Ricky 2026-12-11; B4 is layers 1-2 only): weekly copy to the Old Beast (14-year-old desktop, 1 TB drive; never mission critical).
 - [ ] All layers include the repos and Supabase dumps. Done when a restore from each is tested.
 B5 (Ricky) Unplug GitHub
 - [ ] About a week side by side, then archive the GitHub repos (read-only, not deleted); Pages off.
@@ -73,8 +73,8 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 ### Questions
 - Settled 2026-12-07 (Ricky): only BSH accounts exist besides Ricky's Lifebrained account; sign-in local to each app; Claude Code on the server, cloud sessions only for special cases; lock only while a part runs; these workflow exceptions live only here and in HANDOFF.md. Recommendations approved: BSH's project is the main one; Debian 13; Cloudflare Tunnel; archive GitHub, don't delete.
 - Q1 settled 2026-12-08 (Ricky): yes; landing CLAUDE.md now says its only backend is the Tavern sign-in and it keeps no data of its own (revisit the wording at C2 for the service).
-- Q2: How does the server write to Google Drive? Recommended: rclone, limited to one app folder.
-- Q3: How does the Old Beast take the weekly copy (OS, always on or woken)? Recommended: it pulls over SSH when on; a missed week is logged, not fatal.
+- Q2 settled 2026-12-11 (Ricky): back up to Google Drive; via rclone, limited to one app folder.
+- Q3 parked 2026-12-11 (Ricky): no Old Beast layer for now. If revived: it pulls over SSH when on; a missed week is logged, not fatal.
 
 ### Reports
 - B1 (2026-12-08 20:38): `docs/server-setup.md` written for the Ouvislite AK3V (N3350, 4 GB, 64 GB eMMC). Benchmark runs from the Debian live stick before the wipe, including a Claude Code test first: the N3350 has no AVX, untested here. Also zram swap, journald cap, eMMC wear check, power-on after power loss. B2 is Ricky's: follow the guide, send the results table.
