@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-11 16:52 (B3 part 4 under way: cloudflared installed and signed in; Claude now has sudo and no approval prompts).
+Last updated 2026-12-11 17:45 (B3 part 4: tunnel runs, test name works; the four real names wait for Ricky's go).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part B (home server; Part A, one Tavern account across the four apps on BSH's Supabase project, done 2026-12-08).
@@ -11,7 +11,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 
 ## In progress
 - B3 parts 1-3 of 6 done 2026-12-11 (order: service, bare repos, Caddy web server, Cloudflare Tunnel, release hooks, sweeps). Remote Control: user service `claude-remote`. Repos: `/srv/git/<repo>.git` (18 MB in all), working copies `~/work/<repo>` with `origin` = server, `github` = GitHub; details `docs/server-setup.md` step 11. Web: Caddy, `/srv/www/<repo>` deployed from `main` (step 12); scripts copied to `tools/server/` on `next`.
-- Part 4 (tunnel): DNS is on Cloudflare. `cloudflared` installed (auto-updated), signed in (`~/.cloudflared/cert.pem`). Next: `cloudflared tunnel create tavern`, run it as a user service like `claude-remote`, test on new name `test.theunassumingtavern.dev` (landing, `httpHostHeader`), then move the four real names only on Ricky's go. Today they point at GitHub Pages (apex A 185.199.108-111.153; subdomains to GitHub); switching back = point them there again.
+- Part 4 (tunnel): tunnel `tavern` runs as user service `cloudflared-tavern`; `https://test.theunassumingtavern.dev` serves the landing, byte-identical (`docs/server-setup.md` step 13). Left: move the four real names, only on Ricky's go. Today they point at GitHub Pages (apex A 185.199.108-111.153; subdomains to GitHub); switching back = point them there again.
 - Box: Claude has passwordless sudo (`/etc/sudoers.d/90-ricky-nopasswd`) and Remote Control runs with `--permission-mode bypassPermissions`. No node (so no Playwright checks on the box yet) or rclone.
 
 ## Decisions
@@ -25,7 +25,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. B3 part 4: create the tunnel and test it (see In progress). Then release hooks (part 5, incl. Poly Runner downloads), sweeps (part 6).
+1. B3 part 4: Ricky's go to move the four names to the tunnel (one at a time, landing first?). Then release hooks (part 5, incl. Poly Runner downloads), sweeps (part 6).
 2. B4: eMMC + Google Drive backups (plan settled), restore tested from each.
 3. Ricky, when he chooses: retire the old Lifebrained project.
 
