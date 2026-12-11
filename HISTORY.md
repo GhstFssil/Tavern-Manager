@@ -70,3 +70,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-10 22:46 | main (docs) | B2 done: server-setup.md step 9 results filled in, reboot time 13:30 (Ricky's choice, kept at B3), DHCP reservation optional (T-Mobile gateway has none; use tavern.local); HANDOFF updated
 - 2026-12-11 09:11 | main (docs) | Backup plan settled: eMMC layer 1, Google Drive via rclone layer 2, Old Beast parked (Ricky)
 - 2026-12-11 10:24 | main (docs) | B3 started: server-setup.md step 10 (Remote Control as a systemd user service, switch-over steps for Ricky); HANDOFF updated
+- 2026-12-11 10:41 | main (docs) | BACKLOG: B3 item for fewer permission prompts on the server (auto mode on the service + allow list), Ricky asked

@@ -44,6 +44,7 @@ B3 (Ricky + Claude on the server) Repos and hosting
 - [ ] Web server for the three sites and the landing; Cloudflare Tunnel (no open ports, home IP hidden); DNS moves.
 - [ ] Git hooks replace Pages publishing and release.yml (tag, zip, SQL per repo).
 - [ ] Nightly sweeps move to Claude Code on the server (local scheduled jobs).
+- [ ] (R261211) Fewer permission prompts on the server: `--permission-mode auto` on `claude-remote.service`'s ExecStart (applies at the step 10 switch-over), plus a short allow list in `~/.claude/settings.json` for read-only commands (git status/log/diff, ls, systemctl --user status, journalctl). Pushes, deletes and service changes still ask; never `bypassPermissions`.
 B4 (Ricky + Claude) Backups
 - [ ] Layer 1: nightly snapshot to the 64 GB eMMC (Ricky, 2026-12-11).
 - [ ] Layer 2: nightly copy to Ricky's Google Drive (off-site).
