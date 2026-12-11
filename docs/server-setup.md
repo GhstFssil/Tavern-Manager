@@ -175,3 +175,11 @@ Done by Claude 2026-12-11 (Ricky made `/srv/git`):
 - GitHub login: a fine-grained token (four repos, Contents + Workflows read/write, 90 days, made 2026-12-11) in `~/.git-credentials`. When it expires, make a new one and run the step from the B3 chat again (`read -rsp`, then `printf` into the file).
 
 If `forward.log` shows a refusal, both sides changed the same branch: tell Claude, who merges and pushes again.
+
+## 12. Web server (B3)
+Done 2026-12-11 (Ricky installed Caddy, made `/srv/www`, opened ports 80 and 8081-8083 to the home network only):
+- `/etc/caddy/Caddyfile` only says `import /srv/www/Caddyfile` (Debian's original is `Caddyfile.orig`). Claude edits `/srv/www/Caddyfile` and reloads without sudo: `caddy reload --config /etc/caddy/Caddyfile`.
+- Plain http on port 80 for the real names (`theunassumingtavern.dev`, `poly-runner.`, `bsh-companion.`, `lifebrained.`); the tunnel adds https. At home: landing `http://tavern.local`, Poly Runner `:8081`, BSH `:8082`, Lifebrained `:8083`. These stay on the home network (no internet use).
+- `/srv/www/<repo>` is `main` of each repo (Poly Runner: its `site/` folder), put live in one switch by `/srv/git/hooks/deploy <repo>`. A push of `main` to the server deploys at once; a `main` that arrives from GitHub deploys at the next 15-minute sync.
+- Poly Runner's downloads (release zips, `latest.json`) aren't there yet: B3 part 5.
+- Copies of the server's scripts and unit files: `tools/server/` (on `next`).
