@@ -92,6 +92,7 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 - [ ] (R261208) Tavern sign-in with email fails, username works (seen after the A6 publish; field says "Username or email"). Landing, BSH and Poly all branch on '@' and send the trimmed, lowercased email to signInWithPassword, so check first whether the email typed matches the one on the account (the username lookup returns the stored one), then the email path in each app.
 
 ## Ideas
+- [ ] (R261211) See if there's a way to run terminal commands on the server from Ricky's phone, ideally through the Tavern landing page.
 
 ## Watch (untested)
 
