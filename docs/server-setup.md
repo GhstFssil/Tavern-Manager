@@ -183,3 +183,12 @@ Done 2026-12-11 (Ricky installed Caddy, made `/srv/www`, opened ports 80 and 808
 - `/srv/www/<repo>` is `main` of each repo (Poly Runner: its `site/` folder), put live in one switch by `/srv/git/hooks/deploy <repo>`. A push of `main` to the server deploys at once; a `main` that arrives from GitHub deploys at the next 15-minute sync.
 - Poly Runner's downloads (release zips, `latest.json`) aren't there yet: B3 part 5.
 - Copies of the server's scripts and unit files: `tools/server/` (on `next`).
+
+## 13. Cloudflare Tunnel (B3)
+Ricky moved DNS to Cloudflare and signed `cloudflared` in; Claude did the rest (2026-12-11):
+- `cloudflared` comes from Cloudflare's apt repo and is kept up to date by unattended-upgrades (`/etc/apt/apt.conf.d/52unattended-upgrades-cloudflared`), so the service runs it with `--no-autoupdate`.
+- Tunnel `tavern` (id `7ecd06eb-d21a-4344-b421-78da0ec824cd`). Its secret is `~/.cloudflared/7ecd06eb-...json` (read-only, yours only; if lost, `cloudflared tunnel token --cred-file <that path> tavern` writes it again). `~/.cloudflared/cert.pem` is the sign-in that lets Claude add DNS names.
+- `~/.cloudflared/config.yml` lists which public names reach Caddy on `:80`; any other name gets 404. Cloudflare does the https. No ports are open to the internet and the home IP stays hidden.
+- It runs as user service `cloudflared-tavern` (like `claude-remote`: starts at boot, retries after 30 s). Logs: `journalctl --user -u cloudflared-tavern`. Restarting it doesn't touch Claude sessions.
+- Test name: `https://test.theunassumingtavern.dev` serves the landing (Caddy is told it's `theunassumingtavern.dev`). Checked 2026-12-11: byte-identical to `/srv/www`, `.git` hidden.
+- The four real names still point at GitHub Pages until Ricky says to move them. Moving one: add it to `config.yml`, restart the service, then `cloudflared tunnel route dns --overwrite-dns tavern <name>`. Moving back: point the name at GitHub again (apex: A records 185.199.108.153, .109, .110, .111; subdomains: CNAME to GitHub).
