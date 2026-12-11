@@ -10,7 +10,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Part A done 2026-12-08 (Ricky: data check good). All four apps on the Tavern project (BSH's Supabase project): landing v6, Lifebrained v7, BSH 7, Poly Runner v218.
 
 ## In progress
-- B3 parts 1-3 of 6 done 2026-12-11 (order: service, bare repos, Caddy web server, Cloudflare Tunnel, release hooks, sweeps). Remote Control: user service `claude-remote`. Repos: `/srv/git/<repo>.git` (18 MB in all), working copies `~/work/<repo>` with `origin` = server, `github` = GitHub; details `docs/server-setup.md` step 11. Web: Caddy, `/srv/www/<repo>` deployed from `main` (step 12); scripts copied to `tools/server/` on `next`.
+- B3 parts 1-4 of 6 done 2026-12-11 (order: service, bare repos, Caddy web server, Cloudflare Tunnel, release hooks, sweeps). Remote Control: user service `claude-remote`. Repos: `/srv/git/<repo>.git` (18 MB in all), working copies `~/work/<repo>` with `origin` = server, `github` = GitHub; details `docs/server-setup.md` step 11. Web: Caddy, `/srv/www/<repo>` deployed from `main` (step 12); scripts copied to `tools/server/` on `next`.
 - Part 4 done 2026-12-11: tunnel `tavern` (user service `cloudflared-tavern`) serves all four names from Caddy; GitHub Pages no longer serves them (move back: `docs/server-setup.md` step 13). Poly Runner downloads copied by hand to `/srv/www/.downloads/poly-runner` until part 5.
 - Box: Claude has passwordless sudo (`/etc/sudoers.d/90-ricky-nopasswd`) and Remote Control runs with `--permission-mode bypassPermissions`. No node (so no Playwright checks on the box yet) or rclone.
 
