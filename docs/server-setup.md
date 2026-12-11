@@ -15,25 +15,27 @@ What that means:
 ## 1. What you need
 - A USB stick (4 GB or more; it gets erased).
 - An Ethernet cable to the router (steadier than Wi-Fi for a server).
-- Internet at the screen, if the screen is far from the router: see "Installing away from the router" below.
+- Internet at the screen, if the screen is far from the router: see "Installing away from the router" at the end of this step.
 - A keyboard and monitor (HDMI) for the install only. Afterwards the box runs with neither.
 - Your usual computer, for SSH and to hold the SSH key.
 - Anything on the mini PC you want to keep: copy it off now. Step 4 wipes the whole SSD (the eMMC stays as it is).
 
-Make the USB stick: download the Debian 13 live image `debian-live-13.*-amd64-standard.iso` (console only, no desktop; it also contains the installer) from debian.org (Get Debian > Live images). Write it to the stick with balenaEtcher or Rufus (in Rufus choose DD mode if it asks).
-
-## 2. Two quick checks from the live stick (nothing is changed on the box)
-No benchmark (Ricky, 2026-12-09: the box works, and B4 backs everything up). Only these two, before the wipe:
-
-Boot from the stick: power on and tap the boot menu key (usually F7 or F11; Esc or Del opens the BIOS, where you can pick the boot device). Choose **Live system**. It logs in by itself (user `user`, password `live`). Ethernet (or phone USB tethering, see below) normally connects by itself; check with `ping -c1 deb.debian.org`.
+Make the USB stick: download the Debian 13 live image `debian-live-13.*-amd64-standard.iso` (console only, no desktop; it also contains the installer) from debian.org (Get Debian > Live images). Write it to the stick with balenaEtcher or Rufus (in Rufus choose DD mode if it asks). On Ubuntu, Etcher isn't needed: right-click the ISO > Open With > Disk Image Writer.
 
 ### Installing away from the router
 If the screen and the router are in different rooms, set up the box at the screen with other internet, then move it. It needs internet at the screen for step 2's test and step 4's installs (above all the SSH server, the only way in once it has no screen).
 - **Best: phone USB tethering.** Plug an Android phone into the box by USB and turn on USB tethering (Settings > Network > Hotspot & tethering). Debian treats it like an Ethernet cable, on the live stick and in the installer. iPhones often don't work this way; use Wi-Fi then.
 - **Or Wi-Fi in the installer**, if it lists your network (it shows Wi-Fi only when the card is recognized).
 - **Before moving it** (after step 4's commands), let the Ethernet port connect by itself: `ip -br link` shows its name (starts with `en`, like `enp1s0`), then, with that name: `printf 'allow-hotplug enp1s0\niface enp1s0 inet dhcp\n' | sudo tee /etc/network/interfaces.d/ethernet`. Debian only sets up the connection used during the install.
+- Check it: `cat /etc/network/interfaces.d/ethernet` shows the two lines, and `sudo ifquery --list --allow=hotplug` lists the port (plain `ifquery --list` shows only `lo`, which is normal). The port reads `DOWN` until a cable is in.
+- **Test SSH before moving it:** from your computer, `ssh ricky@tavern.local` over Wi-Fi (not possible over USB tethering: your computer can't see the box there). If that works, it works at the router too.
 - **At the router:** plug in Ethernet, power on, and from your computer `ssh ricky@tavern.local`. Do step 4's address and DHCP reservation now (the address changes on Ethernet), then carry on from step 5 over SSH; no screen needed.
-- No internet at the screen at all: the install still works, but the SSH server may be missing, and you'd need a screen at the router once (or a long cable).
+- No internet at the screen at all: the install still works, but the SSH server can't be installed, and you'd need a screen at the router once (or a long cable).
+
+## 2. Two quick checks from the live stick (nothing is changed on the box)
+No benchmark (Ricky, 2026-12-09: the box works, and B4 backs everything up). Only these two, before the wipe:
+
+Boot from the stick: power on and tap the boot menu key (usually F7 or F11; Esc or Del opens the BIOS, where you can pick the boot device). If the stick is listed twice, pick the one starting with **UEFI:**. Choose **Live system**. It logs in by itself (user `user`, password `live`). Ethernet (or phone USB tethering, step 1) normally connects by itself; check with `ping -c1 deb.debian.org`.
 
 1. **Claude Code runs here?**
    ```
@@ -41,13 +43,15 @@ If the screen and the router are in different rooms, set up the box at the scree
    curl -fsSL https://claude.ai/install.sh | bash
    ~/.local/bin/claude --version
    ```
-   A version number means yes. "Illegal instruction" or a crash means no: stop here and tell Claude before wiping anything. The box can still serve the sites, but the plan changes.
+   The install shows nothing for several minutes while it downloads; wait up to 10. A version number means yes. "Illegal instruction" or a crash means no: stop here and tell Claude before wiping anything. The box can still serve the sites, but the plan changes.
 2. **Which disk is which?** `lsblk -d -o NAME,SIZE,MODEL,TRAN`. The eMMC shows as `mmcblk0` (about 64 GB), the SSD as about 512 GB (often `sda`), and the USB stick at the stick's size (it can also be `sda` or `sdb`). Go by the size, and note the SSD's name for step 4.
 
 ## 3. BIOS settings
 Open the BIOS (Del or Esc at power on). Find and set:
 - **Restore on AC power loss: Power On**, so the box comes back by itself after a power cut. It's often under Chipset or Power.
-- **Boot order:** the SSD first after the install (the USB stick is only for now). Otherwise the box may keep starting whatever is on the eMMC.
+- **Boot order:** the SSD first after the install (the USB stick is only for now). Otherwise the box may keep starting whatever is on the eMMC. On this box's Aptio BIOS (Boot tab): open **UEFI Hard Disk Drive BBS Priorities**, put **debian** first, then set **Boot Option #1** to `UEFI Hard Disk: debian`. The plain `Hard Disk: Lexar SSD` entry is the Legacy one and won't start Debian.
+- **State After G3: Power On** is this BIOS's name for the setting above.
+- Optional: **Boot mode select** DUAL to UEFI, so Legacy entries can't start by mistake.
 - Leave Secure Boot as it is; Debian boots either way.
 
 ## 4. Install Debian 13 (headless)
@@ -58,21 +62,22 @@ Boot the stick again and choose **Start installer** (the text installer is fine)
 - Your user: name `ricky` (or your choice; the rest of this guide says `ricky`), with a strong password. After step 5 you only need it for `sudo`.
 - Partitioning: **Guided - use entire disk**, pick the **512 GB SSD** (by size: *not* `mmcblk0`, the eMMC, and *not* the USB stick), **All files in one partition**. Confirm the wipe.
 - No software selection screen: the live image's installer copies the live system and skips it. So the SSH server is installed by the commands below (`openssh-server`).
-- GRUB: install to the SSD. If the box won't boot Debian afterwards (some cheap BIOSes don't boot from an added drive), stop and tell Claude: the fix is to put only the small boot partition on the eMMC.
+- GRUB: install to the SSD. If the box won't boot Debian afterwards (some cheap BIOSes don't boot from an added drive), first check the BIOS boot order above. Still no `debian` entry: boot the stick, Advanced options > Rescue mode, Reinstall GRUB boot loader to the SSD, and answer **Yes** to "Force GRUB installation to the EFI removable media path".
 - Remove the stick when it says so; the box reboots into Debian.
 
-Log in at the console, then:
+Log in at the console. Text too small on a big TV: `sudo dpkg-reconfigure console-setup` (UTF-8, Terminus, 16x32); for bigger still, add `video=1280x720` to `GRUB_CMDLINE_LINUX_DEFAULT` in `/etc/default/grub`, then `sudo update-grub` and reboot. Then:
 ```
 sudo apt update && sudo apt full-upgrade -y
 sudo apt install -y openssh-server git tmux curl avahi-daemon zram-tools ufw unattended-upgrades apt-listchanges
 sudo timedatectl set-timezone America/Chicago
 echo -e 'ALGO=zstd\nPERCENT=50' | sudo tee /etc/default/zramswap && sudo systemctl restart zramswap
 sudo mkdir -p /etc/systemd/journald.conf.d && echo -e '[Journal]\nSystemMaxUse=200M' | sudo tee /etc/systemd/journald.conf.d/size.conf
-ip -4 addr show | grep inet
+ip -4 addr show | grep inet   # at the router, on Ethernet
 ```
 - `avahi-daemon` makes the box reachable as `tavern.local` on the home network.
-- zram gives about 2 GB of compressed swap in RAM. `swapon --show` should list `/dev/zram0`.
-- The journald cap keeps logs from wearing the SSD.
+- zram gives about 2 GB of compressed swap in RAM. `sudo swapon --show` should list `/dev/zram0` (without `sudo` it says command not found).
+- The journald cap (the 5th line) is optional on the SSD; it just keeps logs tidy.
+- Each line is its own command: type one, press Enter, wait, then the next. Installed away from the router: do the last line there, not at the screen (the address changes on Ethernet).
 - Note the address on the `inet` line that isn't `127.0.0.1` (like `192.168.1.50/24`). In the router, give the box a **DHCP reservation** so that address never changes.
 
 ## 5. SSH keys (log in without a password)
@@ -80,8 +85,8 @@ On **your computer** (Windows: PowerShell; Mac/Linux: Terminal):
 ```
 ssh-keygen -t ed25519 -C "ricky-laptop"
 ```
-Press Enter for the default file and set a passphrase. Then copy the public key to the server:
-- Mac/Linux: `ssh-copy-id ricky@tavern.local`
+Press Enter for the default file and set a passphrase. If it says the file already exists, answer `n` and use the key you have. Then copy the public key to the server:
+- Mac/Linux (Ubuntu): `ssh-copy-id ricky@tavern.local`
 - Windows (PowerShell): `type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh ricky@tavern.local "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"`
 
 Check that `ssh ricky@tavern.local` logs in without asking for the server password. (Your key's passphrase is fine.) Then turn password logins off, on the server:
@@ -93,13 +98,16 @@ sudo sshd -t && sudo systemctl reload ssh
 
 Back up the key file (`~/.ssh/id_ed25519`) to somewhere safe, like your password manager. If you lose it you'll need the keyboard and monitor again.
 
+### Wi-Fi off (if you installed over Wi-Fi)
+Once SSH works over Ethernet, keep the server on the cable only. `sudo nano /etc/network/interfaces`, put `#` at the start of each line that mentions the Wi-Fi port (`wlp2s0` or similar) and the indented `wpa-` lines under it, save (Ctrl-O, Enter, Ctrl-X), then `sudo reboot` and log in again over SSH. If SSH doesn't come back, plug a screen in and remove the `#`s.
+
 ## 6. Firewall
 Nothing gets in from outside: SSH only from the home network. B3's Cloudflare Tunnel and Claude's Remote Control both connect outwards, so they need no open ports. Use your network from step 4: `192.168.1.50/24` means `192.168.1.0/24`.
 ```
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
 sudo ufw allow from 192.168.1.0/24 to any port 22 proto tcp
-sudo ufw enable
+sudo ufw enable   # answer y to the SSH warning
 sudo ufw status verbose
 ```
 Check that SSH still works from your computer. Also make sure the router has **no port forwarding** to this box.
@@ -116,7 +124,7 @@ sudo unattended-upgrade --dry-run --debug 2>&1 | tail -5
 05:30 Chicago time is a placeholder. At B3 it moves to a time when no nightly sweep is running.
 
 ## 8. Claude Code and Remote Control
-On the server (over SSH):
+On the server (over SSH). If Claude Code is already installed on the server and on the PATH (`claude --version` works), skip to `mkdir`:
 ```
 curl -fsSL https://claude.ai/install.sh | bash
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
@@ -124,7 +132,7 @@ claude --version
 mkdir -p ~/work && cd ~/work
 claude
 ```
-In Claude Code, sign in with `/login`. On a box with no browser it shows a link: open it on your phone or computer, sign in, and paste back the code it gives you. Then quit with `/exit`.
+If Claude Code asks whether to trust the folder, say yes. Sign in with `/login` (it may ask by itself). On a box with no browser it shows a link: open it on your phone or computer, sign in, and paste back the code it gives you. Then quit with `/exit`.
 
 Start Remote Control in a `tmux` window, so it keeps running after you close SSH:
 ```
@@ -138,7 +146,7 @@ Detach with Ctrl-b then d. (`tmux attach -t claude` brings it back.) At B3 this 
 ## 9. Results (send these to Claude)
 | Item | Result |
 |---|---|
-| Claude Code `--version` on the live stick | |
+| Claude Code `--version` on the box | |
 | `lsblk` (disk names and sizes) | |
 | Server address (reserved) | |
 | Remote Control done check | |
