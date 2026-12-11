@@ -29,7 +29,7 @@ If the screen and the router are in different rooms, set up the box at the scree
 - **Before moving it** (after step 4's commands), let the Ethernet port connect by itself: `ip -br link` shows its name (starts with `en`, like `enp1s0`), then, with that name: `printf 'allow-hotplug enp1s0\niface enp1s0 inet dhcp\n' | sudo tee /etc/network/interfaces.d/ethernet`. Debian only sets up the connection used during the install.
 - Check it: `cat /etc/network/interfaces.d/ethernet` shows the two lines, and `sudo ifquery --list --allow=hotplug` lists the port (plain `ifquery --list` shows only `lo`, which is normal). The port reads `DOWN` until a cable is in.
 - **Test SSH before moving it:** from your computer, `ssh ricky@tavern.local` over Wi-Fi (not possible over USB tethering: your computer can't see the box there). If that works, it works at the router too.
-- **At the router:** plug in Ethernet, power on, and from your computer `ssh ricky@tavern.local`. Do step 4's address and DHCP reservation now (the address changes on Ethernet), then carry on from step 5 over SSH; no screen needed.
+- **At the router:** plug in Ethernet, power on, and from your computer `ssh ricky@tavern.local`. Do step 4's address (and DHCP reservation, if the router has one) now (the address changes on Ethernet), then carry on from step 5 over SSH; no screen needed.
 - No internet at the screen at all: the install still works, but the SSH server can't be installed, and you'd need a screen at the router once (or a long cable).
 
 ## 2. Two quick checks from the live stick (nothing is changed on the box)
@@ -78,7 +78,7 @@ ip -4 addr show | grep inet   # at the router, on Ethernet
 - zram gives about 2 GB of compressed swap in RAM. `sudo swapon --show` should list `/dev/zram0` (without `sudo` it says command not found).
 - The journald cap (the 5th line) is optional on the SSD; it just keeps logs tidy.
 - Each line is its own command: type one, press Enter, wait, then the next. Installed away from the router: do the last line there, not at the screen (the address changes on Ethernet).
-- Note the address on the `inet` line that isn't `127.0.0.1` (like `192.168.1.50/24`). In the router, give the box a **DHCP reservation** so that address never changes.
+- Note the address on the `inet` line that isn't `127.0.0.1` (like `192.168.1.50/24`). In the router, give the box a **DHCP reservation** so that address never changes. Some gateways have none (T-Mobile Home Internet, 2026-12-10): skip it and use `tavern.local`; nothing here needs a fixed address (the firewall allows the whole network).
 
 ## 5. SSH keys (log in without a password)
 On **your computer** (Windows: PowerShell; Mac/Linux: Terminal):
@@ -118,10 +118,10 @@ sudo dpkg-reconfigure -plow unattended-upgrades
 ```
 Answer **Yes**. Then let it restart by itself when an update needs a reboot:
 ```
-printf 'Unattended-Upgrade::Automatic-Reboot "true";\nUnattended-Upgrade::Automatic-Reboot-Time "05:30";\n' | sudo tee /etc/apt/apt.conf.d/52tavern-reboot
+printf 'Unattended-Upgrade::Automatic-Reboot "true";\nUnattended-Upgrade::Automatic-Reboot-Time "13:30";\n' | sudo tee /etc/apt/apt.conf.d/52tavern-reboot
 sudo unattended-upgrade --dry-run --debug 2>&1 | tail -5
 ```
-05:30 Chicago time is a placeholder. At B3 it moves to a time when no nightly sweep is running.
+13:30 is Ricky's choice (2026-12-10); keep it. It is the server's local time, so check that `timedatectl` shows `America/Chicago` (`sudo timedatectl set-timezone America/Chicago` if not). A reboot stops Remote Control until B3 makes it a service.
 
 ## 8. Claude Code and Remote Control
 On the server (over SSH). If Claude Code is already installed on the server and on the PATH (`claude --version` works), skip to `mkdir`:
@@ -146,7 +146,7 @@ Detach with Ctrl-b then d. (`tmux attach -t claude` brings it back.) At B3 this 
 ## 9. Results (send these to Claude)
 | Item | Result |
 |---|---|
-| Claude Code `--version` on the box | |
-| `lsblk` (disk names and sizes) | |
-| Server address (reserved) | |
-| Remote Control done check | |
+| Claude Code `--version` on the box | 2.1.345 (2026-12-10) |
+| `lsblk` (disk names and sizes) | `sda` 476.9G SSD: `/boot/efi`, `/` 472.1G, 3.8G swap; `mmcblk1` 58.2G eMMC, old partitions untouched (looks like Windows); `zram0` 1.8G swap |
+| Server address (reserved) | None: the T-Mobile gateway has no DHCP reservation; use `tavern.local` |
+| Remote Control done check | Passed (2026-12-10) |
