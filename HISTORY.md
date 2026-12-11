@@ -64,3 +64,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-09 14:14 | main | Server guide: hardware benchmark removed (Ricky: the box works, everything gets backed up); kept the live-stick Claude Code and second-drive checks
 - 2026-12-10 06:02 | main (docs) | docs: benchmark 2026-12-10 (Lifebrained 7/7, Poly 8/8, BSH 7/8, Tavern 8/8), 1 recommendation (BSH HANDOFF next step)
 - 2026-12-10 19:58 | main (docs) | server-setup.md: Debian on the added 512 GB SSD instead of the eMMC, and a route for installing away from the router (phone tethering/Wi-Fi, then Ethernet); Ricky's setup at the TV
+- 2026-12-11 03:20 | main (docs) | server-setup.md: the live image installer has no software selection, so step 4 installs openssh-server itself (Ricky found SSH missing at the router)

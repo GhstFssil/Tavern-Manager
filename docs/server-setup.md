@@ -57,14 +57,14 @@ Boot the stick again and choose **Start installer** (the text installer is fine)
 - **Root password: leave blank.** Your user then gets `sudo`, and root can't log in.
 - Your user: name `ricky` (or your choice; the rest of this guide says `ricky`), with a strong password. After step 5 you only need it for `sudo`.
 - Partitioning: **Guided - use entire disk**, pick the **512 GB SSD** (by size: *not* `mmcblk0`, the eMMC, and *not* the USB stick), **All files in one partition**. Confirm the wipe.
-- Software selection: untick everything except **SSH server** and **standard system utilities**. No desktop.
+- No software selection screen: the live image's installer copies the live system and skips it. So the SSH server is installed by the commands below (`openssh-server`).
 - GRUB: install to the SSD. If the box won't boot Debian afterwards (some cheap BIOSes don't boot from an added drive), stop and tell Claude: the fix is to put only the small boot partition on the eMMC.
 - Remove the stick when it says so; the box reboots into Debian.
 
 Log in at the console, then:
 ```
 sudo apt update && sudo apt full-upgrade -y
-sudo apt install -y git tmux curl avahi-daemon zram-tools ufw unattended-upgrades apt-listchanges
+sudo apt install -y openssh-server git tmux curl avahi-daemon zram-tools ufw unattended-upgrades apt-listchanges
 sudo timedatectl set-timezone America/Chicago
 echo -e 'ALGO=zstd\nPERCENT=50' | sudo tee /etc/default/zramswap && sudo systemctl restart zramswap
 sudo mkdir -p /etc/systemd/journald.conf.d && echo -e '[Journal]\nSystemMaxUse=200M' | sudo tee /etc/systemd/journald.conf.d/size.conf
