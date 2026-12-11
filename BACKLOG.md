@@ -41,7 +41,7 @@ B2 (Ricky) Install
 - [ ] Check Claude Code runs and look for a second drive (live stick), wipe, install, follow the guide. Done when a session can attach to the server.
 B3 (Ricky + Claude on the server) Repos and hosting
 - [x] Bare repos with every branch; working copies for Claude Code. Done 2026-12-11 (`docs/server-setup.md`, step 11).
-- [ ] Web server for the three sites and the landing; Cloudflare Tunnel (no open ports, home IP hidden); DNS moves. Web server done 2026-12-11 (Caddy, `docs/server-setup.md` step 12); tunnel and DNS left.
+- [x] Web server for the three sites and the landing; Cloudflare Tunnel (no open ports, home IP hidden); DNS moves. Done 2026-12-11 (`docs/server-setup.md` steps 12-13).
 - [ ] Git hooks replace Pages publishing and release.yml (tag, zip, SQL per repo).
 - [ ] Nightly sweeps move to Claude Code on the server (local scheduled jobs).
 B4 (Ricky + Claude) Backups
@@ -79,6 +79,7 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 ### Reports
 - B3 parts 1-2 (2026-12-11 12:30): Remote Control is a user service (`claude-remote`, linger on), reboot check passed. `/srv/git` holds bare copies of the four repos (18 MB); pushes there forward to GitHub (never forced), a 15-min timer fetches GitHub-side pushes back; `~/work` working copies push to the server. Next: part 3, Caddy.
 - B3 part 3 (2026-12-11 13:00): Caddy serves all four sites from `/srv/www` (byte-identical to Pages), deployed from `main` on push or sync. Poly Runner downloads wait for part 5. Next: part 4, tunnel (Ricky: Cloudflare account and DNS?).
+- B3 part 4 done (2026-12-11 17:55): on Ricky's go all four names moved to the tunnel (apex A records deleted, then CNAMEs; subdomains overwritten); every page, Poly Runner's latest.json and zips byte-identical over https. Poly downloads copied from Pages into `/srv/www/.downloads/poly-runner` (deploy adds them) until part 5. Next: part 5.
 - B3 part 4 tunnel (2026-12-11 17:45): tunnel `tavern` (made earlier, credentials pulled back with `cloudflared tunnel token`) runs as user service `cloudflared-tavern`; only `test.theunassumingtavern.dev` routed (landing, byte-identical over https, `.git` 404, unknown names refused). Real names untouched: waiting on Ricky. Step 13.
 - B3 part 4 started (2026-12-11 16:50): DNS is on Cloudflare; `cloudflared` 2026.12.0 installed from Cloudflare's repo (kept updated by unattended-upgrades, `/etc/apt/apt.conf.d/52unattended-upgrades-cloudflared`); `cloudflared tunnel login` done (`~/.cloudflared/cert.pem`). No tunnel created yet.
 - B1 (2026-12-08 20:38): `docs/server-setup.md` written for the Ouvislite AK3V (N3350, 4 GB, 64 GB eMMC). Benchmark runs from the Debian live stick before the wipe, including a Claude Code test first: the N3350 has no AVX, untested here. Also zram swap, journald cap, eMMC wear check, power-on after power loss. B2 is Ricky's: follow the guide, send the results table.

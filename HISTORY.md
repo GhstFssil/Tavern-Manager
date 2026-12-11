@@ -77,3 +77,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 13:00 | main (docs) | B3 part 3 done: Caddy serves the four sites from /srv/www, deployed from main on push or sync; server-setup step 12, BACKLOG, HANDOFF
 - 2026-12-11 16:52 | main (docs) | B3 part 4 started (cloudflared installed + signed in, auto-updated); Claude given passwordless sudo and Remote Control switched to bypassPermissions (Ricky); BACKLOG: permissions item removed, security sweep idea added
 - 2026-12-11 17:45 | main (docs) | B3 part 4: Cloudflare Tunnel "tavern" runs as user service cloudflared-tavern; test.theunassumingtavern.dev serves the landing; real names wait for Ricky; server-setup step 13, HANDOFF, BACKLOG
+- 2026-12-11 17:55 | main (docs) | B3 part 4 done: all four names moved from GitHub Pages to the Cloudflare Tunnel (Ricky); Poly Runner downloads kept in /srv/www/.downloads until part 5; server-setup step 13 (incl. how to move back), HANDOFF, BACKLOG
