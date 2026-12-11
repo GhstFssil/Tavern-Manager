@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-11 10:24 (B3 started: Remote Control service file written, waiting on Ricky's switch-over). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
+Last updated 2026-12-11 12:00 (B3 part 1 done: Remote Control is a service, survives reboot). Overwrite each time; keep under 40 lines. Change record: HISTORY.md (don't read unless asked).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part B (home server; Part A, one Tavern account across the four apps on BSH's Supabase project, done 2026-12-08).
@@ -11,7 +11,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - A1-A5 (2026-12-08): account SQL, Lifebrained migration, app changes, new logins. Earlier history: HISTORY.md.
 
 ## In progress
-- B3 part 1 of 6 (order: service, bare repos, Caddy web server, Cloudflare Tunnel, release hooks, sweeps). `~/.config/systemd/user/claude-remote.service` written, not enabled; Ricky does the switch-over over SSH (`docs/server-setup.md`, step 10). Untested headless (trial blocked by the tmux copy).
+- B3 part 1 of 6 done 2026-12-11 (order: service, bare repos, Caddy web server, Cloudflare Tunnel, release hooks, sweeps): `claude-remote.service` (user service, linger on) serves `~/work`; reboot check passed. Next: part 2, needs a server-only GitHub token (none yet: local `main` can't push).
 - Open question for Ricky before part 4: Cloudflare account, and is the domain's DNS on Cloudflare?
 - Box: no passwordless sudo (Ricky runs installs); no node, Caddy, cloudflared or rclone yet; no `next` branch on GitHub.
 
@@ -25,12 +25,12 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. B3 (Ricky + Claude on the server): Ricky does step 10's switch-over; then bare repos under `/srv/git` (pushes forwarded to GitHub until B5, needs a server-only GitHub token), measure full history; Caddy; tunnel; hooks; sweeps.
+1. B3 (Ricky + Claude on the server): Ricky adds a GitHub token on the box; then bare repos under `/srv/git` (pushes forwarded to GitHub until B5, needs a server-only GitHub token), measure full history; Caddy; tunnel; hooks; sweeps.
 2. B4: eMMC + Google Drive backups (plan settled), restore tested from each.
 3. Ricky, when he chooses: retire the old Lifebrained project.
 
 ## Gotchas
-- Server: Remote Control runs in tmux (`tmux attach -t claude`) and doesn't come back after a reboot (13:30 when updates need one) until the step 10 switch-over is done. Check `timedatectl` shows America/Chicago.
+- Server: Remote Control is `systemctl --user` service `claude-remote` (logs: `journalctl --user -u claude-remote`); restarting it ends every session on the box, so do it over SSH. Check `timedatectl` shows America/Chicago.
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
 - Tests: `node tests/account-smoke.js .` (Playwright); `sh tests/tavern-sql.sh`, `sh tests/tavern-migrate.sh` (need `service postgresql start` and the sibling repos beside this one).
 - Scheduled sessions that start fresh get no push access (git proxy 403, no `add_repo`); fire phases into a session that has the repos.

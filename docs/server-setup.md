@@ -162,6 +162,6 @@ systemctl --user enable --now claude-remote          # start the service, and at
 systemctl --user status claude-remote                # should say "active (running)"
 journalctl --user -u claude-remote -n 20             # its output, if something looks wrong
 ```
-Not tested yet: whether `claude remote-control` runs happily with no terminal (a trial was blocked by the tmux copy). If `status` shows it exiting, go back to tmux (step 8) and tell Claude what the journal says.
+Done 2026-12-11 (Ricky): runs fine with no terminal; after a reboot the first start can fail (`getaddrinfo EAI_AGAIN`, network not up yet) and the 30 s retry connects. If it ever keeps exiting, go back to tmux (step 8) and tell Claude what the journal says.
 
 **Done check:** the server shows up in the Claude app again; then `sudo reboot`, wait two minutes, and it shows up again without SSH.
