@@ -21,6 +21,7 @@
 - `SERVER.md`: how the home server runs (box, access, services, repos, web and tunnel, releases, nightly sweeps, the GitHub mirror until B5).
 - `tools/server/`: copies of the server's scripts and unit files (its README says where each lives).
 - `tools/make_floor.py`: needs Pillow and numpy.
+- `tools/sweep-stats.py`: the docs benchmark's sweep stats (`new`: rows from `/srv/sweeps/logs` and the repos' commits; `trends`: averages, trends and the stat score). Test: `tests/sweep-stats-smoke.py`.
 - `CNAME`: the custom domain, one line, nothing else.
 
 ## Links
@@ -40,6 +41,6 @@ Open `index.html` through any static server (`python3 -m http.server`). The quic
 - `ARCHITECTURE.md`: this file.
 - `HANDOFF.md`: current state; overwritten each time.
 - `BACKLOG.md`: open bugs and ideas.
-- `DOCS-SCORECARD.md`: the nightly docs benchmark's running scorecard for all four projects (a row per night, plus the latest night's detail); written only by that sweep, which otherwise changes nothing in any repo.
+- `DOCS-SCORECARD.md`: the nightly docs benchmark's running scorecard for all four projects (a row per night, the latest night's detail, and the sweeps' stats: a row per sweep per night in "Stats by nights", summed up in "Sweep efficiency" by `tools/sweep-stats.py`); written only by that sweep, which otherwise only adds its questions to each repo's BACKLOG.md (SWEEP-DOCS.md, The recommendations).
 - `SWEEPS.md`: shared rules for the nightly sweeps (and the nightly run's prompt); `SWEEP-<TAG>.md`: one per sweep (`SWEEP-BACKLOG.md`, the backlog; `SWEEP-TESTS.md`, the test suite, run when a backlog night has nothing to build; `SWEEP-PERF-ETC.md`, performance and the files no other sweep reads; `SWEEP-DOCS.md`, the docs benchmark). The backlog sweep's reports and state file: `sweep-reports/` (on its branch).
 - `HISTORY.md`: append-only record of every change since 2026-11-21; not read unless Ricky asks.

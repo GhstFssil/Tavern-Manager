@@ -16,28 +16,32 @@ One row per night, appended (never edit earlier rows). A score is checks passed 
 | 2026-12-12 | 8/9 | 8/9 | 7/9 | 6/9 | BSH Companion HANDOFF.md Next steps still say merge `Nightly-backlog` and publish 8 / `bloodsoup-v65`; 7.3 / `bloodsoup-v67` shipped this morning |
 
 ## Sweep efficiency
-Each nightly sweep's efficiency, 1 to 100, scored by the docs benchmark from its minutes, its own score and what it got done (SWEEP-DOCS.md, Sweep efficiency). The table is rebuilt each night from "By nights"; "By nights" is appended, never edited.
+Each nightly sweep's stats, from `tools/sweep-stats.py trends` over "Stats by nights" (SWEEP-DOCS.md, Sweep efficiency): each cell is the average over all its nights, then the trend (the mean of the last 7 nights less the 7 before; none under 8 nights). Own: the sweep's own score; Stat: the stat score (the script's header has the formula); Gap: own less stat. Rebuilt each night.
 
-| Sweep | Nights | Average | Trend (last 7 vs the 7 before) | Tonight |
-|---|---|---|---|---|
-| bsh-companion backlog | 1 | 69 |  | 69 |
-| bsh-companion perf-etc | 1 | 68 |  | 68 |
-| lifebrained backlog | 1 | 82 |  | 82 |
-| lifebrained perf-etc | 1 | 82 |  | 82 |
-| poly-runner backlog | 1 | 76 |  | 76 |
-| poly-runner bugs | 1 | 76 |  | 76 |
-| poly-runner perf | 1 | 67 |  | 67 |
-| poly-runner gameplay-edges | 1 | 65 |  | 65 |
-| poly-runner path-editor-edges | 1 | 77 |  | 77 |
-| poly-runner tests | 1 | 80 |  | 80 |
-| tavern-manager backlog | 1 | 59 |  | 59 |
-| tavern-manager tests | 1 | 79 |  | 79 |
-| tavern-manager perf-etc | 1 | 79 |  | 79 |
-| tavern-manager docs | 1 | 76 |  | 76 |
-| All | 1 | 74 |  | 74 |
+(Filled in from the first night with Impact judged.)
 
-### By nights
-One line a night: `- YYYY-MM-DD: <repo> <tag> NN (NN min, own NN), ...` ("-" for a sweep that didn't run).
+### Stats by nights
+One row per sweep per night, appended by the docs benchmark (`tools/sweep-stats.py new`, Impact judged by the benchmark); never edited, except that a "?" Impact can be filled in later. Before 2026-12-13 the Impact wasn't judged ("?").
+
+| Night | Sweep | Ended | Own | Min | Turns | Tokens k | Out k | Cost $ | Commits | Files | Lines | Impact |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-11 | tavern-manager docs | ok | - | 4 | 38 | 3378 | 23 | 2.24 | 2 | 8 | 136 | ? |
+| 2026-12-12 | bsh-companion backlog | ok | 60 | 34 | 103 | 9878 | 40 | 3.76 | 4 | 13 | 199 | ? |
+| 2026-12-12 | bsh-companion perf-etc | ok | 72 | 20 | 44 | 2599 | 20 | 1.46 | 4 | 6 | 96 | ? |
+| 2026-12-12 | lifebrained backlog | ok | 85 | 6 | 29 | 1865 | 22 | 1.39 | 4 | 9 | 225 | ? |
+| 2026-12-12 | lifebrained perf-etc | ok | 78 | 17 | 32 | 1928 | 18 | 1.31 | 4 | 11 | 207 | ? |
+| 2026-12-12 | poly-runner backlog | code 143 | - | 12 | - | - | - | - | 2 | 2 | 40 | ? |
+| 2026-12-12 | poly-runner bugs | ok | 78 | 39 | 57 | 4320 | 26 | 2.09 | 5 | 7 | 107 | ? |
+| 2026-12-12 | poly-runner gameplay-edges | ok | 70 | 14 | 40 | 2658 | 22 | 1.62 | 4 | 9 | 84 | ? |
+| 2026-12-12 | poly-runner path-editor-edges | ok | 88 | 3 | 25 | 1567 | 12 | 1.13 | 2 | 7 | 44 | ? |
+| 2026-12-12 | poly-runner perf | ok | 62 | 48 | 43 | 2755 | 21 | 1.53 | 8 | 12 | 171 | ? |
+| 2026-12-12 | poly-runner tests | ok | 80 | 45 | 51 | 3032 | 19 | 1.52 | 6 | 14 | 198 | ? |
+| 2026-12-12 | tavern-manager backlog | ok | 80 | 5 | 31 | 1635 | 19 | 1.21 | 6 | 7 | 127 | ? |
+| 2026-12-12 | tavern-manager docs | ok | 76 | 8 | 36 | 2766 | 32 | 1.99 | 3 | 5 | 133 | ? |
+| 2026-12-12 | tavern-manager perf-etc | ok | 85 | 3 | 16 | 696 | 12 | 0.74 | 4 | 7 | 119 | ? |
+
+### Old efficiency by nights
+The blended efficiency used until 2026-12-12 (0.4 x own + 0.6 x the benchmark's Result, less time points), kept for the record.
 - 2026-12-12: bsh-companion backlog 69 (33 min, own 60), bsh-companion perf-etc 68 (21 min, own 72), lifebrained backlog 82 (5 min, own 85), lifebrained perf-etc 82 (16 min, own 78), poly-runner backlog 76 (180 min, own 55), poly-runner bugs 76 (37 min, own 78), poly-runner perf 67 (46 min, own 62), poly-runner gameplay-edges 65 (13 min, own 70), poly-runner path-editor-edges 77 (2 min, own 88), poly-runner tests 80 (32 min, own 80), tavern-manager backlog 59 (1 min, own 80), tavern-manager tests 79 (4 min, own 85), tavern-manager perf-etc 79 (2 min, own 85), tavern-manager docs 76 (8 min, own 78)
 
 ## Declined

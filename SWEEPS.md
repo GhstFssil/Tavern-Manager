@@ -7,7 +7,7 @@ Each sweep takes a small, fixed share of the work every night, unattended. Each 
 | The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to two BACKLOG.md items built; nothing to build: a test sweep night |
 | Performance & etc. | `perf-etc` | `Nightly-perf-etc` | `SWEEP-PERF-ETC.md` | one slice (7): the code measured for wasted work, or the files no other sweep reads; economy throughout |
 | The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | not scheduled: a backlog night with nothing to build becomes one; one test area, at most 3 tests changed |
-| Docs benchmark (all four projects) | `docs` | none: `main`, `DOCS-SCORECARD.md` only | `SWEEP-DOCS.md` | every project's docs scored |
+| Docs benchmark (all four projects) | `docs` | none: `main`, `DOCS-SCORECARD.md`, and its questions in each repo's BACKLOG.md | `SWEEP-DOCS.md` | every project's docs scored |
 
 Two kinds of sweep. A **no-branch sweep** (Branch "none") changes no code and keeps no branch: it writes only the files its sweep file names, straight to `main` ("Writing to main"). A **branch sweep** works on its own long-lived `Nightly-<tag>` branch (CLAUDE.md, Shipping) and writes to `main` only its BACKLOG.md changes and appended `.md` notes ("Writing to main"). Sections below marked with one kind apply only to it.
 
@@ -69,6 +69,7 @@ If the branch has none yet, start with the sweep file's starting values and an e
   - landing (`index.html`, `app.js`, `style.css`, `config.js`, `assets/`): `node tests/account-smoke.js .`
   - backlog pages (`backlog.html`, `backlog.js`, `backlog.css`, and the Nightly Sweep Questions page `questions.html`, `questions.js`): `node tests/backlog-page-smoke.js .` and `node tests/questions-page-smoke.js .`
   - backlog service (`tools/backlog-service/`): `python3 tests/backlog-service-smoke.py .`
+  - sweep stats (`tools/sweep-stats.py`): `python3 tests/sweep-stats-smoke.py .`
   - SQL (`supabase/`, `tools/*.sql`): `sudo sh tests/tavern-sql.sh` and `sudo sh tests/tavern-migrate.sh` (a throwaway database in the local Postgres: if `pg_lsclusters` shows it down, `sudo pg_ctlcluster 17 main start` first and `sudo pg_ctlcluster 17 main stop` after; they need `../BSH-Companion` and `../Lifebrained`, which the nightly run links to the sibling clones). A database change must say in the report and the message which SQL file Ricky has to run in the Supabase SQL editor when this is published.
   - `tools/server/`: no tests; never run or install them.
 - A failing test that covers the change: re-run it alone once. If it fails again, run it on the previous build: `git fetch --depth=1 origin tag v<N>` (N = `main`'s `APP_VERSION`), `git worktree add /tmp/prev v<N>`, and run the same test from the current tree against it (`node tests/<file> /tmp/prev`). Fails only on the new build: a regression; fix the code, not the test. Fails on both: a stale test; if behaviour changed on purpose, update it in the same commit. Never loosen a check or change the code to make a test pass.
@@ -98,8 +99,8 @@ git -C /tmp/tv-main -c push.negotiate=true push origin HEAD:next
 If the push to `main` is refused because `main` moved, fetch again, redo the files on the new `main` and retry once; if it still fails, say so in the message. If the merge into `next` conflicts or fails, `git -C /tmp/tv-main merge --abort`, leave `next` alone and say so in the message; never resolve a conflict.
 
 ## Answers from Ricky
-The docs benchmark's recommendations move forward only in the night's own session: after the message, Ricky may reply there. The branch sweeps' questions are answered on the Nightly Sweep Questions page.
-- No-branch sweeps: do only what he names, following each repo's own CLAUDE.md (docs-only pushes to `main`, then merge `main` into `next`); his answer is his approval for any CLAUDE.md change he names. Note what was done in the sweep's file as its sweep file says.
+Every sweep's questions, the docs benchmark's recommendations included (`docs:` entries in the BACKLOG.md of the repo each is about; SWEEP-DOCS.md, The recommendations), are answered on the Nightly Sweep Questions page, and each repo's backlog sweep builds the answered ones.
+- No-branch sweeps: if Ricky replies in the night's session anyway, do only what he names, following each repo's own CLAUDE.md (docs-only pushes to `main`, then merge `main` into `next`); his answer is his approval for any CLAUDE.md change he names, and the question it answers is removed in the same commit.
 - Branch sweeps: Ricky answers on the Tavern landing's Nightly Sweep Questions page (dev accounts only), which writes `  - A (Ricky, YYYY-MM-DD): the answer` under the question in BACKLOG.md on `main`; a plain "yes" takes the Rec. The backlog sweep acts on those answers (SWEEP-BACKLOG.md). No session asks for them. If Ricky replies in a night's session anyway, record each answer the same way, with one HISTORY.md line, as in "For Ricky" (worktree, push `main`, merge into `next`); build nothing in that reply unless he asks, and reply with one line saying what was recorded.
 
 ## Time and efficiency
