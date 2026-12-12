@@ -116,3 +116,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 22:07 | main (backlog editor) | BACKLOG: added "(R261211) Doc View text in the tavern landing should wrap..." (Gh_stF_ssil)
 - 2026-12-12 08:13 | main (docs) | SWEEPS: test budget in Testing rules (only tests covering the change, one run per change, no checks of failures outside it, timeout 240, no whole-suite run before the push); Ricky, after the 2026-12-12 night ran out of usage
 - 2026-12-12 08:17 | main | BACKLOG: removed the phone-terminal idea (Ricky: not wanted)
+- 2026-12-12 08:20 | next | Docs page: SQL files box (dev only): newest release SQL of BSH and Lifebrained from /srv/releases, changed or not, Download and Copy; service routes /sql and /sql/<repo> (Ricky: must be live before B5 step 1)

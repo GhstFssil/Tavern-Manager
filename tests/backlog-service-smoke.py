@@ -135,11 +135,21 @@ def call(port, method, path, token=None, body=None):
 def main():
     tmp = tempfile.mkdtemp(prefix='backlog-smoke-')
     git_root, bare, work, marker = make_repos(tmp)
+    rel = os.path.join(tmp, 'releases')
+    for repo, tag, name, text in (('bsh-companion', 'v7', 'campaigns.sql', 'old\n'), ('bsh-companion', 'v7.1', 'campaigns.sql', 'new\n'),
+                                  ('bsh-companion', 'v10', 'notes.md', 'no sql here\n'), ('bsh-companion', 'latest', 'campaigns.sql', 'not a tag\n'),
+                                  ('lifebrained', 'v6', 'supabase-setup.sql', 'same\n'), ('lifebrained', 'v7', 'supabase-setup.sql', 'same\n'),
+                                  ('poly-runner', 'v9', 'campaigns.sql', 'no sql repo\n')):
+        os.makedirs(os.path.join(rel, repo, tag), exist_ok=True)
+        with open(os.path.join(rel, repo, tag, name), 'w') as f:
+            f.write(text)
+    with open(os.path.join(rel, 'bsh-companion', 'v7.1', 'release.json'), 'w') as f:
+        json.dump({'tag': 'v7.1', 'date': '2026-12-12T01:20:59Z'}, f)
     sb = ThreadingHTTPServer(('127.0.0.1', 0), FakeSupabase)
     threading.Thread(target=sb.serve_forever, daemon=True).start()
     port = free_port()
     env = dict(os.environ, GIT_ROOT=git_root, SUPABASE_URL='http://127.0.0.1:%d' % sb.server_port,
-               SUPABASE_KEY='pub-key', PORT=str(port))
+               SUPABASE_KEY='pub-key', PORT=str(port), RELEASES_ROOT=rel)
     logf = open(os.path.join(tmp, 'service.log'), 'w')
     svc = subprocess.Popen([sys.executable, '-I', SERVICE], env=env, stderr=logf)
     try:
@@ -256,6 +266,31 @@ def main():
         s, _ = call(port, 'PUT', A + '/docs/demo', 'dev-token', {})
         check('docs: PUT 405', s == 405)
         check('docs: reading changed nothing', sh('git', '-C', bare, 'rev-parse', 'main') == mainc)
+
+        # release SQL files: newest release that has one, compared with the one before
+        s, b = call(port, 'GET', A + '/sql', 'user-token')
+        check('sql: user account 403', s == 403, (s, b))
+        s, b = call(port, 'GET', A + '/sql', 'dev-token')
+        fs = {f['repo']: f for f in b.get('files', [])}
+        check('sql: only the repos with SQL files', s == 200 and sorted(fs) == ['bsh-companion', 'lifebrained'], (s, b))
+        check('sql: BSH newest tag by version, changed since v7',
+              fs.get('bsh-companion', {}) == {'repo': 'bsh-companion', 'file': 'campaigns.sql', 'tag': 'v7.1', 'date': '2026-12-12T01:20:59Z',
+                                              'size': 4, 'previous': 'v7', 'changed': True}, fs.get('bsh-companion'))
+        check('sql: Lifebrained unchanged since v6', fs.get('lifebrained', {}).get('tag') == 'v7'
+              and fs['lifebrained'].get('changed') is False and fs['lifebrained'].get('date') is None, fs.get('lifebrained'))
+        s, b = call(port, 'GET', A + '/sql/bsh-companion', 'dev-token')
+        check('sql: download the newest file', s == 200 and b == {'repo': 'bsh-companion', 'file': 'campaigns.sql', 'tag': 'v7.1', 'text': 'new\n'}, (s, b))
+        s, b = call(port, 'GET', A + '/sql/bsh-companion', 'user-token')
+        check('sql: download, user account 403', s == 403, (s, b))
+        for q in ('/sql/poly-runner', '/sql/demo', '/sql/..%2Fx'):
+            s, b = call(port, 'GET', A + q, 'dev-token')
+            check('sql: refused %s -> 404' % q, s == 404, (s, b))
+        s, _ = call(port, 'PUT', A + '/sql/bsh-companion', 'dev-token', {})
+        check('sql: PUT 405', s == 405)
+        shutil.rmtree(os.path.join(rel, 'lifebrained', 'v6'))
+        s, b = call(port, 'GET', A + '/sql', 'dev-token')
+        lb = [f for f in b.get('files', []) if f['repo'] == 'lifebrained']
+        check('sql: a first release has no previous', lb and lb[0]['previous'] is None and lb[0]['changed'] is None, b)
 
         # sign-in results are cached briefly
         n = len(supabase_calls)

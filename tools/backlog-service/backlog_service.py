@@ -14,6 +14,10 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
                                     every .md file on main, next and each Nightly-* branch (read-only)
   GET  /api/backlog/docs/<repo>/file?branch=<b>&path=<p>
        -> {"repo", "branch", "commit", "path", "text"}  one of those files
+  GET  /api/backlog/sql            -> {"files": [{"repo", "file", "tag", "date", "size", "previous", "changed"}]}
+                                    the SQL file of each repo's newest release in RELEASES_ROOT (read-only);
+                                    previous = the release before that has one, changed = differs from it
+  GET  /api/backlog/sql/<repo>     -> {"repo", "file", "tag", "text"}  that file
 
 Every request needs `Authorization: Bearer <Tavern sign-in token>` from a dev
 account (checked with Supabase: /auth/v1/user, then rpc is_dev with the same
@@ -22,7 +26,7 @@ into the repo itself, so the usual post-receive hook deploys and forwards it.
 
 Settings (environment): GIT_ROOT (default /srv/git), SUPABASE_URL, SUPABASE_KEY
 (the publishable key from the landing's config.js), HOST (127.0.0.1), PORT (8090),
-TZ_NAME (America/Chicago, for HISTORY.md times).
+TZ_NAME (America/Chicago, for HISTORY.md times), RELEASES_ROOT (/srv/releases).
 """
 import json
 import os
@@ -44,6 +48,8 @@ SUPABASE_URL = os.environ.get('SUPABASE_URL', '').rstrip('/')
 SUPABASE_KEY = os.environ.get('SUPABASE_KEY', '')
 HOST = os.environ.get('HOST', '127.0.0.1')
 PORT = int(os.environ.get('PORT', '8090'))
+RELEASES_ROOT = os.environ.get('RELEASES_ROOT', '/srv/releases')
+SQL_FILES = {'bsh-companion': 'campaigns.sql', 'lifebrained': 'supabase-setup.sql'}   # repo -> its release's SQL file
 TZ = ZoneInfo(os.environ.get('TZ_NAME', 'America/Chicago'))
 
 PREFIX = '/api/backlog'
@@ -55,6 +61,7 @@ REPO_RE = re.compile(r'^[a-z0-9][a-z0-9-]*$')
 SHA_RE = re.compile(r'^[0-9a-f]{40}$')
 BRANCH_RE = re.compile(r'^(main|next|Nightly-[A-Za-z0-9._-]+)$')   # the branches the docs reader shows
 MAX_DOC = 4 * 1024 * 1024       # one doc the reader sends, bytes
+TAG_RE = re.compile(r'^v\d+(\.\d+)*$')
 
 _auth_cache = {}                # token -> (expires, user or None)
 _auth_lock = threading.Lock()
@@ -147,6 +154,61 @@ def doc_file(name, branch, path):
         raise Refusal(413, 'That file is too large to show here.')
     text = git(name, 'show', '%s:%s' % (commit, path)).decode('utf-8', 'replace')
     return {'repo': name, 'branch': branch, 'commit': commit, 'path': path, 'text': text}
+
+
+# ---------- release SQL files ----------
+
+def sql_releases(name):
+    """(tag, path) of each release of `name` that has its SQL file, newest first."""
+    d = os.path.join(RELEASES_ROOT, name)
+    try:
+        tags = [t for t in os.listdir(d) if TAG_RE.match(t)]
+    except OSError:
+        return []
+    tags.sort(key=lambda t: [int(x) for x in t[1:].split('.')], reverse=True)
+    out = []
+    for t in tags:
+        f = os.path.join(d, t, SQL_FILES[name])
+        if os.path.isfile(f) and not os.path.islink(f):
+            out.append((t, f))
+    return out
+
+
+def read_bytes(path):
+    with open(path, 'rb') as f:
+        return f.read()
+
+
+def sql_list():
+    files = []
+    for name in sorted(SQL_FILES):
+        rel = sql_releases(name)
+        if not rel:
+            continue
+        tag, path = rel[0]
+        date = None
+        try:
+            with open(os.path.join(os.path.dirname(path), 'release.json')) as f:
+                date = json.load(f).get('date')
+        except (OSError, ValueError, AttributeError):
+            pass
+        prev = rel[1] if len(rel) > 1 else None
+        files.append({'repo': name, 'file': SQL_FILES[name], 'tag': tag, 'date': date,
+                      'size': os.path.getsize(path), 'previous': prev[0] if prev else None,
+                      'changed': (read_bytes(path) != read_bytes(prev[1])) if prev else None})
+    return files
+
+
+def sql_file(name):
+    if name not in SQL_FILES:
+        raise Refusal(404, 'This repo has no SQL file.')
+    rel = sql_releases(name)
+    if not rel:
+        raise Refusal(404, 'No release of this repo has its SQL file yet.')
+    tag, path = rel[0]
+    if os.path.getsize(path) > MAX_DOC:
+        raise Refusal(413, 'That file is too large to send here.')
+    return {'repo': name, 'file': SQL_FILES[name], 'tag': tag, 'text': read_bytes(path).decode('utf-8', 'replace')}
 
 
 def repo_lock(name):
@@ -288,6 +350,11 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split('?', 1)[0]
         if path == PREFIX + '/repos':
             return 'repos', None
+        if path == PREFIX + '/sql':
+            return 'sql', None
+        m = re.match(r'^' + re.escape(PREFIX) + r'/sql/([a-z0-9][a-z0-9-]*)$', path)
+        if m:
+            return 'sqlfile', m.group(1)
         m = re.match(r'^' + re.escape(PREFIX) + r'/docs/([a-z0-9][a-z0-9-]*)(/file)?$', path)
         if m:
             return ('docfile' if m.group(2) else 'docs'), m.group(1)
@@ -313,13 +380,17 @@ class Handler(BaseHTTPRequestHandler):
             kind, name = self.route()
             if kind is None:
                 raise Refusal(404, 'Not found.')
-            if kind in ('repos', 'docs', 'docfile') and method != 'GET' or kind == 'repo' and method not in ('GET', 'PUT'):
+            if kind in ('repos', 'docs', 'docfile', 'sql', 'sqlfile') and method != 'GET' or kind == 'repo' and method not in ('GET', 'PUT'):
                 raise Refusal(405, 'Method not allowed.')
             if not SUPABASE_URL or not SUPABASE_KEY:
                 raise Refusal(503, 'The backlog service has no Tavern sign-in settings.')
             user = self.user()
             if kind == 'repos':
                 return self.send_json(200, {'repos': repos()})
+            if kind == 'sql':
+                return self.send_json(200, {'files': sql_list()})
+            if kind == 'sqlfile':
+                return self.send_json(200, sql_file(name))
             if name not in repos():
                 raise Refusal(404, 'No such repo.')
             if kind == 'docs':

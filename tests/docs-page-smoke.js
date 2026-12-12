@@ -1,7 +1,8 @@
 // Docs smoke test: signed out and user accounts are turned away (the service is never asked); a dev account opens
 // the Docs button on the landing, sees four repo tabs, the branches with their doc counts, a doc grouped by folder,
 // switches to a Nightly branch's sweep report, keeps the doc across a branch switch, opens one from the address,
-// and doc text is shown as text (no HTML). Mocked Supabase and docs service; 390px and 1280px.
+// and doc text is shown as text (no HTML). The SQL files box lists each repo's newest release SQL (changed or not)
+// and downloads and copies it. Mocked Supabase and docs service; 390px and 1280px.
 // Run from the repo root: node tests/docs-page-smoke.js .
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -15,7 +16,7 @@ const user = id => ({ id, aud: 'authenticated', role: 'authenticated', email: id
 const session = id => JSON.stringify({ access_token: 'tok-' + id, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user: user(id) });
 
 async function setup(b, w, who) {
-  const p = await b.newPage({ viewport: { width: w, height: 844 } }); const errs = [], puts = [], api = [];
+  const p = await b.newPage({ viewport: { width: w, height: 844 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] }); const errs = [], puts = [], api = [];
   p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', e => errs.push(e.message));
   p.on('dialog', d => d.accept());
   await p.route('**/config.js', async rt => { const r = await rt.fetch(); let s = await r.text();
@@ -33,6 +34,11 @@ async function setup(b, w, who) {
     api.push(q.method() + ' ' + u.pathname + u.search);
     if (q.headers().authorization !== 'Bearer tok-dev') return json(rt, { error: 'dev only' }, 403);
     if (u.pathname.endsWith('/repos')) return json(rt, { repos: ['lifebrained', 'bsh-companion', 'tavern-manager', 'poly-runner'] });
+    if (u.pathname.endsWith('/sql')) return json(rt, { files: [
+      { repo: 'bsh-companion', file: 'campaigns.sql', tag: 'v7.1', date: '2026-12-12T01:20:59Z', size: 9, previous: 'v7', changed: true },
+      { repo: 'lifebrained', file: 'supabase-setup.sql', tag: 'v7', date: null, size: 9, previous: 'v6', changed: false }] });
+    const sq = /\/sql\/([a-z-]+)$/.exec(u.pathname);
+    if (sq) return json(rt, { repo: sq[1], file: 'x.sql', tag: 'v7', text: 'select 1; -- ' + sq[1] });
     const m = /\/docs\/([a-z-]+)(\/file)?$/.exec(u.pathname); if (!m) return json(rt, { error: 'no' }, 404);
     if (!m[2]) return json(rt, { repo: m[1], branches: Object.keys(files).map((n, i) => ({ name: n, commit: String(i + 1).repeat(40), files: files[n].map(f => ({ path: f, size: 10 })) })) });
     const br = u.searchParams.get('branch'), path = u.searchParams.get('path');
@@ -73,6 +79,15 @@ async function setup(b, w, who) {
     ok((await p.textContent('.bl-tab.on')) === 'Poly Runner', w + 'px dev: opens the doc named in the address');
     await p.click('.bl-tab[data-repo=lifebrained]'); await p.waitForSelector('.dc-text:has-text("lifebrained main HANDOFF.md")');
     ok(true, w + 'px dev: another repo opens on main');
+    ok(await p.locator('#dc-sql').isVisible() && (await p.textContent('#dc-sql summary')).includes('Bloodsoup Hell changed'), w + 'px dev: SQL box, says what changed');
+    await p.click('#dc-sql summary');
+    const rows = await p.locator('#dc-sql-list li').allTextContents();
+    ok(rows.length === 2 && rows[0].includes('campaigns.sql, v7.1 (2026-12-12), changed since v7') && rows[1].includes('same as v6'), w + 'px dev: SQL rows ' + rows.join('|'));
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#dc-sql-list li[data-repo=bsh-companion] .dc-sql-dl')]);
+    ok(dl.suggestedFilename() === 'campaigns-v7.1.sql' && fs.readFileSync(await dl.path(), 'utf8') === 'select 1; -- bsh-companion', w + 'px dev: SQL download');
+    await p.click('#dc-sql-list li[data-repo=lifebrained] .dc-sql-cp'); await p.waitForSelector('#bl-msg:has-text("Copied")');
+    ok((await p.evaluate(() => navigator.clipboard.readText())) === 'select 1; -- lifebrained', w + 'px dev: SQL copy');
+    if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-docs-sql-390.png' });
     ok(!t.api.some(a => !a.startsWith('GET ')), w + 'px dev: read-only (GET only)');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: no sideways scroll');
     ok(t.errs.filter(e => !/40[0349]|Failed to load resource/.test(e)).length === 0, w + 'px dev: no console errors ' + t.errs.join('|'));

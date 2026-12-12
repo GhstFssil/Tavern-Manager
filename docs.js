@@ -1,7 +1,8 @@
 /* Docs (docs.html): dev accounts only, read-only. Every .md file of each repo on main, next and each Nightly-*
    branch (the sweep reports are there), through the backlog service (/api/backlog/docs/...), which checks the
    sign-in again on every request. Loads after backlog.js for BACKLOG_API, REPO_LABELS and REPO_ORDER. The address
-   keeps the open doc (#repo|branch|path), so a doc can be bookmarked or reloaded. */
+   keeps the open doc (#repo|branch|path), so a doc can be bookmarked or reloaded. Above the docs, "SQL files": the
+   SQL file of BSH's and Lifebrained's newest server release (/api/backlog/sql), to download or copy for Supabase. */
 (function () {
   var sb = null, repos = [], cur = '', lists = {}, busy = false;
   var $ = function (id) { return document.getElementById(id); };
@@ -111,6 +112,64 @@
     } catch (e) { failed(e); } finally { busy = false; }
   }
 
+  var sqlText = {};
+  function sqlName(f) { var i = f.file.lastIndexOf('.'); return f.file.slice(0, i) + '-' + f.tag + f.file.slice(i); }
+
+  function sqlRow(f) {
+    var li = document.createElement('li'); li.className = 'bl-entry'; li.setAttribute('data-repo', f.repo);
+    var what = document.createElement('span'); what.className = 'dc-sql-what';
+    what.appendChild(document.createTextNode((REPO_LABELS[f.repo] || f.repo) + ': ' + f.file + ', ' + f.tag + (f.date ? ' (' + f.date.slice(0, 10) + ')' : '') + ', '));
+    var c = document.createElement('span');
+    c.className = f.changed ? 'changed' : '';
+    c.textContent = f.previous == null ? 'first release with it' : f.changed ? 'changed since ' + f.previous + ': re-run it' : 'same as ' + f.previous;
+    what.appendChild(c); li.appendChild(what);
+    var tools = document.createElement('span'); tools.className = 'bl-tools';
+    [['Download', 'dl'], ['Copy', 'cp']].forEach(function (x) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'bl-btn dc-sql-' + x[1]; b.textContent = x[0];
+      b.addEventListener('click', function () { x[1] === 'dl' ? sqlDownload(f) : sqlCopy(f); });
+      tools.appendChild(b);
+    });
+    li.appendChild(tools);
+    return li;
+  }
+
+  async function sqlGet(f) {
+    if (!(f.repo in sqlText)) sqlText[f.repo] = (await api('/sql/' + encodeURIComponent(f.repo))).text;
+    return sqlText[f.repo];
+  }
+
+  async function sqlDownload(f) {
+    try {
+      var t = await sqlGet(f), a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([t], { type: 'application/sql' })); a.download = sqlName(f);
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 10000);
+      show('Downloaded ' + sqlName(f) + '.');
+    } catch (e) { failed(e); }
+  }
+
+  async function sqlCopy(f) {
+    try {
+      await navigator.clipboard.writeText(await sqlGet(f));
+      show('Copied ' + f.file + ' (' + f.tag + '). Paste it into the Supabase SQL editor.');
+    } catch (e) { e && e.error ? failed(e) : show('Copying was blocked here. Use Download instead.', true); }
+  }
+
+  async function loadSql() {  // the box stays hidden if the service has none or fails: the docs still work
+    try {
+      var files = (await api('/sql')).files || [];
+      if (!files.length) return;
+      var list = $('dc-sql-list'); list.innerHTML = '';
+      files.forEach(function (f) { list.appendChild(sqlRow(f)); });
+      var ch = files.filter(function (f) { return f.changed; });
+      $('dc-sql-hint').textContent = ch.length ? '(' + ch.map(function (f) { return (REPO_LABELS[f.repo] || f.repo) + ' changed'; }).join(', ') + ')' : '';
+      $('dc-sql').hidden = false;
+      $('dc-sql').addEventListener('toggle', function () {  // fetch the text on open, so Copy works on the first tap
+        if ($('dc-sql').open) files.forEach(function (f) { sqlGet(f).catch(function () {}); });
+      });
+    } catch (e) { /* no SQL box */ }
+  }
+
   async function boot() {
     var cfg = window.TAVERN_CONFIG || {};
     var url = (cfg.tavernUrl || '').trim(), key = (cfg.tavernKey || '').trim();
@@ -133,6 +192,7 @@
       });
     } catch (e) { return e && (e.status === 401 || e.status === 403) ? stop(e.error) : stop((e && e.error) || 'The backlog service is not reachable.'); }
     if (!repos.length) return stop('No repos found.');
+    loadSql();
     var want = (location.hash || '').slice(1).split('|').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } });
     openRepo(repos.indexOf(want[0]) > -1 ? want[0] : repos[0], want[1], want[2]);
   }
