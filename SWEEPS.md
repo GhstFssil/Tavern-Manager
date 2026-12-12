@@ -56,15 +56,21 @@ If the branch has none yet, start with the sweep file's starting values and an e
 6. **If a usage limit stops you**, write the step you reached in the report, update the state file, and push whatever is safe (only commits whose tests passed).
 
 ## Testing rules
+- **Test budget** (Ricky, 2026-12-12). Testing is most of a night's usage, so a sweep runs only as much as proves its change. This overrides CLAUDE.md's Testing and every other rule here that asks for more. The tests sweep is exempt: its own file decides.
+  - Only the tests that cover the change: the test files (or test names) that exercise the code you changed, plus any test you wrote. No whole areas, no whole suite, no runs "to be safe". A slow test runs only when the change touches what it checks.
+  - One run per change: re-run a test only after changing the code or the test. Several fixes in one night: test them together once where you can.
+  - A failing test that doesn't cover your change: don't re-run it, don't run it on the previous build, don't debug it. Note it in the report for the tests sweep. Before checking any failure, read tonight's earlier sweep messages (`/srv/sweeps/logs/<tonight>-*.md`): a failure one of them already found on the previous build isn't checked again.
+  - A failing test that covers your change: re-run it alone once; only if it fails again, run it on the previous build (below).
+  - No long waits: every test command runs under `timeout 240`; split a longer run into pieces (a single test that can't be split gets its own command). A wait over 5 minutes drops the session's cache, and its whole context is paid for again.
+  - No code changed (only `.md` files, or nothing): no tests.
 - A sweep that changes only `.md` files tests nothing.
-- After any other change: CLAUDE.md's quick check (headless Chromium at 390px and 1280px, no console errors, all three doors present; after touching `config.js` or `doorUrl()`, the resolved links too), then the tests for the area touched, plus every test in the state file's "Tests added by nights" for that area. Areas and their tests (ARCHITECTURE.md, Run and test), run one at a time from the repo root:
+- After any other change: CLAUDE.md's quick check (headless Chromium at 390px and 1280px, no console errors, all three doors present; after touching `config.js` or `doorUrl()`, the resolved links too), then the tests for the area touched that cover the change, plus any test in the state file's "Tests added by nights" that covers it. Areas and their tests (ARCHITECTURE.md, Run and test), run one at a time from the repo root:
   - landing (`index.html`, `app.js`, `style.css`, `config.js`, `assets/`): `node tests/account-smoke.js .`
   - backlog pages (`backlog.html`, `backlog.js`, `backlog.css`, and the Nightly Sweep Questions page `questions.html`, `questions.js`): `node tests/backlog-page-smoke.js .` and `node tests/questions-page-smoke.js .`
   - backlog service (`tools/backlog-service/`): `python3 tests/backlog-service-smoke.py .`
   - SQL (`supabase/`, `tools/*.sql`): `sudo sh tests/tavern-sql.sh` and `sudo sh tests/tavern-migrate.sh` (a throwaway database in the local Postgres: if `pg_lsclusters` shows it down, `sudo pg_ctlcluster 17 main start` first and `sudo pg_ctlcluster 17 main stop` after; they need `../BSH-Companion` and `../Lifebrained`, which the nightly run links to the sibling clones). A database change must say in the report and the message which SQL file Ricky has to run in the Supabase SQL editor when this is published.
   - `tools/server/`: no tests; never run or install them.
-- Before the push: every test above, one at a time.
-- A failing test: re-run it alone twice. Then run it on the previous build: `git fetch --depth=1 origin tag v<N>` (N = `main`'s `APP_VERSION`), `git worktree add /tmp/prev v<N>`, and run the same test from the current tree against it (`node tests/<file> /tmp/prev`). Fails only on the new build: a regression; fix the code, not the test. Fails on both: a stale test; if behaviour changed on purpose, update it in the same commit. Never loosen a check or change the code to make a test pass.
+- A failing test that covers the change: re-run it alone once. If it fails again, run it on the previous build: `git fetch --depth=1 origin tag v<N>` (N = `main`'s `APP_VERSION`), `git worktree add /tmp/prev v<N>`, and run the same test from the current tree against it (`node tests/<file> /tmp/prev`). Fails only on the new build: a regression; fix the code, not the test. Fails on both: a stale test; if behaviour changed on purpose, update it in the same commit. Never loosen a check or change the code to make a test pass.
 - Commit only when all of those pass. If a change makes anything worse, undo it. After two failed attempts at the same fix, undo it and write it up in the report.
 
 ## HISTORY.md

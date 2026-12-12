@@ -114,3 +114,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 22:20 | v8 | Docs page for dev accounts (docs.html, docs.js; Docs button in the account panel): read-only, every .md on main, next and each Nightly-* branch (sweep reports), through new read-only /docs routes in the backlog service (deployed); tests docs-page-smoke.js and service smoke cases; BACKLOG R261211 (docs window) done (Ricky)
 - 2026-12-11 22:24 | main (docs) | HANDOFF: C1 and C2 lines combined (back under 40 lines)
 - 2026-12-11 22:07 | main (backlog editor) | BACKLOG: added "(R261211) Doc View text in the tavern landing should wrap..." (Gh_stF_ssil)
+- 2026-12-12 08:13 | main (docs) | SWEEPS: test budget in Testing rules (only tests covering the change, one run per change, no checks of failures outside it, timeout 240, no whole-suite run before the push); Ricky, after the 2026-12-12 night ran out of usage
