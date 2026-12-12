@@ -14,6 +14,15 @@ One row per night, appended (never edit earlier rows). A score is checks passed 
 | 2026-12-10 | 7/7 | 8/8 | 7/8 | 8/8 | BSH Companion HANDOFF.md Next step 1 misses the Shift and Respite fixes now built on `Nightly-backlog` |
 | 2026-12-11 | 7/7 | 7/8 | 6/8 | 5/8 | Three SWEEPS.md files point to server guide step 15 and a nightly timer, neither there yet |
 
+## Sweep efficiency
+Each nightly sweep's efficiency, 1 to 100, scored by the docs benchmark from its minutes, its own score and what it got done (SWEEP-DOCS.md, Sweep efficiency). The table is rebuilt each night from "By nights"; "By nights" is appended, never edited.
+
+| Sweep | Nights | Average | Trend (last 7 vs the 7 before) | Tonight |
+|---|---|---|---|---|
+
+### By nights
+One line a night: `- YYYY-MM-DD: <repo> <tag> NN (NN min, own NN), ...` ("-" for a sweep that didn't run).
+
 ## Declined
 Recommendations Ricky said no to; the benchmark never raises them again (SWEEP-DOCS.md). Kept across nights.
 - 2026-12-07: Lifebrained, README.md: adding Pattern View and the week-start setting to the feature list (asked 2026-12-06 and 2026-12-07).
