@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-11 19:02 (Part C done: backlog editor live in landing v7).
+Last updated 2026-12-11 19:03 (Part C done: backlog editor live in landing v7).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Task: Tavern server: Part A (one Tavern account) done 2026-12-08; B1-B3 done 2026-12-11; Part C (dev-only backlog editor) done 2026-12-11. Left: B4 (backups) and B5 (unplug GitHub), when Ricky chooses.
@@ -11,7 +11,6 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 
 ## In progress
 - Nothing running. The backlog editor is live (landing v7): `backlog.html`, service `backlog-service` (`SERVER.md`, Services).
-- Watch: the home network's gateway still sent theunassumingtavern.dev to GitHub Pages' old addresses at 19:00 (public DNS is right); at home the editor fails until that cache clears.
 
 ## Decisions
 - Ricky (2026-12-11): docs describe the home server, not GitHub/Pages; the GitHub mirror is written up only in `SERVER.md` ("Mirror until B5"). Sweep messages go to log files for now; reading them on the landing is a BACKLOG idea.
@@ -25,7 +24,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. Ricky: try the editor from the phone (Tavern sign-in as dev, Backlog button); if it fails at home only, it's the gateway's DNS cache (try mobile data).
+1. Ricky: try the editor from the phone (Tavern sign-in as dev, Backlog button). The first real save is also the first live push from the service: check it reached GitHub (`/srv/git/forward.log` stays quiet).
 2. Check the first full night of sweeps (`/srv/sweeps/logs/2026-12-12-*.md`).
 3. Later: B4 backups, B5 GitHub sunset (due 2026-12-20).
 
