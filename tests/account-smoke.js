@@ -1,6 +1,7 @@
 // Landing smoke test (config.js values are swapped in per case): blank config (no sign-in, library not loaded), the door links
 // (domain + subdomain, githubPage fallback, blank = locked, non-https ignored; 390px only), and a mocked Tavern project
-// (sign in by username, dev badge, reload, sign out, sign in by email: trimmed, lowercased, no username lookup), at 390px and 1280px.
+// (library not loaded until Sign in with no saved session, sign in by username, dev badge, the library's session key is the
+// one app.js checks, reload, sign out, sign in by email: trimmed, lowercased, no username lookup), at 390px and 1280px.
 // Run from the repo root: node tests/account-smoke.js .   (writes a screenshot to the system temp folder)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -41,7 +42,8 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
     await p.close();
   }
   for (const w of [390, 1280]) {
-    const p = await b.newPage({ viewport: { width: w, height: 844 } }); const errs = []; const hits = [], emails = [];
+    const p = await b.newPage({ viewport: { width: w, height: 844 } }); const errs = []; const hits = [], emails = []; let lib = false;
+    p.on('request', q => { if (q.url().includes('vendor/supabase.js')) lib = true; });
     p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', e => errs.push(e.message));
     await p.route('**/config.js', async rt => { const r = await rt.fetch(); let s = await r.text();
       s = s.replace(/tavernUrl: '[^']*'/, "tavernUrl: 'https://mock.supabase.co'").replace(/tavernKey: '[^']*'/, "tavernKey: 'sb_publishable_test'"); rt.fulfill({ response: r, body: s }); });
@@ -59,6 +61,8 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
     await p.goto(base); await p.waitForSelector('.acct-chip');
     ok(await p.locator('#doors li').count() === 3, w + 'px mock: three doors');
     ok((await p.textContent('.acct-chip')).trim() === 'Sign in', w + 'px mock: Sign in chip');
+    await p.waitForLoadState('networkidle');
+    ok(!lib, w + 'px mock: no saved session, library not loaded before Sign in');
     await p.click('.acct-chip'); await p.fill('input[name=who]', 'dev_1'); await p.fill('input[name=pw]', 'wrong'); await p.click('.acct-form button[type=submit]');
     await p.waitForFunction(() => /incorrect/.test(document.querySelector('.acct-msg').textContent));
     ok(true, w + 'px mock: wrong password says incorrect');
@@ -69,6 +73,8 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
     await p.waitForSelector('.acct-dev');
     ok((await p.textContent('.acct-name')) === 'dev_1', w + 'px mock: username shown after sign-in');
     ok(await p.isVisible('.acct-dev'), w + 'px mock: dev badge shown');
+    const keys = await p.evaluate(() => [acctSessionKey(window.TAVERN_CONFIG.tavernUrl), Object.keys(localStorage)]);
+    ok(keys[1].includes(keys[0]), w + 'px mock: the library saves its session under the key app.js checks (' + keys[0] + ' in ' + keys[1].join(',') + ')');
     if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-signed-in-390.png' });
     await p.reload(); await p.waitForSelector('.acct-dev');
     ok(true, w + 'px mock: session survives reload');

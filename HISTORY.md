@@ -144,4 +144,6 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 13:45 | main | BACKLOG: Portent Companion door, approved by Ricky for when its version 1 is live
 - 2026-12-12 13:03 | next, main | nightly: SWEEP_RUN=2 for an extra run of a day (logs <date>-run2-*, its prompt names the night '<date> run 2'); sweep-stats.py counts it as its own night so the first run's rows stand (Ricky's exception for today's second run). Test: sweep stats 29/29.
 - 2026-12-12 13:04 | next, main | removed tools/__pycache__ committed by mistake; .gitignore has __pycache__/
+- 2026-12-12 14:28 | Nightly-backlog | backlog (2026-12-12 run 2): the sign-in library (220 KB) now loads only with a saved session or when the sign-in panel opens (Ricky's yes to perf-etc); account-smoke guards the session key
+- 2026-12-12 14:28 | Nightly-backlog | backlog (2026-12-12 run 2): tests/overflow-check.js, a reusable overflow check at 390/1280px with optional long text (Ricky's yes to the Efficiency question); named in SWEEP-BACKLOG.md and ARCHITECTURE.md
 - 2026-12-12 14:29 | Nightly-backlog | backlog: built lazy sign-in library load and tests/overflow-check.js; report sweep-reports/2026-12-12-run2-backlog.md; 2 min, efficiency 85

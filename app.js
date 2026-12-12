@@ -57,8 +57,9 @@ fitFloor();
 window.addEventListener('resize', fitFloor);
 
 /* ---------- Tavern account (sign-in; hidden while config.js has no tavernUrl/tavernKey) ---------- */
-// Sign-in stays local to this page. The library loads only when the Tavern project is configured.
-var acct = { sb: null, user: null, busy: false };
+// Sign-in stays local to this page. The library loads only when the Tavern project is configured, and then only
+// for a visitor with a saved session or once Sign in is pressed.
+var acct = { sb: null, user: null, busy: false, cfg: null, ready: null };
 
 function acctConfigured(cfg) {
   var url = ((cfg && cfg.tavernUrl) || '').trim(), key = ((cfg && cfg.tavernKey) || '').trim();
@@ -74,6 +75,24 @@ function acctLoadLib(done) {
   s.onload = function () { done(); };
   s.onerror = function () { done(new Error('lib')); };
   document.head.appendChild(s);
+}
+
+// supabase-js saves a session under sb-<project ref>-auth-token; tests/account-smoke.js guards the name.
+function acctSessionKey(url) { return 'sb-' + new URL(url).hostname.split('.')[0] + '-auth-token'; }
+function acctHasSession(url) {
+  try { return !!localStorage.getItem(acctSessionKey(url)); } catch (e) { return true; }  // can't tell: load it
+}
+
+// Loads the library and makes the client once; later calls share the same promise (a failed load may be retried).
+function acctClient() {
+  if (!acct.ready) acct.ready = new Promise(function (res, rej) {
+    acctLoadLib(function (err) {
+      if (err || !window.supabase) { acct.ready = null; return rej(new Error('lib')); }
+      if (!acct.sb) acct.sb = window.supabase.createClient(acct.cfg.url, acct.cfg.key);
+      res(acct.sb);
+    });
+  });
+  return acct.ready;
 }
 
 async function acctLoadUser(user) {
@@ -140,6 +159,7 @@ function acctOpen() {
          '<p class="acct-note">Same account as Bloodsoup Hell and Lifebrained.</p></form>';
   }
   panel.innerHTML = h;
+  if (!acct.user) acctClient().catch(function () {});  // start the library while the visitor types
   if (acct.user) panel.querySelector('.acct-line').textContent = 'Signed in as ' + acct.user.username + (acct.user.name ? ' (' + acct.user.name + ')' : '') + (acct.user.dev ? ', dev' : '');
   panel.addEventListener('click', function (e) {
     var a = e.target.getAttribute && e.target.getAttribute('data-act');
@@ -160,6 +180,7 @@ async function acctSignIn(form) {
   acct.busy = true;
   msg.textContent = 'Opening the door...';
   try {
+    await acctClient().catch(function () { throw new Error('Could not sign in. Try again in a moment.'); });
     var email = who.toLowerCase();
     if (who.indexOf('@') < 0) {
       var found = await acct.sb.rpc('login_email', { p_username: who });
@@ -191,14 +212,14 @@ async function acctSignOut() {
 function initAccount() {
   var c = acctConfigured(window.TAVERN_CONFIG);
   if (!c) return;  // not configured: no sign-in, nothing loaded
-  acctLoadLib(async function (err) {
-    if (err || !window.supabase) return;
-    acct.sb = window.supabase.createClient(c.url, c.key);
+  acct.cfg = c;
+  if (!acctHasSession(c.url)) { acctRender(); return; }  // no saved session: the library waits for Sign in
+  acctClient().then(async function () {
     try {
       var s = await acct.sb.auth.getSession();
       if (s.data && s.data.session) acct.user = await acctLoadUser(s.data.session.user);
     } catch (e) { acct.user = null; }
     acctRender();
-  });
+  }, function () {});
 }
 initAccount();
