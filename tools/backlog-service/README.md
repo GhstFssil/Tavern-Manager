@@ -1,0 +1,14 @@
+# Backlog service (Task: Tavern server, C1)
+
+`backlog_service.py` lets the landing's dev-only backlog page (`backlog.html`, C2) load and save each repo's `BACKLOG.md` on `main`. Plain Python 3 standard library, localhost only.
+
+- `GET /api/backlog/repos`, `GET /api/backlog/<repo>` (text and commit), `PUT /api/backlog/<repo>` with `{base, text, summary}`: saves one commit (BACKLOG.md plus its HISTORY.md line, author = the dev's username) if `main` is still `base`, else 409 with the latest text and commit.
+- Every request needs a dev account's Tavern sign-in token (Supabase `/auth/v1/user`, then `rpc is_dev`, cached 60 s). It uses the publishable key only: no secrets on the box.
+- The commit is built without a worktree, then pushed into the repo itself, so `post-receive` deploys and forwards it like any push (a BACKLOG-only change makes no release).
+- Test: `python3 tests/backlog-service-smoke.py .` (sandbox repos, fake Supabase). The page: `node tests/backlog-page-smoke.js .`.
+
+## Install on the server (C3)
+1. `sudo install -d -o ricky /srv/backlog-service` and copy `backlog_service.py` there.
+2. `backlog-service.service` into `~/.config/systemd/user/`, then `systemctl --user daemon-reload && systemctl --user enable --now backlog-service`. Logs: `journalctl --user -u backlog-service`.
+3. In `/srv/www/Caddyfile`, inside the landing's block (before `import site`): `handle /api/backlog/* { reverse_proxy 127.0.0.1:8090 }`, then `caddy reload --config /etc/caddy/Caddyfile`.
+4. Publish the landing (`backlog.html`, the Backlog button). Check: signed out, `https://theunassumingtavern.dev/api/backlog/repos` answers 401.

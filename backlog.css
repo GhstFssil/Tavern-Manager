@@ -1,0 +1,63 @@
+/* The Tavern backlog editor (backlog.html): dev accounts only. Builds on style.css (colours, fonts, .acct-btn). */
+.bl-page {
+  min-height: 100vh; min-height: 100svh;
+  padding: calc(10px + env(safe-area-inset-top)) 12px calc(170px + env(safe-area-inset-bottom));
+  background: linear-gradient(rgba(10, 4, 2, .62), rgba(10, 4, 2, .78)), url("assets/floor.png") center top / 768px repeat fixed;
+  background-color: #2a1713; image-rendering: pixelated;
+  font-family: "VT323", "Courier New", monospace; font-size: 22px;
+}
+.bl-top, .bl-tabs, .bl-msg, .bl-body, .bl-bar { max-width: 860px; margin-left: auto; margin-right: auto; }
+.bl-top { display: flex; align-items: center; gap: 12px; }
+.bl-top h1 { flex: 1; margin: 0; font-family: "Press Start 2P", monospace; font-size: 18px; font-weight: normal; color: var(--orange-hi); text-shadow: 3px 3px 0 var(--ink); }
+.bl-back { color: var(--teal-hi); text-decoration: none; padding: 6px 10px; border: 4px solid var(--orange); background: var(--ink); }
+.bl-back:hover, .bl-back:focus-visible { border-color: var(--teal); color: var(--orange-hi); outline: none; }
+.bl-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.bl-tab {
+  padding: 8px 10px; border: 4px solid var(--teal-lo); background: var(--ink); color: var(--teal-hi);
+  font-family: "Press Start 2P", monospace; font-size: 10px; cursor: pointer;
+}
+.bl-tab.on { border-color: var(--orange); background: var(--orange); color: var(--ink); }
+.bl-tab:focus-visible { outline: 3px solid var(--teal-hi); outline-offset: 2px; }
+.bl-msg { min-height: 1.1em; margin-top: 10px; margin-bottom: 0; line-height: 1.1; color: var(--teal-hi); }
+.bl-msg.warn { color: var(--orange-hi); }
+.bl-stop { color: var(--teal-hi); margin: 24px 0 12px; }
+.bl-body > .acct-btn { display: inline-block; text-decoration: none; }
+.bl-sec { margin-top: 14px; padding: 10px 12px 12px; background: rgba(26, 11, 5, .88); border: 4px solid var(--orange-lo); }
+.bl-sec.lv3, .bl-sec.lv4 { margin-left: 18px; border-color: var(--teal-lo); }
+.bl-sec h2 { margin: 0 0 8px; font-family: "Press Start 2P", monospace; font-size: 12px; font-weight: normal; color: var(--orange-hi); line-height: 1.4; }
+.bl-list { list-style: none; margin: 0; padding: 0; }
+.bl-note { margin: 4px 0; color: rgba(255, 246, 224, .55); font-size: 19px; line-height: 1.05; overflow-wrap: anywhere; }
+.bl-entry { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 8px; padding: 8px 0; border-top: 2px solid rgba(23, 214, 192, .18); }
+.bl-entry:first-child { border-top: 0; }
+.bl-check { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--teal); flex: none; }
+.bl-text {
+  flex: 1 1 200px; min-width: 0; padding: 0; border: 0; background: none; text-align: left; cursor: text;
+  color: #fff6e0; font: inherit; line-height: 1.05; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.bl-text:hover, .bl-text:focus-visible { color: var(--orange-hi); outline: none; }
+.done .bl-text { color: rgba(255, 246, 224, .5); text-decoration: line-through; }
+.bl-tools { display: flex; gap: 6px; margin-left: auto; }
+.bl-btn {
+  min-width: 34px; height: 34px; padding: 0 8px; border: 3px solid var(--teal-lo); background: var(--ink); color: var(--teal-hi);
+  font-family: "Press Start 2P", monospace; font-size: 10px; cursor: pointer;
+}
+.bl-btn:hover, .bl-btn:focus-visible { border-color: var(--orange); color: var(--orange-hi); outline: none; }
+.bl-del:hover, .bl-del:focus-visible { background: var(--orange-lo); color: #fff6e0; }
+.bl-add { margin-top: 8px; }
+.bl-to {
+  height: 34px; max-width: 130px; border: 3px solid var(--teal-lo); background: var(--ink); color: var(--teal-hi);
+  font: inherit; font-size: 18px; border-radius: 0;
+}
+.bl-edit { flex: 1 1 100%; margin-top: 4px; }
+.bl-edit textarea, .bl-sum input {
+  display: block; width: 100%; padding: 6px 8px; border: 3px solid var(--teal-lo); background: #fff6e0; color: var(--ink);
+  font: inherit; font-size: 20px; line-height: 1.05; border-radius: 0; resize: vertical;
+}
+.bl-edit textarea:focus, .bl-sum input:focus { outline: none; border-color: var(--orange); }
+.bl-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  background: var(--ink); border-top: 4px solid var(--orange); color: var(--orange-hi);
+}
+.bl-bar[hidden] { display: none; }
+.bl-sum { display: block; margin-top: 4px; color: var(--teal-hi); font-size: 19px; }
+@media (min-width: 900px) { .bl-bar { left: calc(50% - 430px); right: calc(50% - 430px); border: 4px solid var(--orange); border-bottom: 0; } }

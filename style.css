@@ -235,5 +235,6 @@ body {
   flex: 1; padding: 8px 6px; border: 4px solid var(--orange); background: var(--teal); color: var(--ink-teal);
   font-family: "Press Start 2P", monospace; font-size: 11px; cursor: pointer;
 }
+.acct-link { display: block; text-align: center; text-decoration: none; }
 .acct-btn.alt { background: var(--ink); color: var(--teal-hi); border-color: var(--teal-lo); }
 .acct-btn:hover, .acct-btn:focus-visible { background: var(--orange); color: var(--ink); outline: none; }

@@ -89,3 +89,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 18:15 | main (docs) | docs: nightly 2026-12-11 benchmark: Lifebrained 7/7, Poly 7/8, BSH 6/8, Tavern 5/8; 8 recommendations (sweep docs name step 15 not yet written)
 - 2026-12-11 18:17 | main | Docs: SERVER.md (how the home server runs, incl. nightly sweeps) replaces docs/server-setup.md (retired, Ricky); all links repointed; B3 part 6 ticked; HANDOFF
 - 2026-12-11 18:23 | main (docs) | BACKLOG: reminder that GitHub is fully sunset on Sunday 2026-12-20; sessions remind Ricky on or after that day
+- 2026-12-11 18:58 | next | Task: Tavern server C1-C2: backlog service (tools/backlog-service, stdlib Python; one commit per save pushed into the bare repo so hooks run; 409 if main moved; dev accounts only) and dev-only backlog editor (backlog.html, Backlog button in the dev account panel); tests for both; not deployed (C3 is Ricky's)
