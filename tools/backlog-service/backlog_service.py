@@ -30,6 +30,11 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
                                     "message", "runs", "avg_minutes", "branch"}]}  the sweeps manager (read-only): each
                                     sweep in SWEEP_SCRIPT's table, its last run and message, its recent run minutes,
                                     and what its Nightly-<tag> branch holds over next (commits, unmerged reports)
+  GET  /api/backlog/trends         -> {"commit", "docs": {"columns", "rows"}, "sweeps": {"columns", "rows", "summary", "nights"},
+                                    "backlog": {"columns", "rows", "summary"}}  everything the nightly run scores and
+                                    tracks, from DOCS-SCORECARD.md on SCORECARD_REPO's main: the docs scores, the sweep
+                                    stats (each row with its stat score; summary and night totals) and the backlog
+                                    counts, summed up by SWEEP_STATS (tools/sweep-stats.py, installed beside this file)
 
 Every request needs `Authorization: Bearer <Tavern sign-in token>` from a dev
 account (checked with Supabase: /auth/v1/user, then rpc is_dev with the same
@@ -40,7 +45,8 @@ Settings (environment): GIT_ROOT (default /srv/git), SUPABASE_URL, SUPABASE_KEY
 (the publishable key from the landing's config.js), HOST (127.0.0.1), PORT (8090),
 TZ_NAME (America/Chicago, for HISTORY.md times), RELEASES_ROOT (/srv/releases),
 SWEEP_LOGS (/srv/sweeps/logs), SWEEP_LOCK (/srv/sweeps/.lock, the nightly run's lock; only looked up in
-/proc/locks, never taken), SWEEP_SCRIPT (/srv/sweeps/nightly, read for its table of sweeps).
+/proc/locks, never taken), SWEEP_SCRIPT (/srv/sweeps/nightly, read for its table of sweeps), SCORECARD_REPO
+(tavern-manager), SWEEP_STATS (sweep-stats.py beside this file).
 """
 import json
 import os
@@ -67,6 +73,8 @@ SQL_FILES = {'bsh-companion': 'campaigns.sql', 'lifebrained': 'supabase-setup.sq
 SWEEP_LOGS = os.environ.get('SWEEP_LOGS', '/srv/sweeps/logs')
 SWEEP_LOCK = os.environ.get('SWEEP_LOCK', '/srv/sweeps/.lock')
 SWEEP_SCRIPT = os.environ.get('SWEEP_SCRIPT', '/srv/sweeps/nightly')
+SCORECARD_REPO = os.environ.get('SCORECARD_REPO', 'tavern-manager')
+SWEEP_STATS = os.environ.get('SWEEP_STATS', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sweep-stats.py'))
 TZ = ZoneInfo(os.environ.get('TZ_NAME', 'America/Chicago'))
 
 PREFIX = '/api/backlog'
@@ -487,6 +495,55 @@ def sweeps_view():
     return {'running': running, 'sweeps': out}
 
 
+# ---------- trends ----------
+
+_stats_tool = None
+
+
+def stats_tool():
+    """tools/sweep-stats.py, loaded once: the same sums and formulas the docs benchmark uses."""
+    global _stats_tool
+    if _stats_tool is None:
+        import importlib.util
+        if not os.path.isfile(SWEEP_STATS):
+            raise Refusal(503, 'The sweep stats tool is not installed beside the backlog service.')
+        spec = importlib.util.spec_from_file_location('sweep_stats', SWEEP_STATS)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _stats_tool = mod
+    return _stats_tool
+
+
+def scores_table(text):
+    """The "## Scores" table: (columns, rows)."""
+    cols, inside = [], False
+    for line in text.split('\n'):
+        if line.startswith('#'):
+            inside = line.strip() == '## Scores'
+            continue
+        if inside and line.startswith('| Night |'):
+            cols = [c.strip() for c in line.strip().strip('|').split('|')]
+            break
+    return cols, (stats_tool().table_rows(text, '## Scores', len(cols)) if cols else [])
+
+
+def trends_view():
+    if SCORECARD_REPO not in repos():
+        raise Refusal(404, 'The scorecard repo is not on this server.')
+    head = main_commit(SCORECARD_REPO)
+    text = read_file(SCORECARD_REPO, head, 'DOCS-SCORECARD.md') or ''
+    t = stats_tool()
+    stats = t.table_rows(text, t.HEADING, len(t.COLUMNS))
+    scored = t.stat_scores(stats)
+    bl = t.table_rows(text, t.BL_HEADING, len(t.BL_COLUMNS))
+    cols, rows = scores_table(text)
+    return {'commit': head,
+            'docs': {'columns': cols, 'rows': rows},
+            'sweeps': {'columns': t.COLUMNS + ['Stat'], 'rows': [[d[c] for c in t.COLUMNS] + [s] for d, s in scored],
+                       'summary': {'columns': t.SUMMARY, 'rows': t.summary(stats)}, 'nights': t.night_totals(scored)},
+            'backlog': {'columns': t.BL_COLUMNS, 'rows': bl, 'summary': {'columns': t.BL_SUMMARY, 'rows': t.backlog_summary(bl)}}}
+
+
 def repo_lock(name):
     with _repo_locks_lock:
         return _repo_locks.setdefault(name, threading.Lock())
@@ -636,6 +693,8 @@ class Handler(BaseHTTPRequestHandler):
             return 'running', None
         if path == PREFIX + '/sweeps':
             return 'sweeps', None
+        if path == PREFIX + '/trends':
+            return 'trends', None
         m = re.match(r'^' + re.escape(PREFIX) + r'/sql/([a-z0-9][a-z0-9-]*)$', path)
         if m:
             return 'sqlfile', m.group(1)
@@ -664,7 +723,7 @@ class Handler(BaseHTTPRequestHandler):
             kind, name = self.route()
             if kind is None:
                 raise Refusal(404, 'Not found.')
-            if kind in ('repos', 'docs', 'docfile', 'sql', 'sqlfile', 'logs', 'logfile', 'running', 'sweeps') and method != 'GET' or kind == 'repo' and method not in ('GET', 'PUT'):
+            if kind in ('repos', 'docs', 'docfile', 'sql', 'sqlfile', 'logs', 'logfile', 'running', 'sweeps', 'trends') and method != 'GET' or kind == 'repo' and method not in ('GET', 'PUT'):
                 raise Refusal(405, 'Method not allowed.')
             if not SUPABASE_URL or not SUPABASE_KEY:
                 raise Refusal(503, 'The backlog service has no Tavern sign-in settings.')
@@ -681,6 +740,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(200, {'running': sweep_running()})
             if kind == 'sweeps':
                 return self.send_json(200, sweeps_view())
+            if kind == 'trends':
+                return self.send_json(200, trends_view())
             if kind == 'logfile':
                 q = urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '')
                 return self.send_json(200, sweep_log((q.get('name') or [''])[0]))

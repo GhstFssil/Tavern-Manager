@@ -40,6 +40,31 @@ One row per sweep per night, appended by the docs benchmark (`tools/sweep-stats.
 | 2026-12-12 | tavern-manager docs | ok | 76 | 8 | 36 | 2766 | 32 | 1.99 | 3 | 5 | 133 | ? |
 | 2026-12-12 | tavern-manager perf-etc | ok | 85 | 3 | 16 | 696 | 12 | 0.74 | 4 | 7 | 119 | ? |
 
+## Backlog trends
+Each repo's open questions ("Nightly Sweep Questions") and open items in BACKLOG.md at the end of each night's run, and how many of each the run added and removed: the average over all nights, then the trend (the last 7 nights less the 7 before). From `tools/sweep-stats.py backlog-trends` over "Backlog by nights"; rebuilt each night.
+
+| Repo | Nights | Questions | Items | Q added | Q removed | Items added | Items removed |
+|---|---|---|---|---|---|---|---|
+| bsh-companion | 2 | 2 | 18 | 2 | 0 | 2 | 0 |
+| lifebrained | 2 | 2 | 4 | 2 | 0 | 0 | 2 |
+| poly-runner | 2 | 6 | 75 | 6 | 4 | 1 | 6 |
+| tavern-manager | 2 | 4 | 18 | 4 | 0 | 1 | 3 |
+| All (night totals) | 2 | 14 | 115 | 14 | 4 | 4 | 10 |
+
+### Backlog by nights
+One row per repo per finished night, appended by the docs benchmark (`tools/sweep-stats.py backlog`: BACKLOG.md on `main` at the start and end of the night's run, from git); never edited. A night is added the night after (the benchmark is the run's last sweep).
+
+| Night | Repo | Questions | Items | Q added | Q removed | Items added | Items removed |
+|---|---|---|---|---|---|---|---|
+| 2026-12-11 | bsh-companion | 0 | 17 | 0 | 0 | 0 | 0 |
+| 2026-12-11 | lifebrained | 0 | 6 | 0 | 0 | 0 | 0 |
+| 2026-12-11 | poly-runner | 0 | 79 | 0 | 0 | 0 | 0 |
+| 2026-12-11 | tavern-manager | 0 | 21 | 0 | 0 | 2 | 0 |
+| 2026-12-12 | bsh-companion | 4 | 19 | 4 | 1 | 4 | 1 |
+| 2026-12-12 | lifebrained | 3 | 3 | 3 | 0 | 0 | 3 |
+| 2026-12-12 | poly-runner | 13 | 71 | 13 | 7 | 2 | 11 |
+| 2026-12-12 | tavern-manager | 8 | 14 | 8 | 0 | 0 | 6 |
+
 ### Old efficiency by nights
 The blended efficiency used until 2026-12-12 (0.4 x own + 0.6 x the benchmark's Result, less time points), kept for the record.
 - 2026-12-12: bsh-companion backlog 69 (33 min, own 60), bsh-companion perf-etc 68 (21 min, own 72), lifebrained backlog 82 (5 min, own 85), lifebrained perf-etc 82 (16 min, own 78), poly-runner backlog 76 (180 min, own 55), poly-runner bugs 76 (37 min, own 78), poly-runner perf 67 (46 min, own 62), poly-runner gameplay-edges 65 (13 min, own 70), poly-runner path-editor-edges 77 (2 min, own 88), poly-runner tests 80 (32 min, own 80), tavern-manager backlog 59 (1 min, own 80), tavern-manager tests 79 (4 min, own 85), tavern-manager perf-etc 79 (2 min, own 85), tavern-manager docs 76 (8 min, own 78)

@@ -29,6 +29,10 @@ supabase_calls = []
 passed = failed = 0
 
 
+def SHA_LIKE(v):
+    return isinstance(v, str) and len(v) == 40
+
+
 def check(name, ok, detail=''):
     global passed, failed
     if ok:
@@ -161,7 +165,8 @@ def main():
     port = free_port()
     env = dict(os.environ, GIT_ROOT=git_root, SUPABASE_URL='http://127.0.0.1:%d' % sb.server_port,
                SUPABASE_KEY='pub-key', PORT=str(port), RELEASES_ROOT=rel, SWEEP_LOGS=logs,
-               SWEEP_LOCK=os.path.join(tmp, 'sweep.lock'), SWEEP_SCRIPT=os.path.join(tmp, 'nightly'))
+               SWEEP_LOCK=os.path.join(tmp, 'sweep.lock'), SWEEP_SCRIPT=os.path.join(tmp, 'nightly'),
+               SCORECARD_REPO='demo', SWEEP_STATS=os.path.join(ROOT, 'tools', 'sweep-stats.py'))
     logf = open(os.path.join(tmp, 'service.log'), 'w')
     svc = subprocess.Popen([sys.executable, '-I', SERVICE], env=env, stderr=logf)
     try:
@@ -404,6 +409,37 @@ def main():
             holder.wait()
         s, b = call(port, 'GET', A + '/logs/running', 'dev-token')
         check('running: lock let go, nothing running', s == 200 and b == {'running': None}, (s, b))
+
+        # trends: the scorecard's tables on main, summed by tools/sweep-stats.py
+        s, b = call(port, 'GET', A + '/trends', 'dev-token')
+        check('trends: no scorecard yet, empty', s == 200 and b['docs']['rows'] == [] and b['sweeps']['rows'] == [] and b['backlog']['rows'] == [], (s, b))
+        sh('git', 'checkout', '-q', 'main', cwd=work)
+        sh('git', 'fetch', '-q', 'origin', cwd=work)
+        sh('git', 'reset', '-q', '--hard', 'origin/main', cwd=work)
+        with open(os.path.join(work, 'DOCS-SCORECARD.md'), 'w') as f:
+            f.write('# Docs scorecard\n\n## Scores\n| Night | Demo | Other | Worst problem tonight |\n|---|---|---|---|\n'
+                    '| 2026-12-11 | 6/8 | - | a problem |\n| 2026-12-12 | 7/8 | 3/4 | another |\n\n## Sweep efficiency\n(table)\n\n### Stats by nights\n'
+                    '| Night | Sweep | Ended | Own | Min | Turns | Tokens k | Out k | Cost $ | Commits | Files | Lines | Impact |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n'
+                    '| 2026-12-11 | demo backlog | ok | 80 | 10 | 20 | 1000 | 10 | 1.00 | 2 | 3 | 40 | 2 |\n'
+                    '| 2026-12-12 | demo backlog | ok | 90 | 20 | 20 | 1000 | 10 | 2.00 | 2 | 3 | 40 | 2 |\n'
+                    '| 2026-12-12 | demo tests | code 1 | 70 | 5 | 5 | 100 | 1 | 0.50 | 0 | 0 | 0 | ? |\n\n'
+                    '### Backlog by nights\n| Night | Repo | Questions | Items | Q added | Q removed | Items added | Items removed |\n|---|---|---|---|---|---|---|---|\n'
+                    '| 2026-12-11 | demo | 1 | 3 | 0 | 0 | 0 | 0 |\n| 2026-12-12 | demo | 2 | 2 | 1 | 0 | 0 | 1 |\n')
+        sh('git', 'add', 'DOCS-SCORECARD.md', cwd=work)
+        sh('git', 'commit', '-q', '-m', 'scorecard', cwd=work)
+        sh('git', 'push', '-q', 'origin', 'main', cwd=work)
+        s, b = call(port, 'GET', A + '/trends', 'user-token')
+        check('trends: user account 403', s == 403, (s, b))
+        s, b = call(port, 'GET', A + '/trends', 'dev-token')
+        check('trends: docs scores table', s == 200 and b['docs']['columns'] == ['Night', 'Demo', 'Other', 'Worst problem tonight'] and len(b['docs']['rows']) == 2
+              and b['docs']['rows'][1][1] == '7/8' and SHA_LIKE(b.get('commit')), b.get('docs'))
+        sr = b['sweeps']['rows']
+        check('trends: sweep rows with stat scores', [r[-1] for r in sr] == [80, 70, None] and b['sweeps']['columns'][-1] == 'Stat', sr)
+        check('trends: sweep summary and night totals', b['sweeps']['summary']['rows'][0][:5] == ['demo backlog', '2', '85', '75', '10']
+              and [n['Night'] for n in b['sweeps']['nights']] == ['2026-12-11', '2026-12-12'] and b['sweeps']['nights'][1]['Cost $'] == 2.5, b['sweeps'])
+        check('trends: backlog rows and summary', len(b['backlog']['rows']) == 2 and b['backlog']['summary']['rows'][-1][0] == 'All (night totals)', b['backlog'])
+        s, _ = call(port, 'PUT', A + '/trends', 'dev-token', {})
+        check('trends: PUT 405', s == 405)
 
         # sign-in results are cached briefly
         n = len(supabase_calls)

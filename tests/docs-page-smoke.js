@@ -4,7 +4,8 @@
 // and doc text is shown as text (no HTML). The SQL files box lists each repo's newest release SQL (changed or not)
 // and downloads and copies it. The Sweep logs tab lists the summaries by night, newest first, with how each ended; its
 // Running now button shows the sweep going now (task list, last message, steps, a quiet one warned) and closes again.
-// The Sweeps tab lists each sweep by repo with its last run, branch over next and message, and opens its log. Mocked Supabase and docs service; 390px and 1280px.
+// The Sweeps tab lists each sweep by repo with its last run, branch over next and message, and opens its log. The
+// Trends tab draws nightly totals, docs scores, own vs stat scores and backlog counts, with hover values and tables. Mocked Supabase and docs service; 390px and 1280px.
 // Run from the repo root: node tests/docs-page-smoke.js .
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -57,6 +58,18 @@ async function setup(b, w, who) {
         last: { name: '2026-12-12-tavern-manager-backlog.md', date: '2026-12-12', started: '2026-12-12 03:40', ended: '03:40 (0 min)', status: 'exited with code 1', ok: false },
         message: 'Stopped.', runs: [{ date: '2026-12-12', minutes: 0, ok: false }], avg_minutes: 0, branch: null },
       { key: 'tavern-docs', repo: 'tavern-manager', tag: 'docs', name: 'docs benchmark', file: 'SWEEP-DOCS.md', running: false, last: null, message: null, runs: [], avg_minutes: null, branch: null }] });
+    if (u.pathname.endsWith('/trends')) return json(rt, { commit: 'a'.repeat(40),
+      docs: { columns: ['Night', 'Lifebrained', 'Tavern', 'Worst problem tonight'], rows: [['2026-12-11', '7/8', '5/8', 'x'], ['2026-12-12', '8/9', '6/9', '<b>y</b>']] },
+      sweeps: { columns: ['Night', 'Sweep', 'Ended', 'Own', 'Min', 'Turns', 'Tokens k', 'Out k', 'Cost $', 'Commits', 'Files', 'Lines', 'Impact', 'Stat'],
+        rows: [['2026-12-11', 'poly-runner bugs', 'ok', '78', '39', '57', '4320', '26', '2.09', '5', '7', '107', '2', 80],
+               ['2026-12-12', 'poly-runner bugs', 'ok', '80', '30', '50', '4000', '20', '1.50', '3', '5', '90', '2', 80],
+               ['2026-12-12', 'tavern-manager docs', 'ok', '76', '8', '36', '2766', '32', '1.99', '3', '5', '133', '?', null]],
+        summary: { columns: ['Sweep', 'Nights', 'Own', 'Stat'], rows: [['poly-runner bugs', '2', '79', '80'], ['All (night totals; scores and impact: means)', '2', '78', '80']] },
+        nights: [{ Night: '2026-12-11', Sweeps: 1, Own: 78, Stat: 80, Gap: -2, Min: 39, Turns: 57, 'Tokens k': 4320, 'Cost $': 2.09, Commits: 5, Lines: 107, Impact: 2 },
+                 { Night: '2026-12-12', Sweeps: 2, Own: 78, Stat: 80, Gap: -2, Min: 38, Turns: 86, 'Tokens k': 6766, 'Cost $': 3.49, Commits: 6, Lines: 223, Impact: 2 }] },
+      backlog: { columns: ['Night', 'Repo', 'Questions', 'Items', 'Q added', 'Q removed', 'Items added', 'Items removed'],
+        rows: [['2026-12-11', 'tavern-manager', '0', '21', '0', '0', '2', '0'], ['2026-12-12', 'tavern-manager', '8', '14', '8', '0', '0', '6']],
+        summary: { columns: ['Repo', 'Nights', 'Questions'], rows: [['tavern-manager', '2', '4'], ['All (night totals)', '2', '4']] } } });
     if (u.pathname.endsWith('/logs/file')) return json(rt, { name: u.searchParams.get('name'), text: 'log ' + u.searchParams.get('name') + '\n<i>x</i>' });
     const sq = /\/sql\/([a-z-]+)$/.exec(u.pathname);
     if (sq) return json(rt, { repo: sq[1], file: 'x.sql', tag: 'v7', text: 'select 1; -- ' + sq[1] });
@@ -87,7 +100,7 @@ async function setup(b, w, who) {
     await p.goto(base); await p.waitForSelector('.acct-dev'); await p.click('.acct-chip');
     ok(await p.locator('a[href="docs.html"]').count() === 1, w + 'px dev: Docs button on the landing');
     await p.click('a[href="docs.html"]'); await p.waitForSelector('.dc-text');
-    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Tavern|Poly Runner|Bloodsoup Hell|Lifebrained|Sweep logs|Sweeps', w + 'px dev: four repo tabs in order, then Sweep logs and Sweeps');
+    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Tavern|Poly Runner|Bloodsoup Hell|Lifebrained|Sweep logs|Sweeps|Trends', w + 'px dev: four repo tabs in order, then Sweep logs, Sweeps and Trends');
     ok(await p.locator('#dc-live-btn').isHidden(), w + 'px dev: no Running now button on a repo tab');
     ok((await p.locator('#dc-branch option').allTextContents()).join('|') === 'main (3)|next (2)|Nightly-backlog (2)', w + 'px dev: branches with doc counts');
     ok(await p.locator('#dc-file optgroup[label="docs/"]').count() === 1, w + 'px dev: docs grouped by folder');
@@ -151,6 +164,33 @@ async function setup(b, w, who) {
     ok((await p.textContent('.bl-tab.on')) === 'Sweeps', w + 'px dev: sweeps: opens from the address');
     await p.click('.dc-sweep[data-key=poly-bugs] .dc-sweep-log'); await p.waitForSelector('.dc-text:has-text("log 2026-12-12-poly-runner-bugs.md")');
     ok((await p.textContent('.bl-tab.on')) === 'Sweep logs' && await p.locator('#dc-live-btn').isVisible(), w + 'px dev: sweeps: opens a sweep\'s log');
+    await p.click('.bl-tab[data-repo="~trends"]'); await p.waitForSelector('.tr-chart');
+    ok((await p.locator('.tr-sec h2').allTextContents()).join('|') === 'Every night|Docs scores|Sweeps|Backlogs' && await p.locator('#dc-pick').isHidden(), w + 'px dev: trends: four sections, no menus');
+    ok(await p.locator('.tr-sec').nth(0).locator('.tr-chart').count() === 4 && await p.locator('.tr-sec').nth(1).locator('.tr-chart').count() === 2
+      && await p.locator('.tr-sec').nth(2).locator('.tr-chart').count() === 2 && await p.locator('.tr-sec').nth(3).locator('.tr-chart').count() === 1, w + 'px dev: trends: a chart per total, project, sweep and backlog');
+    ok((await p.locator('.tr-sec').nth(1).locator('.tr-title').allTextContents()).join('|') === 'Lifebrained: 8/9 (was 7/8)|Tavern: 6/9 (was 5/8)', w + 'px dev: trends: docs titles with the change');
+    ok((await p.locator('.tr-sec').nth(2).locator('.tr-title').allTextContents()).join('|') === 'Poly Runner: bugs|Tavern: docs' && await p.locator('.tr-sec').nth(2).locator('.tr-legend-item').count() === 2,
+      w + 'px dev: trends: sweeps named, legend for own and stat');
+    ok((await p.locator('.tr-sec').nth(3).locator('.tr-title').textContent()) === 'Tavern: 8 questions, 14 items' && (await p.locator('.tr-sec').nth(3).locator('.tr-note').textContent()).includes('questions +8 -0, items +0 -6'),
+      w + 'px dev: trends: backlog counts and last run');
+    const cost = p.locator('.tr-sec').nth(0).locator('.tr-chart').nth(0), cb = await cost.locator('svg').boundingBox();
+    await p.mouse.move(cb.x + cb.width - 15, cb.y + cb.height / 2);
+    ok(await cost.locator('.tr-tip').isVisible() && (await cost.locator('.tr-tip').textContent()) === '2026-12-123.49 cost', w + 'px dev: trends: hover shows the night and value');
+    await p.mouse.move(0, 0);
+    ok(await cost.locator('.tr-tip').isHidden(), w + 'px dev: trends: tooltip goes on leave');
+    await p.locator('.tr-sec').nth(2).locator('.tr-chart').nth(0).focus();
+    ok((await p.locator('.tr-sec').nth(2).locator('.tr-tip').first().textContent()).includes('80 own score') , w + 'px dev: trends: focus shows the last night');
+    await p.keyboard.press('ArrowLeft');
+    ok((await p.locator('.tr-sec').nth(2).locator('.tr-tip').first().textContent()).startsWith('2026-12-1178 own score'), w + 'px dev: trends: arrow keys move');
+    await p.locator('.tr-sec').nth(1).locator('.tr-numbers summary').click();
+    ok(await p.locator('.tr-sec').nth(1).locator('.tr-table tbody tr').count() === 2 && await p.locator('.tr-table b').count() === 0, w + 'px dev: trends: numbers as a table, text as text');
+    for (const sm of await p.locator('.tr-numbers summary').all()) { if (!(await sm.evaluate(e => e.parentElement.open))) await sm.click(); }
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: trends: no sideways scroll, tables open');
+    if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-trends-390.png', fullPage: true });
+    if (w === 1280) await p.screenshot({ path: require('os').tmpdir() + '/tavern-trends-1280.png', fullPage: true });
+    ok(decodeURIComponent(new URL(p.url()).hash) === '#~trends', w + 'px dev: trends: kept in the address');
+    await p.reload(); await p.waitForSelector('.tr-chart');
+    ok((await p.textContent('.bl-tab.on')) === 'Trends', w + 'px dev: trends: opens from the address');
     await p.click('.bl-tab[data-repo=bsh-companion]'); await p.waitForSelector('.dc-text:has-text("bsh-companion main HANDOFF.md")');
     ok(await p.locator('#dc-branch-lab').isVisible() && (await p.textContent('#dc-file-name')) === 'Doc', w + 'px dev: back to a repo, branch menu back');
     ok(!t.api.some(a => !a.startsWith('GET ')), w + 'px dev: read-only (GET only)');

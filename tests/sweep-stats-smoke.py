@@ -35,6 +35,28 @@ def run(*args):
     return subprocess.run([sys.executable, '-I', TOOL] + list(args), capture_output=True, text=True)
 
 
+BL_START = '''# Backlog
+## Bugs
+- [ ] (R261201) bug one
+- [ ] (R261202) bug two; detail
+- [x] (C261201) built thing
+## Nightly Sweep Questions
+- [ ] (C261210) backlog: question one; Q: x?; Rec: yes (60%)
+## Future
+- [ ] (R261203) idea
+'''
+BL_NIGHT = '''# Backlog
+## Bugs
+- [ ] (R261202) bug two; detail changed
+## Nightly Sweep Questions
+- [ ] (C261210) backlog: question one; Q: x?; Rec: yes (60%); asked 2026-12-12
+  - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) backlog: bug one; Q: really?; Rec: no (55%)
+## Future
+- [ ] (R261203) idea
+'''
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix='sweep-stats-')
     logs, git = os.path.join(tmp, 'logs'), os.path.join(tmp, 'git')
@@ -55,9 +77,12 @@ def main():
         env = dict(os.environ, GIT_AUTHOR_DATE=when + ' -0600', GIT_COMMITTER_DATE=when + ' -0600')
         sh('git', 'commit', '-q', '-m', msg, cwd=work, env=env)
     commit('2026-12-11 12:00:00', {'a.txt': 'x\n'}, 'before the night')
+    commit('2026-12-11 12:30:00', {'BACKLOG.md': BL_START}, 'backlog before the nights')
     commit('2026-12-12 00:10:00', {'a.txt': 'x\ny\nz\n', 'HISTORY.md': 'h\nh\nh\nh\n'}, 'backlog: one')
     commit('2026-12-12 00:20:00', {'b.txt': 'b\n'}, 'backlog: two')
+    commit('2026-12-12 00:35:00', {'BACKLOG.md': BL_NIGHT}, 'backlog changed in the night, between sweeps')
     commit('2026-12-12 00:50:00', {'c.txt': 'c\n'}, 'after the backlog sweep')
+    commit('2026-12-13 10:00:00', {'BACKLOG.md': BL_NIGHT + '- [ ] (R261213) a daytime idea\n'}, 'daytime edit')
     sh('git', 'push', '-q', 'origin', 'main', cwd=work)
 
     def md(name, head, body):
@@ -73,6 +98,8 @@ def main():
         'modelUsage': {'m': {'inputTokens': inp, 'outputTokens': out, 'cacheReadInputTokens': 1000, 'cacheCreationInputTokens': 0}}})
     with open(os.path.join(logs, '2026-12-12-demo-backlog.log'), 'w') as f:
         f.write('\n'.join([json.dumps({'type': 'system', 'subtype': 'init'}), res(10, 1.0, 500, 500), 'junk', res(2, 1.25, 1000, 1500)]) + '\n')
+    t_old = os.path.getmtime(os.path.join(logs, '2026-12-12-demo-backlog.md')) - 60   # the session ended before its summary
+    os.utime(os.path.join(logs, '2026-12-12-demo-backlog.log'), (t_old, t_old))
     table = os.path.join(tmp, 'DOCS-SCORECARD.md')
     with open(table, 'w') as f:
         f.write('# x\n\n### Stats by nights\n| Night | Sweep |\n|---|---|\n| 2026-12-11 | demo docs | ok | - | 4 | 1 | 1 | 1 | 0.10 | 0 | 0 | 0 | 1 |\n\n## Other\n| 2026-12-01 | not | in | the | table | - | - | - | - | - | - | - | - |\n')
@@ -86,6 +113,23 @@ def main():
     t = rows[1] if len(rows) > 1 else []
     check('new: past midnight, cap, no session, no minutes line', t[:5] == ['2026-12-12', 'demo tests', 'cap', '70', '50'] and t[5:9] == ['-'] * 4
           and t[9] == '0', t)
+
+    # backlog trends: per finished night, start of the run against its end
+    md('2026-12-13-demo-backlog.md', 'Sweep: backlog (demo). Started 2026-12-13 00:00, ended 00:10 (10 min), finished. Whole session: x.log', 'efficiency 80')
+    with open(os.path.join(logs, '2026-12-13-demo-perf.log'), 'w') as f:   # still running: that night waits
+        f.write('{}\n')
+    p = run('backlog', '--table', table, '--logs', logs, '--git', git)
+    bl = [[c.strip() for c in l.strip('|').split('|')] for l in p.stdout.strip().split('\n') if l]
+    check('backlog: runs', p.returncode == 0, p.stderr)
+    check('backlog: finished nights only, counts at the end, no daytime edits', bl == [
+        ['2026-12-11', 'demo', '1', '3', '0', '0', '0', '0'], ['2026-12-12', 'demo', '2', '2', '1', '0', '0', '1']], bl)
+    with open(table, 'a') as f:
+        f.write('\n### Backlog by nights\n| Night | Repo |\n|---|---|\n' + p.stdout)
+    p = run('backlog', '--table', table, '--logs', logs, '--git', git)
+    check('backlog: rows in the table are not printed again', p.returncode == 0 and p.stdout.strip() == '', p.stdout)
+    p = run('backlog-trends', '--table', table)
+    lines_bl = [l for l in p.stdout.split('\n') if l.startswith('| ')]
+    check('backlog trends: a row per repo and All', len(lines_bl) == 3 and lines_bl[1].startswith('| demo | 2 | 2 |') and lines_bl[2].startswith('| All (night totals) | 2 |'), p.stdout)
 
     mod_spec = importlib.util.spec_from_file_location('sweep_stats', TOOL)
     m = importlib.util.module_from_spec(mod_spec)

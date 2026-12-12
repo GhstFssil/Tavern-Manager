@@ -6,10 +6,11 @@
    After the repo tabs, "Sweep logs": each nightly sweep's summary (/api/backlog/logs), newest first, with how it ended,
    and a "Running now" button: the sweep going now, if any (/api/backlog/logs/running), refreshed every 30 s while open.
    Then "Sweeps", the read-only sweeps manager (/api/backlog/sweeps): each sweep's last run, its message, its recent
-   run minutes and what its Nightly-<tag> branch holds over next. */
+   run minutes and what its Nightly-<tag> branch holds over next. Then "Trends" (/api/backlog/trends, drawn by
+   trends.js): everything the nightly run scores and tracks, night by night. */
 (function () {
   var sb = null, repos = [], cur = '', lists = {}, busy = false, LOGS = '~logs', logList = null;
-  var SWEEPS = '~sweeps', liveTimer = null, LIVE_EVERY = 30000;
+  var TRENDS = '~trends', SWEEPS = '~sweeps', liveTimer = null, LIVE_EVERY = 30000;
   var $ = function (id) { return document.getElementById(id); };
 
   function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
@@ -58,6 +59,11 @@
     w.setAttribute('aria-selected', cur === SWEEPS ? 'true' : 'false'); w.setAttribute('data-repo', SWEEPS); w.textContent = 'Sweeps';
     w.addEventListener('click', function () { if (!busy) openSweeps(); });
     box.appendChild(w);
+    var tr = document.createElement('button');
+    tr.type = 'button'; tr.className = 'bl-tab dc-logs-tab' + (cur === TRENDS ? ' on' : ''); tr.setAttribute('role', 'tab');
+    tr.setAttribute('aria-selected', cur === TRENDS ? 'true' : 'false'); tr.setAttribute('data-repo', TRENDS); tr.textContent = 'Trends';
+    tr.addEventListener('click', function () { if (!busy) openTrends(); });
+    box.appendChild(tr);
     if (cur !== LOGS) liveClose();
     $('dc-live-btn').hidden = cur !== LOGS;
   }
@@ -149,6 +155,17 @@
       li.appendChild(o);
     }
     return li;
+  }
+
+  async function openTrends() {
+    cur = TRENDS; renderTabs(); busy = true; show('Loading...');
+    $('dc-pick').hidden = true;
+    try {
+      var d = await api('/trends');
+      window.TavernTrends.render($('bl-body'), d, REPO_LABELS);
+      history.replaceState(null, '', '#' + TRENDS);
+      show('From the scorecard on main at ' + d.commit.slice(0, 7) + '. Hover a chart, or focus it and use the arrow keys, for every value.');
+    } catch (e) { failed(e); } finally { busy = false; }
   }
 
   async function openSweeps() {
@@ -253,6 +270,7 @@
   async function openRepo(repo, wantBranch, wantPath) {
     if (repo === LOGS) return openLogs(wantPath);
     if (repo === SWEEPS) return openSweeps();
+    if (repo === TRENDS) return openTrends();
     cur = repo; renderTabs(); busy = true; show('Loading...');
     $('dc-branch-lab').hidden = false; $('dc-file-name').textContent = 'Doc';
     try {
@@ -366,7 +384,7 @@
     if (!repos.length) return stop('No repos found.');
     loadSql();
     var want = (location.hash || '').slice(1).split('|').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } });
-    openRepo(repos.indexOf(want[0]) > -1 || want[0] === LOGS || want[0] === SWEEPS ? want[0] : repos[0], want[1], want[2]);
+    openRepo(repos.indexOf(want[0]) > -1 || want[0] === LOGS || want[0] === SWEEPS || want[0] === TRENDS ? want[0] : repos[0], want[1], want[2]);
   }
 
   $('dc-branch').addEventListener('change', function () {
@@ -381,6 +399,7 @@
     var b = $('dc-branch').value, p = $('dc-file').value;
     if (cur === LOGS) { logList = null; if (liveTimer) liveLoad(); return openLogs(p); }
     if (cur === SWEEPS) return openSweeps();
+    if (cur === TRENDS) return openTrends();
     delete lists[cur]; openRepo(cur, b, p);
   });
   boot().catch(function () { stop('Something went wrong. Reload the page.'); });

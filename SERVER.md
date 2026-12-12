@@ -21,7 +21,7 @@ The box that hosts the four repos and sites (Task: Tavern server, Part B). Stabl
 | `cloudflared-tavern` | the Cloudflare Tunnel (below); retries after 30 s | `journalctl --user -u cloudflared-tavern` |
 | `nightly-sweeps.timer` | the nightly sweeps at 0:00 (below) | `/srv/sweeps/logs/` |
 | `git-sync.timer` | until B5 only (below) | `/srv/git/forward.log` |
-| `backlog-service` | the backlog service for the landing's dev-only editor: `/srv/backlog-service/backlog_service.py` on 127.0.0.1:8090, Caddy sends `/api/backlog/*` on the landing to it. Code and tests: `tools/backlog-service/` in tavern-manager; after changing it, copy it there and restart the unit | `journalctl --user -u backlog-service` |
+| `backlog-service` | the backlog service for the landing's dev-only editor: `/srv/backlog-service/backlog_service.py` on 127.0.0.1:8090, Caddy sends `/api/backlog/*` on the landing to it. Code and tests: `tools/backlog-service/` in tavern-manager; after changing it (or `tools/sweep-stats.py`, copied beside it as `sweep-stats.py`), copy it there and restart the unit | `journalctl --user -u backlog-service` |
 
 If Remote Control keeps exiting, run it by hand in tmux (`tmux new -s claude`, then `cd ~/work && claude remote-control`) and check the journal. Signed out: `claude`, then `/login` (it shows a link to open on the phone).
 
