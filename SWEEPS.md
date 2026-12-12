@@ -7,7 +7,7 @@ Each sweep takes a small, fixed share of the work every night, unattended. Each 
 | The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to two BACKLOG.md items built; nothing to build: a test sweep night |
 | Performance & etc. | `perf-etc` | `Nightly-perf-etc` | `SWEEP-PERF-ETC.md` | one slice (7): the code measured for wasted work, or the files no other sweep reads; economy throughout |
 | The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | not scheduled: a backlog night with nothing to build becomes one; one test area, at most 3 tests changed |
-| Docs benchmark (all four projects) | `docs` | none: `main`, `DOCS-SCORECARD.md`, and its questions in each repo's BACKLOG.md | `SWEEP-DOCS.md` | every project's docs scored |
+| Docs benchmark (all five projects) | `docs` | none: `main`, `DOCS-SCORECARD.md`, and its questions in each repo's BACKLOG.md | `SWEEP-DOCS.md` | every project's docs scored |
 
 Two kinds of sweep. A **no-branch sweep** (Branch "none") changes no code and keeps no branch: it writes only the files its sweep file names, straight to `main` ("Writing to main"). A **branch sweep** works on its own long-lived `Nightly-<tag>` branch (CLAUDE.md, Shipping) and writes to `main` only its BACKLOG.md changes and appended `.md` notes ("Writing to main"). Sections below marked with one kind apply only to it.
 

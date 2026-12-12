@@ -1,6 +1,6 @@
 # Home server: how it runs
 
-The box that hosts the four repos and sites (Task: Tavern server, Part B). Stable facts; update when they change. The old install guide (`docs/server-setup.md`) is retired: it is in git history. Copies of the server's scripts and unit files: `tools/server/` (on `next`; its README says where each lives).
+The box that hosts the five repos and four sites (Task: Tavern server, Part B). Stable facts; update when they change. The old install guide (`docs/server-setup.md`) is retired: it is in git history. Copies of the server's scripts and unit files: `tools/server/` (on `next`; its README says where each lives).
 
 ## The box
 - Ouvislite AK3V: Celeron N3350 (2 cores, no AVX), 4 GB RAM, 512 GB SSD (Debian 13, `sda`), 64 GB eMMC (`mmcblk1`, old partitions untouched; B4's first backup layer). Hostname `tavern`, reached as `tavern.local` (avahi); no fixed address (the T-Mobile gateway has no DHCP reservation). Wired only: Wi-Fi is commented out in `/etc/network/interfaces`, Ethernet in `/etc/network/interfaces.d/ethernet`.
@@ -26,7 +26,7 @@ The box that hosts the four repos and sites (Task: Tavern server, Part B). Stabl
 If Remote Control keeps exiting, run it by hand in tmux (`tmux new -s claude`, then `cd ~/work && claude remote-control`) and check the journal. Signed out: `claude`, then `/login` (it shows a link to open on the phone).
 
 ## Repos
-- `/srv/git/<repo>.git`: bare repos for `tavern-manager`, `bsh-companion`, `poly-runner`, `lifebrained`, every branch and tag. `~/work/<repo>`: interactive sessions' working copies, `origin` = the server repo.
+- `/srv/git/<repo>.git`: bare repos for `tavern-manager`, `bsh-companion`, `poly-runner`, `lifebrained`, `portent-companion` (since 2026-12-12; not served or released yet, no GitHub mirror), every branch and tag. `~/work/<repo>`: interactive sessions' working copies, `origin` = the server repo.
 - `/srv/git/hooks/post-receive` (linked into each repo): a pushed `main` is deployed at once and released in the background.
 
 ## Web
@@ -43,7 +43,7 @@ If Remote Control keeps exiting, run it by hand in tmux (`tmux new -s claude`, t
 
 ## Nightly sweeps
 - `/srv/sweeps/nightly`, started by `nightly-sweeps.timer` at 0:00, runs the thirteen sweeps one after another: BSH backlog, performance & etc.; Lifebrained backlog, performance & etc.; Poly Runner backlog, bugs, perf, gameplay edges, Editor edges & etc., tests; Tavern backlog, performance & etc.; the Tavern docs benchmark last. One sweep by hand: `/srv/sweeps/nightly <key>` (keys in the script, e.g. `tavern-docs`); a lock stops two runs at once.
-- Each sweep gets a fresh clone in `/srv/sweeps/work/<repo>` (the Tavern sweeps: all four, with `BSH-Companion` and `Lifebrained` links for the SQL tests), runs `claude -p` headless with no approval prompts, at most 90 minutes. Its final message: `/srv/sweeps/logs/<date>-<repo>-<tag>.md` (with start, end and whether it finished); the whole session: the `.log` beside it, kept 60 days.
+- Each sweep gets a fresh clone in `/srv/sweeps/work/<repo>` (the Tavern sweeps: all five, with `BSH-Companion` and `Lifebrained` links for the SQL tests), runs `claude -p` headless with no approval prompts, at most 90 minutes. Its final message: `/srv/sweeps/logs/<date>-<repo>-<tag>.md` (with start, end and whether it finished); the whole session: the `.log` beside it, kept 60 days.
 - Tools for the tests: node 20 and npm (apt), Playwright for Python (`pip --user`) and node (global, same version), Chromium headless shell in `~/.cache/ms-playwright`. Node scripts need `NODE_PATH=$(npm root -g)` (the script sets it).
 - The rules for the sweeps themselves are each repo's `SWEEPS.md`.
 
