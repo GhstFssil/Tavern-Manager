@@ -6,9 +6,8 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 
 ## Done
 - B3 done 2026-12-11: how the server runs is in `SERVER.md`; script copies in `tools/server/`.
-- C1 (2026-12-11): `tools/backlog-service/` (stdlib Python, localhost:8090): list, load, save one commit pushed into the bare repo (hooks run), 409 if `main` moved; dev accounts only. Installed at C3 (`SERVER.md`, Services; Web).
+- C1/C2 (2026-12-11): `tools/backlog-service/` (stdlib Python, localhost:8090; save one commit, 409 if `main` moved; dev only; `SERVER.md`, Services) and the backlog editor `backlog.html` with its Backlog button.
 - v8 (published 2026-12-11): Docs page (`docs.html`/`.js`, dev only, Docs button in the account panel): every `.md` on `main`, `next` and each `Nightly-*` branch, read-only, through the backlog service's new `/docs` routes (deployed to `/srv/backlog-service`, restarted). Also ships the Nightly Sweep Questions page. Tests: `docs-page-smoke.js` 30/30, service smoke 41/41, questions 34/34, backlog page 42/42, account 24/24.
-- C2 (2026-12-11): `backlog.html`/`.js`/`.css` (four tabs; add/edit/tick/move/delete; Undo, Discard; 409 replays the edits on the latest copy) and a Backlog button in the dev account panel.
 
 ## In progress
 - Nothing running. Live (landing v8): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `tools/server/nightly` copy sets `SWEEP_START` and logs run minutes (Ricky installs to `/srv/sweeps/nightly`).
