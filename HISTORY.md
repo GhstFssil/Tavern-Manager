@@ -117,3 +117,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 08:13 | main (docs) | SWEEPS: test budget in Testing rules (only tests covering the change, one run per change, no checks of failures outside it, timeout 240, no whole-suite run before the push); Ricky, after the 2026-12-12 night ran out of usage
 - 2026-12-12 08:17 | main | BACKLOG: removed the phone-terminal idea (Ricky: not wanted)
 - 2026-12-12 08:20 | main | HANDOFF: SQL files box waiting on next
+- 2026-12-12 08:25 | main | HANDOFF: Sweep logs tab waiting on next too
