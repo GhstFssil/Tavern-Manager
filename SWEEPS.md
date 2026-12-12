@@ -1,10 +1,11 @@
 # Nightly sweeps: shared rules
 
-Each sweep takes a small, fixed share of the work every night, unattended. Each scheduled session reads this file and its own sweep file, as cloned from `main`, before doing anything else (a branch sweep: before switching branches; a branch may carry older copies: ignore them). It reads no other sweep file.
+Each sweep takes a small, fixed share of the work every night, unattended. Each scheduled session reads this file and its own sweep file, as cloned from `main`, before doing anything else (a branch sweep: before switching branches; a branch may carry older copies: ignore them). It reads no other sweep file, except where its sweep file says so (a backlog night with nothing to build reads `SWEEP-TESTS.md`).
 
 | Sweep | Tag | Branch | Its file | Each night |
 |---|---|---|---|---|
-| The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to two BACKLOG.md items built; on a night with nothing to build, one test area reviewed |
+| The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to two BACKLOG.md items built; nothing to build: a test sweep night |
+| The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | not scheduled: a backlog night with nothing to build becomes one; one test area, at most 3 tests changed |
 | Docs benchmark (all four projects) | `docs` | none: `main`, `DOCS-SCORECARD.md` only | `SWEEP-DOCS.md` | every project's docs scored |
 
 Two kinds of sweep. A **no-branch sweep** (Branch "none") changes no code and keeps no branch: it writes only the files its sweep file names, straight to `main` ("Writing to main"). A **branch sweep** works on its own long-lived `Nightly-<tag>` branch (CLAUDE.md, Shipping) and writes to `main` only its BACKLOG.md changes and appended `.md` notes ("Writing to main"). Sections below marked with one kind apply only to it.
@@ -68,7 +69,7 @@ Every night, one line, appended (never read, edit or delete earlier lines), Amer
 - Branch sweeps: `echo '- YYYY-MM-DD HH:MM | Nightly-<tag> | <tag>: what you built or reviewed, or "nothing built"; report sweep-reports/<night>.md' >> HISTORY.md`, committed with the report on the branch, plus one more line in the "For Ricky" commit on `main`. Each built item also gets its own line in its commit.
 
 ## For Ricky (branch sweeps)
-Anything that needs a decision is not changed. Write each one in the report and in BACKLOG.md on `main`, under "## Questions for Ricky" (create it just above "## Watch (untested)" if missing), as `- [ ] (CYYMMDD) <tag>: the item, short; Q: the question, in plain words; where in the code`, one entry per question. Don't repeat a question that is already there. The sweep file says what else it changes in BACKLOG.md. If another doc on `main` needs a note, append it the same way, in the same commit. The branch never edits BACKLOG.md (so it never conflicts with `main`). All of it goes to `main` in one commit, "Nightly <night>: notes for Ricky" ("Writing to main"). If nothing in BACKLOG.md changes, still push the HISTORY line.
+Anything that needs a decision is not changed. Write each one in the report and in BACKLOG.md on `main`, under "## Questions for Ricky" (create it just above "## Watch (untested)" if missing), as `- [ ] (CYYMMDD) <tag>: the item, short; Q: the question, in plain words; Rec: <answer> (NN%); where in the code`, one entry per question. Every question, wherever a sweep writes it (BACKLOG.md, the report, the message), gives the answer you recommend and how sure you are of it, 0 to 100%: `Rec: <answer> (NN%)`. A backlog session also notes on the entry each date it asked the question (`; asked YYYY-MM-DD`; SWEEP-BACKLOG.md, Asked questions). Don't repeat a question that is already there. The sweep file says what else it changes in BACKLOG.md. If another doc on `main` needs a note, append it the same way, in the same commit. The branch never edits BACKLOG.md (so it never conflicts with `main`). All of it goes to `main` in one commit, "Nightly <night>: notes for Ricky" ("Writing to main"). If nothing in BACKLOG.md changes, still push the HISTORY line.
 
 ## Writing to main
 Work in a separate worktree from a fresh `main` (so a branch sweep's branch is untouched), then merge `main` into `next`:
@@ -105,5 +106,5 @@ The sweeps run on the home server, one after another, so the small box never run
 You are the nightly <sweep name> sweep for Ricky's Unassuming Tavern landing page. Nobody is watching this session: never ask questions.
 
 1. The working directory is a fresh clone of the home server's repo `/srv/git/tavern-manager.git` (its `origin`), with push access. Use it; clone or add no other repository unless the sweep file says so.
-2. Run `git fetch --depth=1 origin main:refs/remotes/origin/main`, then read SWEEPS.md and <sweep file> as they are on main (`git show origin/main:SWEEPS.md`, `git show origin/main:<sweep file>`), completely, <when>, and do exactly what they say. Read no other SWEEP-*.md file. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them.
+2. Run `git fetch --depth=1 origin main:refs/remotes/origin/main`, then read SWEEPS.md and <sweep file> as they are on main (`git show origin/main:SWEEPS.md`, `git show origin/main:<sweep file>`), completely, <when>, and do exactly what they say. Read no other SWEEP-*.md file unless the sweep file says so. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them.
 ```
