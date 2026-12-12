@@ -19,6 +19,7 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 ## Ideas
 - [ ] (R261211) Regular security sweep across the whole setup (server, repos, sites), and a third-party check of any sensitive files added later. Context: Claude on the server has full sudo and no approval prompts (Ricky's choice, 2026-12-11).
 - [ ] (R261211) See if there's a way to run terminal commands on the server from Ricky's phone, ideally through the Tavern landing page.
+- [ ] (R261211) Tavern landing, dev accounts only: download the most recent SQL files from the server's releases (BSH `campaigns.sql`, Lifebrained `supabase-setup.sql`, from `/srv/releases/<repo>/<latest tag>/`), with the release they came from and whether it changed since the one before, so a release that needs a re-run in Supabase doesn't need a session to send the file. Could be another job for the backlog service (dev sign-in already checked there).
 - [ ] (R261211) Tavern landing, dev accounts only: read the nightly sweep logs (`/srv/sweeps/logs/<date>-<repo>-<tag>.md`, one per sweep per night) on the page, newest first.
 
 ## Watch (untested)
