@@ -96,6 +96,7 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 - [ ] (R261208) Tavern sign-in with email fails, username works (seen after the A6 publish; field says "Username or email"). Landing, BSH and Poly all branch on '@' and send the trimmed, lowercased email to signInWithPassword, so check first whether the email typed matches the one on the account (the username lookup returns the stored one), then the email path in each app.
 
 ## Ideas
+- [ ] (R261211) REMINDER, due Sunday 2026-12-20: fully sunset GitHub that day (B5, Unplug GitHub). Don't act on it before then. On or after 2026-12-20, any session that reads this entry tells Ricky first thing that the GitHub sunset is due.
 - [ ] (R261211) Regular security sweep across the whole setup (server, repos, sites), and a third-party check of any sensitive files added later. Context: Claude on the server has full sudo and no approval prompts (Ricky's choice, 2026-12-11).
 - [ ] (R261211) See if there's a way to run terminal commands on the server from Ricky's phone, ideally through the Tavern landing page.
 - [ ] (R261211) Tavern landing, dev accounts only: read the nightly sweep logs (`/srv/sweeps/logs/<date>-<repo>-<tag>.md`, one per sweep per night) on the page, newest first.

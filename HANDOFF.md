@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-11 18:17 (B3 part 6 done: nightly sweeps run on the server; docs scrubbed of GitHub/Pages; install guide retired, running notes in SERVER.md).
+Last updated 2026-12-11 18:23 (BACKLOG: GitHub sunset reminder for Sunday 2026-12-20).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part B (home server; Part A, one Tavern account across the four apps on BSH's Supabase project, done 2026-12-08).
