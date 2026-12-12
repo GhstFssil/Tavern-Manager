@@ -1,8 +1,8 @@
 # Handoff
-Last updated 2026-12-11 19:03 (Part C done: backlog editor live in landing v7).
+Last updated 2026-12-11 19:12 (Task: Tavern server closed; B4/B5 moved to BACKLOG for 2026-12-20 or later).
 
 ## Goal
-Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Task: Tavern server: Part A (one Tavern account) done 2026-12-08; B1-B3 done 2026-12-11; Part C (dev-only backlog editor) done 2026-12-11. Left: B4 (backups) and B5 (unplug GitHub), when Ricky chooses.
+Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
 
 ## Done
 - B3 done 2026-12-11: how the server runs is in `SERVER.md`; script copies in `tools/server/`.
@@ -20,13 +20,13 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Ricky (2026-12-10): Debian goes on the added 512 GB SSD, not the 64 GB eMMC (eMMC left alone for now). The box is set up at the TV (far from the router) via phone USB tethering or Wi-Fi, then moved to Ethernet.
 - Ricky (2026-12-09): no hardware benchmark of the mini PC (it works; B4 backs up). The live-stick Claude Code check stays (no AVX).
 - Ricky (2026-12-08): Part B starts without waiting out A6's week. The old Lifebrained project stays as the rollback until Ricky retires it.
-- Ricky (2026-12-08): no scheduled phase sessions (they can't get the repos attached); Task: Tavern server phases run in sessions Ricky starts (BACKLOG.md, Workflow).
+- Ricky (2026-12-08): no scheduled phase sessions (they can't get the repos attached); server work runs in sessions Ricky starts.
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. Ricky: try the editor from the phone (Tavern sign-in as dev, Backlog button). The first real save is also the first live push from the service: check it reached GitHub (`/srv/git/forward.log` stays quiet).
-2. Check the first full night of sweeps (`/srv/sweeps/logs/2026-12-12-*.md`).
-3. Later: B4 backups, B5 GitHub sunset (due 2026-12-20).
+1. Check the first full night of sweeps (`/srv/sweeps/logs/2026-12-12-*.md`): every sweep finished, run times, no pushes refused.
+2. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section).
+3. Ricky, when he chooses: retire the old Lifebrained project.
 
 ## Gotchas
 - Pushes go to `origin` (`/srv/git`); until B5 refused forwards show in `/srv/git/forward.log` (`SERVER.md`, Mirror until B5).
