@@ -100,3 +100,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 19:24 | main (docs) | BACKLOG idea (Ricky): dev-only download of the latest release SQL files on the landing
 - 2026-12-11 19:28 | main (docs) | BACKLOG: the SQL-files idea is wanted soon and must be live before the GitHub sunset (B5 step 1 now says so)
 - 2026-12-11 19:44 | main (docs) | Nightly backlog sweep added (Ricky): SWEEP-BACKLOG.md (built items, test review when nothing to build), SWEEPS.md for branch sweeps, CLAUDE.md/ARCHITECTURE/SERVER/SWEEP-DOCS/HANDOFF for Nightly-backlog; BACKLOG ideas: sweeps manager, read-only docs window
+- 2026-12-11 19:45 | main (docs) | SWEEPS.md: the SQL tests start the local Postgres if it is down, and stop it after
