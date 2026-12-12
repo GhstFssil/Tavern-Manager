@@ -3,7 +3,7 @@
 A single static page: a worn wooden tavern floor in 32-bit pixel art, a title sign reading "the Unassuming Tavern", and three bright orange and teal buttons that open Poly Runner, Bloodsoup Hell and Lifebrained. No build step. Its only backend is the Tavern account sign-in (corner of the page; the shared Supabase project in `config.js`); it keeps no data of its own.
 
 ## Deploy (home server)
-Ricky's home server hosts everything (`docs/server-setup.md`): the repo is `/srv/git/tavern-manager.git` (`origin`), Caddy serves `main` from `/srv/www/tavern-manager`, and the Cloudflare Tunnel `tavern` puts it online with https. Pushing `main` to the server publishes it.
+Ricky's home server hosts everything (`SERVER.md`): the repo is `/srv/git/tavern-manager.git` (`origin`), Caddy serves `main` from `/srv/www/tavern-manager`, and the Cloudflare Tunnel `tavern` puts it online with https. Pushing `main` to the server publishes it.
 
 ## Domain setup
 Current values (also in `config.js`):
@@ -15,7 +15,7 @@ Current values (also in `config.js`):
 | Bloodsoup Hell subdomain | `bsh-companion.theunassumingtavern.dev` |
 | Lifebrained subdomain | `lifebrained.theunassumingtavern.dev` |
 
-DNS is at Cloudflare: each of the four names is a proxied CNAME to the tunnel, and `~/.cloudflared/config.yml` on the server sends it to Caddy (`docs/server-setup.md`, step 13, also says how to add a name).
+DNS is at Cloudflare: each of the four names is a proxied CNAME to the tunnel, and `~/.cloudflared/config.yml` on the server sends it to Caddy (`SERVER.md`, Web, also says how to add a name).
 
 `config.js` sets `domain` and each site's `subdomain`, and the buttons link to `https://<subdomain>.<domain>/`. Its `githubPage` fields are old fallback addresses, used only when a subdomain is blank. Anything left blank shows "Coming soon" when pressed.
 
