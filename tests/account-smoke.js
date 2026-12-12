@@ -1,5 +1,7 @@
-// Landing smoke test (config.js values are swapped in per case): blank config (no sign-in, library not loaded) and a mocked Tavern project (sign in by username, dev badge, reload, sign out), at 390px and 1280px.
-// Run from the repo root: node tests/account-smoke.js .   (writes a screenshot to the current folder)
+// Landing smoke test (config.js values are swapped in per case): blank config (no sign-in, library not loaded), the door links
+// (domain + subdomain, githubPage fallback, blank = locked, non-https ignored; 390px only), and a mocked Tavern project
+// (sign in by username, dev badge, reload, sign out, sign in by email: trimmed, lowercased, no username lookup), at 390px and 1280px.
+// Run from the repo root: node tests/account-smoke.js .   (writes a screenshot to the system temp folder)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const root = process.argv[2];
@@ -16,14 +18,30 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
     p.on('request', q => { if (q.url().includes('vendor/supabase.js')) lib = true; });
     await p.route('**/config.js', async rt => { const r = await rt.fetch(); let s = await r.text();
       s = s.replace(/tavernUrl: '[^']*'/, "tavernUrl: ''").replace(/tavernKey: '[^']*'/, "tavernKey: ''"); rt.fulfill({ response: r, body: s }); });
-    await p.goto(base); await p.waitForSelector('#doors a, #doors button'); await p.waitForTimeout(300);
+    await p.goto(base); await p.waitForSelector('#doors a, #doors button'); await p.waitForLoadState('networkidle');
     ok(await p.locator('#doors li').count() === 3, w + 'px blank: three doors');
     ok(errs.length === 0, w + 'px blank: no console errors ' + errs.join('|'));
     ok(await p.locator('#acct').isHidden() && !lib, w + 'px blank: no sign-in, library not loaded');
     await p.close();
   }
+  { // door links: a whole test config.js, sign-in left blank
+    const p = await b.newPage({ viewport: { width: 390, height: 844 } }); const errs = [];
+    p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', e => errs.push(e.message));
+    const cfg = { domain: ' example.test ', tavernUrl: '', tavernKey: '', sites: [
+      { id: 'sub', label: 'Sub', subdomain: 'run', githubPage: 'https://gh.example/ignored/' },
+      { id: 'host', label: 'Host', subdomain: 'play.other.test', githubPage: '' },
+      { id: 'gh', label: 'Gh', subdomain: '', githubPage: ' https://me.github.io/repo/ ' },
+      { id: 'none', label: 'None', subdomain: '', githubPage: '' },
+      { id: 'http', label: 'Http', subdomain: '', githubPage: 'http://me.github.io/repo/' }] };
+    await p.route('**/config.js', rt => rt.fulfill({ contentType: 'text/javascript', body: 'window.TAVERN_CONFIG = ' + JSON.stringify(cfg) + ';' }));
+    await p.goto(base); await p.waitForSelector('#doors [data-site=http]');
+    const links = await p.$$eval('#doors [data-site]', els => els.map(e => e.getAttribute('data-site') + '=' + (e.tagName === 'A' ? e.getAttribute('href') : e.classList.contains('locked') ? 'locked' : '?')).join(' '));
+    ok(links === 'sub=https://run.example.test/ host=https://play.other.test/ gh=https://me.github.io/repo/ none=locked http=locked', '390px door links: subdomain + domain, full host, githubPage fallback, blank and http locked: ' + links);
+    ok(errs.length === 0, '390px door links: no console errors ' + errs.join('|'));
+    await p.close();
+  }
   for (const w of [390, 1280]) {
-    const p = await b.newPage({ viewport: { width: w, height: 844 } }); const errs = []; const hits = [];
+    const p = await b.newPage({ viewport: { width: w, height: 844 } }); const errs = []; const hits = [], emails = [];
     p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', e => errs.push(e.message));
     await p.route('**/config.js', async rt => { const r = await rt.fetch(); let s = await r.text();
       s = s.replace(/tavernUrl: '[^']*'/, "tavernUrl: 'https://mock.supabase.co'").replace(/tavernKey: '[^']*'/, "tavernKey: 'sb_publishable_test'"); rt.fulfill({ response: r, body: s }); });
@@ -32,7 +50,7 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
     await p.route('https://mock.supabase.co/**', rt => { const u = rt.request().url(); hits.push(rt.request().method() + ' ' + u.replace('https://mock.supabase.co', ''));
       if (rt.request().method() === 'OPTIONS') return rt.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
       if (u.includes('/rpc/login_email')) { const a = JSON.parse(rt.request().postData()); return json(rt, a.p_username === 'dev_1' ? 'dev@x.test' : null); }
-      if (u.includes('/auth/v1/token')) { const a = JSON.parse(rt.request().postData()); if (a.password !== 'pw123456') return json(rt, { error: 'invalid_grant', error_description: 'Invalid login credentials', msg: 'Invalid login credentials', code: 'invalid_credentials' }, 400);
+      if (u.includes('/auth/v1/token')) { const a = JSON.parse(rt.request().postData()); emails.push(a.email); if (a.password !== 'pw123456') return json(rt, { error: 'invalid_grant', error_description: 'Invalid login credentials', msg: 'Invalid login credentials', code: 'invalid_credentials' }, 400);
         return json(rt, { access_token: 'x.y.z', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user }); }
       if (u.includes('/rest/v1/profiles')) return json(rt, { username: 'dev_1', name: 'Dev' });
       if (u.includes('/rpc/is_dev')) return json(rt, true);
@@ -56,6 +74,10 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
     ok(true, w + 'px mock: session survives reload');
     await p.click('.acct-chip'); await p.click('[data-act=out]'); await p.waitForFunction(() => document.querySelector('.acct-chip').textContent.trim() === 'Sign in');
     ok(true, w + 'px mock: sign out');
+    const lookups = hits.filter(h => h.includes('/rpc/login_email')).length;
+    await p.click('.acct-chip'); await p.fill('input[name=who]', '  Dev@X.Test '); await p.fill('input[name=pw]', 'pw123456'); await p.click('.acct-form button[type=submit]');
+    await p.waitForSelector('.acct-dev');
+    ok(emails[emails.length - 1] === 'dev@x.test' && hits.filter(h => h.includes('/rpc/login_email')).length === lookups, w + 'px mock: email sign-in sends it trimmed and lowercased, no username lookup (sent ' + emails[emails.length - 1] + ')');
     ok(errs.filter(e => !/40[04]|Failed to load resource/.test(e)).length === 0, w + 'px mock: no console errors ' + errs.join('|'));
     await p.close();
   }

@@ -1,0 +1,215 @@
+/* Trends (the Docs page's "Trends" tab, docs.js): everything the nightly run scores and tracks, from
+   /api/backlog/trends (DOCS-SCORECARD.md on main, summed by tools/sweep-stats.py on the server): nightly totals,
+   each project's docs score, each sweep's own score against its stat score, and each backlog's open questions and
+   items. Small line charts (one y axis each, hover or arrow keys for every value) with the numbers in tables
+   under each section. Colors: teal and orange checked for this dark surface (dataviz validator). */
+window.TavernTrends = (function () {
+  var TEAL = '#10a998', ORANGE = '#ee7a14', GRID = 'rgba(255, 246, 224, .14)', INK = '#fff6e0', MUTED = 'rgba(255, 246, 224, .6)';
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var W = 360, H = 160, L = 42, R = 12, T = 14, B = 28;   // the chart box, in viewBox units
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function sv(tag, attrs) {
+    var e = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function num(v) { var n = parseFloat(v); return isNaN(n) ? null : n; }
+  function short(n) { return n ? n.slice(5, 10) : ''; }   // 2026-12-12 -> 12-12
+  function niceMax(m) {
+    if (!(m > 0)) return 1;
+    var p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  }
+  function show(v, dp) { return v == null ? '-' : dp ? v.toFixed(dp) : String(Math.round(v)); }
+
+  /* opts: {title, note, labels: [night], series: [{name, color, values}], max, dp} */
+  function lineChart(opts) {
+    var fig = el('figure', 'tr-chart');
+    fig.appendChild(el('figcaption', 'tr-title', opts.title));
+    if (opts.note) fig.appendChild(el('p', 'tr-note', opts.note));
+    var n = opts.labels.length, all = [];
+    opts.series.forEach(function (s) { s.values.forEach(function (v) { if (v != null) all.push(v); }); });
+    var max = opts.max || niceMax(Math.max.apply(null, all.concat([0])));
+    var x = function (i) { return n < 2 ? L + (W - L - R) / 2 : L + i * (W - L - R) / (n - 1); };
+    var y = function (v) { return T + (H - T - B) * (1 - v / max); };
+    var svg = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': opts.title, class: 'tr-svg' });
+    [0, 0.5, 1].forEach(function (f) {  // recessive grid and y labels
+      var v = max * f;
+      svg.appendChild(sv('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: GRID, 'stroke-width': 1 }));
+      var t = sv('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', fill: MUTED, 'font-size': 16 });
+      t.textContent = show(v, max < 5 ? 1 : 0); svg.appendChild(t);
+    });
+    if (n) [0, n - 1].filter(function (i, k, a) { return a.indexOf(i) === k; }).forEach(function (i) {
+      var t = sv('text', { x: x(i), y: H - 6, 'text-anchor': n < 2 ? 'middle' : i ? 'end' : 'start', fill: MUTED, 'font-size': 16 });
+      t.textContent = short(opts.labels[i]); svg.appendChild(t);
+    });
+    opts.series.forEach(function (s) {
+      var d = '', pen = false;
+      s.values.forEach(function (v, i) {
+        if (v == null) { pen = false; return; }
+        d += (pen ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); pen = true;
+      });
+      if (d) svg.appendChild(sv('path', { d: d, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      s.values.forEach(function (v, i) {   // end dots (and lone points), ringed in the surface color
+        var lone = (s.values[i - 1] == null) && (s.values[i + 1] == null);
+        if (v != null && (i === n - 1 || lone)) svg.appendChild(sv('circle', { cx: x(i), cy: y(v), r: 4, fill: s.color, stroke: '#1a0b05', 'stroke-width': 2 }));
+      });
+    });
+    var cross = sv('line', { y1: T, y2: H - B, stroke: MUTED, 'stroke-width': 1, visibility: 'hidden' });
+    svg.appendChild(cross);
+    var hit = sv('rect', { x: 0, y: 0, width: W, height: H, fill: 'transparent' });
+    svg.appendChild(hit);
+    var wrap = el('div', 'tr-plot'); wrap.appendChild(svg);
+    var tip = el('div', 'tr-tip'); tip.hidden = true; wrap.appendChild(tip);
+    var at = -1;
+    function point(i) {
+      if (i < 0 || i >= n) { cross.setAttribute('visibility', 'hidden'); tip.hidden = true; at = -1; return; }
+      at = i; cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
+      tip.innerHTML = ''; tip.appendChild(el('div', 'tr-tip-night', opts.labels[i]));
+      opts.series.forEach(function (s) {
+        var row = el('div', 'tr-tip-row'), key = el('span', 'tr-key'); key.style.background = s.color;
+        row.appendChild(key); row.appendChild(el('strong', '', show(s.values[i], opts.dp))); row.appendChild(el('span', '', ' ' + s.name));
+        tip.appendChild(row);
+      });
+      tip.hidden = false;
+      var px = x(i) / W * 100;
+      tip.style.left = px > 55 ? '' : px + '%'; tip.style.right = px > 55 ? (100 - px) + '%' : '';
+    }
+    hit.addEventListener('pointermove', function (e) {
+      var r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * W, best = 0;
+      for (var i = 1; i < n; i++) if (Math.abs(x(i) - vx) < Math.abs(x(best) - vx)) best = i;
+      point(best);
+    });
+    hit.addEventListener('pointerleave', function () { point(-1); });
+    fig.tabIndex = 0;
+    fig.addEventListener('focus', function () { point(n - 1); });
+    fig.addEventListener('blur', function () { point(-1); });
+    fig.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft' && at > 0) { point(at - 1); e.preventDefault(); }
+      if (e.key === 'ArrowRight' && at < n - 1) { point(at + 1); e.preventDefault(); }
+    });
+    fig.appendChild(wrap);
+    return fig;
+  }
+
+  function legend(series) {
+    var box = el('div', 'tr-legend');
+    series.forEach(function (s) {
+      var item = el('span', 'tr-legend-item'), key = el('span', 'tr-key'); key.style.background = s.color;
+      item.appendChild(key); item.appendChild(document.createTextNode(s.name)); box.appendChild(item);
+    });
+    return box;
+  }
+
+  function table(columns, rows, caption) {
+    var d = el('details', 'tr-numbers'); d.appendChild(el('summary', '', caption || 'The numbers'));
+    var sc = el('div', 'tr-scroll'), t = el('table', 'tr-table'), tr = el('tr');
+    columns.forEach(function (c) { tr.appendChild(el('th', '', c)); });
+    var th = el('thead'); th.appendChild(tr); t.appendChild(th);
+    var tb = el('tbody');
+    rows.forEach(function (r) {
+      var row = el('tr');
+      r.forEach(function (c) { row.appendChild(el('td', '', c == null ? '-' : String(c))); });
+      tb.appendChild(row);
+    });
+    t.appendChild(tb); sc.appendChild(t); d.appendChild(sc);
+    return d;
+  }
+
+  function section(title, note) {
+    var s = el('section', 'bl-sec tr-sec');
+    s.appendChild(el('h2', '', title));
+    if (note) s.appendChild(el('p', 'bl-note', note));
+    return s;
+  }
+  function grid() { return el('div', 'tr-grid'); }
+
+  function render(box, d, labels) {
+    box.innerHTML = '';
+    var sw = d.sweeps, nights = sw.nights || [], L2 = labels || {};
+    var name = function (repo) { return L2[repo] || repo; };
+
+    // nightly totals
+    var s1 = section('Every night', 'The whole nightly run: all sweeps together.');
+    if (nights.length) {
+      var lab = nights.map(function (p) { return p.Night; }), g1 = grid();
+      g1.appendChild(lineChart({ title: 'Cost ($)', labels: lab, series: [{ name: 'cost', color: TEAL, values: nights.map(function (p) { return p['Cost $']; }) }], dp: 2 }));
+      g1.appendChild(lineChart({ title: 'Minutes', labels: lab, series: [{ name: 'minutes', color: TEAL, values: nights.map(function (p) { return p.Min; }) }] }));
+      g1.appendChild(lineChart({ title: 'Commits', labels: lab, series: [{ name: 'commits', color: TEAL, values: nights.map(function (p) { return p.Commits; }) }] }));
+      var both = [{ name: 'own score', color: TEAL, values: nights.map(function (p) { return p.Own; }) },
+                  { name: 'stat score', color: ORANGE, values: nights.map(function (p) { return p.Stat; }) }];
+      var f = lineChart({ title: 'Scores (mean of the sweeps)', labels: lab, series: both, max: 100 });
+      f.insertBefore(legend(both), f.children[1]); g1.appendChild(f);
+      s1.appendChild(g1);
+      s1.appendChild(table(['Night', 'Sweeps', 'Own', 'Stat', 'Gap', 'Min', 'Turns', 'Tokens k', 'Cost $', 'Commits', 'Lines', 'Impact'], nights.map(function (p) {
+        return [p.Night, p.Sweeps, show(p.Own), show(p.Stat), show(p.Gap), show(p.Min), show(p.Turns), show(p['Tokens k']), show(p['Cost $'], 2), show(p.Commits), show(p.Lines), show(p.Impact, 1)];
+      })));
+    } else s1.appendChild(el('p', 'bl-note', 'No sweep stats yet.'));
+    box.appendChild(s1);
+
+    // docs scores
+    var dc = d.docs, s2 = section('Docs scores', 'Checks passed out of checks scored, per project, each night (the docs benchmark).');
+    var repoCols = dc.columns.filter(function (c, i) { return i > 0 && dc.rows.some(function (r) { return /^\d+\/\d+$/.test(r[i]); }); });
+    if (dc.rows.length && repoCols.length) {
+      var g2 = grid(), dl = dc.rows.map(function (r) { return r[0]; });
+      repoCols.forEach(function (c) {
+        var i = dc.columns.indexOf(c), vals = dc.rows.map(function (r) { var m = /^(\d+)\/(\d+)$/.exec(r[i]); return m ? 100 * m[1] / m[2] : null; });
+        var last = dc.rows[dc.rows.length - 1][i], prev = dc.rows.length > 1 ? dc.rows[dc.rows.length - 2][i] : null;
+        g2.appendChild(lineChart({ title: c + ': ' + last + (prev ? ' (was ' + prev + ')' : ''), labels: dl, series: [{ name: '% passed', color: TEAL, values: vals }], max: 100 }));
+      });
+      s2.appendChild(g2);
+      s2.appendChild(table(dc.columns, dc.rows));
+    } else s2.appendChild(el('p', 'bl-note', 'No docs scores yet.'));
+    box.appendChild(s2);
+
+    // sweeps
+    var s3 = section('Sweeps', 'Each sweep\'s own score against its stat score (from its output, cost and time; the formula is in tools/sweep-stats.py). Gap = own less stat.');
+    var cols = sw.columns, ix = function (c) { return cols.indexOf(c); };
+    if (sw.rows.length) {
+      var key = [{ name: 'own score', color: TEAL }, { name: 'stat score', color: ORANGE }];
+      s3.appendChild(legend(key));
+      if (!sw.rows.some(function (r) { return r[ix('Stat')] != null; })) s3.appendChild(el('p', 'bl-note', 'No stat scores yet: they start with the first night the benchmark judges impact.'));
+      var g3 = grid(), names = [];
+      sw.rows.forEach(function (r) { if (names.indexOf(r[1]) < 0) names.push(r[1]); });
+      names.sort().forEach(function (nm) {
+        var rs = sw.rows.filter(function (r) { return r[1] === nm; });
+        var sp = nm.indexOf(' '), title = name(nm.slice(0, sp)) + ': ' + nm.slice(sp + 1);
+        g3.appendChild(lineChart({ title: title, labels: rs.map(function (r) { return r[0]; }), max: 100, series: [
+          { name: 'own score', color: TEAL, values: rs.map(function (r) { return num(r[ix('Own')]); }) },
+          { name: 'stat score', color: ORANGE, values: rs.map(function (r) { return r[ix('Stat')]; }) }] }));
+      });
+      s3.appendChild(g3);
+      s3.appendChild(table(sw.summary.columns, sw.summary.rows, 'Averages and trends (last 7 nights against the 7 before)'));
+      s3.appendChild(table(cols, sw.rows, 'Every night'));
+    } else s3.appendChild(el('p', 'bl-note', 'No sweep stats yet.'));
+    box.appendChild(s3);
+
+    // backlog
+    var bl = d.backlog, s4 = section('Backlogs', 'Open questions (Nightly Sweep Questions) and open items in each BACKLOG.md at the end of each night\'s run; the tables add what each run added and removed.');
+    if (bl.rows.length) {
+      var bkey = [{ name: 'questions', color: ORANGE }, { name: 'items', color: TEAL }];
+      s4.appendChild(legend(bkey));
+      var g4 = grid(), repos = [];
+      bl.rows.forEach(function (r) { if (repos.indexOf(r[1]) < 0) repos.push(r[1]); });
+      repos.sort().forEach(function (rp) {
+        var rs = bl.rows.filter(function (r) { return r[1] === rp; }), last = rs[rs.length - 1];
+        g4.appendChild(lineChart({ title: name(rp) + ': ' + last[2] + ' questions, ' + last[3] + ' items', note: 'Last run: questions +' + last[4] + ' -' + last[5] + ', items +' + last[6] + ' -' + last[7],
+          labels: rs.map(function (r) { return r[0]; }), series: [
+            { name: 'questions', color: ORANGE, values: rs.map(function (r) { return num(r[2]); }) },
+            { name: 'items', color: TEAL, values: rs.map(function (r) { return num(r[3]); }) }] }));
+      });
+      s4.appendChild(g4);
+      s4.appendChild(table(bl.summary.columns, bl.summary.rows, 'Averages and trends (last 7 nights against the 7 before)'));
+      s4.appendChild(table(bl.columns, bl.rows, 'Every night'));
+    } else s4.appendChild(el('p', 'bl-note', 'No backlog counts yet.'));
+    box.appendChild(s4);
+  }
+
+  return { render: render, lineChart: lineChart };
+})();

@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""Smoke test for tools/sweep-stats.py: new rows from sandbox logs and a sandbox repo (own score phrasings,
+cumulative cost and tokens, summed turns, commits in the sweep's time only, HISTORY.md left out, rows already in
+the table skipped), then trends: the stat score formula, gap, trend over 16 nights, the All row.
+Usage: python3 tests/sweep-stats-smoke.py [repo root]
+"""
+import importlib.util
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..'))
+TOOL = os.path.join(ROOT, 'tools', 'sweep-stats.py')
+passed = failed = 0
+
+
+def check(name, ok, detail=''):
+    global passed, failed
+    if ok:
+        passed += 1
+        print('PASS ' + name)
+    else:
+        failed += 1
+        print('FAIL %s %s' % (name, detail))
+
+
+def sh(*args, cwd=None, env=None):
+    return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True, env=env).stdout
+
+
+def run(*args):
+    return subprocess.run([sys.executable, '-I', TOOL] + list(args), capture_output=True, text=True)
+
+
+BL_START = '''# Backlog
+## Bugs
+- [ ] (R261201) bug one
+- [ ] (R261202) bug two; detail
+- [x] (C261201) built thing
+## Nightly Sweep Questions
+- [ ] (C261210) backlog: question one; Q: x?; Rec: yes (60%)
+## Future
+- [ ] (R261203) idea
+'''
+BL_NIGHT = '''# Backlog
+## Bugs
+- [ ] (R261202) bug two; detail changed
+## Nightly Sweep Questions
+- [ ] (C261210) backlog: question one; Q: x?; Rec: yes (60%); asked 2026-12-12
+  - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) backlog: bug one; Q: really?; Rec: no (55%)
+## Future
+- [ ] (R261203) idea
+'''
+
+
+def main():
+    tmp = tempfile.mkdtemp(prefix='sweep-stats-')
+    logs, git = os.path.join(tmp, 'logs'), os.path.join(tmp, 'git')
+    os.makedirs(logs)
+    os.makedirs(git)
+    bare = os.path.join(git, 'demo.git')
+    sh('git', 'init', '-q', '--bare', '-b', 'main', bare)
+    work = os.path.join(tmp, 'work')
+    sh('git', 'clone', '-q', bare, work)
+    sh('git', 'config', 'user.name', 'T', cwd=work)
+    sh('git', 'config', 'user.email', 't@example.com', cwd=work)
+
+    def commit(when, files, msg):   # when: Chicago time, 2026-12-12 00:10
+        for name, text in files.items():
+            with open(os.path.join(work, name), 'w') as f:
+                f.write(text)
+        sh('git', 'add', '.', cwd=work)
+        env = dict(os.environ, GIT_AUTHOR_DATE=when + ' -0600', GIT_COMMITTER_DATE=when + ' -0600')
+        sh('git', 'commit', '-q', '-m', msg, cwd=work, env=env)
+    commit('2026-12-11 12:00:00', {'a.txt': 'x\n'}, 'before the night')
+    commit('2026-12-11 12:30:00', {'BACKLOG.md': BL_START}, 'backlog before the nights')
+    commit('2026-12-12 00:10:00', {'a.txt': 'x\ny\nz\n', 'HISTORY.md': 'h\nh\nh\nh\n'}, 'backlog: one')
+    commit('2026-12-12 00:20:00', {'b.txt': 'b\n'}, 'backlog: two')
+    commit('2026-12-12 00:35:00', {'BACKLOG.md': BL_NIGHT}, 'backlog changed in the night, between sweeps')
+    commit('2026-12-12 00:50:00', {'c.txt': 'c\n'}, 'after the backlog sweep')
+    commit('2026-12-13 10:00:00', {'BACKLOG.md': BL_NIGHT + '- [ ] (R261213) a daytime idea\n'}, 'daytime edit')
+    sh('git', 'push', '-q', 'origin', 'main', cwd=work)
+
+    def md(name, head, body):
+        with open(os.path.join(logs, name), 'w') as f:
+            f.write('# %s\n%s\n\n%s\n' % (name[:-3], head, body))
+    md('2026-12-12-demo-backlog.md', 'Sweep: backlog (demo). Started 2026-12-12 00:00, ended 00:30 (30 min), finished. Whole session: x.log',
+       '**Time:** about 30 minutes, **efficiency:** about 5 minutes, efficiency 85; the biggest waste was a re-read.')
+    md('2026-12-12-demo-tests.md', 'Sweep: test suite (demo). Started 2026-12-12 23:50, ended 00:40, stopped at the 90m cap. Whole session: x.log',
+       'Efficiency was 70.')
+    md('2026-12-11-demo-docs.md', 'Sweep: docs benchmark (demo). Started 2026-12-11 18:11, ended 18:15 (4 min), finished. Whole session: x.log', 'no score here')
+    md('2026-12-12-demo-odd.md', 'no header', 'efficiency 50')
+    res = lambda turns, cost, inp, out: json.dumps({'type': 'result', 'num_turns': turns, 'total_cost_usd': cost,
+        'modelUsage': {'m': {'inputTokens': inp, 'outputTokens': out, 'cacheReadInputTokens': 1000, 'cacheCreationInputTokens': 0}}})
+    with open(os.path.join(logs, '2026-12-12-demo-backlog.log'), 'w') as f:
+        f.write('\n'.join([json.dumps({'type': 'system', 'subtype': 'init'}), res(10, 1.0, 500, 500), 'junk', res(2, 1.25, 1000, 1500)]) + '\n')
+    t_old = os.path.getmtime(os.path.join(logs, '2026-12-12-demo-backlog.md')) - 60   # the session ended before its summary
+    os.utime(os.path.join(logs, '2026-12-12-demo-backlog.log'), (t_old, t_old))
+    table = os.path.join(tmp, 'DOCS-SCORECARD.md')
+    with open(table, 'w') as f:
+        f.write('# x\n\n### Stats by nights\n| Night | Sweep |\n|---|---|\n| 2026-12-11 | demo docs | ok | - | 4 | 1 | 1 | 1 | 0.10 | 0 | 0 | 0 | 1 |\n\n## Other\n| 2026-12-01 | not | in | the | table | - | - | - | - | - | - | - | - |\n')
+
+    p = run('new', '--table', table, '--logs', logs, '--git', git)
+    rows = [[c.strip() for c in l.strip('|').split('|')] for l in p.stdout.strip().split('\n') if l]
+    check('new: runs', p.returncode == 0, p.stderr)
+    check('new: only rows not in the table, no header, oldest first', [r[1] for r in rows] == ['demo backlog', 'demo tests'], rows)
+    b = rows[0] if rows else []
+    check('new: backlog row', b == ['2026-12-12', 'demo backlog', 'ok', '85', '30', '12', '4', '2', '1.25', '2', '2', '3', '?'], b)
+    t = rows[1] if len(rows) > 1 else []
+    check('new: past midnight, cap, no session, no minutes line', t[:5] == ['2026-12-12', 'demo tests', 'cap', '70', '50'] and t[5:9] == ['-'] * 4
+          and t[9] == '0', t)
+
+    # backlog trends: per finished night, start of the run against its end
+    md('2026-12-13-demo-backlog.md', 'Sweep: backlog (demo). Started 2026-12-13 00:00, ended 00:10 (10 min), finished. Whole session: x.log', 'efficiency 80')
+    with open(os.path.join(logs, '2026-12-13-demo-perf.log'), 'w') as f:   # still running: that night waits
+        f.write('{}\n')
+    p = run('backlog', '--table', table, '--logs', logs, '--git', git)
+    bl = [[c.strip() for c in l.strip('|').split('|')] for l in p.stdout.strip().split('\n') if l]
+    check('backlog: runs', p.returncode == 0, p.stderr)
+    check('backlog: finished nights only, counts at the end, no daytime edits', bl == [
+        ['2026-12-11', 'demo', '1', '3', '0', '0', '0', '0'], ['2026-12-12', 'demo', '2', '2', '1', '0', '0', '1']], bl)
+    with open(table, 'a') as f:
+        f.write('\n### Backlog by nights\n| Night | Repo |\n|---|---|\n' + p.stdout)
+    p = run('backlog', '--table', table, '--logs', logs, '--git', git)
+    check('backlog: rows in the table are not printed again', p.returncode == 0 and p.stdout.strip() == '', p.stdout)
+    p = run('backlog-trends', '--table', table)
+    lines_bl = [l for l in p.stdout.split('\n') if l.startswith('| ')]
+    check('backlog trends: a row per repo and All', len(lines_bl) == 3 and lines_bl[1].startswith('| demo | 2 | 2 |') and lines_bl[2].startswith('| All (night totals) | 2 |'), p.stdout)
+
+    # a second run of a day (SWEEP_RUN=2): logs <date>-run2-<repo>-<tag>, its own night "<date> run 2"
+    md('2026-12-12-run2-demo-backlog.md', 'Sweep: backlog (demo). Started 2026-12-12 13:00, ended 13:20 (20 min), finished. Whole session: x.log', 'efficiency 75')
+    run2_live = os.path.join(logs, '2026-12-12-run2-demo-tests.log')
+    with open(run2_live, 'w') as f:   # its next sweep still running
+        f.write('{}\n')
+    p = run('new', '--table', table, '--logs', logs, '--git', git)
+    r2 = [[c.strip() for c in l.strip('|').split('|')] for l in p.stdout.strip().split('\n') if 'run 2' in l]
+    check('run 2: its own row, the first run\'s still there', r2 == [['2026-12-12 run 2', 'demo backlog', 'ok', '75', '20', '-', '-', '-', '-', '0', '0', '0', '?']]
+          and '| 2026-12-12 | demo backlog |' in p.stdout, p.stdout)
+    p = run('backlog', '--table', table, '--logs', logs, '--git', git)
+    check('run 2: backlog waits while it runs', p.returncode == 0 and 'run 2' not in p.stdout, p.stdout + p.stderr)
+    os.remove(run2_live)
+    p = run('backlog', '--table', table, '--logs', logs, '--git', git)
+    check('run 2: backlog row of its own once done, the first run\'s not repeated', p.returncode == 0
+          and '| 2026-12-12 run 2 | demo | 2 | 2 | 0 | 0 | 0 | 0 |' in p.stdout and '| 2026-12-12 | demo |' not in p.stdout, p.stdout + p.stderr)
+    order = sorted(['2026-12-13', '2026-12-12 run 2', '2026-12-12'])
+    check('run 2: sorts between its day and the next', order == ['2026-12-12', '2026-12-12 run 2', '2026-12-13'], order)
+
+    mod_spec = importlib.util.spec_from_file_location('sweep_stats', TOOL)
+    m = importlib.util.module_from_spec(mod_spec)
+    mod_spec.loader.exec_module(m)
+    for text, want in (('efficiency 60', 60), ('Efficiency:** backlog 80, tests 85', 80), ('efficiency of 62', 62),
+                       ('efficiency:** about 2 minutes by the clock. Efficiency 85; waste', 85), ('Efficiency: the change; Rec: yes (70%)', 70),
+                       ('nothing', None), ('efficiency 250', None)):
+        check('own score %r -> %r' % (text, want), m.own_score(text) == want, m.own_score(text))
+
+    # trends: 16 nights of one sweep, the last 7 cheaper; one night of another, unfinished
+    rows = []
+    for i in range(16):
+        night = '2026-11-%02d' % (i + 1)
+        cost, mins = ('2.00', '20') if i < 9 else ('1.00', '10')
+        rows.append([night, 'demo backlog', 'ok', '90', mins, '30', '1000', '10', cost, '2', '3', '40', '2'])
+    rows.append(['2026-11-16', 'demo tests', 'code 1', '80', '10', '5', '100', '1', '0.50', '0', '0', '0', '2'])
+    rows.append(['2026-11-17', 'demo backlog', 'ok', '90', '40', '30', '1000', '10', '4.00', '2', '3', '40', '?'])
+    scored = m.stat_scores(rows)
+    st = [s for d, s in scored if d['Sweep'] == 'demo backlog']
+    check('stat: first night, no history, output only', st[0] == 80, st[:3])
+    check('stat: cheaper than its median keeps the output', st[10] == 80, st)
+    check('stat: no Impact, no stat', st[-1] is None, st[-1])
+    one = m.stat_scores([['2026-11-01', 's', 'ok', '', '10', '', '', '', '1.00', '', '', '', '2'],
+                         ['2026-11-02', 's', 'ok', '', '20', '', '', '', '2.00', '', '', '', '2'],
+                         ['2026-11-03', 's', 'code 1', '', '10', '', '', '', '1.00', '', '', '', '3']])
+    check('stat: twice the cost and time loses an eighth, unfinished halved', [s for _, s in one] == [80, 70, 50], one)
+    out = m.trends(rows)
+    lines = {l.split('|')[1].strip(): [c.strip() for c in l.strip('|').split('|')] for l in out.split('\n')[2:]}
+    bl = lines.get('demo backlog', [])
+    check('trends: columns', out.split('\n')[0] == '| ' + ' | '.join(m.SUMMARY) + ' |', out.split('\n')[0])
+    check('trends: nights, own, stat with gap', bl[1:5] == ['17', '90 +0', '80 +0', '10 +0'], bl)
+    check('trends: cost average and falling trend', bl[8] == '1.71 -0.43' and bl[5].endswith(' -4'), bl)
+    check('trends: unfinished sweep halved', lines.get('demo tests', [])[3] == '40', lines.get('demo tests'))
+    check('trends: All row', any(k.startswith('All') for k in lines) and lines[[k for k in lines if k.startswith('All')][0]][1] == '17', out)
+    p = run('trends', '--table', table)
+    check('trends: reads the table', p.returncode == 0 and '| demo docs | 1 |' in p.stdout and 'not' not in p.stdout, p.stdout + p.stderr)
+
+    print('%d passed, %d failed' % (passed, failed))
+    if failed:
+        print('sandbox kept: ' + tmp)
+    else:
+        shutil.rmtree(tmp, ignore_errors=True)
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == '__main__':
+    main()
