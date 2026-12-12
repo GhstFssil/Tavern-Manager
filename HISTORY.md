@@ -118,3 +118,5 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 08:17 | main | BACKLOG: removed the phone-terminal idea (Ricky: not wanted)
 - 2026-12-12 08:20 | next | Docs page: SQL files box (dev only): newest release SQL of BSH and Lifebrained from /srv/releases, changed or not, Download and Copy; service routes /sql and /sql/<repo> (Ricky: must be live before B5 step 1)
 - 2026-12-12 08:20 | main | HANDOFF: SQL files box waiting on next
+- 2026-12-12 08:25 | main | (correction) the 2026-12-12 HANDOFF trim (tag gotcha dropped, it is in CLAUDE.md) went without its own line
+- 2026-12-12 08:25 | next | Docs page: Sweep logs tab (dev only): nightly sweep summaries from /srv/sweeps/logs by night, newest first, with how each ended; service routes /logs and /logs/file (Ricky)

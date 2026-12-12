@@ -143,13 +143,23 @@ def main():
         os.makedirs(os.path.join(rel, repo, tag), exist_ok=True)
         with open(os.path.join(rel, repo, tag, name), 'w') as f:
             f.write(text)
+    logs = os.path.join(tmp, 'logs')
+    os.makedirs(logs)
+    for name, text in (('2026-12-11-demo-docs.md', '# x\nSweep: docs benchmark (demo). Started 2026-12-11 18:11, ended 18:15 (4 min), finished. Whole session: x.log\n\nall good\n'),
+                       ('2026-12-12-demo-backlog.md', '# x\nSweep: backlog (demo). Started 2026-12-12 00:00, ended 00:34 (34 min), finished. Whole session: x.log\n'),
+                       ('2026-12-12-demo-tests.md', '# x\nSweep: test suite (demo). Started 2026-12-12 03:40, ended 03:40 (0 min), exited with code 1. Whole session: x.log\n'),
+                       ('2026-12-12-demo-odd.md', 'no header here\n'),
+                       ('2026-12-12-demo-tests.log', 'the whole session\n'), ('notes.md', 'not a sweep log\n')):
+        with open(os.path.join(logs, name), 'w') as f:
+            f.write(text)
+    os.symlink(os.path.join(logs, 'notes.md'), os.path.join(logs, '2026-12-13-demo-link.md'))
     with open(os.path.join(rel, 'bsh-companion', 'v7.1', 'release.json'), 'w') as f:
         json.dump({'tag': 'v7.1', 'date': '2026-12-12T01:20:59Z'}, f)
     sb = ThreadingHTTPServer(('127.0.0.1', 0), FakeSupabase)
     threading.Thread(target=sb.serve_forever, daemon=True).start()
     port = free_port()
     env = dict(os.environ, GIT_ROOT=git_root, SUPABASE_URL='http://127.0.0.1:%d' % sb.server_port,
-               SUPABASE_KEY='pub-key', PORT=str(port), RELEASES_ROOT=rel)
+               SUPABASE_KEY='pub-key', PORT=str(port), RELEASES_ROOT=rel, SWEEP_LOGS=logs)
     logf = open(os.path.join(tmp, 'service.log'), 'w')
     svc = subprocess.Popen([sys.executable, '-I', SERVICE], env=env, stderr=logf)
     try:
@@ -291,6 +301,25 @@ def main():
         s, b = call(port, 'GET', A + '/sql', 'dev-token')
         lb = [f for f in b.get('files', []) if f['repo'] == 'lifebrained']
         check('sql: a first release has no previous', lb and lb[0]['previous'] is None and lb[0]['changed'] is None, b)
+
+        # sweep logs: the .md summaries only, newest first, with how each ended
+        s, b = call(port, 'GET', A + '/logs', 'user-token')
+        check('logs: user account 403', s == 403, (s, b))
+        s, b = call(port, 'GET', A + '/logs', 'dev-token')
+        ls = b.get('logs', [])
+        check('logs: summaries only, newest first', s == 200 and [l['name'] for l in ls] ==
+              ['2026-12-12-demo-tests.md', '2026-12-12-demo-backlog.md', '2026-12-12-demo-odd.md', '2026-12-11-demo-docs.md'], (s, b))
+        check('logs: header read', ls and ls[0]['repo'] == 'demo' and ls[0]['sweep'] == 'test suite' and ls[0]['status'] == 'exited with code 1'
+              and ls[0]['ok'] is False and ls[1]['ok'] is True and ls[1]['ended'] == '00:34 (34 min)' and ls[0]['started'] == '2026-12-12 03:40', ls[:2])
+        check('logs: no header still listed', len(ls) > 2 and ls[2]['ok'] is None and ls[2]['sweep'] == 'demo-odd', ls[2:3])
+        s, b = call(port, 'GET', A + '/logs/file?name=2026-12-11-demo-docs.md', 'dev-token')
+        check('logs: read one', s == 200 and b.get('text', '').endswith('all good\n'), (s, b))
+        for q, want in (('2026-12-12-demo-tests.log', 400), ('notes.md', 400), ('..%2Fx.md', 400), ('', 400),
+                        ('2026-12-13-demo-link.md', 404), ('2026-12-14-demo-gone.md', 404)):
+            s, b = call(port, 'GET', A + '/logs/file?name=' + q, 'dev-token')
+            check('logs: refused %r -> %d' % (q, want), s == want, (s, b))
+        s, _ = call(port, 'PUT', A + '/logs', 'dev-token', {})
+        check('logs: PUT 405', s == 405)
 
         # sign-in results are cached briefly
         n = len(supabase_calls)

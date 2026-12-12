@@ -96,3 +96,6 @@
 .dc-sql .bl-entry { align-items: center; }
 .dc-sql-what { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; color: #fff6e0; }
 .dc-sql-what .changed { color: var(--orange-hi); }
+.dc-pick label[hidden] { display: none; }
+.dc-logs-tab:not(.on) { border-color: var(--orange-lo); }
+.dc-log-meta.warn { color: var(--orange-hi); }

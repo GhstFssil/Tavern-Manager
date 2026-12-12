@@ -18,6 +18,9 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
                                     the SQL file of each repo's newest release in RELEASES_ROOT (read-only);
                                     previous = the release before that has one, changed = differs from it
   GET  /api/backlog/sql/<repo>     -> {"repo", "file", "tag", "text"}  that file
+  GET  /api/backlog/logs           -> {"logs": [{"name", "date", "repo", "sweep", "started", "ended", "status", "ok", "size"}]}
+                                    the nightly sweep summaries (<date>-<repo>-<tag>.md in SWEEP_LOGS), newest first
+  GET  /api/backlog/logs/file?name=<name>  -> {"name", "text"}  one of them (never the .log whole sessions)
 
 Every request needs `Authorization: Bearer <Tavern sign-in token>` from a dev
 account (checked with Supabase: /auth/v1/user, then rpc is_dev with the same
@@ -26,7 +29,8 @@ into the repo itself, so the usual post-receive hook deploys and forwards it.
 
 Settings (environment): GIT_ROOT (default /srv/git), SUPABASE_URL, SUPABASE_KEY
 (the publishable key from the landing's config.js), HOST (127.0.0.1), PORT (8090),
-TZ_NAME (America/Chicago, for HISTORY.md times), RELEASES_ROOT (/srv/releases).
+TZ_NAME (America/Chicago, for HISTORY.md times), RELEASES_ROOT (/srv/releases),
+SWEEP_LOGS (/srv/sweeps/logs).
 """
 import json
 import os
@@ -50,6 +54,7 @@ HOST = os.environ.get('HOST', '127.0.0.1')
 PORT = int(os.environ.get('PORT', '8090'))
 RELEASES_ROOT = os.environ.get('RELEASES_ROOT', '/srv/releases')
 SQL_FILES = {'bsh-companion': 'campaigns.sql', 'lifebrained': 'supabase-setup.sql'}   # repo -> its release's SQL file
+SWEEP_LOGS = os.environ.get('SWEEP_LOGS', '/srv/sweeps/logs')
 TZ = ZoneInfo(os.environ.get('TZ_NAME', 'America/Chicago'))
 
 PREFIX = '/api/backlog'
@@ -61,6 +66,9 @@ REPO_RE = re.compile(r'^[a-z0-9][a-z0-9-]*$')
 SHA_RE = re.compile(r'^[0-9a-f]{40}$')
 BRANCH_RE = re.compile(r'^(main|next|Nightly-[A-Za-z0-9._-]+)$')   # the branches the docs reader shows
 MAX_DOC = 4 * 1024 * 1024       # one doc the reader sends, bytes
+LOG_RE = re.compile(r'^(\d{4}-\d{2}-\d{2})-([a-z0-9][a-z0-9-]*)\.md$')   # a sweep summary's file name
+LOG_HEAD_RE = re.compile(r'^Sweep: (.+) \(([a-z0-9-]+)\)\. Started (\S+ \S+), ended ([^,]+), (.+?)\. Whole session', re.M)
+MAX_LOGS = 300                  # newest summaries listed
 TAG_RE = re.compile(r'^v\d+(\.\d+)*$')
 
 _auth_cache = {}                # token -> (expires, user or None)
@@ -211,6 +219,49 @@ def sql_file(name):
     return {'repo': name, 'file': SQL_FILES[name], 'tag': tag, 'text': read_bytes(path).decode('utf-8', 'replace')}
 
 
+# ---------- sweep logs ----------
+
+def log_path(name):
+    if not isinstance(name, str) or not LOG_RE.match(name):
+        raise Refusal(400, 'No such sweep log.')
+    path = os.path.join(SWEEP_LOGS, name)
+    if not os.path.isfile(path) or os.path.islink(path):
+        raise Refusal(404, 'No such sweep log.')
+    return path
+
+
+def sweep_logs():
+    """Each summary's date, repo, sweep, times and how it ended (from its "Sweep:" line), newest first."""
+    try:
+        names = [n for n in os.listdir(SWEEP_LOGS) if LOG_RE.match(n)]
+    except OSError:
+        return []
+    names.sort(reverse=True)
+    out = []
+    for n in names[:MAX_LOGS]:
+        path = os.path.join(SWEEP_LOGS, n)
+        if not os.path.isfile(path) or os.path.islink(path):
+            continue
+        with open(path, 'rb') as f:
+            head = f.read(2048).decode('utf-8', 'replace')
+        m = LOG_HEAD_RE.search(head)
+        e = {'name': n, 'date': LOG_RE.match(n).group(1), 'repo': None, 'sweep': LOG_RE.match(n).group(2),
+             'started': None, 'ended': None, 'status': None, 'ok': None, 'size': os.path.getsize(path)}
+        if m:
+            e.update(sweep=m.group(1), repo=m.group(2), started=m.group(3), ended=m.group(4).strip(),
+                     status=m.group(5), ok=m.group(5) == 'finished')
+        out.append(e)
+    out.sort(key=lambda e: (e['date'], e['started'] or '', e['name']), reverse=True)
+    return out
+
+
+def sweep_log(name):
+    path = log_path(name)
+    if os.path.getsize(path) > MAX_DOC:
+        raise Refusal(413, 'That log is too large to show here.')
+    return {'name': name, 'text': read_bytes(path).decode('utf-8', 'replace')}
+
+
 def repo_lock(name):
     with _repo_locks_lock:
         return _repo_locks.setdefault(name, threading.Lock())
@@ -352,6 +403,10 @@ class Handler(BaseHTTPRequestHandler):
             return 'repos', None
         if path == PREFIX + '/sql':
             return 'sql', None
+        if path == PREFIX + '/logs':
+            return 'logs', None
+        if path == PREFIX + '/logs/file':
+            return 'logfile', None
         m = re.match(r'^' + re.escape(PREFIX) + r'/sql/([a-z0-9][a-z0-9-]*)$', path)
         if m:
             return 'sqlfile', m.group(1)
@@ -380,7 +435,7 @@ class Handler(BaseHTTPRequestHandler):
             kind, name = self.route()
             if kind is None:
                 raise Refusal(404, 'Not found.')
-            if kind in ('repos', 'docs', 'docfile', 'sql', 'sqlfile') and method != 'GET' or kind == 'repo' and method not in ('GET', 'PUT'):
+            if kind in ('repos', 'docs', 'docfile', 'sql', 'sqlfile', 'logs', 'logfile') and method != 'GET' or kind == 'repo' and method not in ('GET', 'PUT'):
                 raise Refusal(405, 'Method not allowed.')
             if not SUPABASE_URL or not SUPABASE_KEY:
                 raise Refusal(503, 'The backlog service has no Tavern sign-in settings.')
@@ -391,6 +446,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(200, {'files': sql_list()})
             if kind == 'sqlfile':
                 return self.send_json(200, sql_file(name))
+            if kind == 'logs':
+                return self.send_json(200, {'logs': sweep_logs()})
+            if kind == 'logfile':
+                q = urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '')
+                return self.send_json(200, sweep_log((q.get('name') or [''])[0]))
             if name not in repos():
                 raise Refusal(404, 'No such repo.')
             if kind == 'docs':

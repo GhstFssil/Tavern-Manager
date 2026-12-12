@@ -2,7 +2,7 @@
 // the Docs button on the landing, sees four repo tabs, the branches with their doc counts, a doc grouped by folder,
 // switches to a Nightly branch's sweep report, keeps the doc across a branch switch, opens one from the address,
 // and doc text is shown as text (no HTML). The SQL files box lists each repo's newest release SQL (changed or not)
-// and downloads and copies it. Mocked Supabase and docs service; 390px and 1280px.
+// and downloads and copies it. The Sweep logs tab lists the summaries by night, newest first, with how each ended. Mocked Supabase and docs service; 390px and 1280px.
 // Run from the repo root: node tests/docs-page-smoke.js .
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -37,6 +37,11 @@ async function setup(b, w, who) {
     if (u.pathname.endsWith('/sql')) return json(rt, { files: [
       { repo: 'bsh-companion', file: 'campaigns.sql', tag: 'v7.1', date: '2026-12-12T01:20:59Z', size: 9, previous: 'v7', changed: true },
       { repo: 'lifebrained', file: 'supabase-setup.sql', tag: 'v7', date: null, size: 9, previous: 'v6', changed: false }] });
+    if (u.pathname.endsWith('/logs')) return json(rt, { logs: [
+      { name: '2026-12-12-tavern-manager-backlog.md', date: '2026-12-12', repo: 'tavern-manager', sweep: 'backlog', started: '2026-12-12 03:40', ended: '03:40 (0 min)', status: 'exited with code 1', ok: false, size: 9 },
+      { name: '2026-12-12-poly-runner-bugs.md', date: '2026-12-12', repo: 'poly-runner', sweep: 'bugs in the code', started: '2026-12-12 01:29', ended: '02:08 (39 min)', status: 'finished', ok: true, size: 9 },
+      { name: '2026-12-11-tavern-manager-docs.md', date: '2026-12-11', repo: 'tavern-manager', sweep: 'docs benchmark', started: '2026-12-11 18:11', ended: '18:15', status: 'finished', ok: true, size: 9 }] });
+    if (u.pathname.endsWith('/logs/file')) return json(rt, { name: u.searchParams.get('name'), text: 'log ' + u.searchParams.get('name') + '\n<i>x</i>' });
     const sq = /\/sql\/([a-z-]+)$/.exec(u.pathname);
     if (sq) return json(rt, { repo: sq[1], file: 'x.sql', tag: 'v7', text: 'select 1; -- ' + sq[1] });
     const m = /\/docs\/([a-z-]+)(\/file)?$/.exec(u.pathname); if (!m) return json(rt, { error: 'no' }, 404);
@@ -66,7 +71,7 @@ async function setup(b, w, who) {
     await p.goto(base); await p.waitForSelector('.acct-dev'); await p.click('.acct-chip');
     ok(await p.locator('a[href="docs.html"]').count() === 1, w + 'px dev: Docs button on the landing');
     await p.click('a[href="docs.html"]'); await p.waitForSelector('.dc-text');
-    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Tavern|Poly Runner|Bloodsoup Hell|Lifebrained', w + 'px dev: four tabs in order');
+    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Tavern|Poly Runner|Bloodsoup Hell|Lifebrained|Sweep logs', w + 'px dev: four repo tabs in order, then Sweep logs');
     ok((await p.locator('#dc-branch option').allTextContents()).join('|') === 'main (3)|next (2)|Nightly-backlog (2)', w + 'px dev: branches with doc counts');
     ok(await p.locator('#dc-file optgroup[label="docs/"]').count() === 1, w + 'px dev: docs grouped by folder');
     ok((await p.textContent('.dc-text')) === 'tavern-manager main HANDOFF.md\n<b>not bold</b>' && await p.locator('.dc-text b').count() === 0, w + 'px dev: HANDOFF.md first, shown as text');
@@ -88,6 +93,18 @@ async function setup(b, w, who) {
     await p.click('#dc-sql-list li[data-repo=lifebrained] .dc-sql-cp'); await p.waitForSelector('#bl-msg:has-text("Copied")');
     ok((await p.evaluate(() => navigator.clipboard.readText())) === 'select 1; -- lifebrained', w + 'px dev: SQL copy');
     if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-docs-sql-390.png' });
+    await p.click('.bl-tab[data-repo="~logs"]'); await p.waitForSelector('.dc-text:has-text("log 2026-12-12-tavern-manager-backlog.md")');
+    ok(await p.locator('#dc-branch-lab').isHidden() && (await p.textContent('#dc-file-name')) === 'Log', w + 'px dev: logs: newest opens, no branch menu');
+    ok((await p.locator('#dc-file optgroup').evaluateAll(g => g.map(x => x.label + ':' + x.children.length))).join('|') === '2026-12-12:2|2026-12-11:1'
+      && (await p.textContent('#dc-file option')) === 'Tavern: backlog, exited with code 1', w + 'px dev: logs grouped by night, with how each ended');
+    ok(await p.locator('.dc-log-meta.warn').count() === 1 && (await p.textContent('.dc-log-meta')).includes('Started 03:40') && await p.locator('.dc-text i').count() === 0, w + 'px dev: logs: a failed run stands out, text as text');
+    await p.selectOption('#dc-file', '2026-12-11-tavern-manager-docs.md'); await p.waitForSelector('.dc-text:has-text("2026-12-11-tavern-manager-docs.md")');
+    ok(await p.locator('.dc-log-meta.warn').count() === 0 && decodeURIComponent(new URL(p.url()).hash) === '#~logs||2026-12-11-tavern-manager-docs.md', w + 'px dev: logs: another night, kept in the address');
+    await p.reload(); await p.waitForSelector('.dc-text:has-text("2026-12-11-tavern-manager-docs.md")');
+    ok((await p.textContent('.bl-tab.on')) === 'Sweep logs', w + 'px dev: logs: opens the log named in the address');
+    if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-logs-390.png' });
+    await p.click('.bl-tab[data-repo=bsh-companion]'); await p.waitForSelector('.dc-text:has-text("bsh-companion main HANDOFF.md")');
+    ok(await p.locator('#dc-branch-lab').isVisible() && (await p.textContent('#dc-file-name')) === 'Doc', w + 'px dev: back to a repo, branch menu back');
     ok(!t.api.some(a => !a.startsWith('GET ')), w + 'px dev: read-only (GET only)');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: no sideways scroll');
     ok(t.errs.filter(e => !/40[0349]|Failed to load resource/.test(e)).length === 0, w + 'px dev: no console errors ' + t.errs.join('|'));

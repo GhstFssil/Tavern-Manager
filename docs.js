@@ -2,9 +2,10 @@
    branch (the sweep reports are there), through the backlog service (/api/backlog/docs/...), which checks the
    sign-in again on every request. Loads after backlog.js for BACKLOG_API, REPO_LABELS and REPO_ORDER. The address
    keeps the open doc (#repo|branch|path), so a doc can be bookmarked or reloaded. Above the docs, "SQL files": the
-   SQL file of BSH's and Lifebrained's newest server release (/api/backlog/sql), to download or copy for Supabase. */
+   SQL file of BSH's and Lifebrained's newest server release (/api/backlog/sql), to download or copy for Supabase.
+   After the repo tabs, "Sweep logs": each nightly sweep's summary (/api/backlog/logs), newest first, with how it ended. */
 (function () {
-  var sb = null, repos = [], cur = '', lists = {}, busy = false;
+  var sb = null, repos = [], cur = '', lists = {}, busy = false, LOGS = '~logs', logList = null;
   var $ = function (id) { return document.getElementById(id); };
 
   function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
@@ -43,6 +44,52 @@
       b.addEventListener('click', function () { if (!busy) openRepo(r); });
       box.appendChild(b);
     });
+    var l = document.createElement('button');
+    l.type = 'button'; l.className = 'bl-tab dc-logs-tab' + (cur === LOGS ? ' on' : ''); l.setAttribute('role', 'tab');
+    l.setAttribute('aria-selected', cur === LOGS ? 'true' : 'false'); l.setAttribute('data-repo', LOGS); l.textContent = 'Sweep logs';
+    l.addEventListener('click', function () { if (!busy) openLogs(); });
+    box.appendChild(l);
+  }
+
+  function logLabel(e) { return e.repo ? (REPO_LABELS[e.repo] || e.repo) + ': ' + e.sweep : e.sweep; }
+
+  async function openLogs(want) {
+    cur = LOGS; renderTabs(); busy = true; show('Loading...');
+    try {
+      if (!logList) logList = (await api('/logs')).logs;
+      $('dc-branch-lab').hidden = true; $('dc-file-name').textContent = 'Log';
+      var sel = $('dc-file'), groups = {}; sel.innerHTML = '';
+      logList.forEach(function (e) {  // one group per night, newest first
+        if (!groups[e.date]) { groups[e.date] = document.createElement('optgroup'); groups[e.date].label = e.date; sel.appendChild(groups[e.date]); }
+        var o = document.createElement('option'); o.value = e.name;
+        o.textContent = logLabel(e) + ', ' + (e.status || 'no status line');
+        groups[e.date].appendChild(o);
+      });
+      if (!logList.length) { $('dc-pick').hidden = true; $('bl-body').innerHTML = ''; show('No sweep logs yet.'); return; }
+      $('dc-pick').hidden = false;
+      var names = logList.map(function (e) { return e.name; });
+      sel.value = names.indexOf(want) > -1 ? want : names[0];
+      busy = false;
+      await openLog();
+    } catch (e) { failed(e); } finally { busy = false; }
+  }
+
+  async function openLog() {
+    var name = $('dc-file').value, body = $('bl-body'), e = null;
+    logList.forEach(function (x) { if (x.name === name) e = x; });
+    busy = true; show('Loading...');
+    try {
+      var d = await api('/logs/file?name=' + encodeURIComponent(name));
+      body.innerHTML = '';
+      var sec = document.createElement('section'); sec.className = 'bl-sec dc-doc';
+      var h = document.createElement('h2'); h.textContent = logLabel(e) + ', ' + e.date;
+      var meta = document.createElement('p'); meta.className = 'bl-note dc-log-meta' + (e.ok === false ? ' warn' : '');
+      meta.textContent = e.started ? 'Started ' + e.started.slice(11) + ', ended ' + e.ended + ', ' + e.status + '.' : name;
+      var pre = document.createElement('pre'); pre.className = 'dc-text'; pre.textContent = d.text;
+      sec.appendChild(h); sec.appendChild(meta); sec.appendChild(pre); body.appendChild(sec);
+      history.replaceState(null, '', '#' + [LOGS, '', name].map(encodeURIComponent).join('|'));
+      show('');
+    } catch (x) { failed(x); } finally { busy = false; }
   }
 
   function branchOf(repo, name) {
@@ -83,7 +130,9 @@
   }
 
   async function openRepo(repo, wantBranch, wantPath) {
+    if (repo === LOGS) return openLogs(wantPath);
     cur = repo; renderTabs(); busy = true; show('Loading...');
+    $('dc-branch-lab').hidden = false; $('dc-file-name').textContent = 'Doc';
     try {
       if (!lists[repo]) lists[repo] = (await api('/docs/' + encodeURIComponent(repo))).branches;
       var br = fillBranches(repo, wantBranch || 'main');
@@ -96,6 +145,7 @@
   }
 
   async function openDoc() {
+    if (cur === LOGS) return openLog();
     var branch = $('dc-branch').value, path = $('dc-file').value, body = $('bl-body');
     if (!path) { body.innerHTML = ''; show('No docs on this branch.'); return; }
     busy = true; show('Loading...');
@@ -194,7 +244,7 @@
     if (!repos.length) return stop('No repos found.');
     loadSql();
     var want = (location.hash || '').slice(1).split('|').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } });
-    openRepo(repos.indexOf(want[0]) > -1 ? want[0] : repos[0], want[1], want[2]);
+    openRepo(repos.indexOf(want[0]) > -1 || want[0] === LOGS ? want[0] : repos[0], want[1], want[2]);
   }
 
   $('dc-branch').addEventListener('change', function () {
@@ -206,6 +256,7 @@
   $('bl-reload').addEventListener('click', function () {
     if (busy || !cur) return;
     var b = $('dc-branch').value, p = $('dc-file').value;
+    if (cur === LOGS) { logList = null; return openLogs(p); }
     delete lists[cur]; openRepo(cur, b, p);
   });
   boot().catch(function () { stop('Something went wrong. Reload the page.'); });
