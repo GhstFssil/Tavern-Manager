@@ -22,6 +22,7 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 - [ ] (R261211) See if there's a way to run terminal commands on the server from Ricky's phone, ideally through the Tavern landing page.
 - [ ] (R261211) Tavern landing, dev accounts only: download the most recent SQL files from the server's releases (BSH `campaigns.sql`, Lifebrained `supabase-setup.sql`, from `/srv/releases/<repo>/<latest tag>/`), with the release they came from and whether it changed since the one before, so a release that needs a re-run in Supabase doesn't need a session to send the file. Could be another job for the backlog service (dev sign-in already checked there). Sooner rather than later (Ricky, 2026-12-11): until it exists Ricky gets SQL files from GitHub, so it must be live before B5 step 1.
 - [ ] (R261211) Tavern landing, dev accounts only: read the nightly sweep logs (`/srv/sweeps/logs/<date>-<repo>-<tag>.md`, one per sweep per night) on the page, newest first.
+- [ ] (R261211) Doc View text in the tavern landing should wrap instead of continuing past the card border.
 
 ## Nightly Sweep Questions
 
