@@ -83,3 +83,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 17:57 | next (tools) | tools/server: deploy keeps Poly Runner downloads from /srv/www/.downloads; tunnel config with the four real names
 - 2026-12-11 18:05 | main (docs) | B3 part 5 done: server release script (same rules and files as each release.yml; Poly Runner built without node; downloads page from it), checked against GitHub releases; server-setup step 14, BACKLOG, HANDOFF
 - 2026-12-11 18:06 | next (tools) | tools/server/: release script added, push hook and sync updated to run it (B3 part 5)
+- 2026-12-11 18:00 | main | BACKLOG: B2 install ticked (done 2026-12-10, box was left unchecked)
