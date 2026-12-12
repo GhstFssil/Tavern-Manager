@@ -16,6 +16,7 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 ## Bugs
 
 ## Ideas
+- [ ] (R261212) A fourth door, "Portent Companion", to https://portent-companion.theunassumingtavern.dev: only once Portent Companion version 1 is live (its HANDOFF.md says so). Ricky approved it 2026-12-12, including changing CLAUDE.md's three doors and fixed button names to four (keep the rule count).
 
 ## Nightly Sweep Questions
 - [ ] (C261212) backlog: Email sign-in fails, username works (R261208); Q: does the email you typed match the one on your account in Supabase (Authentication, Users)? The landing's email path looks right; Rec: check that first; if it matches, a session you start traces it in the landing, BSH and Poly Runner (60%); app.js acctSignIn(); asked 2026-12-12

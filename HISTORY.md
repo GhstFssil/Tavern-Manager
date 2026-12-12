@@ -141,3 +141,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 12:50 | main | Docs benchmark covers a fifth repo, Portent Companion (SWEEP-DOCS.md: clone it if missing, scoring before it has code, its Scores column on its first night; SWEEPS.md, SERVER.md, ARCHITECTURE.md say five; HANDOFF)
 - 2026-12-12 12:52 | main | HANDOFF: the Portent line folded into the docs benchmark bullet (keeps it under 40 lines)
 - 2026-12-12 12:55 | next | tools/server/nightly: the Tavern sweeps also clone portent-companion (for the docs benchmark); not installed to /srv/sweeps/nightly (Ricky installs it)
+- 2026-12-12 13:45 | main | BACKLOG: Portent Companion door, approved by Ricky for when its version 1 is live
