@@ -13,12 +13,14 @@ flock -n 9 || { echo "nightly: another run is going; quitting"; exit 1; }
 
 # key | repo | tag | sweep file | sweep name | project phrase
 SWEEPS='bsh-backlog|bsh-companion|backlog|SWEEP-BACKLOG.md|backlog|Ricky'"'"'s BLOODSOUP HELL Companion
+lifebrained-backlog|lifebrained|backlog|SWEEP-BACKLOG.md|backlog|Ricky'"'"'s app Lifebrained
 poly-backlog|poly-runner|backlog|SWEEP-BACKLOG.md|backlog|Ricky'"'"'s game Poly Runner
 poly-bugs|poly-runner|bugs|SWEEP-BUGS.md|bugs in the code|Ricky'"'"'s game Poly Runner
 poly-perf|poly-runner|perf|SWEEP-PERF.md|performance|Ricky'"'"'s game Poly Runner
 poly-gameplay-edges|poly-runner|gameplay-edges|SWEEP-GAMEPLAY-EDGES.md|gameplay edge cases|Ricky'"'"'s game Poly Runner
 poly-path-editor-edges|poly-runner|path-editor-edges|SWEEP-PATH-EDITOR-EDGES.md|Path Editor edge cases|Ricky'"'"'s game Poly Runner
 poly-tests|poly-runner|tests|SWEEP-TESTS.md|test suite|Ricky'"'"'s game Poly Runner
+tavern-backlog|tavern-manager|backlog|SWEEP-BACKLOG.md|backlog|Ricky'"'"'s Unassuming Tavern landing page
 tavern-docs|tavern-manager|docs|SWEEP-DOCS.md|docs benchmark|Ricky'"'"'s Unassuming Tavern landing page'
 
 fresh() {   # a fresh clone of the server repo
@@ -31,7 +33,10 @@ run() {   # key repo tag file name phrase
   local when="before switching branches"; [ "$tag" = docs ] && when="before doing anything else"
   rm -rf /tmp/pr-main /tmp/tv-main /tmp/prev   # worktrees a cut-short night may have left
   fresh "$repo" || { echo "# $night: clone of $repo failed" > "$LOGS/$night.md"; return; }
-  if [ "$tag" = docs ]; then for r in bsh-companion poly-runner lifebrained; do fresh "$r"; done; fi
+  if [ "$repo" = tavern-manager ]; then   # the Tavern sweeps read the other three (the SQL tests want ../BSH-Companion, ../Lifebrained)
+    for r in bsh-companion poly-runner lifebrained; do fresh "$r"; done
+    ln -sfn bsh-companion "$WORK/BSH-Companion"; ln -sfn lifebrained "$WORK/Lifebrained"
+  fi
   local prompt="You are the nightly $name sweep for $phrase. Nobody is watching this session: never ask questions.
 
 1. The working directory is a fresh clone of the home server's repo \`/srv/git/$repo.git\` (its \`origin\`), with push access. Use it; clone or add no other repository unless the sweep file says so.
