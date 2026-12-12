@@ -18,14 +18,13 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 ## Ideas
 - [ ] (R261212) A fourth door, "Portent Companion", to https://portent-companion.theunassumingtavern.dev: only once Portent Companion version 1 is live (its HANDOFF.md says so). Ricky approved it 2026-12-12, including changing CLAUDE.md's three doors and fixed button names to four (keep the rule count).
 
+## Built on Nightly-backlog (not yet published)
+- [x] (C261212) backlog: the sign-in library loads only with a saved session or when the sign-in panel opens (perf-etc question, answered); tests/account-smoke.js
+- [x] (C261212) backlog: tests/overflow-check.js, a reusable overflow check at 390/1280px with optional long text (Efficiency question, answered); tests/overflow-check.js
+
 ## Nightly Sweep Questions
-- [ ] (C261212) backlog: Email sign-in fails, username works (R261208); Q: does the email you typed match the one on your account in Supabase (Authentication, Users)? The landing's email path looks right; Rec: check that first; if it matches, a session you start traces it in the landing, BSH and Poly Runner (60%); app.js acctSignIn(); asked 2026-12-12
-  - A (Ricky, 2026-12-12): It does, but it contains a period.
-- [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12
-- [ ] (C261212) backlog: Efficiency: a small reusable overflow check in tests/ (renders a page with long text at 390px and 1280px and reports anything wider than its box), so wrap and overflow items are confirmed in one command instead of a throwaway probe; Q: make it?; Rec: yes (55%); tests/, SWEEP-BACKLOG.md The work; asked 2026-12-12
-  - A (Ricky, 2026-12-12): yes
-- [ ] (C261212) perf-etc: Load the Supabase library (220 KB, 76% of the landing's bytes) only for visitors with a saved session or who press Sign in; Q: make it?; Rec: yes, with a test guarding the session-key check, since a library update could rename the key (65%); app.js, initAccount()
-  - A (Ricky, 2026-12-12): yes, with a test guarding the session-key check, since a library update could rename the key
+- [ ] (C261212) backlog: Email sign-in fails, username works (R261208); Q: which app did it fail in? The landing and Poly Runner send an email with a period as typed, but Bloodsoup Hell's sign-in box looks every entry up as a username, so an email can never work there; Rec: Bloodsoup Hell; a BSH session gives its sign-in the landing's email path (70%); bsh-companion backend.js signIn(); asked 2026-12-12 run 2
+- [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
 - [ ] (C261212) perf-etc: Efficiency: keep the landing measurement script (requests, bytes, sign-in time on the mock) in tools/ so slice 1 nights reuse it; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, slices 1 to 3
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) docs: Efficiency: a script `tools/docs-checks.sh` that prints the mechanical checks for all four repos at once (CLAUDE.md rule count and named files, HANDOFF lines, sections and Last updated, BACKLOG entry form and duplicates, non-merge commits without a HISTORY.md line, perf-etc slice counts), so each night reads only its output plus the docs to judge; Q: make it?; Rec: yes (80%); SWEEP-DOCS.md, The checks
