@@ -1,17 +1,17 @@
 # Handoff
-Last updated 2026-12-12 10:20 (on `next`, unpublished: Running now button and Sweeps tab on the Docs page; service already redeployed).
+Last updated 2026-12-12 10:40 (landing v10 published: Running now button and Sweeps tab on the Docs page).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
 
 ## Done
-- On `next` (2026-12-12, unpublished, makes v10): Docs page "Running now" button in Sweep logs (the sweep going now: task list, last message, last steps, refreshed every 30 s) and a read-only "Sweeps" tab, the sweeps manager (Ricky took the Rec: read-only first). Service routes `/logs/running`, `/sweeps` deployed to `/srv/backlog-service`, restarted (additive; the live page doesn't call them until v10). Tests: service 82/82, docs page 80/80, backlog 42/42, questions 34/34, account 28/28.
+- v10 (published 2026-12-12): Docs page "Running now" button in Sweep logs (the sweep going now: task list, last message, last steps, refreshed every 30 s) and a read-only "Sweeps" tab, the sweeps manager (Ricky took the Rec: read-only first). Service routes `/logs/running`, `/sweeps` deployed to `/srv/backlog-service`, restarted (additive; the live page doesn't call them until v10). Tests: service 82/82, docs page 80/80, backlog 42/42, questions 34/34, account 28/28.
 - v9 (published 2026-12-12): Docs page "SQL files" box (newest release SQL of BSH and Lifebrained, changed or not, Download/Copy; GitHub no longer needed for SQL, so B5 step 1 is unblocked) and "Sweep logs" tab; service routes `/sql`, `/logs` deployed to `/srv/backlog-service`, restarted. Tests: service 64/64, docs page 50/50, account 24/24.
 - C1/C2 (2026-12-11): `tools/backlog-service/` (stdlib Python, localhost:8090; save one commit, 409 if `main` moved; dev only; `SERVER.md`, Services); the backlog editor `backlog.html`.
 - v8 (published 2026-12-11): Docs page (`docs.html`/`.js`, dev only, Docs button in the account panel): every `.md` on `main`, `next` and each `Nightly-*` branch, read-only, through the backlog service's new `/docs` routes (deployed to `/srv/backlog-service`, restarted). Also ships the Nightly Sweep Questions page. Tests: `docs-page-smoke.js` 30/30, service smoke 41/41, questions 34/34, backlog page 42/42, account 24/24.
 
 ## In progress
-- Live (landing v9): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `tools/server/nightly` copy sets `SWEEP_START` and logs run minutes (Ricky installs to `/srv/sweeps/nightly`; the installed copy still lacks it, so the Sweeps tab works run minutes out from start and end times).
+- Live (landing v10): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `tools/server/nightly` copy sets `SWEEP_START` and logs run minutes (Ricky installs to `/srv/sweeps/nightly`; the installed copy still lacks it, so the Sweeps tab works run minutes out from start and end times).
 
 ## Decisions
 - Ricky (2026-12-11): a backlog night with nothing left to build becomes a test sweep night (`SWEEP-TESTS.md`). Every question for Ricky in BACKLOG.md gives `Rec: <answer> (NN%)`; the backlog sweep notes each date it asks one, and after two asks a Rec of 80%+ is taken as the answer and built. A nightly performance & etc. sweep (`SWEEP-PERF-ETC.md`, `Nightly-perf-etc`) measures the code and reads the files no other sweep reads; test sweeps read for economy (combine tests, stale files, simpler wording). Ricky (2026-12-11): every sweep reports its run time and a 1-100 efficiency score and proposes one or two efficiency changes as BACKLOG questions; sweeps ask nothing in the session: questions go to BACKLOG.md "## Nightly Sweep Questions", answered on the Tavern landing's Nightly Sweep Questions page (SWEEPS.md, Time and efficiency; Answers from Ricky). Ricky (2026-12-11): branch sweeps' HISTORY.md lines give their minutes and efficiency too; the docs benchmark scores every sweep's efficiency (minutes, own score, what it did) in DOCS-SCORECARD.md, Sweep efficiency, with each sweep's average and trend.
@@ -27,7 +27,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. Publish v10 when Ricky says so. Tonight, check the Running now view on a live `.log` (first real run), and that the first full night's sweeps (`/srv/sweeps/logs/2026-12-12-*.md`) all finished with no pushes refused.
+1. Tonight, check the Running now view on a live `.log` (first real run), and that the first full night's sweeps (`/srv/sweeps/logs/2026-12-12-*.md`) all finished with no pushes refused.
 2. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section).
 3. Ricky, when he chooses: retire the old Lifebrained project.
 
