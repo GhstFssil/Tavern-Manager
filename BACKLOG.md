@@ -19,6 +19,16 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 - [ ] (R261212) A fourth door, "Portent Companion", to https://portent-companion.theunassumingtavern.dev: only once Portent Companion version 1 is live (its HANDOFF.md says so). Ricky approved it 2026-12-12, including changing CLAUDE.md's three doors and fixed button names to four (keep the rule count).
 - [ ] (R261212) Review what data the trends page collects and builds from. Should include overall number of open questions and to-do items night-over-night for each backlog. I want to be able to see overall backlog sizes trending toward a goal size.
 - [ ] (R261212) Add a readout to the trends page that just gives hard numbers for: Average number of to-do items completed each night over the tracked period; Average number of questions answered each night over the tracked period; Number of to-do items completed last night; and Number of questions answered last night. Give me that readout for all repos total as well as for each repo individually.
+- [ ] (R261212) My goal is for nightly sweeps to use a total of about 85% of my usage each week. Can you write a script for the nightly package to run when it starts and ends, that records my before and after weekly usage percent? If not, maybe I can log it manually.
+- [ ] (R261212) An "Auto-Suite Efficiency Health" HUD in trends, that tracks: whether nightly usage is trending toward 12%; whether the number of open tasks is trending toward the number of tasks completed each night; and whether the number of open questions is trending toward the number of open tasks each night.
+  This way I can know at a glance whether I need to turn the dial on focus toward efficiency gains or number of tasks/questions addressed in order to keep the ball rolling steadily as efficiency gradually improves.
+- [ ] (R261212) A control panel for each repo that gives me dials to easily adjust the following parameters on its sweeps (probably translates to live edits to the rules docs):
+  1. Approximate number of session efficiency suggestions to make.
+  2. Number of backlog tasks to complete.
+  3. Number of questions to ask in the questions page.
+- [ ] (R261212) A trend/readout for total number of contributions made by nightly sweeps (last session and average) - contributions include completed backlog tasks, backlog tasks added, questions asked, questions answered but not added to the backlog, and additions or edits to the code the session made on its own that were never on the backlog.
+  Addendum to the efficiency health tracker after that's in: checks that the total number of contributions is trending up.
+  And I want to know how many just non-backlog contributions each sweep is making as a regular part of its routine, as well.
 
 ## Built on Nightly-backlog (not yet published)
 - [x] (C261212) backlog: the sign-in library loads only with a saved session or when the sign-in panel opens (perf-etc question, answered); tests/account-smoke.js
