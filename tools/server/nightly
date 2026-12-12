@@ -40,7 +40,7 @@ run() {   # key repo tag file name phrase
   local prompt="You are the nightly $name sweep for $phrase. Nobody is watching this session: never ask questions.
 
 1. The working directory is a fresh clone of the home server's repo \`/srv/git/$repo.git\` (its \`origin\`), with push access. Use it; clone or add no other repository unless the sweep file says so.
-2. Run \`git fetch --depth=1 origin main:refs/remotes/origin/main\`, then read SWEEPS.md and $file as they are on main (\`git show origin/main:SWEEPS.md\`, \`git show origin/main:$file\`), completely, $when, and do exactly what they say. Read no other SWEEP-*.md file. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them."
+2. Run \`git fetch --depth=1 origin main:refs/remotes/origin/main\`, then read SWEEPS.md and $file as they are on main (\`git show origin/main:SWEEPS.md\`, \`git show origin/main:$file\`), completely, $when, and do exactly what they say. Read no other SWEEP-*.md file unless the sweep file says so. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them."
   local start; start=$(date '+%F %H:%M')
   ( cd "$WORK/$repo" && timeout "$CAP" claude -p "$prompt" --permission-mode bypassPermissions \
       --output-format stream-json --verbose ) > "$LOGS/$night.log" 2>&1
