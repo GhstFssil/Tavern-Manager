@@ -88,3 +88,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 18:16 | next | tools/server: nightly (runs the eight sweeps one after another in fresh clones, messages to /srv/sweeps/logs) and its user timer at 0:00; README lists them (B3 part 6)
 - 2026-12-11 18:15 | main (docs) | docs: nightly 2026-12-11 benchmark: Lifebrained 7/7, Poly 7/8, BSH 6/8, Tavern 5/8; 8 recommendations (sweep docs name step 15 not yet written)
 - 2026-12-11 18:17 | main | Docs: SERVER.md (how the home server runs, incl. nightly sweeps) replaces docs/server-setup.md (retired, Ricky); all links repointed; B3 part 6 ticked; HANDOFF
+- 2026-12-11 18:23 | main (docs) | BACKLOG: reminder that GitHub is fully sunset on Sunday 2026-12-20; sessions remind Ricky on or after that day
