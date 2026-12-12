@@ -17,6 +17,8 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 
 ## Ideas
 - [ ] (R261212) A fourth door, "Portent Companion", to https://portent-companion.theunassumingtavern.dev: only once Portent Companion version 1 is live (its HANDOFF.md says so). Ricky approved it 2026-12-12, including changing CLAUDE.md's three doors and fixed button names to four (keep the rule count).
+- [ ] (R261212) Review what data the trends page collects and builds from. Should include overall number of open questions and to-do items night-over-night for each backlog. I want to be able to see overall backlog sizes trending toward a goal size.
+- [ ] (R261212) Add a readout to the trends page that just gives hard numbers for: Average number of to-do items completed each night over the tracked period; Average number of questions answered each night over the tracked period; Number of to-do items completed last night; and Number of questions answered last night. Give me that readout for all repos total as well as for each repo individually.
 
 ## Built on Nightly-backlog (not yet published)
 - [x] (C261212) backlog: the sign-in library loads only with a saved session or when the sign-in panel opens (perf-etc question, answered); tests/account-smoke.js

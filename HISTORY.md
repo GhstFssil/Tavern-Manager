@@ -148,3 +148,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 14:35 | Nightly-perf-etc | perf-etc: slice 2 (backlog editor, questions page) measured; questions page parses once per load, not per keystroke; report sweep-reports/2026-12-12-run2-perf-etc.md; 5 min, efficiency 80
 - 2026-12-12 14:50 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
 - 2026-12-12 14:52 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 3 answers (Gh_stF_ssil)
+- 2026-12-12 15:47 | main (backlog editor) | BACKLOG: added 2 entries (Gh_stF_ssil)
