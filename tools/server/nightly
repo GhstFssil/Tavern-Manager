@@ -36,8 +36,8 @@ run() {   # key repo tag file name phrase
   local when="before switching branches"; [ "$tag" = docs ] && when="before doing anything else"
   rm -rf /tmp/pr-main /tmp/tv-main /tmp/prev   # worktrees a cut-short night may have left
   fresh "$repo" || { echo "# $night: clone of $repo failed" > "$LOGS/$night.md"; return; }
-  if [ "$repo" = tavern-manager ]; then   # the Tavern sweeps read the other three (the SQL tests want ../BSH-Companion, ../Lifebrained)
-    for r in bsh-companion poly-runner lifebrained; do fresh "$r"; done
+  if [ "$repo" = tavern-manager ]; then   # the Tavern sweeps read the other four (the SQL tests want ../BSH-Companion, ../Lifebrained)
+    for r in bsh-companion poly-runner lifebrained portent-companion; do fresh "$r"; done
     ln -sfn bsh-companion "$WORK/BSH-Companion"; ln -sfn lifebrained "$WORK/Lifebrained"
   fi
   local prompt="You are the nightly $name sweep for $phrase. Nobody is watching this session: never ask questions.
