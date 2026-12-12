@@ -1,5 +1,5 @@
 /* The Unassuming Tavern landing page. Plain JS, no build step. Search for the "---------- name ----------" markers to find a section. */
-var APP_VERSION = '7';
+var APP_VERSION = '8';
 
 /* ---------- doors (links from config.js) ---------- */
 function doorUrl(site, domain) {
@@ -128,7 +128,8 @@ function acctOpen() {
   var h = '<p class="acct-head">Tavern account</p>';
   if (acct.user) {
     h += '<p class="acct-line"></p>' + (acct.user.dev ? '<div class="acct-row"><a class="acct-btn acct-link" href="backlog.html">Backlog</a></div>' +
-      '<div class="acct-row"><a class="acct-btn acct-link" href="questions.html">Nightly Sweep Questions</a></div>' : '') +
+      '<div class="acct-row"><a class="acct-btn acct-link" href="questions.html">Nightly Sweep Questions</a></div>' +
+      '<div class="acct-row"><a class="acct-btn acct-link" href="docs.html">Docs</a></div>' : '') +
          '<div class="acct-row"><button type="button" class="acct-btn" data-act="out">Sign out</button>' +
          '<button type="button" class="acct-btn alt" data-act="close">Close</button></div>';
   } else {

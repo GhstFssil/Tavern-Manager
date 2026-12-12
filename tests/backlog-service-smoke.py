@@ -225,6 +225,38 @@ def main():
         s, b = call(port, 'PUT', A + '/demo', 'dev-token', {'base': head1, 'text': 'late\n', 'summary': 'late'})
         check('push from elsewhere: 409', s == 409, (s, b))
 
+        # docs reader: read-only, .md only, main / next / Nightly-* only
+        sh('git', 'pull', '-q', 'origin', 'main', cwd=work)
+        os.makedirs(os.path.join(work, 'sweep-reports'))
+        with open(os.path.join(work, 'sweep-reports', '2026-12-11-backlog.md'), 'w') as f:
+            f.write('# report\n')
+        sh('git', 'checkout', '-q', '-b', 'Nightly-backlog', cwd=work)
+        sh('git', 'add', '.', cwd=work)
+        sh('git', 'commit', '-q', '-m', 'report', cwd=work)
+        sh('git', 'push', '-q', 'origin', 'Nightly-backlog', cwd=work)
+        sh('git', 'push', '-q', 'origin', 'main:next', 'main:claude/other', cwd=work)
+        mainc = sh('git', '-C', bare, 'rev-parse', 'main')
+        s, b = call(port, 'GET', A + '/docs/demo', 'user-token')
+        check('docs: user account 403', s == 403, (s, b))
+        s, b = call(port, 'GET', A + '/docs/demo', 'dev-token')
+        names = [x['name'] for x in b.get('branches', [])]
+        check('docs: main, next, Nightly-* only, in order', s == 200 and names == ['main', 'next', 'Nightly-backlog'], (s, b))
+        nb = b['branches'][2]['files'] if s == 200 else []
+        check('docs: .md files only, top level first',
+              [f['path'] for f in nb] == ['BACKLOG.md', 'HISTORY.md', 'sweep-reports/2026-12-11-backlog.md'], nb)
+        s, b = call(port, 'GET', A + '/docs/demo/file?branch=Nightly-backlog&path=sweep-reports/2026-12-11-backlog.md', 'dev-token')
+        check('docs: a report from a nightly branch', s == 200 and b.get('text') == '# report\n' and b.get('branch') == 'Nightly-backlog', (s, b))
+        s, b = call(port, 'GET', A + '/docs/demo/file?branch=main&path=BACKLOG.md', 'dev-token')
+        check('docs: a doc on main', s == 200 and b.get('commit') == mainc and 'new bug' in b.get('text', ''), (s, b))
+        for q, want in (('branch=main&path=app.js', 400), ('branch=main&path=../x.md', 400),
+                        ('branch=claude/other&path=BACKLOG.md', 400), ('branch=gone&path=BACKLOG.md', 400),
+                        ('branch=main&path=nope.md', 404), ('branch=main&path=sweep-reports/2026-12-11-backlog.md', 404)):
+            s, b = call(port, 'GET', A + '/docs/demo/file?' + q, 'dev-token')
+            check('docs: refused %s -> %d' % (q, want), s == want, (s, b))
+        s, _ = call(port, 'PUT', A + '/docs/demo', 'dev-token', {})
+        check('docs: PUT 405', s == 405)
+        check('docs: reading changed nothing', sh('git', '-C', bare, 'rev-parse', 'main') == mainc)
+
         # sign-in results are cached briefly
         n = len(supabase_calls)
         call(port, 'GET', A + '/repos', 'dev-token')

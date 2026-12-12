@@ -3,6 +3,7 @@
 `backlog_service.py` lets the landing's dev-only backlog page (`backlog.html`, C2) load and save each repo's `BACKLOG.md` on `main`. Plain Python 3 standard library, localhost only.
 
 - `GET /api/backlog/repos`, `GET /api/backlog/<repo>` (text and commit), `PUT /api/backlog/<repo>` with `{base, text, summary}`: saves one commit (BACKLOG.md plus its HISTORY.md line, author = the dev's username) if `main` is still `base`, else 409 with the latest text and commit.
+- `GET /api/backlog/docs/<repo>`: every `.md` file (path, size) on `main`, `next` and each `Nightly-*` branch; `GET /api/backlog/docs/<repo>/file?branch=<b>&path=<p>`: one of them, as text (read-only, for the landing's `docs.html`; other branches, other files and paths with `..` are refused).
 - Every request needs a dev account's Tavern sign-in token (Supabase `/auth/v1/user`, then `rpc is_dev`, cached 60 s). It uses the publishable key only: no secrets on the box.
 - The commit is built without a worktree, then pushed into the repo itself, so `post-receive` deploys and forwards it like any push (a BACKLOG-only change makes no release).
 - Test: `python3 tests/backlog-service-smoke.py .` (sandbox repos, fake Supabase). The page: `node tests/backlog-page-smoke.js .`.

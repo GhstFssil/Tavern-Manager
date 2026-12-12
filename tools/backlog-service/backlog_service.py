@@ -10,6 +10,10 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
   PUT  /api/backlog/<repo>         body {"base", "text", "summary"}
        -> 200 {"commit"}            saved: one commit (BACKLOG.md + its HISTORY.md line)
        -> 409 {"commit", "text"}    main moved since `base`: nothing saved, here is the latest
+  GET  /api/backlog/docs/<repo>    -> {"repo", "branches": [{"name", "commit", "files": [{"path", "size"}]}]}
+                                    every .md file on main, next and each Nightly-* branch (read-only)
+  GET  /api/backlog/docs/<repo>/file?branch=<b>&path=<p>
+       -> {"repo", "branch", "commit", "path", "text"}  one of those files
 
 Every request needs `Authorization: Bearer <Tavern sign-in token>` from a dev
 account (checked with Supabase: /auth/v1/user, then rpc is_dev with the same
@@ -28,6 +32,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.parse
 import urllib.error
 import urllib.request
 from datetime import datetime
@@ -48,6 +53,8 @@ MAX_SUMMARY = 200               # characters
 AUTH_CACHE_SECONDS = 60
 REPO_RE = re.compile(r'^[a-z0-9][a-z0-9-]*$')
 SHA_RE = re.compile(r'^[0-9a-f]{40}$')
+BRANCH_RE = re.compile(r'^(main|next|Nightly-[A-Za-z0-9._-]+)$')   # the branches the docs reader shows
+MAX_DOC = 4 * 1024 * 1024       # one doc the reader sends, bytes
 
 _auth_cache = {}                # token -> (expires, user or None)
 _auth_lock = threading.Lock()
@@ -96,6 +103,50 @@ def read_file(name, commit, path):
         return git(name, 'show', '%s:%s' % (commit, path)).decode('utf-8')
     except RuntimeError:
         return None
+
+
+def doc_branches(name):
+    """main, next, then each Nightly-* branch, each with its .md files (path, size)."""
+    out = []
+    refs = git(name, 'for-each-ref', '--format=%(refname:short) %(objectname)', 'refs/heads/').decode().split('\n')
+    pairs = [l.split(' ') for l in refs if l.strip()]
+    order = {'main': 0, 'next': 1}
+    pairs = sorted((p for p in pairs if len(p) == 2 and BRANCH_RE.match(p[0])),
+                   key=lambda p: (order.get(p[0], 2), p[0]))
+    for branch, commit in pairs:
+        files = []
+        for line in git(name, 'ls-tree', '-r', '-l', '-z', commit).decode('utf-8', 'replace').split('\0'):
+            if '\t' not in line:
+                continue
+            meta, path = line.split('\t', 1)
+            meta = meta.split()
+            if len(meta) == 4 and meta[1] == 'blob' and path.lower().endswith('.md'):
+                files.append({'path': path, 'size': int(meta[3]) if meta[3].isdigit() else 0})
+        files.sort(key=lambda f: (f['path'].count('/'), f['path'].lower()))
+        out.append({'name': branch, 'commit': commit, 'files': files})
+    return out
+
+
+def doc_file(name, branch, path):
+    if not isinstance(branch, str) or not BRANCH_RE.match(branch):
+        raise Refusal(400, 'No such branch.')
+    if not isinstance(path, str) or not path.lower().endswith('.md') or path.startswith('/') or '..' in path.split('/'):
+        raise Refusal(400, 'Only .md files can be read here.')
+    try:
+        commit = git(name, 'rev-parse', '--verify', 'refs/heads/%s^{commit}' % branch).decode().strip()
+    except RuntimeError:
+        raise Refusal(404, 'No such branch.')
+    try:
+        kind = git(name, 'cat-file', '-t', '%s:%s' % (commit, path)).decode().strip()
+        size = int(git(name, 'cat-file', '-s', '%s:%s' % (commit, path)).decode().strip())
+    except (RuntimeError, ValueError):
+        raise Refusal(404, 'No such file on that branch.')
+    if kind != 'blob':
+        raise Refusal(404, 'No such file on that branch.')
+    if size > MAX_DOC:
+        raise Refusal(413, 'That file is too large to show here.')
+    text = git(name, 'show', '%s:%s' % (commit, path)).decode('utf-8', 'replace')
+    return {'repo': name, 'branch': branch, 'commit': commit, 'path': path, 'text': text}
 
 
 def repo_lock(name):
@@ -237,6 +288,9 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split('?', 1)[0]
         if path == PREFIX + '/repos':
             return 'repos', None
+        m = re.match(r'^' + re.escape(PREFIX) + r'/docs/([a-z0-9][a-z0-9-]*)(/file)?$', path)
+        if m:
+            return ('docfile' if m.group(2) else 'docs'), m.group(1)
         if path.startswith(PREFIX + '/'):
             name = path[len(PREFIX) + 1:]
             if REPO_RE.match(name):
@@ -259,7 +313,7 @@ class Handler(BaseHTTPRequestHandler):
             kind, name = self.route()
             if kind is None:
                 raise Refusal(404, 'Not found.')
-            if kind == 'repos' and method != 'GET' or kind == 'repo' and method not in ('GET', 'PUT'):
+            if kind in ('repos', 'docs', 'docfile') and method != 'GET' or kind == 'repo' and method not in ('GET', 'PUT'):
                 raise Refusal(405, 'Method not allowed.')
             if not SUPABASE_URL or not SUPABASE_KEY:
                 raise Refusal(503, 'The backlog service has no Tavern sign-in settings.')
@@ -268,6 +322,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(200, {'repos': repos()})
             if name not in repos():
                 raise Refusal(404, 'No such repo.')
+            if kind == 'docs':
+                return self.send_json(200, {'repo': name, 'branches': doc_branches(name)})
+            if kind == 'docfile':
+                q = urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '')
+                return self.send_json(200, doc_file(name, (q.get('branch') or [''])[0], (q.get('path') or [''])[0]))
             if method == 'GET':
                 head = main_commit(name)
                 text = read_file(name, head, 'BACKLOG.md')

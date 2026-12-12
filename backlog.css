@@ -79,3 +79,12 @@
 }
 .q-ans textarea:focus { outline: none; border-color: var(--orange); }
 .q-card .acct-row { margin-top: 8px; }
+
+/* Docs (docs.html): read-only, one doc at a time. */
+.dc-pick { display: flex; flex-wrap: wrap; gap: 8px 14px; max-width: 860px; margin: 12px auto 0; color: var(--teal-hi); font-size: 19px; }
+.dc-pick[hidden] { display: none; }
+.dc-pick label { display: flex; align-items: center; gap: 6px; flex: 1 1 240px; min-width: 0; }
+.dc-pick select { flex: 1; min-width: 0; padding: 4px 6px; border: 3px solid var(--teal-lo); background: #fff6e0; color: var(--ink); font: inherit; font-size: 19px; border-radius: 0; }
+.dc-pick select:focus { outline: none; border-color: var(--orange); }
+.dc-doc h2 { overflow-wrap: anywhere; }
+.dc-text { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; color: #fff6e0; font: inherit; font-size: 19px; line-height: 1.15; }

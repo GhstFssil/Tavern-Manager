@@ -1,0 +1,83 @@
+// Docs smoke test: signed out and user accounts are turned away (the service is never asked); a dev account opens
+// the Docs button on the landing, sees four repo tabs, the branches with their doc counts, a doc grouped by folder,
+// switches to a Nightly branch's sweep report, keeps the doc across a branch switch, opens one from the address,
+// and doc text is shown as text (no HTML). Mocked Supabase and docs service; 390px and 1280px.
+// Run from the repo root: node tests/docs-page-smoke.js .
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const root = process.argv[2] || '.';
+const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.svg':'image/svg+xml', '.woff2':'font/woff2' };
+const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
+  fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
+let n = 0, fails = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+
+const user = id => ({ id, aud: 'authenticated', role: 'authenticated', email: id + '@x.test', user_metadata: {}, app_metadata: {}, created_at: '2026-01-01T00:00:00Z' });
+const session = id => JSON.stringify({ access_token: 'tok-' + id, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user: user(id) });
+
+async function setup(b, w, who) {
+  const p = await b.newPage({ viewport: { width: w, height: 844 } }); const errs = [], puts = [], api = [];
+  p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', e => errs.push(e.message));
+  p.on('dialog', d => d.accept());
+  await p.route('**/config.js', async rt => { const r = await rt.fetch(); let s = await r.text();
+    s = s.replace(/tavernUrl: '[^']*'/, "tavernUrl: 'https://mock.supabase.co'").replace(/tavernKey: '[^']*'/, "tavernKey: 'sb_publishable_test'"); rt.fulfill({ response: r, body: s }); });
+  if (who) await p.addInitScript(s => localStorage.setItem('sb-mock-auth-token', s), session(who));
+  const json = (rt, o, st) => rt.fulfill({ status: st || 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(o) });
+  await p.route('https://mock.supabase.co/**', rt => { const u = rt.request().url(), tok = (rt.request().headers().authorization || '').slice(7);
+    if (rt.request().method() === 'OPTIONS') return rt.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
+    if (u.includes('/rest/v1/profiles')) return json(rt, { username: tok.slice(4), name: '' });
+    if (u.includes('/rpc/is_dev')) return json(rt, tok === 'tok-dev');
+    if (u.includes('/auth/v1/user')) return json(rt, user(tok.slice(4)));
+    return json(rt, {}, 404); });
+  const files = { main: ['BACKLOG.md', 'HANDOFF.md', 'docs/notes.md'], next: ['BACKLOG.md', 'HANDOFF.md'], 'Nightly-backlog': ['HANDOFF.md', 'sweep-reports/2026-12-11-backlog.md'] };
+  await p.route('**/api/backlog/**', rt => { const q = rt.request(), u = new URL(q.url());
+    api.push(q.method() + ' ' + u.pathname + u.search);
+    if (q.headers().authorization !== 'Bearer tok-dev') return json(rt, { error: 'dev only' }, 403);
+    if (u.pathname.endsWith('/repos')) return json(rt, { repos: ['lifebrained', 'bsh-companion', 'tavern-manager', 'poly-runner'] });
+    const m = /\/docs\/([a-z-]+)(\/file)?$/.exec(u.pathname); if (!m) return json(rt, { error: 'no' }, 404);
+    if (!m[2]) return json(rt, { repo: m[1], branches: Object.keys(files).map((n, i) => ({ name: n, commit: String(i + 1).repeat(40), files: files[n].map(f => ({ path: f, size: 10 })) })) });
+    const br = u.searchParams.get('branch'), path = u.searchParams.get('path');
+    if (!files[br] || !files[br].includes(path)) return json(rt, { error: 'No such file on that branch.' }, 404);
+    return json(rt, { repo: m[1], branch: br, commit: 'f'.repeat(40), path, text: m[1] + ' ' + br + ' ' + path + '\n<b>not bold</b>' }); });
+  return { p, errs, api };
+}
+
+(async () => {
+  await new Promise(r => srv.listen(0, r)); const base = 'http://localhost:' + srv.address().port + '/';
+  const b = await chromium.launch();
+  for (const w of [390, 1280]) {
+    let t = await setup(b, w, null);
+    await t.p.goto(base + 'docs.html'); await t.p.waitForSelector('.bl-stop:has-text("Sign in")');
+    ok(t.api.length === 0, w + 'px signed out: turned away, service not asked');
+    await t.p.close();
+    t = await setup(b, w, 'pat');
+    await t.p.goto(base + 'docs.html'); await t.p.waitForSelector('.bl-stop:has-text("dev accounts only")');
+    ok(t.api.length === 0, w + 'px user account: turned away');
+    await t.p.goto(base); await t.p.click('.acct-chip');
+    ok(await t.p.locator('a[href="docs.html"]').count() === 0, w + 'px user account: no Docs button on the landing');
+    await t.p.close();
+
+    t = await setup(b, w, 'dev'); const p = t.p;
+    await p.goto(base); await p.waitForSelector('.acct-dev'); await p.click('.acct-chip');
+    ok(await p.locator('a[href="docs.html"]').count() === 1, w + 'px dev: Docs button on the landing');
+    await p.click('a[href="docs.html"]'); await p.waitForSelector('.dc-text');
+    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Tavern|Poly Runner|Bloodsoup Hell|Lifebrained', w + 'px dev: four tabs in order');
+    ok((await p.locator('#dc-branch option').allTextContents()).join('|') === 'main (3)|next (2)|Nightly-backlog (2)', w + 'px dev: branches with doc counts');
+    ok(await p.locator('#dc-file optgroup[label="docs/"]').count() === 1, w + 'px dev: docs grouped by folder');
+    ok((await p.textContent('.dc-text')) === 'tavern-manager main HANDOFF.md\n<b>not bold</b>' && await p.locator('.dc-text b').count() === 0, w + 'px dev: HANDOFF.md first, shown as text');
+    await p.selectOption('#dc-branch', 'Nightly-backlog'); await p.waitForSelector('.dc-text:has-text("Nightly-backlog HANDOFF.md")');
+    ok(true, w + 'px dev: branch switch keeps the doc');
+    await p.selectOption('#dc-file', 'sweep-reports/2026-12-11-backlog.md'); await p.waitForSelector('.dc-text:has-text("sweep-reports/2026-12-11-backlog.md")');
+    ok(decodeURIComponent(new URL(p.url()).hash) === '#tavern-manager|Nightly-backlog|sweep-reports/2026-12-11-backlog.md', w + 'px dev: a sweep report, kept in the address');
+    if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-docs-390.png', fullPage: true });
+    await p.goto(base); await p.goto(base + 'docs.html#poly-runner|next|BACKLOG.md'); await p.waitForSelector('.dc-text:has-text("poly-runner next BACKLOG.md")');
+    ok((await p.textContent('.bl-tab.on')) === 'Poly Runner', w + 'px dev: opens the doc named in the address');
+    await p.click('.bl-tab[data-repo=lifebrained]'); await p.waitForSelector('.dc-text:has-text("lifebrained main HANDOFF.md")');
+    ok(true, w + 'px dev: another repo opens on main');
+    ok(!t.api.some(a => !a.startsWith('GET ')), w + 'px dev: read-only (GET only)');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: no sideways scroll');
+    ok(t.errs.filter(e => !/40[0349]|Failed to load resource/.test(e)).length === 0, w + 'px dev: no console errors ' + t.errs.join('|'));
+    await p.close();
+  }
+  await b.close(); srv.close();
+  console.log(n - fails + '/' + n + ' passed'); process.exit(fails ? 1 : 0);
+})().catch(e => { console.log('FAIL ' + e.message); process.exit(1); });
