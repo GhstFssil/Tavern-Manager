@@ -105,7 +105,6 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 - [ ] (C261211) At B5: remove the `githubPage` fallbacks from `config.js` and `doorUrl()` (old github.io addresses; a landing release), and the CLAUDE.md test rule that names them (Ricky approves).
 
 ## Watch (untested)
-- [ ] (R261211) Test: This is the first backlog entry from the tavern landing. If you can read it, say "Hippopotamus" in the session and then close this item.
 
 ## Future Projects (Coding ideas that don't have a home or manifestation yet)
 - [ ] (R261121) Wrapper for a trading platform (Webull?) that runs an algorithm to make trades automatically, with a set scope, at set intervals and with adjustable criteria dials, logging each decision it makes in a digestible way and generating analyses.

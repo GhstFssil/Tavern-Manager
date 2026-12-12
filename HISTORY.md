@@ -94,3 +94,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 19:02 | v7 | Task: Tavern server C3 (Ricky's go): backlog service installed (user unit backlog-service, /srv/backlog-service), Caddy sends /api/backlog/* on the landing to it; landing v7 publishes the dev-only backlog editor; CLAUDE.md Project rule names the backlog service (Ricky approved); SERVER.md and tools/server copies updated
 - 2026-12-11 19:03 | main (docs) | HANDOFF/BACKLOG: the home gateway's stale DNS for the apex cleared; next step is Ricky's first real save
 - 2026-12-11 19:07 | main (backlog editor) | BACKLOG: added "(R261211) Test: This is the first backlog entry from the ..." (Gh_stF_ssil)
+- 2026-12-11 19:08 | main (docs) | BACKLOG: closed Ricky's test entry (first save from the landing's backlog editor: committed, deployed and forwarded to GitHub)
