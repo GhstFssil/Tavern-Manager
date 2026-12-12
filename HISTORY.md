@@ -131,3 +131,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 09:35 | main (docs) | docs: four projects scored (Lifebrained 8/9, Poly 8/9, BSH 7/9, Tavern 6/9), first sweep efficiency scores (All 74), 9 recommendations; 7 min, efficiency 76
 - 2026-12-12 09:22 | Nightly-backlog | backlog: nothing built (1 done item removed, 3 moved to questions); report sweep-reports/2026-12-12-backlog.md; 1 min, efficiency 80
 - 2026-12-12 09:28 | Nightly-perf-etc | perf-etc: landing: profile and dev check asked at once (sign-in 941 to 442 ms on the mock); report sweep-reports/2026-12-12-perf-etc.md; 2 min, efficiency 85
+- 2026-12-12 09:58 | next | Docs page: Running now button in Sweep logs (the sweep going now, from its live .log) and a read-only Sweeps tab (sweeps manager: last run, minutes, branch over next, message); service routes /logs/running and /sweeps, deployed (Ricky asked; the sweeps manager Rec taken)

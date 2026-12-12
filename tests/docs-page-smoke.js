@@ -2,7 +2,9 @@
 // the Docs button on the landing, sees four repo tabs, the branches with their doc counts, a doc grouped by folder,
 // switches to a Nightly branch's sweep report, keeps the doc across a branch switch, opens one from the address,
 // and doc text is shown as text (no HTML). The SQL files box lists each repo's newest release SQL (changed or not)
-// and downloads and copies it. The Sweep logs tab lists the summaries by night, newest first, with how each ended. Mocked Supabase and docs service; 390px and 1280px.
+// and downloads and copies it. The Sweep logs tab lists the summaries by night, newest first, with how each ended; its
+// Running now button shows the sweep going now (task list, last message, steps, a quiet one warned) and closes again.
+// The Sweeps tab lists each sweep by repo with its last run, branch over next and message, and opens its log. Mocked Supabase and docs service; 390px and 1280px.
 // Run from the repo root: node tests/docs-page-smoke.js .
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -41,6 +43,20 @@ async function setup(b, w, who) {
       { name: '2026-12-12-tavern-manager-backlog.md', date: '2026-12-12', repo: 'tavern-manager', sweep: 'backlog', started: '2026-12-12 03:40', ended: '03:40 (0 min)', status: 'exited with code 1', ok: false, size: 9 },
       { name: '2026-12-12-poly-runner-bugs.md', date: '2026-12-12', repo: 'poly-runner', sweep: 'bugs in the code', started: '2026-12-12 01:29', ended: '02:08 (39 min)', status: 'finished', ok: true, size: 9 },
       { name: '2026-12-11-tavern-manager-docs.md', date: '2026-12-11', repo: 'tavern-manager', sweep: 'docs benchmark', started: '2026-12-11 18:11', ended: '18:15', status: 'finished', ok: true, size: 9 }] });
+    if (u.pathname.endsWith('/logs/running')) return json(rt, { running: { name: '2026-12-13-poly-runner-bugs.log', repo: 'poly-runner', tag: 'bugs',
+      sweep: 'bugs in the code', started: '2026-12-13 01:29', last: '2026-12-13 01:50', minutes: 33, idle: 12, tools: 41,
+      message: 'Fixing the <b>jump</b> bug.', steps: [{ at: '2026-12-13 01:50', what: 'Bash: Run the tests' }, { at: '2026-12-13 01:49', what: 'Edit site/game.js' }],
+      todos: [{ text: 'Find bugs', status: 'completed' }, { text: 'Fix the jump bug', status: 'in_progress' }, { text: 'Report', status: 'pending' }] } });
+    if (u.pathname.endsWith('/sweeps')) return json(rt, { running: { name: '2026-12-13-poly-runner-bugs.log', repo: 'poly-runner', tag: 'bugs', sweep: 'bugs in the code',
+      started: '2026-12-13 01:29', minutes: 33, idle: 0, tools: 41, message: 'Fixing it.', steps: [], todos: [] }, sweeps: [
+      { key: 'poly-bugs', repo: 'poly-runner', tag: 'bugs', name: 'bugs in the code', file: 'SWEEP-BUGS.md', running: true,
+        last: { name: '2026-12-12-poly-runner-bugs.md', date: '2026-12-12', started: '2026-12-12 01:29', ended: '02:08 (39 min)', status: 'finished', ok: true },
+        message: 'Fixed <i>two</i> bugs.', runs: [{ date: '2026-12-12', minutes: 39, ok: true }], avg_minutes: 39,
+        branch: { name: 'Nightly-bugs', base: 'next', ahead: 2, commits: ['abc1234 2026-12-12 Fix jump', 'def5678 2026-12-11 Fix fall'], reports: ['sweep-reports/2026-12-12-bugs.md'] } },
+      { key: 'tavern-backlog', repo: 'tavern-manager', tag: 'backlog', name: 'backlog', file: 'SWEEP-BACKLOG.md', running: false,
+        last: { name: '2026-12-12-tavern-manager-backlog.md', date: '2026-12-12', started: '2026-12-12 03:40', ended: '03:40 (0 min)', status: 'exited with code 1', ok: false },
+        message: 'Stopped.', runs: [{ date: '2026-12-12', minutes: 0, ok: false }], avg_minutes: 0, branch: null },
+      { key: 'tavern-docs', repo: 'tavern-manager', tag: 'docs', name: 'docs benchmark', file: 'SWEEP-DOCS.md', running: false, last: null, message: null, runs: [], avg_minutes: null, branch: null }] });
     if (u.pathname.endsWith('/logs/file')) return json(rt, { name: u.searchParams.get('name'), text: 'log ' + u.searchParams.get('name') + '\n<i>x</i>' });
     const sq = /\/sql\/([a-z-]+)$/.exec(u.pathname);
     if (sq) return json(rt, { repo: sq[1], file: 'x.sql', tag: 'v7', text: 'select 1; -- ' + sq[1] });
@@ -71,7 +87,8 @@ async function setup(b, w, who) {
     await p.goto(base); await p.waitForSelector('.acct-dev'); await p.click('.acct-chip');
     ok(await p.locator('a[href="docs.html"]').count() === 1, w + 'px dev: Docs button on the landing');
     await p.click('a[href="docs.html"]'); await p.waitForSelector('.dc-text');
-    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Tavern|Poly Runner|Bloodsoup Hell|Lifebrained|Sweep logs', w + 'px dev: four repo tabs in order, then Sweep logs');
+    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Tavern|Poly Runner|Bloodsoup Hell|Lifebrained|Sweep logs|Sweeps', w + 'px dev: four repo tabs in order, then Sweep logs and Sweeps');
+    ok(await p.locator('#dc-live-btn').isHidden(), w + 'px dev: no Running now button on a repo tab');
     ok((await p.locator('#dc-branch option').allTextContents()).join('|') === 'main (3)|next (2)|Nightly-backlog (2)', w + 'px dev: branches with doc counts');
     ok(await p.locator('#dc-file optgroup[label="docs/"]').count() === 1, w + 'px dev: docs grouped by folder');
     ok((await p.textContent('.dc-text')) === 'tavern-manager main HANDOFF.md\n<b>not bold</b>' && await p.locator('.dc-text b').count() === 0, w + 'px dev: HANDOFF.md first, shown as text');
@@ -103,6 +120,37 @@ async function setup(b, w, who) {
     await p.reload(); await p.waitForSelector('.dc-text:has-text("2026-12-11-tavern-manager-docs.md")');
     ok((await p.textContent('.bl-tab.on')) === 'Sweep logs', w + 'px dev: logs: opens the log named in the address');
     if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-logs-390.png' });
+    await p.click('#dc-live-btn'); await p.waitForSelector('#dc-live .dc-live-what');
+    ok((await p.textContent('#dc-live .dc-live-what')) === 'Poly Runner: bugs in the code sweep' && (await p.textContent('.dc-live-meta')).includes('33 min in, last activity 12 min ago, 41 tool calls')
+      && await p.locator('.dc-live-meta.warn').count() === 1, w + 'px dev: running now: which sweep, how long, a quiet one warned');
+    ok((await p.locator('.dc-live-todos li').allTextContents()).join('|') === '\u2713 Find bugs|\u25B6 Fix the jump bug|\u00B7 Report'
+      && await p.locator('.dc-live-todos .dc-todo-in_progress').count() === 1, w + 'px dev: running now: its task list');
+    ok((await p.textContent('.dc-live-msg')) === 'Fixing the <b>jump</b> bug.' && await p.locator('.dc-live-msg b').count() === 0
+      && (await p.locator('.dc-live-steps li').allTextContents()).join('|') === '01:50 Bash: Run the tests|01:49 Edit site/game.js', w + 'px dev: running now: last message as text, steps');
+    if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-live-390.png', fullPage: true });
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: running now: no sideways scroll');
+    await p.click('#dc-live-btn');
+    ok(await p.locator('#dc-live').isHidden() && (await p.getAttribute('#dc-live-btn', 'aria-expanded')) === 'false', w + 'px dev: running now closes');
+    await p.click('#dc-live-btn'); await p.waitForSelector('#dc-live .dc-live-what');
+    await p.click('.bl-tab[data-repo="~sweeps"]'); await p.waitForSelector('.dc-sweep');
+    ok(await p.locator('#dc-live').isHidden() && await p.locator('#dc-pick').isHidden(), w + 'px dev: sweeps: running panel closed, no menus');
+    ok((await p.locator('.dc-sweeps h2').allTextContents()).join('|') === 'Poly Runner|Tavern' && await p.locator('.dc-sweep').count() === 3
+      && (await p.textContent('.dc-sweeps-live .dc-live-what')) === 'Poly Runner: bugs in the code sweep', w + 'px dev: sweeps: by repo, running one on top');
+    const bug = p.locator('.dc-sweep[data-key=poly-bugs]');
+    ok(await bug.locator('.dc-badge').count() === 1 && (await bug.locator('.dc-sweep-last').textContent()) === 'Last run 2026-12-12, 01:29 to 02:08 (39 min), finished.'
+      && (await bug.locator('.dc-sweep-runs').textContent()) === 'About 39 min a run over the last 1 run.'
+      && (await bug.locator('.dc-sweep-branch summary').textContent()) === 'Nightly-bugs: 2 commits over next, 1 unmerged report', w + 'px dev: sweeps: last run, minutes, branch');
+    ok(await p.locator('.dc-sweep[data-key=tavern-backlog] .dc-sweep-last.warn').count() === 1 && (await p.textContent('.dc-sweep[data-key=tavern-docs] .dc-sweep-last')) === 'No run yet.'
+      && await p.locator('.dc-sweep[data-key=tavern-docs] .dc-sweep-log').count() === 0, w + 'px dev: sweeps: a failed run stands out, a sweep never run');
+    await bug.locator('.dc-sweep-msg summary').click();
+    ok((await bug.locator('.dc-sweep-msg pre').textContent()) === 'Fixed <i>two</i> bugs.' && await bug.locator('.dc-sweep-msg i').count() === 0, w + 'px dev: sweeps: message as text');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: sweeps: no sideways scroll');
+    if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-sweeps-390.png', fullPage: true });
+    ok(decodeURIComponent(new URL(p.url()).hash) === '#~sweeps', w + 'px dev: sweeps: kept in the address');
+    await p.reload(); await p.waitForSelector('.dc-sweep');
+    ok((await p.textContent('.bl-tab.on')) === 'Sweeps', w + 'px dev: sweeps: opens from the address');
+    await p.click('.dc-sweep[data-key=poly-bugs] .dc-sweep-log'); await p.waitForSelector('.dc-text:has-text("log 2026-12-12-poly-runner-bugs.md")');
+    ok((await p.textContent('.bl-tab.on')) === 'Sweep logs' && await p.locator('#dc-live-btn').isVisible(), w + 'px dev: sweeps: opens a sweep\'s log');
     await p.click('.bl-tab[data-repo=bsh-companion]'); await p.waitForSelector('.dc-text:has-text("bsh-companion main HANDOFF.md")');
     ok(await p.locator('#dc-branch-lab').isVisible() && (await p.textContent('#dc-file-name')) === 'Doc', w + 'px dev: back to a repo, branch menu back');
     ok(!t.api.some(a => !a.startsWith('GET ')), w + 'px dev: read-only (GET only)');

@@ -24,7 +24,9 @@
 <div id="dc-pick" class="dc-pick" hidden>
   <label id="dc-branch-lab">Branch <select id="dc-branch"></select></label>
   <label><span id="dc-file-name">Doc</span> <select id="dc-file"></select></label>
+  <button type="button" class="bl-btn dc-live-btn" id="dc-live-btn" aria-expanded="false" aria-controls="dc-live" hidden>Running now</button>
 </div>
+<section id="dc-live" class="bl-sec dc-live" aria-live="polite" hidden></section>
 <p id="bl-msg" class="bl-msg" role="status" aria-live="polite"></p>
 <main id="bl-body" class="bl-body"><p class="bl-stop">Opening the books...</p></main>
 <noscript><p class="bl-stop">This page needs JavaScript.</p></noscript>

@@ -3,9 +3,13 @@
    sign-in again on every request. Loads after backlog.js for BACKLOG_API, REPO_LABELS and REPO_ORDER. The address
    keeps the open doc (#repo|branch|path), so a doc can be bookmarked or reloaded. Above the docs, "SQL files": the
    SQL file of BSH's and Lifebrained's newest server release (/api/backlog/sql), to download or copy for Supabase.
-   After the repo tabs, "Sweep logs": each nightly sweep's summary (/api/backlog/logs), newest first, with how it ended. */
+   After the repo tabs, "Sweep logs": each nightly sweep's summary (/api/backlog/logs), newest first, with how it ended,
+   and a "Running now" button: the sweep going now, if any (/api/backlog/logs/running), refreshed every 30 s while open.
+   Then "Sweeps", the read-only sweeps manager (/api/backlog/sweeps): each sweep's last run, its message, its recent
+   run minutes and what its Nightly-<tag> branch holds over next. */
 (function () {
   var sb = null, repos = [], cur = '', lists = {}, busy = false, LOGS = '~logs', logList = null;
+  var SWEEPS = '~sweeps', liveTimer = null, LIVE_EVERY = 30000;
   var $ = function (id) { return document.getElementById(id); };
 
   function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
@@ -49,6 +53,123 @@
     l.setAttribute('aria-selected', cur === LOGS ? 'true' : 'false'); l.setAttribute('data-repo', LOGS); l.textContent = 'Sweep logs';
     l.addEventListener('click', function () { if (!busy) openLogs(); });
     box.appendChild(l);
+    var w = document.createElement('button');
+    w.type = 'button'; w.className = 'bl-tab dc-logs-tab' + (cur === SWEEPS ? ' on' : ''); w.setAttribute('role', 'tab');
+    w.setAttribute('aria-selected', cur === SWEEPS ? 'true' : 'false'); w.setAttribute('data-repo', SWEEPS); w.textContent = 'Sweeps';
+    w.addEventListener('click', function () { if (!busy) openSweeps(); });
+    box.appendChild(w);
+    if (cur !== LOGS) liveClose();
+    $('dc-live-btn').hidden = cur !== LOGS;
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function hm(t) { return t ? t.slice(11) : '?'; }
+
+  var TODO_MARK = { completed: '\u2713 ', in_progress: '\u25B6 ', pending: '\u00B7 ' };
+
+  function liveRender(box, r, compact) {  // the running sweep (r from /logs/running), into box
+    box.innerHTML = '';
+    box.appendChild(el('h2', '', 'Running now'));
+    if (!r) { box.appendChild(el('p', 'bl-note dc-live-none', 'No sweep is running. Checked ' + new Date().toTimeString().slice(0, 5) + '.')); return; }
+    if (!r.name) { box.appendChild(el('p', 'bl-note', 'Between two sweeps: the next one is starting (fresh clones).')); return; }
+    box.appendChild(el('p', 'dc-sweep-name dc-live-what', (REPO_LABELS[r.repo] || r.repo || '') + (r.repo ? ': ' : '') + r.sweep + ' sweep'));
+    var meta = 'Started ' + hm(r.started) + (r.minutes != null ? ', ' + r.minutes + ' min in' : '') + ', last activity ' +
+      (r.idle ? r.idle + ' min ago' : 'just now') + ', ' + r.tools + ' tool call' + (r.tools === 1 ? '' : 's') + ' so far.';
+    box.appendChild(el('p', 'bl-note dc-live-meta' + (r.idle >= 10 ? ' warn' : ''), meta + (r.idle >= 10 ? ' Nothing new for a while: it may be waiting on a long command, or stuck.' : '')));
+    if (r.todos && r.todos.length) {
+      box.appendChild(el('h3', '', 'Its task list'));
+      var ul = el('ul', 'dc-live-todos');
+      r.todos.forEach(function (t) { ul.appendChild(el('li', 'dc-todo-' + t.status, (TODO_MARK[t.status] || '') + t.text)); });
+      box.appendChild(ul);
+    }
+    box.appendChild(el('h3', '', 'What it last said'));
+    box.appendChild(el('pre', 'dc-text dc-live-msg', r.message || '(nothing yet)'));
+    if (r.steps && r.steps.length && !compact) {
+      box.appendChild(el('h3', '', 'Last steps, newest first'));
+      var st = el('ul', 'dc-live-steps');
+      r.steps.forEach(function (x) { st.appendChild(el('li', '', hm(x.at) + ' ' + x.what)); });
+      box.appendChild(st);
+    }
+  }
+
+  async function liveLoad() {
+    var box = $('dc-live');
+    try { liveRender(box, (await api('/logs/running')).running); }
+    catch (e) { box.innerHTML = ''; box.appendChild(el('p', 'bl-note warn', (e && e.error) || 'The backlog service is not reachable.')); }
+  }
+
+  function liveClose() {
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+    $('dc-live').hidden = true; $('dc-live-btn').setAttribute('aria-expanded', 'false');
+  }
+
+  function liveToggle() {
+    if (liveTimer) return liveClose();
+    $('dc-live').hidden = false; $('dc-live-btn').setAttribute('aria-expanded', 'true');
+    $('dc-live').innerHTML = ''; $('dc-live').appendChild(el('p', 'bl-note', 'Looking...'));
+    liveLoad(); liveTimer = setInterval(liveLoad, LIVE_EVERY);
+  }
+
+  function sweepRow(w) {
+    var li = el('li', 'bl-entry dc-sweep'); li.setAttribute('data-key', w.key);
+    var name = el('div', 'dc-sweep-name', w.name);
+    if (w.running) name.appendChild(el('span', 'dc-badge', 'running now'));
+    li.appendChild(name);
+    var e = w.last;
+    li.appendChild(el('p', 'bl-note dc-sweep-last' + (e && e.ok === false ? ' warn' : ''), e
+      ? 'Last run ' + e.date + (e.started ? ', ' + hm(e.started) + ' to ' + e.ended + ', ' + e.status : ', no status line') + '.'
+      : 'No run yet.'));
+    if (w.runs && w.runs.length) {
+      var bad = w.runs.filter(function (r) { return r.ok === false; }).length;
+      li.appendChild(el('p', 'bl-note dc-sweep-runs', (w.avg_minutes != null ? 'About ' + w.avg_minutes + ' min a run' : 'Run times unknown') +
+        ' over the last ' + w.runs.length + (w.runs.length === 1 ? ' run' : ' runs') + (bad ? ', ' + bad + ' not finished' : '') + '.'));
+    }
+    var b = w.branch;
+    if (b) {
+      var d = el('details', 'dc-sweep-branch');
+      d.appendChild(el('summary', '', b.name + ': ' + (b.ahead ? b.ahead + ' commit' + (b.ahead === 1 ? '' : 's') + ' over ' + b.base : 'nothing over ' + b.base) +
+        (b.reports.length ? ', ' + b.reports.length + ' unmerged report' + (b.reports.length === 1 ? '' : 's') : '')));
+      if (b.commits.length) { var ul = el('ul'); b.commits.forEach(function (c) { ul.appendChild(el('li', '', c)); }); d.appendChild(ul); }
+      if (b.reports.length) { var ur = el('ul'); b.reports.forEach(function (c) { ur.appendChild(el('li', '', c)); }); d.appendChild(ur); }
+      li.appendChild(d);
+    } else if (w.tag !== 'docs') li.appendChild(el('p', 'bl-note', 'No Nightly-' + w.tag + ' branch yet.'));
+    if (w.message) {
+      var m = el('details', 'dc-sweep-msg'); m.appendChild(el('summary', '', 'Its last message'));
+      m.appendChild(el('pre', 'dc-text', w.message)); li.appendChild(m);
+    }
+    if (e) {
+      var o = el('button', 'bl-btn dc-sweep-log', 'Open its log'); o.type = 'button';
+      o.addEventListener('click', function () { if (!busy) openLogs(e.name); });
+      li.appendChild(o);
+    }
+    return li;
+  }
+
+  async function openSweeps() {
+    cur = SWEEPS; renderTabs(); busy = true; show('Loading...');
+    $('dc-pick').hidden = true;
+    try {
+      var d = await api('/sweeps'), body = $('bl-body');
+      body.innerHTML = '';
+      var live = el('section', 'bl-sec dc-live dc-sweeps-live'); liveRender(live, d.running, true); body.appendChild(live);
+      if (!d.sweeps.length) { body.appendChild(el('p', 'bl-note', 'The nightly script lists no sweeps.')); }
+      var byRepo = {}, order = [];
+      d.sweeps.forEach(function (w) { if (!byRepo[w.repo]) { byRepo[w.repo] = []; order.push(w.repo); } byRepo[w.repo].push(w); });
+      order.forEach(function (r) {
+        var sec = el('section', 'bl-sec dc-sweeps'); sec.setAttribute('data-repo', r);
+        sec.appendChild(el('h2', '', REPO_LABELS[r] || r));
+        var ul = el('ul', 'bl-list'); byRepo[r].forEach(function (w) { ul.appendChild(sweepRow(w)); });
+        sec.appendChild(ul); body.appendChild(sec);
+      });
+      history.replaceState(null, '', '#' + SWEEPS);
+      show('Read-only, in run order. The nightly run starts at 0:00.');
+    } catch (e) { failed(e); } finally { busy = false; }
   }
 
   function logLabel(e) { return e.repo ? (REPO_LABELS[e.repo] || e.repo) + ': ' + e.sweep : e.sweep; }
@@ -131,6 +252,7 @@
 
   async function openRepo(repo, wantBranch, wantPath) {
     if (repo === LOGS) return openLogs(wantPath);
+    if (repo === SWEEPS) return openSweeps();
     cur = repo; renderTabs(); busy = true; show('Loading...');
     $('dc-branch-lab').hidden = false; $('dc-file-name').textContent = 'Doc';
     try {
@@ -244,7 +366,7 @@
     if (!repos.length) return stop('No repos found.');
     loadSql();
     var want = (location.hash || '').slice(1).split('|').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } });
-    openRepo(repos.indexOf(want[0]) > -1 || want[0] === LOGS ? want[0] : repos[0], want[1], want[2]);
+    openRepo(repos.indexOf(want[0]) > -1 || want[0] === LOGS || want[0] === SWEEPS ? want[0] : repos[0], want[1], want[2]);
   }
 
   $('dc-branch').addEventListener('change', function () {
@@ -252,11 +374,13 @@
     var br = branchOf(cur, $('dc-branch').value), was = $('dc-file').value;
     fillFiles(br, was); openDoc();
   });
+  $('dc-live-btn').addEventListener('click', liveToggle);
   $('dc-file').addEventListener('change', function () { if (!busy) openDoc(); });
   $('bl-reload').addEventListener('click', function () {
     if (busy || !cur) return;
     var b = $('dc-branch').value, p = $('dc-file').value;
-    if (cur === LOGS) { logList = null; return openLogs(p); }
+    if (cur === LOGS) { logList = null; if (liveTimer) liveLoad(); return openLogs(p); }
+    if (cur === SWEEPS) return openSweeps();
     delete lists[cur]; openRepo(cur, b, p);
   });
   boot().catch(function () { stop('Something went wrong. Reload the page.'); });

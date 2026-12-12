@@ -4,6 +4,7 @@
 Runs against sandbox bare repos in a temp folder and a fake Supabase; touches
 nothing in /srv. Usage: python3 tests/backlog-service-smoke.py [repo root]
 """
+import datetime
 import json
 import os
 import shutil
@@ -159,7 +160,8 @@ def main():
     threading.Thread(target=sb.serve_forever, daemon=True).start()
     port = free_port()
     env = dict(os.environ, GIT_ROOT=git_root, SUPABASE_URL='http://127.0.0.1:%d' % sb.server_port,
-               SUPABASE_KEY='pub-key', PORT=str(port), RELEASES_ROOT=rel, SWEEP_LOGS=logs)
+               SUPABASE_KEY='pub-key', PORT=str(port), RELEASES_ROOT=rel, SWEEP_LOGS=logs,
+               SWEEP_LOCK=os.path.join(tmp, 'sweep.lock'), SWEEP_SCRIPT=os.path.join(tmp, 'nightly'))
     logf = open(os.path.join(tmp, 'service.log'), 'w')
     svc = subprocess.Popen([sys.executable, '-I', SERVICE], env=env, stderr=logf)
     try:
@@ -320,6 +322,88 @@ def main():
             check('logs: refused %r -> %d' % (q, want), s == want, (s, b))
         s, _ = call(port, 'PUT', A + '/logs', 'dev-token', {})
         check('logs: PUT 405', s == 405)
+
+        # the running sweep: only while the run lock is held, read from its live .log, no commands or thinking
+        lock = os.path.join(tmp, 'sweep.lock')
+        with open(os.path.join(tmp, 'nightly'), 'w') as f:
+            f.write("SWEEPS='demo-backlog|demo|backlog|SWEEP-BACKLOG.md|backlog|Ricky'\"'\"'s demo\n"
+                    "demo-tests|demo|tests|SWEEP-TESTS.md|test suite|Ricky'\"'\"'s demo\n"
+                    "demo-docs|demo|docs|SWEEP-DOCS.md|docs benchmark|Ricky'\"'\"'s demo'\n")
+        old = os.path.join(logs, '2026-12-12-demo-tests.log')   # finished: its .md is newer
+        os.utime(old, (time.time() - 7200, time.time() - 7200))
+        now = time.time()
+        t0 = datetime.datetime.fromtimestamp(now - 600, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
+        t1 = datetime.datetime.fromtimestamp(now - 60, datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
+        ev = [{'type': 'system', 'subtype': 'init', 'written_at': t0},
+              {'type': 'assistant', 'timestamp': t1, 'message': {'content': [{'type': 'thinking', 'thinking': 'private thoughts'},
+                  {'type': 'text', 'text': 'Reading the rules.'}, {'type': 'tool_use', 'name': 'Bash', 'input': {'command': 'secret-cmd', 'description': 'Run the tests'}}]}},
+              {'type': 'assistant', 'timestamp': t1, 'parent_tool_use_id': 'x', 'message': {'content': [{'type': 'text', 'text': 'a subagent'},
+                  {'type': 'tool_use', 'name': 'Bash', 'input': {'command': 'sub-cmd'}}]}},
+              {'type': 'assistant', 'timestamp': t1, 'message': {'content': [{'type': 'tool_use', 'name': 'Read', 'input': {'file_path': '/srv/sweeps/work/demo/app.js'}},
+                  {'type': 'text', 'text': 'Building item one.'},
+                  {'type': 'tool_use', 'name': 'TodoWrite', 'input': {'todos': [{'content': 'Item one', 'status': 'in_progress'}, {'content': 'Item two', 'status': 'pending'}]}}]}}]
+        live = os.path.join(logs, '2026-12-13-demo-backlog.log')
+        with open(live, 'w') as f:
+            f.write('\n'.join(json.dumps(e) for e in ev) + '\nnot json\n')
+        s, b = call(port, 'GET', A + '/logs/running', 'dev-token')
+        check('running: no lock file, nothing running', s == 200 and b == {'running': None}, (s, b))
+        open(lock, 'w').close()
+        s, b = call(port, 'GET', A + '/logs/running', 'dev-token')
+        check('running: lock free, nothing running', s == 200 and b == {'running': None}, (s, b))
+        holder = subprocess.Popen([sys.executable, '-I', '-c', 'import fcntl,sys,time; f=open(sys.argv[1]); fcntl.flock(f, fcntl.LOCK_EX); print("held", flush=True); time.sleep(120)', lock],
+                                  stdout=subprocess.PIPE)
+        try:
+            holder.stdout.readline()
+            s, b = call(port, 'GET', A + '/logs/running', 'user-token')
+            check('running: user account 403', s == 403, (s, b))
+            s, b = call(port, 'GET', A + '/logs/running', 'dev-token')
+            r = b.get('running') or {}
+            check('running: the live log, named from the script', s == 200 and r.get('name') == '2026-12-13-demo-backlog.log' and r.get('repo') == 'demo'
+                  and r.get('sweep') == 'backlog' and r.get('minutes') in (9, 10) and r.get('idle') == 0 and r.get('started'), r)
+            check('running: steps newest first, subagents left out', r.get('tools') == 3 and [x['what'] for x in r.get('steps', [])] ==
+                  ['Updated its task list', 'Read demo/app.js', 'Bash: Run the tests'], r.get('steps'))
+            check('running: latest message and task list', r.get('message') == 'Building item one.' and r.get('todos') ==
+                  [{'text': 'Item one', 'status': 'in_progress'}, {'text': 'Item two', 'status': 'pending'}], r)
+            txt = json.dumps(b)
+            check('running: no commands, thinking or subagent text', 'secret-cmd' not in txt and 'private' not in txt and 'sub-cmd' not in txt and 'a subagent' not in txt, txt)
+            s, _ = call(port, 'POST', A + '/logs/running', 'dev-token', {})
+            check('running: POST 405', s == 405)
+
+            # the sweeps manager: the script's table, last runs, minutes, the branch over next
+            sh('git', 'checkout', '-q', 'Nightly-backlog', cwd=work)   # made by the docs checks above
+            os.makedirs(os.path.join(work, 'sweep-reports'), exist_ok=True)
+            with open(os.path.join(work, 'sweep-reports', '2026-12-12-backlog.md'), 'w') as f:
+                f.write('report\n')
+            sh('git', 'add', '.', cwd=work)
+            sh('git', 'commit', '-q', '-m', 'Nightly backlog 2026-12-12', cwd=work)
+            sh('git', 'push', '-q', 'origin', 'Nightly-backlog', cwd=work)
+            s, b = call(port, 'GET', A + '/sweeps', 'user-token')
+            check('sweeps: user account 403', s == 403, (s, b))
+            s, b = call(port, 'GET', A + '/sweeps', 'dev-token')
+            w = {x['key']: x for x in b.get('sweeps', [])}
+            check('sweeps: in the script order', s == 200 and [x['key'] for x in b['sweeps']] == ['demo-backlog', 'demo-tests', 'demo-docs'], (s, b))
+            check('sweeps: running one marked', (b.get('running') or {}).get('name') == '2026-12-13-demo-backlog.log' and w['demo-backlog']['running'] and not w['demo-tests']['running'], b.get('running'))
+            check('sweeps: last runs and minutes', w['demo-backlog']['last']['name'] == '2026-12-12-demo-backlog.md' and w['demo-backlog']['avg_minutes'] == 34
+                  and w['demo-tests']['last']['ok'] is False and w['demo-tests']['runs'] == [{'date': '2026-12-12', 'minutes': 0, 'ok': False}], w)
+            br = w['demo-backlog']['branch'] or {}
+            ahead = int(sh('git', '-C', bare, 'rev-list', '--count', '--no-merges', 'next..Nightly-backlog'))
+            check('sweeps: branch over next', br.get('name') == 'Nightly-backlog' and br.get('base') == 'next' and br.get('ahead') == ahead >= 2
+                  and br['commits'][0].endswith('Nightly backlog 2026-12-12')
+                  and br.get('reports') == ['sweep-reports/2026-12-11-backlog.md', 'sweep-reports/2026-12-12-backlog.md'], br)
+            check('sweeps: no branch, docs has none', w['demo-tests']['branch'] is None and w['demo-docs']['branch'] is None, w)
+            check('sweeps: last message without its header', w['demo-docs']['message'] == 'all good' and w['demo-backlog']['message'] == '', w)
+            s, _ = call(port, 'PUT', A + '/sweeps', 'dev-token', {})
+            check('sweeps: PUT 405', s == 405)
+
+            with open(live[:-4] + '.md', 'w') as f:   # that sweep ended, the next one hasn't started its log
+                f.write('# x\n')
+            s, b = call(port, 'GET', A + '/logs/running', 'dev-token')
+            check('running: between two sweeps', s == 200 and b['running'] and b['running']['name'] is None, b)
+        finally:
+            holder.kill()
+            holder.wait()
+        s, b = call(port, 'GET', A + '/logs/running', 'dev-token')
+        check('running: lock let go, nothing running', s == 200 and b == {'running': None}, (s, b))
 
         # sign-in results are cached briefly
         n = len(supabase_calls)
