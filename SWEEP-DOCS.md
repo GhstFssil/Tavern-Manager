@@ -8,13 +8,13 @@ It changes nothing in any repository except `DOCS-SCORECARD.md` and its HISTORY.
 Lifebrained, Poly Runner, BSH Companion and this one (Tavern Manager): the nightly run clones all four from the server's repos into `/srv/sweeps/work/<repo>` (`lifebrained`, `poly-runner`, `bsh-companion`, `tavern-manager`). Only this one is written to. In each, fetch `main` and `next`, and list `Nightly-*` branches with `git ls-remote origin 'refs/heads/Nightly-*'`. A repo that can't be reached is scored "-".
 
 ## What to read
-In each repo, on `main`: CLAUDE.md, HANDOFF.md, BACKLOG.md, ARCHITECTURE.md, README.md and the other top-level `.md` docs (Poly-Runner: GLOSSARY.md, SWEEPS.md, SWEEP-*.md; BSH-Companion: USER_GUIDE.md, SWEEPS.md, SWEEP-*.md; here: SWEEPS.md, SWEEP-*.md, and only the last row and "Latest night" of DOCS-SCORECARD.md), plus HANDOFF.md and BACKLOG.md on `next`. Don't read HISTORY.md whole: check its last lines and grep it against `git log`. Don't read audit-notes.md, sweep-reports/ or poly-runner.html. Read code only to check what a doc claims (grep and short line ranges).
+In each repo, on `main`: CLAUDE.md, HANDOFF.md, BACKLOG.md, ARCHITECTURE.md, README.md and the other top-level `.md` docs (Poly-Runner: GLOSSARY.md, SWEEPS.md, SWEEP-*.md; BSH-Companion: USER_GUIDE.md, SWEEPS.md, SWEEP-*.md; Lifebrained: SWEEPS.md, SWEEP-*.md; here: SWEEPS.md, SWEEP-*.md, and only the last row and "Latest night" of DOCS-SCORECARD.md), plus HANDOFF.md and BACKLOG.md on `next`. Don't read HISTORY.md whole: check its last lines and grep it against `git log`. Don't read audit-notes.md, sweep-reports/ or poly-runner.html. Read code only to check what a doc claims (grep and short line ranges).
 
 ## The checks
 Score each pass / warn / fail, with one line of evidence:
 - CLAUDE.md: 25 +/- 3 rules (22 to 28); every file, path, script and command it names exists.
 - HANDOFF.md: under 40 lines; has Goal, Done, In progress, Decisions, Next steps, Gotchas; "Last updated" no more than a day older than the newest commit on `next`; "Next steps" not already done.
-- BACKLOG.md: entries match `- [ ] (XYYMMDD) text`, X = C (Claude) or R (Ricky) (sweeps: `(CYYMMDD) <tag>: text`; BSH-Companion's and Poly-Runner's "Built on Nightly-backlog" entries use `- [x]`); none already done in the code; no duplicates.
+- BACKLOG.md: entries match `- [ ] (XYYMMDD) text`, X = C (Claude) or R (Ricky) (sweeps: `(CYYMMDD) <tag>: text`; every repo's "Built on Nightly-backlog" entries use `- [x]`); none already done in the code; no duplicates.
 - HISTORY.md: every non-merge commit on `main` and `next` in the last 7 days has a matching line in the right format; `git log -p` on HISTORY.md shows only additions.
 - ARCHITECTURE.md: every path and file it names exists; versions and cache names match `APP_VERSION` / `CACHE` (Poly-Runner: the `<div class="ver">` label); the structure it describes matches the code.
 - README.md (and USER_GUIDE.md): current features (no version check; Poly-Runner: no features check, Ricky 2026-12-07); no instructions that no longer work.
