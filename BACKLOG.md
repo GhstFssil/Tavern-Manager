@@ -31,6 +31,9 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) docs: Efficiency: say in SWEEP-DOCS.md, The checks, HISTORY.md, that Ricky's own web edits ("Update BACKLOG.md", "Update SWEEPS.md") need no line and aren't listed, so each night stops re-checking and re-listing them; Q: make it?; Rec: yes (75%); SWEEP-DOCS.md, The checks
   - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) perf-etc: Editor redraws the whole list on every edit (151 ms a move on Poly Runner's backlog, 6.5 s at 10x its length); Q: redraw only the sections an edit touches?; Rec: yes, guarded by the backlog page test (60%); backlog.js render()
+- [ ] (C261212) perf-etc: Sign-in and service helpers (token, api, stop, dev check, repo order) are copied in three page scripts; Q: share them from backlog.js instead?; Rec: yes (65%); backlog.js, questions.js, docs.js page parts
+- [ ] (C261212) perf-etc: Efficiency: move the mocked Supabase and backlog service setup the page tests copy into one tests/ helper, so measurement nights reuse it; Q: make it?; Rec: yes (70%); tests/questions-page-smoke.js, tests/backlog-page-smoke.js setup()
 
 ## Watch (untested)
 
