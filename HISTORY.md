@@ -137,3 +137,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 10:05 | main | docs benchmark: recommendations become docs: questions in each repo's BACKLOG.md (not the scorecard or message); sweep stats table (own score, minutes, turns, tokens, cost, commits, files, lines, impact) with tools/sweep-stats.py new/trends and a stat score (Ricky)
 - 2026-12-12 10:17 | main (docs) | CLAUDE.md Project: the docs benchmark also writes its recommendation questions to each repo's BACKLOG.md (Ricky approved)
 - 2026-12-12 10:28 | v11 | Docs page Trends tab (trends.js; service /trends with sweep-stats.py beside it): nightly totals, docs scores, own vs stat scores, backlog counts; backlog trends (sweep-stats.py backlog, backlog-trends; Backlog by nights in DOCS-SCORECARD.md) in the docs benchmark (Ricky)
+- 2026-12-12 11:28 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 6 answers (Gh_stF_ssil)
