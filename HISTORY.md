@@ -126,3 +126,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 09:10 | main (docs) | SWEEP-TESTS: tests sweep: after a change only the changed tests re-run (no area or whole-suite re-run) (Ricky)
 - 2026-12-12 09:22 | main (docs) | SWEEPS: test budget, waits on a background test use its output file or process ID, never pgrep -f (it matched its own wait loop twice on 2026-12-12) (Ricky)
 - 2026-12-12 09:22 | Nightly-backlog | backlog: nothing built (1 done item removed, 3 moved to questions); report sweep-reports/2026-12-12-backlog.md; 1 min, efficiency 80
+- 2026-12-12 09:25 | Nightly-tests | tests: landing area, 2 checks added (door links, email sign-in), header and fixed sleep fixed; 28/28 pass; report sweep-reports/2026-12-12-tests.md; 4 min, efficiency 85
