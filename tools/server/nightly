@@ -1,0 +1,65 @@
+#!/bin/bash
+# Nightly sweeps, one after another (docs/server-setup.md, step 15). Lives at /srv/sweeps/nightly.
+# Usage: nightly            every sweep, in order
+#        nightly <key>...   only those (keys below, e.g. tavern-docs)
+set -u
+export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+export NODE_PATH="$(npm root -g 2>/dev/null)"
+export TZ=America/Chicago
+ROOT=/srv/sweeps; WORK=$ROOT/work; LOGS=$ROOT/logs; CAP=90m
+mkdir -p "$WORK" "$LOGS"
+exec 9>"$ROOT/.lock"
+flock -n 9 || { echo "nightly: another run is going; quitting"; exit 1; }
+
+# key | repo | tag | sweep file | sweep name | project phrase
+SWEEPS='bsh-backlog|bsh-companion|backlog|SWEEP-BACKLOG.md|backlog|Ricky'"'"'s BLOODSOUP HELL Companion
+poly-backlog|poly-runner|backlog|SWEEP-BACKLOG.md|backlog|Ricky'"'"'s game Poly Runner
+poly-bugs|poly-runner|bugs|SWEEP-BUGS.md|bugs in the code|Ricky'"'"'s game Poly Runner
+poly-perf|poly-runner|perf|SWEEP-PERF.md|performance|Ricky'"'"'s game Poly Runner
+poly-gameplay-edges|poly-runner|gameplay-edges|SWEEP-GAMEPLAY-EDGES.md|gameplay edge cases|Ricky'"'"'s game Poly Runner
+poly-path-editor-edges|poly-runner|path-editor-edges|SWEEP-PATH-EDITOR-EDGES.md|Path Editor edge cases|Ricky'"'"'s game Poly Runner
+poly-tests|poly-runner|tests|SWEEP-TESTS.md|test suite|Ricky'"'"'s game Poly Runner
+tavern-docs|tavern-manager|docs|SWEEP-DOCS.md|docs benchmark|Ricky'"'"'s Unassuming Tavern landing page'
+
+fresh() {   # a fresh clone of the server repo
+  rm -rf "$WORK/$1" && git clone -q "/srv/git/$1.git" "$WORK/$1"
+}
+
+run() {   # key repo tag file name phrase
+  local key=$1 repo=$2 tag=$3 file=$4 name=$5 phrase=$6
+  local night; night="$(date +%F)-$repo-$tag"
+  local when="before switching branches"; [ "$tag" = docs ] && when="before doing anything else"
+  rm -rf /tmp/pr-main /tmp/tv-main /tmp/prev   # worktrees a cut-short night may have left
+  fresh "$repo" || { echo "# $night: clone of $repo failed" > "$LOGS/$night.md"; return; }
+  if [ "$tag" = docs ]; then for r in bsh-companion poly-runner lifebrained; do fresh "$r"; done; fi
+  local prompt="You are the nightly $name sweep for $phrase. Nobody is watching this session: never ask questions.
+
+1. The working directory is a fresh clone of the home server's repo \`/srv/git/$repo.git\` (its \`origin\`), with push access. Use it; clone or add no other repository unless the sweep file says so.
+2. Run \`git fetch --depth=1 origin main:refs/remotes/origin/main\`, then read SWEEPS.md and $file as they are on main (\`git show origin/main:SWEEPS.md\`, \`git show origin/main:$file\`), completely, $when, and do exactly what they say. Read no other SWEEP-*.md file. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them."
+  local start; start=$(date '+%F %H:%M')
+  ( cd "$WORK/$repo" && timeout "$CAP" claude -p "$prompt" --permission-mode bypassPermissions \
+      --output-format stream-json --verbose ) > "$LOGS/$night.log" 2>&1
+  local rc=$?
+  local status="finished"; [ $rc = 124 ] && status="stopped at the $CAP cap"; [ $rc != 0 ] && [ $rc != 124 ] && status="exited with code $rc"
+  {
+    echo "# $night"
+    echo "Sweep: $name ($repo). Started $start, ended $(date '+%H:%M'), $status. Whole session: $night.log"
+    echo
+    python3 -I -c 'import json,sys
+r=""
+for l in open(sys.argv[1], errors="replace"):
+    try: o=json.loads(l)
+    except Exception: continue
+    if o.get("type")=="result": r=o.get("result") or ""
+    elif o.get("type")=="assistant":
+        t="".join(c.get("text","") for c in o.get("message",{}).get("content",[]) if c.get("type")=="text")
+        if t.strip(): last=t
+print(r or globals().get("last","(no final message)"))' "$LOGS/$night.log"
+  } > "$LOGS/$night.md"
+}
+
+echo "$SWEEPS" | while IFS='|' read -r key repo tag file name phrase; do
+  if [ $# -gt 0 ]; then case " $* " in *" $key "*) ;; *) continue ;; esac; fi
+  run "$key" "$repo" "$tag" "$file" "$name" "$phrase" </dev/null
+done
+find "$LOGS" -name '*.log' -mtime +60 -delete   # keep 60 days of full sessions; the .md messages stay

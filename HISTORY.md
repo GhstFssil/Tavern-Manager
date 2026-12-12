@@ -85,3 +85,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 18:06 | next (tools) | tools/server/: release script added, push hook and sync updated to run it (B3 part 5)
 - 2026-12-11 18:00 | main | BACKLOG: B2 install ticked (done 2026-12-10, box was left unchecked)
 - 2026-12-11 18:11 | main | Docs: hosting, releases and sweeps described as the home server (repo /srv/git, Caddy, Cloudflare Tunnel, release hook, nightly run), not GitHub/Pages; GitHub mirror kept in one server-setup section until B5; backlog: sweep logs on the landing, githubPage cleanup at B5 (Ricky)
+- 2026-12-11 18:16 | next | tools/server: nightly (runs the eight sweeps one after another in fresh clones, messages to /srv/sweeps/logs) and its user timer at 0:00; README lists them (B3 part 6)

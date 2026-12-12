@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly sweeps at 0:00 America/Chicago
+
+[Timer]
+OnCalendar=*-*-* 00:00:00 America/Chicago
+Persistent=false
+
+[Install]
+WantedBy=timers.target

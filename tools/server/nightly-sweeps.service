@@ -1,0 +1,8 @@
+[Unit]
+Description=Nightly sweeps, one after another (/srv/sweeps/nightly)
+
+[Service]
+Type=oneshot
+ExecStart=/srv/sweeps/nightly
+TimeoutStartSec=14h
+Nice=5
