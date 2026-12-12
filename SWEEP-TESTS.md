@@ -5,7 +5,7 @@ Tag `tests`, branch `Nightly-tests` (a branch sweep), one test area per night, a
 Never change features, looks, sign-in rules or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
 
 ## State
-`sweep-reports/STATE-tests.md` holds `Next area: landing` (the starting value) and "Tests added by nights". Areas, in order, and their tests (SWEEPS.md, Testing rules): landing (`tests/account-smoke.js`), backlog page (`tests/backlog-page-smoke.js`), backlog service (`tests/backlog-service-smoke.py`), SQL (`tests/tavern-sql.sh`, `tests/tavern-migrate.sh`, `tests/supabase-stub.sql`); after SQL comes landing.
+`sweep-reports/STATE-tests.md` holds `Next area: landing` (the starting value) and "Tests added by nights". Areas, in order, and their tests (SWEEPS.md, Testing rules): landing (`tests/account-smoke.js`), backlog pages (`tests/backlog-page-smoke.js`, `tests/questions-page-smoke.js`), backlog service (`tests/backlog-service-smoke.py`), SQL (`tests/tavern-sql.sh`, `tests/tavern-migrate.sh`, `tests/supabase-stub.sql`); after SQL comes landing.
 
 **Nightly cap: 3 tests.** Each test added, edited (a fix, an update, a rename, a speed-up) or deleted counts as one (a check added to an existing file counts as one), in this order: stale updates and flaky fixes, then missing tests, then unclear and slow ones. Work past the cap goes in the report only; the area comes round again in four test nights. A regression is never touched, so it never counts.
 
@@ -29,7 +29,7 @@ Read the area for economy as much as for failures: each test's run time, and the
 - **Docs**: two docs that point back and forth for the same thing, or a doc line that would be simpler with the same result, are not edited here (docs other than the tests' own README belong to `main`): write each as a question for Ricky with a Rec (combine into which file, or the simpler text).
 
 ## BACKLOG.md on `main`
-Only in the "For Ricky" commit (SWEEPS.md): questions, regressions and flaky tests it could not fix, under "## Bugs" or "## Questions for Ricky". The branch never edits BACKLOG.md.
+Only in the "For Ricky" commit (SWEEPS.md): questions, regressions and flaky tests it could not fix, under "## Bugs" or "## Nightly Sweep Questions". The branch never edits BACKLOG.md.
 
 ## The message
 Name the sweep "the test suite", and give the area, the pass / flaky / failing counts before and after, the total time before and after (and what economy saved), and the tests changed (one line each).

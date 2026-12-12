@@ -9,7 +9,7 @@ Never change features, sign-in or dev-only rules, addresses in `config.js`, the 
 
 ## Slices
 - 1. The landing: `index.html`, `app.js`, `style.css`, `config.js` (read only).
-- 2. The backlog editor: `backlog.html`, `backlog.js`, `backlog.css`.
+- 2. The backlog editor and the Nightly Sweep Questions page: `backlog.html`, `backlog.js`, `backlog.css`, `questions.html`, `questions.js`.
 - 3. The backlog service: `tools/backlog-service/`.
 - 4. etc., SQL: `supabase/tavern-account.sql`, `tools/lifebrained-export.sql`, `tools/lifebrained-check.sql`, `tools/supabase-inventory.sql`.
 - 5. etc., art: `tools/make_floor.py`, `assets/` (floor, fonts and their licenses), `favicon.svg`.
