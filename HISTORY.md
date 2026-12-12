@@ -125,3 +125,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 08:30 | main | HANDOFF: v9 published, service redeployed
 - 2026-12-12 09:10 | main (docs) | SWEEP-TESTS: tests sweep: after a change only the changed tests re-run (no area or whole-suite re-run) (Ricky)
 - 2026-12-12 09:22 | main (docs) | SWEEPS: test budget, waits on a background test use its output file or process ID, never pgrep -f (it matched its own wait loop twice on 2026-12-12) (Ricky)
+- 2026-12-12 09:22 | Nightly-backlog | backlog: nothing built (1 done item removed, 3 moved to questions); report sweep-reports/2026-12-12-backlog.md; 1 min, efficiency 80
