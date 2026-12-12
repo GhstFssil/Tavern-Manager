@@ -6,12 +6,12 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 
 ## Done
 - B3 done 2026-12-11: how the server runs is in `SERVER.md`; script copies in `tools/server/`.
-- C1/C2 (2026-12-11): `tools/backlog-service/` (stdlib Python, localhost:8090; save one commit, 409 if `main` moved; dev only; `SERVER.md`, Services) and the backlog editor `backlog.html` with its Backlog button.
+- C1/C2 (2026-12-11): `tools/backlog-service/` (stdlib Python, localhost:8090; save one commit, 409 if `main` moved; dev only; `SERVER.md`, Services); the backlog editor `backlog.html`.
 - v8 (published 2026-12-11): Docs page (`docs.html`/`.js`, dev only, Docs button in the account panel): every `.md` on `main`, `next` and each `Nightly-*` branch, read-only, through the backlog service's new `/docs` routes (deployed to `/srv/backlog-service`, restarted). Also ships the Nightly Sweep Questions page. Tests: `docs-page-smoke.js` 30/30, service smoke 41/41, questions 34/34, backlog page 42/42, account 24/24.
 
 ## In progress
 - On `next`, unpublished (tests: service smoke 52/52, docs page 38/38, account 24/24): Docs page "SQL files" box, newest release SQL of BSH and Lifebrained, changed or not, Download/Copy; service routes `/sql`, `/sql/<repo>`. To publish: v9, copy the service to `/srv/backlog-service` and restart it (`SERVER.md`, Services), then delete the SQL-downloads BACKLOG entry. It unblocks B5 step 1.
-- Otherwise nothing running. Live (landing v8): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `tools/server/nightly` copy sets `SWEEP_START` and logs run minutes (Ricky installs to `/srv/sweeps/nightly`).
+- Live (landing v8): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `tools/server/nightly` copy sets `SWEEP_START` and logs run minutes (Ricky installs to `/srv/sweeps/nightly`).
 
 ## Decisions
 - Ricky (2026-12-11): a backlog night with nothing left to build becomes a test sweep night (`SWEEP-TESTS.md`). Every question for Ricky in BACKLOG.md gives `Rec: <answer> (NN%)`; the backlog sweep notes each date it asks one, and after two asks a Rec of 80%+ is taken as the answer and built. A nightly performance & etc. sweep (`SWEEP-PERF-ETC.md`, `Nightly-perf-etc`) measures the code and reads the files no other sweep reads; test sweeps read for economy (combine tests, stale files, simpler wording). Ricky (2026-12-11): every sweep reports its run time and a 1-100 efficiency score and proposes one or two efficiency changes as BACKLOG questions; sweeps ask nothing in the session: questions go to BACKLOG.md "## Nightly Sweep Questions", answered on the Tavern landing's Nightly Sweep Questions page (SWEEPS.md, Time and efficiency; Answers from Ricky). Ricky (2026-12-11): branch sweeps' HISTORY.md lines give their minutes and efficiency too; the docs benchmark scores every sweep's efficiency (minutes, own score, what it did) in DOCS-SCORECARD.md, Sweep efficiency, with each sweep's average and trend.
@@ -36,5 +36,4 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Restarting `claude-remote` ends every session on the box: do it over SSH (`SERVER.md`, Services).
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
 - Tests: `node tests/account-smoke.js .`, `node tests/backlog-page-smoke.js .`, `questions-page-smoke.js`, `docs-page-smoke.js` (Playwright; `NODE_PATH=$(npm root -g)` on the box), `python3 tests/backlog-service-smoke.py .`; `sh tests/tavern-sql.sh`, `sh tests/tavern-migrate.sh` (need `service postgresql start` and the sibling repos beside this one).
-- Never push tags yourself: the server's release hook makes them.
 - Locked buttons use `aria-disabled`, not `disabled`, so they stay tappable and show the toast.
