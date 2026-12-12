@@ -106,3 +106,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 19:57 | next | tools/server/nightly: the prompt lets a sweep file name another sweep file to read (backlog -> test sweep fallback); installed on the server
 - 2026-12-11 20:11 | main (docs) | Sweeps (Ricky): new performance & etc. sweep (SWEEP-PERF-ETC.md) for the code and the files no sweep read; test sweep reads for economy; run order updated
 - 2026-12-11 20:11 | next | tools/server/nightly: performance & etc. sweeps for BSH, Lifebrained and Tavern; Poly's Path Editor sweep named Editor edge cases & etc. (installed on the server)
+- 2026-12-11 20:26 | next | tools/server/nightly-sweeps.service: TimeoutStartSec 23h, as Ricky set it on the server (the run must end before the next midnight)
