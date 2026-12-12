@@ -129,3 +129,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 09:25 | Nightly-tests | tests: landing area, 2 checks added (door links, email sign-in), header and fixed sleep fixed; 28/28 pass; report sweep-reports/2026-12-12-tests.md; 4 min, efficiency 85
 - 2026-12-12 09:28 | Nightly-perf-etc | perf-etc: landing: profile and dev check asked at once (sign-in 941 to 442 ms on the mock); report sweep-reports/2026-12-12-perf-etc.md; 2 min, efficiency 85
 - 2026-12-12 09:35 | main (docs) | docs: four projects scored (Lifebrained 8/9, Poly 8/9, BSH 7/9, Tavern 6/9), first sweep efficiency scores (All 74), 9 recommendations; 7 min, efficiency 76
+- 2026-12-12 09:59 | main | HANDOFF.md and BACKLOG.md from next (Running now and Sweeps tab unpublished; sweeps manager entry done)
