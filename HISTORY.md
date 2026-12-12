@@ -123,3 +123,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 08:25 | main | HANDOFF: Sweep logs tab waiting on next too
 - 2026-12-12 08:29 | v9 | published: Docs page SQL files box and Sweep logs tab (dev only); their BACKLOG ideas deleted (Ricky)
 - 2026-12-12 08:30 | main | HANDOFF: v9 published, service redeployed
+- 2026-12-12 09:10 | main (docs) | SWEEP-TESTS: tests sweep: after a change only the changed tests re-run (no area or whole-suite re-run) (Ricky)

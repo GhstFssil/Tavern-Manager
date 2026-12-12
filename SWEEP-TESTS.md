@@ -19,7 +19,7 @@ Never change features, looks, sign-in rules or design: anything like that goes t
 4. **Slow tests** (the slowest test in the area, and any over 2 minutes): fixed waits, repeated page loads that could be shared. Speed one up only if every check still runs with the same values; record before and after times (3 runs each). Never loosen, drop or merge away a check.
 5. **Missing tests**: list the area's features (ARCHITECTURE.md's description of its files, the code's sections, `tools/backlog-service/README.md`) that no check covers, and write checks for as many as the cap leaves room for, each passing 3 runs out of 3. A check that would need a change outside `tests/`, the real Supabase or the live server, or that can't pass 3 out of 3 in one attempt, is not written. One that would show a sign-in or dev-only rule letting the wrong person in is a possible bug: don't commit it; it goes first in the report and to "For Ricky" as a question. The rest go in the report as `Missing test: <feature>, what it would check`.
 
-After any change, run the whole area again, and each test you changed 3 times, then every test before the push: commit only when all pass. A new test file goes in ARCHITECTURE.md's "Run and test" on the branch.
+After any change, run each test you changed 3 times (a combine: the new test; a deletion: nothing). Don't run the area or the whole suite again: commit when those pass. A new test file goes in ARCHITECTURE.md's "Run and test" on the branch.
 
 ## Economy
 Read the area for economy as much as for failures: each test's run time, and the tokens a night spends reading it, are a cost. Economy changes come after the slow ones in the nightly cap.
