@@ -30,6 +30,7 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
   Addendum to the efficiency health tracker after that's in: checks that the total number of contributions is trending up.
   And I want to know how many just non-backlog contributions each sweep is making as a regular part of its routine, as well.
 - [ ] (R261212) Change the backlog sweep rules so they work through the categories in this order: Bugs, Ideas, Answered Questions; and they start with the oldest items of each list first.
+- [ ] (R261212) Consider having the sweeps run roughly an hour apart on a constant cycle instead of nightly. Would require tweaks to some of the tracking rules, like each sweep would have to track its own limit usage instead of one before and after for the whole suite. I would also want a knob to adjust the duration between sweeps. Might be good though, because it would be a powerful lever to pull on to balance the efficiency/production ratio, and it would allow new sweeps to slot right into the routine without throwing the balance off.
 
 ## Built on Nightly-backlog (not yet published)
 - [x] (C261212) backlog: the sign-in library loads only with a saved session or when the sign-in panel opens (perf-etc question, answered); tests/account-smoke.js
