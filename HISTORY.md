@@ -142,3 +142,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 12:52 | main | HANDOFF: the Portent line folded into the docs benchmark bullet (keeps it under 40 lines)
 - 2026-12-12 12:55 | next | tools/server/nightly: the Tavern sweeps also clone portent-companion (for the docs benchmark); not installed to /srv/sweeps/nightly (Ricky installs it)
 - 2026-12-12 13:45 | main | BACKLOG: Portent Companion door, approved by Ricky for when its version 1 is live
+- 2026-12-12 13:03 | next, main | nightly: SWEEP_RUN=2 for an extra run of a day (logs <date>-run2-*, its prompt names the night '<date> run 2'); sweep-stats.py counts it as its own night so the first run's rows stand (Ricky's exception for today's second run). Test: sweep stats 29/29.

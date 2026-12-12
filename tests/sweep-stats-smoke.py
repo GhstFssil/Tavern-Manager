@@ -131,6 +131,24 @@ def main():
     lines_bl = [l for l in p.stdout.split('\n') if l.startswith('| ')]
     check('backlog trends: a row per repo and All', len(lines_bl) == 3 and lines_bl[1].startswith('| demo | 2 | 2 |') and lines_bl[2].startswith('| All (night totals) | 2 |'), p.stdout)
 
+    # a second run of a day (SWEEP_RUN=2): logs <date>-run2-<repo>-<tag>, its own night "<date> run 2"
+    md('2026-12-12-run2-demo-backlog.md', 'Sweep: backlog (demo). Started 2026-12-12 13:00, ended 13:20 (20 min), finished. Whole session: x.log', 'efficiency 75')
+    run2_live = os.path.join(logs, '2026-12-12-run2-demo-tests.log')
+    with open(run2_live, 'w') as f:   # its next sweep still running
+        f.write('{}\n')
+    p = run('new', '--table', table, '--logs', logs, '--git', git)
+    r2 = [[c.strip() for c in l.strip('|').split('|')] for l in p.stdout.strip().split('\n') if 'run 2' in l]
+    check('run 2: its own row, the first run\'s still there', r2 == [['2026-12-12 run 2', 'demo backlog', 'ok', '75', '20', '-', '-', '-', '-', '0', '0', '0', '?']]
+          and '| 2026-12-12 | demo backlog |' in p.stdout, p.stdout)
+    p = run('backlog', '--table', table, '--logs', logs, '--git', git)
+    check('run 2: backlog waits while it runs', p.returncode == 0 and 'run 2' not in p.stdout, p.stdout + p.stderr)
+    os.remove(run2_live)
+    p = run('backlog', '--table', table, '--logs', logs, '--git', git)
+    check('run 2: backlog row of its own once done, the first run\'s not repeated', p.returncode == 0
+          and '| 2026-12-12 run 2 | demo | 2 | 2 | 0 | 0 | 0 | 0 |' in p.stdout and '| 2026-12-12 | demo |' not in p.stdout, p.stdout + p.stderr)
+    order = sorted(['2026-12-13', '2026-12-12 run 2', '2026-12-12'])
+    check('run 2: sorts between its day and the next', order == ['2026-12-12', '2026-12-12 run 2', '2026-12-13'], order)
+
     mod_spec = importlib.util.spec_from_file_location('sweep_stats', TOOL)
     m = importlib.util.module_from_spec(mod_spec)
     mod_spec.loader.exec_module(m)

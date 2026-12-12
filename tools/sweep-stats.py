@@ -19,6 +19,10 @@
       last 7 nights less the mean of the 7 before; blank under 8 nights), the stat score and its gap to the
       sweep's own score. Plus an All row.
 
+Logs are <date>-<repo>-<tag>.md/.log; an extra run of a day (SWEEP_RUN=2 in the nightly script, Ricky's exception
+to one run a night) writes <date>-run2-<repo>-<tag> and counts as its own night, "<date> run 2", so both runs keep
+their rows.
+
 The table lives in DOCS-SCORECARD.md under "### Stats by nights" (appended, never edited, except a "?" Impact
 the benchmark fills in later). Columns: COLUMNS below.
 
@@ -47,7 +51,13 @@ HEADING = '### Stats by nights'
 OUTPUT = {0: 10, 1: 60, 2: 80, 3: 100}
 HISTORY_WINDOW = 14       # earlier nights the medians use
 TREND = 7
-LOG_RE = re.compile(r'^(\d{4}-\d{2}-\d{2})-(.+)\.md$')
+LOG_RE = re.compile(r'^(\d{4}-\d{2}-\d{2})(?:-run([2-9]))?-(.+)\.(md|log)$')   # <date>[-runN]-<repo>-<tag>
+
+
+def night_of(m):
+    """The night a log belongs to: its date, or "<date> run N" for an extra run of a day (SWEEP_RUN in the
+    nightly script), kept as a separate night so the first run's rows stand."""
+    return m.group(1) + (' run ' + m.group(2) if m.group(2) else '')
 HEAD_RE = re.compile(r'^Sweep: (.+) \(([a-z0-9-]+)\)\. Started (\d{4}-\d{2}-\d{2}) (\d\d):(\d\d), ended (\d\d):(\d\d)[^,]*, (.+?)\. Whole session', re.M)
 OWN_RE = re.compile(r'efficiency\D{0,25}?(\d{1,3})(?!\d|\s*min)', re.I)
 
@@ -134,7 +144,7 @@ def collect(logs, git_root):
         return rows
     for n in names:
         m = LOG_RE.match(n)
-        if not m:
+        if not m or m.group(4) != 'md':
             continue
         with open(os.path.join(logs, n), errors='replace') as f:
             text = f.read(256 * 1024)
@@ -142,7 +152,7 @@ def collect(logs, git_root):
         if not h:
             continue
         repo = h.group(2)
-        rest = m.group(2)
+        rest = m.group(3)
         tag = rest[len(repo) + 1:] if rest.startswith(repo + '-') else rest
         day = datetime.datetime.strptime(h.group(3), '%Y-%m-%d')
         start = day.replace(hour=int(h.group(4)), minute=int(h.group(5)), tzinfo=TZ)
@@ -155,8 +165,9 @@ def collect(logs, git_root):
         turns, tok, out, cost = session_stats(os.path.join(logs, n[:-3] + '.log'))
         commits, files, lines = contributions(git_root, repo, t0, t1)
         body = text[h.end():]
-        rows[(m.group(1), '%s %s' % (repo, tag))] = [
-            m.group(1), '%s %s' % (repo, tag), ended_word(h.group(8)), fmt(own_score(body)), str(minutes), fmt(turns),
+        night = night_of(m)
+        rows[(night, '%s %s' % (repo, tag))] = [
+            night, '%s %s' % (repo, tag), ended_word(h.group(8)), fmt(own_score(body)), str(minutes), fmt(turns),
             fmt(tok / 1000 if tok is not None else None), fmt(out / 1000 if out is not None else None),
             fmt(cost, 2), fmt(commits), fmt(files), fmt(lines), '?']
     return rows
@@ -331,7 +342,7 @@ def suite_nights(logs):
         return nights
     for n in names:
         m = LOG_RE.match(n)
-        if not m:
+        if not m or m.group(4) != 'md':
             continue
         h = HEAD_RE.search(read_text(os.path.join(logs, n))[:4096])
         if not h:
@@ -341,15 +352,16 @@ def suite_nights(logs):
         end = day.replace(hour=int(h.group(6)), minute=int(h.group(7)), tzinfo=TZ)
         if end < start:
             end += datetime.timedelta(days=1)
-        a, b, repos, _ = nights.get(m.group(1), (None, None, set(), True))
+        a, b, repos, _ = nights.get(night_of(m), (None, None, set(), True))
         repos.add(h.group(2))
-        nights[m.group(1)] = (min(a or start.timestamp(), start.timestamp()), max(b or 0, end.timestamp() + 59), repos, True)
+        nights[night_of(m)] = (min(a or start.timestamp(), start.timestamp()), max(b or 0, end.timestamp() + 59), repos, True)
     for n in names:
-        if n.endswith('.log') and n[:10] in nights:
+        m = LOG_RE.match(n)
+        if m and m.group(4) == 'log' and night_of(m) in nights:
             md = os.path.join(logs, n[:-4] + '.md')
             if not os.path.isfile(md) or os.path.getmtime(md) < os.path.getmtime(os.path.join(logs, n)):
-                a, b, repos, _ = nights[n[:10]]
-                nights[n[:10]] = (a, b, repos, False)
+                a, b, repos, _ = nights[night_of(m)]
+                nights[night_of(m)] = (a, b, repos, False)
     return nights
 
 
