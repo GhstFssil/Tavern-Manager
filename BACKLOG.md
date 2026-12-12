@@ -24,6 +24,8 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 - [ ] (C261212) backlog: Efficiency: a small reusable overflow check in tests/ (renders a page with long text at 390px and 1280px and reports anything wider than its box), so wrap and overflow items are confirmed in one command instead of a throwaway probe; Q: make it?; Rec: yes (55%); tests/, SWEEP-BACKLOG.md The work; asked 2026-12-12
 - [ ] (C261212) perf-etc: Load the Supabase library (220 KB, 76% of the landing's bytes) only for visitors with a saved session or who press Sign in; Q: make it?; Rec: yes, with a test guarding the session-key check, since a library update could rename the key (65%); app.js, initAccount()
 - [ ] (C261212) perf-etc: Efficiency: keep the landing measurement script (requests, bytes, sign-in time on the mock) in tools/ so slice 1 nights reuse it; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, slices 1 to 3
+- [ ] (C261212) docs: Efficiency: a script `tools/docs-checks.sh` that prints the mechanical checks for all four repos at once (CLAUDE.md rule count and named files, HANDOFF lines, sections and Last updated, BACKLOG entry form and duplicates, non-merge commits without a HISTORY.md line, perf-etc slice counts), so each night reads only its output plus the docs to judge; Q: make it?; Rec: yes (80%); SWEEP-DOCS.md, The checks
+- [ ] (C261212) docs: Efficiency: say in SWEEP-DOCS.md, The checks, HISTORY.md, that Ricky's own web edits ("Update BACKLOG.md", "Update SWEEPS.md") need no line and aren't listed, so each night stops re-checking and re-listing them; Q: make it?; Rec: yes (75%); SWEEP-DOCS.md, The checks
 
 ## Watch (untested)
 
