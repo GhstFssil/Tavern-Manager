@@ -127,5 +127,21 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 09:22 | main (docs) | SWEEPS: test budget, waits on a background test use its output file or process ID, never pgrep -f (it matched its own wait loop twice on 2026-12-12) (Ricky)
 - 2026-12-12 09:22 | Nightly-backlog | backlog: nothing built (1 done item removed, 3 moved to questions); report sweep-reports/2026-12-12-backlog.md; 1 min, efficiency 80
 - 2026-12-12 09:25 | Nightly-tests | tests: landing area, 2 checks added (door links, email sign-in), header and fixed sleep fixed; 28/28 pass; report sweep-reports/2026-12-12-tests.md; 4 min, efficiency 85
+- 2026-12-12 09:28 | Nightly-perf-etc | perf-etc: landing: profile and dev check asked at once (sign-in 941 to 442 ms on the mock); report sweep-reports/2026-12-12-perf-etc.md; 2 min, efficiency 85
+- 2026-12-12 09:35 | main (docs) | docs: four projects scored (Lifebrained 8/9, Poly 8/9, BSH 7/9, Tavern 6/9), first sweep efficiency scores (All 74), 9 recommendations; 7 min, efficiency 76
 - 2026-12-12 09:22 | Nightly-backlog | backlog: nothing built (1 done item removed, 3 moved to questions); report sweep-reports/2026-12-12-backlog.md; 1 min, efficiency 80
 - 2026-12-12 09:28 | Nightly-perf-etc | perf-etc: landing: profile and dev check asked at once (sign-in 941 to 442 ms on the mock); report sweep-reports/2026-12-12-perf-etc.md; 2 min, efficiency 85
+- 2026-12-12 09:58 | next | Docs page: Running now button in Sweep logs (the sweep going now, from its live .log) and a read-only Sweeps tab (sweeps manager: last run, minutes, branch over next, message); service routes /logs/running and /sweeps, deployed (Ricky asked; the sweeps manager Rec taken)
+- 2026-12-12 09:59 | main | HANDOFF.md and BACKLOG.md from next (Running now and Sweeps tab unpublished; sweeps manager entry done)
+- 2026-12-12 10:00 | v10 | publish: Running now view and Sweeps tab on the Docs page (APP_VERSION 10)
+- 2026-12-12 10:05 | main | docs benchmark: recommendations become docs: questions in each repo's BACKLOG.md (not the scorecard or message); sweep stats table (own score, minutes, turns, tokens, cost, commits, files, lines, impact) with tools/sweep-stats.py new/trends and a stat score (Ricky)
+- 2026-12-12 10:17 | main (docs) | CLAUDE.md Project: the docs benchmark also writes its recommendation questions to each repo's BACKLOG.md (Ricky approved)
+- 2026-12-12 10:28 | v11 | Docs page Trends tab (trends.js; service /trends with sweep-stats.py beside it): nightly totals, docs scores, own vs stat scores, backlog counts; backlog trends (sweep-stats.py backlog, backlog-trends; Backlog by nights in DOCS-SCORECARD.md) in the docs benchmark (Ricky)
+- 2026-12-12 11:28 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 6 answers (Gh_stF_ssil)
+- 2026-12-12 12:50 | main | Docs benchmark covers a fifth repo, Portent Companion (SWEEP-DOCS.md: clone it if missing, scoring before it has code, its Scores column on its first night; SWEEPS.md, SERVER.md, ARCHITECTURE.md say five; HANDOFF)
+- 2026-12-12 12:52 | main | HANDOFF: the Portent line folded into the docs benchmark bullet (keeps it under 40 lines)
+- 2026-12-12 12:55 | next | tools/server/nightly: the Tavern sweeps also clone portent-companion (for the docs benchmark); not installed to /srv/sweeps/nightly (Ricky installs it)
+- 2026-12-12 13:45 | main | BACKLOG: Portent Companion door, approved by Ricky for when its version 1 is live
+- 2026-12-12 13:03 | next, main | nightly: SWEEP_RUN=2 for an extra run of a day (logs <date>-run2-*, its prompt names the night '<date> run 2'); sweep-stats.py counts it as its own night so the first run's rows stand (Ricky's exception for today's second run). Test: sweep stats 29/29.
+- 2026-12-12 13:04 | next, main | removed tools/__pycache__ committed by mistake; .gitignore has __pycache__/
+- 2026-12-12 14:29 | Nightly-backlog | backlog: built lazy sign-in library load and tests/overflow-check.js; report sweep-reports/2026-12-12-run2-backlog.md; 2 min, efficiency 85

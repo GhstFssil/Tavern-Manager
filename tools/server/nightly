@@ -2,6 +2,9 @@
 # Nightly sweeps, one after another (docs/server-setup.md, step 15). Lives at /srv/sweeps/nightly.
 # Usage: nightly            every sweep, in order
 #        nightly <key>...   only those (keys below, e.g. tavern-docs)
+#        SWEEP_RUN=2 nightly [<key>...]   an extra run of a day that already ran (Ricky's exception to one run a
+#                           night): its logs are <date>-run2-<repo>-<tag>, so the first run's aren't overwritten,
+#                           and the docs benchmark scores it as its own night, "<date> run 2" (tools/sweep-stats.py)
 set -u
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
 export NODE_PATH="$(npm root -g 2>/dev/null)"
@@ -10,6 +13,8 @@ ROOT=/srv/sweeps; WORK=$ROOT/work; LOGS=$ROOT/logs; CAP=90m
 mkdir -p "$WORK" "$LOGS"
 exec 9>"$ROOT/.lock"
 flock -n 9 || { echo "nightly: another run is going; quitting"; exit 1; }
+RUN=${SWEEP_RUN:-}; DAY=$(date +%F)   # the day is fixed at the start, so a run past midnight keeps its label
+case "$RUN" in ''|[2-9]) ;; *) echo "nightly: SWEEP_RUN must be 2 to 9"; exit 1 ;; esac
 
 # key | repo | tag | sweep file | sweep name | project phrase
 SWEEPS='bsh-backlog|bsh-companion|backlog|SWEEP-BACKLOG.md|backlog|Ricky'"'"'s BLOODSOUP HELL Companion
@@ -32,18 +37,20 @@ fresh() {   # a fresh clone of the server repo
 
 run() {   # key repo tag file name phrase
   local key=$1 repo=$2 tag=$3 file=$4 name=$5 phrase=$6
-  local night; night="$(date +%F)-$repo-$tag"
+  local night; night="$(date +%F)-$repo-$tag"; [ -n "$RUN" ] && night="$DAY-run$RUN-$repo-$tag"
   local when="before switching branches"; [ "$tag" = docs ] && when="before doing anything else"
   rm -rf /tmp/pr-main /tmp/tv-main /tmp/prev   # worktrees a cut-short night may have left
   fresh "$repo" || { echo "# $night: clone of $repo failed" > "$LOGS/$night.md"; return; }
-  if [ "$repo" = tavern-manager ]; then   # the Tavern sweeps read the other three (the SQL tests want ../BSH-Companion, ../Lifebrained)
-    for r in bsh-companion poly-runner lifebrained; do fresh "$r"; done
+  if [ "$repo" = tavern-manager ]; then   # the Tavern sweeps read the other four (the SQL tests want ../BSH-Companion, ../Lifebrained)
+    for r in bsh-companion poly-runner lifebrained portent-companion; do fresh "$r"; done
     ln -sfn bsh-companion "$WORK/BSH-Companion"; ln -sfn lifebrained "$WORK/Lifebrained"
   fi
   local prompt="You are the nightly $name sweep for $phrase. Nobody is watching this session: never ask questions.
 
 1. The working directory is a fresh clone of the home server's repo \`/srv/git/$repo.git\` (its \`origin\`), with push access. Use it; clone or add no other repository unless the sweep file says so.
 2. Run \`git fetch --depth=1 origin main:refs/remotes/origin/main\`, then read SWEEPS.md and $file as they are on main (\`git show origin/main:SWEEPS.md\`, \`git show origin/main:$file\`), completely, $when, and do exactly what they say. Read no other SWEEP-*.md file unless the sweep file says so. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them."
+  [ -n "$RUN" ] && prompt="$prompt
+3. This is run $RUN of $DAY: today's sweeps already ran once, and Ricky made an exception to the one-run-a-night rule. Wherever SWEEPS.md or the sweep file names the night (reports, state, HISTORY.md lines, commit subjects, scorecard rows), use \`$DAY run $RUN\` (\`$DAY-run$RUN\` in file names), so nothing from the first run is overwritten or merged with this one. This run's own logs are \`$LOGS/$DAY-run$RUN-<repo>-<tag>.md\`; \`tools/sweep-stats.py\` reads them as the night \`$DAY run $RUN\`, a separate entry."
   local start; start=$(date '+%F %H:%M'); local t0; t0=$(date +%s)
   ( cd "$WORK/$repo" && SWEEP_START=$t0 timeout "$CAP" claude -p "$prompt" --permission-mode bypassPermissions \
       --output-format stream-json --verbose ) > "$LOGS/$night.log" 2>&1
