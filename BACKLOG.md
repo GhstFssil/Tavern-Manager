@@ -24,7 +24,9 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 
 ## Nightly Sweep Questions
 - [ ] (C261212) backlog: Email sign-in fails, username works (R261208); Q: which app did it fail in? The landing and Poly Runner send an email with a period as typed, but Bloodsoup Hell's sign-in box looks every entry up as a username, so an email can never work there; Rec: Bloodsoup Hell; a BSH session gives its sign-in the landing's email path (70%); bsh-companion backend.js signIn(); asked 2026-12-12 run 2
+  - A (Ricky, 2026-12-12): Bloodsoup Hell
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
+  - A (Ricky, 2026-12-12): Read-only weekly sweep.
 - [ ] (C261212) perf-etc: Efficiency: keep the landing measurement script (requests, bytes, sign-in time on the mock) in tools/ so slice 1 nights reuse it; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, slices 1 to 3
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) docs: Efficiency: a script `tools/docs-checks.sh` that prints the mechanical checks for all four repos at once (CLAUDE.md rule count and named files, HANDOFF lines, sections and Last updated, BACKLOG entry form and duplicates, non-merge commits without a HISTORY.md line, perf-etc slice counts), so each night reads only its output plus the docs to judge; Q: make it?; Rec: yes (80%); SWEEP-DOCS.md, The checks

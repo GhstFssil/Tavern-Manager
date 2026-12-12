@@ -146,3 +146,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 13:04 | next, main | removed tools/__pycache__ committed by mistake; .gitignore has __pycache__/
 - 2026-12-12 14:29 | Nightly-backlog | backlog: built lazy sign-in library load and tests/overflow-check.js; report sweep-reports/2026-12-12-run2-backlog.md; 2 min, efficiency 85
 - 2026-12-12 14:35 | Nightly-perf-etc | perf-etc: slice 2 (backlog editor, questions page) measured; questions page parses once per load, not per keystroke; report sweep-reports/2026-12-12-run2-perf-etc.md; 5 min, efficiency 80
+- 2026-12-12 14:50 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
