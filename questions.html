@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c0f0e">
+<meta name="robots" content="noindex">
+<title>Nightly Sweep Questions · the Unassuming Tavern</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="backlog.css">
+</head>
+<body class="bl-page">
+<header class="bl-top">
+  <a class="bl-back" href="./">&#9664; Tavern</a>
+  <h1>Nightly Sweep Questions</h1>
+  <button type="button" class="bl-btn" id="bl-reload" title="Load the latest copies" aria-label="Load the latest copies">&#8635;</button>
+</header>
+<div id="bl-tabs" class="bl-tabs" role="tablist" aria-label="Repos"></div>
+<p id="bl-msg" class="bl-msg" role="status" aria-live="polite"></p>
+<main id="bl-body" class="bl-body"><p class="bl-stop">Opening the books...</p></main>
+<div id="bl-bar" class="bl-bar" hidden>
+  <span id="bl-count"></span>
+  <div class="acct-row">
+    <button type="button" class="acct-btn" id="bl-save">Save</button>
+    <button type="button" class="acct-btn alt" id="bl-discard">Discard</button>
+  </div>
+</div>
+<noscript><p class="bl-stop">This page needs JavaScript.</p></noscript>
+<script src="config.js"></script>
+<script src="backlog.js"></script>
+<script src="questions.js"></script>
+</body>
+</html>

@@ -61,3 +61,21 @@
 .bl-bar[hidden] { display: none; }
 .bl-sum { display: block; margin-top: 4px; color: var(--teal-hi); font-size: 19px; }
 @media (min-width: 900px) { .bl-bar { left: calc(50% - 430px); right: calc(50% - 430px); border: 4px solid var(--orange); border-bottom: 0; } }
+/* Nightly Sweep Questions (questions.html): one card per open question. */
+.q-list { margin-top: 14px; }
+.q-card { margin-top: 12px; padding: 10px 12px 12px; background: rgba(26, 11, 5, .88); border: 4px solid var(--orange-lo); line-height: 1.05; overflow-wrap: anywhere; }
+.q-card.eff { border-color: var(--teal-lo); }
+.q-card.answered { border-color: var(--teal); }
+.q-card p { margin: 0 0 6px; }
+.q-meta { color: rgba(255, 246, 224, .55); font-size: 18px; }
+.q-item { color: #fff6e0; }
+.q-q { color: var(--orange-hi); }
+.q-rec { color: var(--teal-hi); }
+.q-where { color: rgba(255, 246, 224, .55); font-size: 18px; }
+.q-ans { display: block; margin-top: 8px; color: var(--teal-hi); font-size: 19px; }
+.q-ans textarea {
+  display: block; width: 100%; margin-top: 2px; padding: 6px 8px; border: 3px solid var(--teal-lo); background: #fff6e0; color: var(--ink);
+  font: inherit; font-size: 20px; line-height: 1.05; border-radius: 0; resize: vertical;
+}
+.q-ans textarea:focus { outline: none; border-color: var(--orange); }
+.q-card .acct-row { margin-top: 8px; }

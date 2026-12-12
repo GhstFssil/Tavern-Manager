@@ -127,7 +127,8 @@ function acctOpen() {
   panel.setAttribute('aria-label', 'Tavern account');
   var h = '<p class="acct-head">Tavern account</p>';
   if (acct.user) {
-    h += '<p class="acct-line"></p>' + (acct.user.dev ? '<div class="acct-row"><a class="acct-btn acct-link" href="backlog.html">Backlog</a></div>' : '') +
+    h += '<p class="acct-line"></p>' + (acct.user.dev ? '<div class="acct-row"><a class="acct-btn acct-link" href="backlog.html">Backlog</a></div>' +
+      '<div class="acct-row"><a class="acct-btn acct-link" href="questions.html">Nightly Sweep Questions</a></div>' : '') +
          '<div class="acct-row"><button type="button" class="acct-btn" data-act="out">Sign out</button>' +
          '<button type="button" class="acct-btn alt" data-act="close">Close</button></div>';
   } else {

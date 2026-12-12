@@ -134,11 +134,12 @@ function describeEdits(edits) {
 
 if (typeof module !== 'undefined') {
   module.exports = { parseBacklog: parseBacklog, serializeBacklog: serializeBacklog, applyEdit: applyEdit, replayEdits: replayEdits,
-    entryRaw: entryRaw, entryText: entryText, chicagoStamp: chicagoStamp, describeEdits: describeEdits, cloneModel: cloneModel };
+    entryRaw: entryRaw, entryText: entryText, chicagoStamp: chicagoStamp, describeEdits: describeEdits, cloneModel: cloneModel,
+    findHead: findHead, sectionEnd: sectionEnd, blockKey: blockKey, entryDone: entryDone };
 }
 
-/* ---------- page ---------- */
-if (typeof document !== 'undefined') (function () {
+/* ---------- page (backlog.html only; questions.html loads this file for the model) ---------- */
+if (typeof document !== 'undefined' && document.getElementById('bl-undo')) (function () {
   var sb = null, repos = [], cur = '', state = {}, busy = false, editing = null;
   var $ = function (id) { return document.getElementById(id); };
 
