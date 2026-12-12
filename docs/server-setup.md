@@ -169,18 +169,15 @@ Done 2026-12-11 (Ricky): runs fine with no terminal; after a reboot the first st
 ## 11. Repos on the server (B3)
 Done by Claude 2026-12-11 (Ricky made `/srv/git`):
 - `/srv/git/<repo>.git`: bare copies of all four repos (`tavern-manager`, `bsh-companion`, `poly-runner`, `lifebrained`), every branch and tag. Full history 18 MB in all (Poly Runner 15 MB).
-- `~/work/<repo>`: Claude Code's working copies. `origin` is the server copy; `github` is GitHub (for reading only).
-- Every push to the server is forwarded to GitHub by `/srv/git/hooks/post-receive` (linked into each repo), so Pages, releases and cloud sessions carry on until B5. It never forces: if GitHub has moved on, the push says "NOT forwarded" and `/srv/git/forward.log` says why.
-- `git-sync.timer` (user timer, every 15 min) fetches pushes made on GitHub (cloud sessions) into the server copies, also never forcing; refusals go to the same log.
-- GitHub login: a fine-grained token (four repos, Contents + Workflows read/write, 90 days, made 2026-12-11) in `~/.git-credentials`. When it expires, make a new one and run the step from the B3 chat again (`read -rsp`, then `printf` into the file).
-
-If `forward.log` shows a refusal, both sides changed the same branch: tell Claude, who merges and pushes again.
+- `~/work/<repo>`: Claude Code's working copies. `origin` is the server copy.
+- `/srv/git/hooks/post-receive` (linked into each repo) deploys and releases a pushed `main` (steps 12 and 14).
+- The old outside copies are kept in step until B5: see "Mirror until B5" at the end.
 
 ## 12. Web server (B3)
 Done 2026-12-11 (Ricky installed Caddy, made `/srv/www`, opened ports 80 and 8081-8083 to the home network only):
 - `/etc/caddy/Caddyfile` only says `import /srv/www/Caddyfile` (Debian's original is `Caddyfile.orig`). Claude edits `/srv/www/Caddyfile` and reloads without sudo: `caddy reload --config /etc/caddy/Caddyfile`.
 - Plain http on port 80 for the real names (`theunassumingtavern.dev`, `poly-runner.`, `bsh-companion.`, `lifebrained.`); the tunnel adds https. At home: landing `http://tavern.local`, Poly Runner `:8081`, BSH `:8082`, Lifebrained `:8083`. These stay on the home network (no internet use).
-- `/srv/www/<repo>` is `main` of each repo (Poly Runner: its `site/` folder), put live in one switch by `/srv/git/hooks/deploy <repo>`. A push of `main` to the server deploys at once; a `main` that arrives from GitHub deploys at the next 15-minute sync.
+- `/srv/www/<repo>` is `main` of each repo (Poly Runner: its `site/` folder), put live in one switch by `/srv/git/hooks/deploy <repo>`. A push of `main` to the server deploys at once.
 - Poly Runner's downloads (release zips, `latest.json`) aren't there yet: B3 part 5.
 - Copies of the server's scripts and unit files: `tools/server/` (on `next`).
 
@@ -192,15 +189,21 @@ Ricky moved DNS to Cloudflare and signed `cloudflared` in; Claude did the rest (
 - It runs as user service `cloudflared-tavern` (like `claude-remote`: starts at boot, retries after 30 s). Logs: `journalctl --user -u cloudflared-tavern`. Restarting it doesn't touch Claude sessions.
 - Test name: `https://test.theunassumingtavern.dev` serves the landing (Caddy is told it's `theunassumingtavern.dev`). Checked 2026-12-11: byte-identical to `/srv/www`, `.git` hidden.
 - Moved 2026-12-11 17:50 (Ricky's go): all four real names are now proxied CNAMEs to the tunnel (`cloudflared tunnel route dns --overwrite-dns tavern <name>`; the apex's A records had to be deleted first). Each was checked byte-identical over https. Adding a name: put it in `config.yml`, restart the service, then route it.
-- Moving back to GitHub Pages (in the Cloudflare dashboard, DNS only, not proxied): apex A records 185.199.108.153, .109, .110, .111; `poly-runner`, `bsh-companion`, `lifebrained` CNAME to `ghstfssil.github.io`.
-- Poly Runner's downloads (`latest.json`, `files/`) were copied from Pages into `/srv/www/.downloads/poly-runner`, and `deploy` puts them beside the site. A new Poly Runner release reaches the server only once part 5 is done (until then, copy them again).
+- Poly Runner's downloads (`latest.json`, `files/`) live in `/srv/www/.downloads/poly-runner`, refreshed by each release (step 14); `deploy` puts them beside the site.
 - Plain http isn't redirected to https (the tunnel token can't change zone settings). Browsers use https for `.dev` anyway; to be thorough, turn on SSL/TLS > Edge Certificates > Always Use HTTPS in the dashboard.
 
 ## 14. Releases (B3)
-Done by Claude 2026-12-11. `/srv/git/hooks/release <repo>` is the server's copy of each repo's `release.yml`:
-- Same rules: landing, BSH and Lifebrained release when a `main` change touches anything but `.md` files, `tests/`, `tools/`, `.gitignore`, `.gitattributes`; Poly Runner when `poly-runner.html`, `desktop/`, `tools/build_release.py` or its `release.yml` change.
+Done by Claude 2026-12-11. `/srv/git/hooks/release <repo>` makes each repo's releases:
+- Rules: landing, BSH and Lifebrained release when a `main` change touches anything but `.md` files, `tests/`, `tools/`, `.gitignore`, `.gitattributes`; Poly Runner when `poly-runner.html`, `desktop/`, `tools/build_release.py` or the release hook change.
 - Same results, in `/srv/releases/<repo>/<tag>/`: the zip (Poly Runner: game and desktop zips, built by its own `tools/build_release.py`), the SQL file (BSH `campaigns.sql`, Lifebrained `supabase-setup.sql`), `notes.md`, and `release.json` (tag, commit, date). The tag `vN` goes into `/srv/git/<repo>.git`, on the released commit; it is never moved.
 - Poly Runner's three.js and fonts come straight from the npm registry (no node needed), cached in `/srv/releases/.deps`. After a build, its downloads page (`latest.json`, `files/`) is refreshed and redeployed.
-- It runs by itself after a push of `main` to the server (in the background) or a `main` that arrives from GitHub (15-minute sync). By hand: `/srv/git/hooks/release <repo> --force`. Every run is one line in `/srv/releases/release.log`.
-- Checked 2026-12-11: the current releases (landing v6, BSH v7, Lifebrained v7, Poly Runner v218) rebuilt on the server match GitHub's file for file, SQL included.
-- Until B5, GitHub's `release.yml` still makes its own releases from the same commits (same tags); the server doesn't push tags to GitHub. At B5 the `release.yml` and `pages.yml` files go.
+- It runs by itself after a push of `main` to the server (in the background). By hand: `/srv/git/hooks/release <repo> --force`. Every run is one line in `/srv/releases/release.log`.
+- Checked 2026-12-11: the current releases (landing v6, BSH v7, Lifebrained v7, Poly Runner v218) rebuilt on the server matched the earlier releases file for file, SQL included.
+
+## Mirror until B5
+GitHub stays in step until Ricky archives it at B5; then this whole section goes (with `post-receive`'s forward, `sync-from-github`, `git-sync.timer` and the token).
+- Every push to the server is forwarded to GitHub by `post-receive`. It never forces: if GitHub has moved on, the push says "NOT forwarded" and `/srv/git/forward.log` says why (both sides changed the same branch: merge and push again). The working copies' `github` remote is for reading only.
+- `git-sync.timer` (user timer, every 15 min) fetches pushes made on GitHub (cloud sessions) into the server copies, never forcing; refusals go to the same log. A `main` that arrives this way deploys and releases like a push.
+- GitHub login: a fine-grained token (four repos, Contents + Workflows read/write, 90 days, made 2026-12-11, expires 2027-03-11) in `~/.git-credentials`. When it expires, make a new one and run the step from the B3 chat again (`read -rsp`, then `printf` into the file).
+- GitHub's `release.yml` still makes its own releases from the same commits (same tags); the server never pushes tags there. At B5 each repo's `release.yml` (and Poly Runner's `pages.yml`) goes.
+- Moving the sites back to GitHub Pages (Cloudflare dashboard, DNS only, not proxied): apex A records 185.199.108.153, .109, .110, .111; `poly-runner`, `bsh-companion`, `lifebrained` CNAME to `ghstfssil.github.io`.

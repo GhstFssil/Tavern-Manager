@@ -5,7 +5,7 @@ Tag `docs`, no branch, share: every project's docs, every night. This sweep scor
 It changes nothing in any repository except `DOCS-SCORECARD.md` and its HISTORY.md line here: no other edits, commits or BACKLOG entries.
 
 ## The repos
-GhstFssil/Lifebrained, GhstFssil/Poly-Runner, GhstFssil/BSH-Companion, and this one (GhstFssil/Tavern-Manager). In each, fetch `main` and `next`, and list `Nightly-*` branches with `git ls-remote origin 'refs/heads/Nightly-*'`. A repo that can't be reached is scored "-".
+Lifebrained, Poly Runner, BSH Companion and this one (Tavern Manager): the nightly run clones all four from the server's repos into `/srv/sweeps/work/<repo>` (`lifebrained`, `poly-runner`, `bsh-companion`, `tavern-manager`). Only this one is written to. In each, fetch `main` and `next`, and list `Nightly-*` branches with `git ls-remote origin 'refs/heads/Nightly-*'`. A repo that can't be reached is scored "-".
 
 ## What to read
 In each repo, on `main`: CLAUDE.md, HANDOFF.md, BACKLOG.md, ARCHITECTURE.md, README.md and the other top-level `.md` docs (Poly-Runner: GLOSSARY.md, SWEEPS.md, SWEEP-*.md; BSH-Companion: USER_GUIDE.md, SWEEPS.md, SWEEP-*.md; here: SWEEPS.md, SWEEP-*.md, and only the last row and "Latest night" of DOCS-SCORECARD.md), plus HANDOFF.md and BACKLOG.md on `next`. Don't read HISTORY.md whole: check its last lines and grep it against `git log`. Don't read audit-notes.md, sweep-reports/ or poly-runner.html. Read code only to check what a doc claims (grep and short line ranges).
