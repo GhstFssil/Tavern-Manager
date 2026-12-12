@@ -29,6 +29,7 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 - [ ] (R261212) A trend/readout for total number of contributions made by nightly sweeps (last session and average) - contributions include completed backlog tasks, backlog tasks added, questions asked, questions answered but not added to the backlog, and additions or edits to the code the session made on its own that were never on the backlog.
   Addendum to the efficiency health tracker after that's in: checks that the total number of contributions is trending up.
   And I want to know how many just non-backlog contributions each sweep is making as a regular part of its routine, as well.
+- [ ] (R261212) Change the backlog sweep rules so they work through the categories in this order: Bugs, Ideas, Answered Questions; and they start with the oldest items of each list first.
 
 ## Built on Nightly-backlog (not yet published)
 - [x] (C261212) backlog: the sign-in library loads only with a saved session or when the sign-in panel opens (perf-etc question, answered); tests/account-smoke.js
