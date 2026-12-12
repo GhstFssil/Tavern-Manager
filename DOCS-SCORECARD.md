@@ -34,7 +34,7 @@ Unchanged since 2026-12-09 (no CLAUDE.md changed):
 - Docs: the HANDOFF bullets are the same; the ARCHITECTURE line names its contents in BSH and Poly; Poly adds GLOSSARY.md; BSH and Poly add the sweep BACKLOG form; HISTORY start dates and sweep-line wording differ. Intended.
 - Testing: different per project. Intended.
 - Shipping, shared branches: BSH and Poly add `Nightly-*` and the unattended conflict rule. Intended.
-- Shipping, publishing: same shape in all four, with project extras (BSH README/SQL note, Tavern Pages note, Poly `--no-ff` and "his request is the go-ahead"). Intended.
+- Shipping, publishing: same shape in all four, with project extras (BSH README/SQL note, Tavern hosting note, Poly `--no-ff` and "his request is the go-ahead"). Intended.
 - Shipping, bumps: `APP_VERSION` + `CACHE` (Lifebrained, BSH), `APP_VERSION` only (Tavern), the version label (Poly); BSH and Poly Nightly merges bump a decimal and clear "Built on Nightly-backlog". Intended.
 - Shipping, docs-only and end-of-session pushes: two bullets in Lifebrained, BSH and Tavern, one combined bullet in Poly. Drift (harmless; splitting would put Poly at 28).
 - Rules maintenance: the same in all four.

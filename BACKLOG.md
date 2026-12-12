@@ -9,7 +9,7 @@ Status: approved 2026-12-07; Part A started 2026-12-08 12:52, done 2026-12-08; P
 One Tavern account across all four apps (still on Supabase), the project moved off GitHub onto Ricky's home server (mini PC) with backups, then a dev-only backlog editor on the landing.
 
 ### Where things stand
-Part A done 2026-12-08: one Tavern account on BSH's Supabase project across the four apps; landing v6 with the Tavern sign-in. Part B: B1 guide written, B2 (Ricky's install) next. GitHub still hosts the repos, Pages, releases and every Claude session and sweep.
+Part A done 2026-12-08: one Tavern account on BSH's Supabase project across the four apps; landing v6 with the Tavern sign-in. Part B: B1-B2 done; B3 parts 1-5 done 2026-12-11: the home server holds the repos, serves the sites through the Cloudflare Tunnel and makes the releases; sweeps next (part 6).
 
 ### Workflow
 - Phases are **Claude** (Claude works in a session Ricky starts with the repos attached) or **Ricky** (needs Ricky's actions). No scheduled phase sessions: they can't get the repos attached.
@@ -98,6 +98,8 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 ## Ideas
 - [ ] (R261211) Regular security sweep across the whole setup (server, repos, sites), and a third-party check of any sensitive files added later. Context: Claude on the server has full sudo and no approval prompts (Ricky's choice, 2026-12-11).
 - [ ] (R261211) See if there's a way to run terminal commands on the server from Ricky's phone, ideally through the Tavern landing page.
+- [ ] (R261211) Tavern landing, dev accounts only: read the nightly sweep logs (`/srv/sweeps/logs/<date>-<repo>-<tag>.md`, one per sweep per night) on the page, newest first.
+- [ ] (C261211) At B5: remove the `githubPage` fallbacks from `config.js` and `doorUrl()` (old github.io addresses; a landing release), and the CLAUDE.md test rule that names them (Ricky approves).
 
 ## Watch (untested)
 
