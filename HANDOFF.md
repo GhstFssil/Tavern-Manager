@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-11 20:11 (docs: performance & etc. sweep and economy reading added to the sweeps; before that, backlog sweeps fall back to a test sweep).
+Last updated 2026-12-11 20:52 (docs: sweep run times, efficiency scores and Nightly Sweep Questions; before that, docs: performance & etc. sweep and economy reading added to the sweeps; before that, backlog sweeps fall back to a test sweep).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
@@ -10,10 +10,10 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - C2 (2026-12-11): `backlog.html`/`.js`/`.css` (four tabs; add/edit/tick/move/delete; Undo, Discard; 409 replays the edits on the latest copy) and a Backlog button in the dev account panel.
 
 ## In progress
-- Nothing running. The backlog editor is live (landing v7): `backlog.html`, service `backlog-service` (`SERVER.md`, Services).
+- Nothing running. The backlog editor is live (landing v7): `backlog.html`, service `backlog-service` (`SERVER.md`, Services). Nightly Sweep Questions page (`questions.html`/`.js`, dev only, button in the account panel) is on `next`, unpublished; `tools/server/nightly` copy on `next` sets `SWEEP_START` and logs run minutes (Ricky installs to `/srv/sweeps/nightly`).
 
 ## Decisions
-- Ricky (2026-12-11): a backlog night with nothing left to build becomes a test sweep night (`SWEEP-TESTS.md`). Every question for Ricky in BACKLOG.md gives `Rec: <answer> (NN%)`; the backlog sweep notes each date it asks one, and after two asks a Rec of 80%+ is taken as the answer and built. A nightly performance & etc. sweep (`SWEEP-PERF-ETC.md`, `Nightly-perf-etc`) measures the code and reads the files no other sweep reads; test sweeps read for economy (combine tests, stale files, simpler wording).
+- Ricky (2026-12-11): a backlog night with nothing left to build becomes a test sweep night (`SWEEP-TESTS.md`). Every question for Ricky in BACKLOG.md gives `Rec: <answer> (NN%)`; the backlog sweep notes each date it asks one, and after two asks a Rec of 80%+ is taken as the answer and built. A nightly performance & etc. sweep (`SWEEP-PERF-ETC.md`, `Nightly-perf-etc`) measures the code and reads the files no other sweep reads; test sweeps read for economy (combine tests, stale files, simpler wording). Ricky (2026-12-11): every sweep reports its run time and a 1-100 efficiency score and proposes one or two efficiency changes as BACKLOG questions; sweeps ask nothing in the session: questions go to BACKLOG.md "## Nightly Sweep Questions", answered on the Tavern landing's Nightly Sweep Questions page (SWEEPS.md, Time and efficiency; Answers from Ricky).
 - Ricky (2026-12-11): docs describe the home server, not GitHub/Pages; the GitHub mirror is written up only in `SERVER.md` ("Mirror until B5"). Sweep messages go to log files for now; reading them on the landing is a BACKLOG idea.
 - Ricky (2026-12-11): Claude on the server gets full passwordless sudo and no approval prompts (bypassPermissions); risk accepted, nothing on the box he can't afford to lose; a regular security sweep comes later (BACKLOG, Ideas).
 - Ricky (2026-12-11): a nightly backlog sweep here too (SWEEP-BACKLOG.md, branch `Nightly-backlog`, before the docs benchmark): up to two BACKLOG items a night, a test-area review on nights with nothing to build; skips the Server sections and Future Projects; never touches the server itself. CLAUDE.md Shipping extended for `Nightly-*` like BSH's.
