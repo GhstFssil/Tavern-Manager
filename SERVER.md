@@ -42,7 +42,7 @@ If Remote Control keeps exiting, run it by hand in tmux (`tmux new -s claude`, t
 - By hand: `/srv/git/hooks/release <repo> --force`. Every run is one line in `/srv/releases/release.log`.
 
 ## Nightly sweeps
-- `/srv/sweeps/nightly`, started by `nightly-sweeps.timer` at 0:00, runs the ten sweeps one after another: BSH backlog; Lifebrained backlog; Poly Runner backlog, bugs, perf, gameplay edges, Path Editor edges, tests; Tavern backlog; the Tavern docs benchmark last. One sweep by hand: `/srv/sweeps/nightly <key>` (keys in the script, e.g. `tavern-docs`); a lock stops two runs at once.
+- `/srv/sweeps/nightly`, started by `nightly-sweeps.timer` at 0:00, runs the thirteen sweeps one after another: BSH backlog, performance & etc.; Lifebrained backlog, performance & etc.; Poly Runner backlog, bugs, perf, gameplay edges, Editor edges & etc., tests; Tavern backlog, performance & etc.; the Tavern docs benchmark last. One sweep by hand: `/srv/sweeps/nightly <key>` (keys in the script, e.g. `tavern-docs`); a lock stops two runs at once.
 - Each sweep gets a fresh clone in `/srv/sweeps/work/<repo>` (the Tavern sweeps: all four, with `BSH-Companion` and `Lifebrained` links for the SQL tests), runs `claude -p` headless with no approval prompts, at most 90 minutes. Its final message: `/srv/sweeps/logs/<date>-<repo>-<tag>.md` (with start, end and whether it finished); the whole session: the `.log` beside it, kept 60 days.
 - Tools for the tests: node 20 and npm (apt), Playwright for Python (`pip --user`) and node (global, same version), Chromium headless shell in `~/.cache/ms-playwright`. Node scripts need `NODE_PATH=$(npm root -g)` (the script sets it).
 - The rules for the sweeps themselves are each repo's `SWEEPS.md`.
