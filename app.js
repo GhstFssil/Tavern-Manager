@@ -78,15 +78,15 @@ function acctLoadLib(done) {
 
 async function acctLoadUser(user) {
   var me = { id: user.id, username: '', name: '', dev: false };
-  try {
-    var p = await acct.sb.from('profiles').select('username,name').eq('id', user.id).maybeSingle();
-    if (p.data) { me.username = p.data.username || ''; me.name = p.data.name || ''; }
-  } catch (e) { /* no profile: show the email name instead */ }
+  // The profile and the dev check don't depend on each other: ask both at once (one round trip, not two).
+  var r = await Promise.all([
+    acct.sb.from('profiles').select('username,name').eq('id', user.id).maybeSingle().then(null, function () { return {}; }),
+    acct.sb.rpc('is_dev').then(null, function () { return { error: true }; })
+  ]);
+  var p = r[0] || {}, d = r[1] || {};
+  if (p.data) { me.username = p.data.username || ''; me.name = p.data.name || ''; }  // no profile: show the email name instead
   if (!me.username) me.username = ((user.user_metadata || {}).username) || (user.email || '').split('@')[0];
-  try {
-    var d = await acct.sb.rpc('is_dev');
-    me.dev = !d.error && d.data === true;
-  } catch (e) { me.dev = false; }
+  me.dev = !d.error && d.data === true;
   return me;
 }
 

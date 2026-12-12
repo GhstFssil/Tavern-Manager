@@ -124,9 +124,10 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 08:29 | v9 | published: Docs page SQL files box and Sweep logs tab (dev only); their BACKLOG ideas deleted (Ricky)
 - 2026-12-12 08:30 | main | HANDOFF: v9 published, service redeployed
 - 2026-12-12 09:10 | main (docs) | SWEEP-TESTS: tests sweep: after a change only the changed tests re-run (no area or whole-suite re-run) (Ricky)
-- 2026-12-12 09:22 | Nightly-backlog | backlog: nothing built (1 done item removed, 3 moved to questions); report sweep-reports/2026-12-12-backlog.md; 1 min, efficiency 80
 - 2026-12-12 09:22 | main (docs) | SWEEPS: test budget, waits on a background test use its output file or process ID, never pgrep -f (it matched its own wait loop twice on 2026-12-12) (Ricky)
 - 2026-12-12 09:22 | Nightly-backlog | backlog: nothing built (1 done item removed, 3 moved to questions); report sweep-reports/2026-12-12-backlog.md; 1 min, efficiency 80
 - 2026-12-12 09:25 | Nightly-tests | tests: landing area, 2 checks added (door links, email sign-in), header and fixed sleep fixed; 28/28 pass; report sweep-reports/2026-12-12-tests.md; 4 min, efficiency 85
 - 2026-12-12 09:28 | Nightly-perf-etc | perf-etc: landing: profile and dev check asked at once (sign-in 941 to 442 ms on the mock); report sweep-reports/2026-12-12-perf-etc.md; 2 min, efficiency 85
 - 2026-12-12 09:35 | main (docs) | docs: four projects scored (Lifebrained 8/9, Poly 8/9, BSH 7/9, Tavern 6/9), first sweep efficiency scores (All 74), 9 recommendations; 7 min, efficiency 76
+- 2026-12-12 09:22 | Nightly-backlog | backlog: nothing built (1 done item removed, 3 moved to questions); report sweep-reports/2026-12-12-backlog.md; 1 min, efficiency 80
+- 2026-12-12 09:28 | Nightly-perf-etc | perf-etc: landing: profile and dev check asked at once (sign-in 941 to 442 ms on the mock); report sweep-reports/2026-12-12-perf-etc.md; 2 min, efficiency 85
