@@ -108,3 +108,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 20:11 | next | tools/server/nightly: performance & etc. sweeps for BSH, Lifebrained and Tavern; Poly's Path Editor sweep named Editor edge cases & etc. (installed on the server)
 - 2026-12-11 20:26 | next | tools/server/nightly-sweeps.service: TimeoutStartSec 23h, as Ricky set it on the server (the run must end before the next midnight)
 - 2026-12-11 20:50 | next | Nightly Sweep Questions page (questions.html/.js, dev only): each repo's open questions under BACKLOG.md "## Nightly Sweep Questions" with an answer field, saved as A (Ricky) lines through the backlog service; landing button; tests/questions-page-smoke.js (Ricky)
+- 2026-12-11 20:52 | next | tools/server/nightly copy: sets SWEEP_START for each sweep and logs its run minutes (Ricky installs); ARCHITECTURE: questions page (Ricky)
