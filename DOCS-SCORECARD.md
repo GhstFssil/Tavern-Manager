@@ -13,15 +13,32 @@ One row per night, appended (never edit earlier rows). A score is checks passed 
 | 2026-12-09 (2nd run) | 7/7 | 8/8 | 7/8 | 7/8 | Tavern BACKLOG.md "Where things stand" still describes the setup before Part A (separate projects, landing v5) |
 | 2026-12-10 | 7/7 | 8/8 | 7/8 | 8/8 | BSH Companion HANDOFF.md Next step 1 misses the Shift and Respite fixes now built on `Nightly-backlog` |
 | 2026-12-11 | 7/7 | 7/8 | 6/8 | 5/8 | Three SWEEPS.md files point to server guide step 15 and a nightly timer, neither there yet |
+| 2026-12-12 | 8/9 | 8/9 | 7/9 | 6/9 | BSH Companion HANDOFF.md Next steps still say merge `Nightly-backlog` and publish 8 / `bloodsoup-v65`; 7.3 / `bloodsoup-v67` shipped this morning |
 
 ## Sweep efficiency
 Each nightly sweep's efficiency, 1 to 100, scored by the docs benchmark from its minutes, its own score and what it got done (SWEEP-DOCS.md, Sweep efficiency). The table is rebuilt each night from "By nights"; "By nights" is appended, never edited.
 
 | Sweep | Nights | Average | Trend (last 7 vs the 7 before) | Tonight |
 |---|---|---|---|---|
+| bsh-companion backlog | 1 | 69 |  | 69 |
+| bsh-companion perf-etc | 1 | 68 |  | 68 |
+| lifebrained backlog | 1 | 82 |  | 82 |
+| lifebrained perf-etc | 1 | 82 |  | 82 |
+| poly-runner backlog | 1 | 76 |  | 76 |
+| poly-runner bugs | 1 | 76 |  | 76 |
+| poly-runner perf | 1 | 67 |  | 67 |
+| poly-runner gameplay-edges | 1 | 65 |  | 65 |
+| poly-runner path-editor-edges | 1 | 77 |  | 77 |
+| poly-runner tests | 1 | 80 |  | 80 |
+| tavern-manager backlog | 1 | 59 |  | 59 |
+| tavern-manager tests | 1 | 79 |  | 79 |
+| tavern-manager perf-etc | 1 | 79 |  | 79 |
+| tavern-manager docs | 1 | 76 |  | 76 |
+| All | 1 | 74 |  | 74 |
 
 ### By nights
 One line a night: `- YYYY-MM-DD: <repo> <tag> NN (NN min, own NN), ...` ("-" for a sweep that didn't run).
+- 2026-12-12: bsh-companion backlog 69 (33 min, own 60), bsh-companion perf-etc 68 (21 min, own 72), lifebrained backlog 82 (5 min, own 85), lifebrained perf-etc 82 (16 min, own 78), poly-runner backlog 76 (180 min, own 55), poly-runner bugs 76 (37 min, own 78), poly-runner perf 67 (46 min, own 62), poly-runner gameplay-edges 65 (13 min, own 70), poly-runner path-editor-edges 77 (2 min, own 88), poly-runner tests 80 (32 min, own 80), tavern-manager backlog 59 (1 min, own 80), tavern-manager tests 79 (4 min, own 85), tavern-manager perf-etc 79 (2 min, own 85), tavern-manager docs 76 (8 min, own 78)
 
 ## Declined
 Recommendations Ricky said no to; the benchmark never raises them again (SWEEP-DOCS.md). Kept across nights.
@@ -30,45 +47,50 @@ Recommendations Ricky said no to; the benchmark never raises them again (SWEEP-D
 ## Latest night
 Overwritten each night: every failing and warning check, by project, with its evidence, then the cross-project comparison and the numbered recommendations.
 
-**2026-12-11 (18:11, first run on the home server).** Checks scored: 8 per project, 7 for Lifebrained (no sweeps). Change since 2026-12-10: Lifebrained 0, Poly Runner -1, BSH Companion -1, Tavern -3. Since then all four repos' docs were rewritten for the move off GitHub Pages onto the home server (Caddy, Cloudflare Tunnel, release hook, nightly run); no code changed on `main`. Yesterday's recommendation 1 (BSH HANDOFF Next step 1) was not applied. Rule counts: Lifebrained 26, Poly 27, BSH 26, Tavern 24. This run found no `nightly-sweeps.timer` among the user timers on the server (only `git-sync.timer`), and no other sweep's log in `/srv/sweeps/logs`, so tonight's run was started by hand.
+**2026-12-12 (09:34, second run: the 03:40 run stopped at once on the usage limit, and the Tavern sweeps ran after 09:00).** Checks scored: 9 per project now (Economy is scored, and Lifebrained has sweeps), against 8 (7) before. Change since 2026-12-11: Lifebrained 7/7 -> 8/9, Poly Runner 7/8 -> 8/9, BSH Companion 6/8 -> 7/9, Tavern 5/8 -> 6/9. Rule counts: Lifebrained 27, Poly 27, BSH 26, Tavern 25. Yesterday's warnings about the nightly timer are gone (`nightly-sweeps.timer` is installed and ran at 0:00); yesterday's recommendations 1, 4, 5 and 6 were not applied, 2 and 3 were overtaken by the docs rewrite, 7 half applied.
 
 ### Failing and warning checks
-**Tavern (5/8)**
-- HISTORY.md, warn: three commits on `main` today have no HISTORY.md line: 22e4611 (16:47), e599fbd (17:51) and 2af8bd8 (17:55), all small HANDOFF.md edits. The 18:00 line also sits after the 18:05 line (out of time order; harmless).
-- ARCHITECTURE.md, warn: it lists `tools/server/` (and "its README"), which is only on `next` (5 tools commits not yet on `main`); its `docs/` line says `server-setup.md` covers "nightly sweeps", but the guide ends at step 14 plus "Mirror until B5".
-- Sweep docs, warn: SWEEPS.md, "The nightly run", points to `docs/server-setup.md` step 15, which doesn't exist yet (B3 part 6 is still Next step 1 in HANDOFF.md), and describes `nightly-sweeps.timer` at 0:00 as running, which isn't installed yet. Table and prompt match SWEEP-DOCS.md and `/srv/sweeps/nightly`.
-- Also seen (not scored): `next` was missing `main`'s 18:11 docs commit (8de1cf7); tonight's merge of `main` into `next` brings it in. HANDOFF.md In progress says "move back: `docs/server-setup.md` step 13", but the move-back steps are in "Mirror until B5". The guide's step 12 still says Poly Runner's downloads "aren't there yet: B3 part 5" (done).
+**Tavern (6/9)**
+- HISTORY.md, warn: five non-merge commits have no line: 22e4611, e599fbd, 2af8bd8 (2026-12-11, HANDOFF edits; raised yesterday), e232d08 (2026-12-11 16:47, "claude-remote.service runs without approval prompts") and 52fe262 (2026-12-12 08:21, HANDOFF under 40 lines).
+- BACKLOG.md, warn: line 10, B5 step 1 still says "first, the landing must serve the latest SQL files, see Ideas"; v9 did that this morning (HANDOFF Done: "B5 step 1 is unblocked") and Ideas is empty.
+- Economy, warn: SWEEPS.md, Testing rules, line 67 "A sweep that changes only `.md` files tests nothing." repeats line 66 ("No code changed (only `.md` files, or nothing): no tests."). SWEEPS.md is the longest doc a Tavern sweep reads (about 3,300 words, read by every sweep every night).
+- Also seen (not scored): tonight's logs show Poly Runner's backlog sweep ended with code 143 at 01:29 and this benchmark's first run hit the usage limit at 03:40; the Tavern sweeps' minutes (1, 4, 2) look too short for the work, and `/srv/sweeps/nightly` doesn't set `SWEEP_START` yet (HANDOFF In progress: Ricky installs `tools/server/nightly`). HANDOFF Next step 1 (check the first full night) is due now.
 
-**Poly Runner (7/8)**
-- Sweep docs, warn: SWEEPS.md, "The nightly run", points to Tavern-Manager's `docs/server-setup.md` step 15 (not written yet) and a timer that isn't installed yet. Table, caps, six sweep files and prompt agree with each other and with `/srv/sweeps/nightly`.
-- Also seen (not scored): CLAUDE.md, Project calls `poly-runner.html` 3.4 MB; it is 6.2 MB (5.9 MB already on 12-04). CLAUDE.md Shipping ("The release workflow does the rest", "The release workflow publishes under the label"), ARCHITECTURE.md (Files, `poly-runner.html`: "the release workflow"; Branches and versions: "The workflow replaces the files") and GLOSSARY.md ("publish": "the release workflow does the rest") still name GitHub's workflow; the other three repos now name the server's release hook (GitHub's runs side by side until B5, so not wrong yet).
+**BSH Companion (7/9)**
+- HANDOFF.md, fail: Next step 1 ("merge `Nightly-backlog` ...") and 2 ("Next publish is version 8, cache `bloodsoup-v65`") are done or out of date: 7.3 was published 2026-12-12 08:46 (`Nightly-backlog` and `Nightly-perf-etc` merged; `APP_VERSION` 7.3, `CACHE` `bloodsoup-v67`). "Last updated" is 2026-12-11 21:52. In progress still says "BACKLOG.md holds the app-vs-rules mismatch (Bugs)"; Bugs now holds only tonight's failing-test entry. README says 7.3's encounter end needs `campaigns.sql` re-run.
+- Cross-doc, warn: HANDOFF's versions (Done: version 7, `bloodsoup-v64`; Next steps: 8 / `bloodsoup-v65`) against the code's 7.3 / `bloodsoup-v67`.
 
-**BSH Companion (6/8)**
-- HANDOFF.md, warn: Next step 1 says merging `Nightly-backlog` brings "dead characters' turns skipped; percentage changes multiply" and "the remaining Bugs entry (rule text vs 0.3.1) is the obvious first". BACKLOG.md now has no Bugs entries: the branch also holds the Shift card and Respite text (12-10), the bow/crossbow range text and SP back to full at encounter end (12-11; f57ff3a, 9c610d9; BACKLOG lines 28-31). In progress still says "BACKLOG.md holds the app-vs-rules mismatch (Bugs)". The SP change needs `campaigns.sql` re-run when published.
-- Sweep docs, warn: SWEEPS.md, "The nightly run", points to Tavern-Manager's `docs/server-setup.md` step 15 (not written yet) and a timer that isn't installed yet. Table and prompt match SWEEP-BACKLOG.md and `/srv/sweeps/nightly`.
+**Lifebrained (8/9)**
+- Cross-doc, warn: HANDOFF Gotchas "Version is 7; the next release makes it 8"; the code is 7.2 (`CACHE` `lifebrained-v9`), published 2026-12-12 08:46, and HANDOFF Done doesn't mention it ("Last updated" 2026-12-11 21:52).
 
-All passed: Lifebrained 7/7. HANDOFF "Last updated" within minutes of the newest `next` commit everywhere (Lifebrained, Poly, BSH 18:10; Tavern 18:05 vs 18:00). HANDOFF.md and BACKLOG.md match on `main` and `next` in Lifebrained, Poly and BSH (Tavern's BACKLOG.md differs only because of the unmerged 8de1cf7). Every non-merge commit in the last 7 days has its HISTORY.md line, apart from Tavern's three above and Ricky's own "Update BACKLOG.md" edits (Lifebrained 3, Poly 2, Tavern 2), and no HISTORY.md lost a line. Versions agree (Lifebrained 7 / `lifebrained-v7`, BSH 7 / `bloodsoup-v64`, Poly v218, Tavern 6). BSH's six "Built on Nightly-backlog" entries match its unmerged `Nightly-backlog` commits. Every BACKLOG entry is in the right form (Tavern's Task phases excepted, as before), no duplicates. Hosting address and branches agree in HANDOFF, ARCHITECTURE and README in all four; no doc outside the history, scorecard and the B5 plan still says GitHub Pages or Netlify serves a site.
+**Poly Runner (8/9)**
+- ARCHITECTURE.md, warn: Branches and versions still says "The workflow replaces the files of a release with the same label" (yesterday's recommendation 7; the `poly-runner.html` line and GLOSSARY are fixed).
+- Also seen (not scored): CLAUDE.md, Project still says `poly-runner.html` is 3.4 MB (it is 6.2 MB). HANDOFF Done doesn't list v218.1 (published 2026-12-11 19:20). HISTORY.md has the 2026-12-09 04:21 path-editor-edges line twice (harmless).
+
+All passed: every CLAUDE.md is within 22 to 28 rules and every file, script and command it names exists. Every HANDOFF is under 40 lines with all six sections, and "Last updated" is within a day of the newest `next` commit (Tavern 08:30 vs 09:28; the others 21:52 vs 09:22). HANDOFF.md and BACKLOG.md match on `main` and `next` in all four. Every BACKLOG entry is in the right form (Poly's C261211 One Surface questions and Tavern's B5 step 3 are interactive entries), no duplicates; Lifebrained's and BSH's "Built on Nightly-backlog" are empty after this morning's merges. Every other non-merge commit since 2026-12-05 has its HISTORY.md line (Ricky's own web edits excepted: Lifebrained 3, Poly 2, Tavern 2), and no HISTORY.md lost a line. All four SWEEPS.md tables, slice counts (perf-etc 5 / 11 / 7; Poly 20, 20, 15, 8 slices, 18 parts) and prompts match their SWEEP-*.md files and `/srv/sweeps/nightly`. Hosting address and branches agree in HANDOFF, ARCHITECTURE and README everywhere.
 
 ### Comparison of the shared rules
-Session economy, Docs, Testing and Rules maintenance: unchanged since 2026-12-10 (intended differences as listed then: BSH and Poly's "Unattended" sentence, sweep BACKLOG form, ARCHITECTURE contents lists, HISTORY start dates; Testing differs per project).
-- Shipping, publishing: today's move rewrote it. Tavern: "A push of `main` to the server (`origin`) publishes it. The server's release hook makes the `vN` release". Lifebrained and BSH: the publishing note moved to Project ("a push of `main` to the server (`origin`) publishes the live site"), Shipping names the release hook and its `/srv/releases/<repo>/` folder. Intended (same meaning, placed by each file's layout). Poly: "The release workflow does the rest" and "The release workflow publishes under the label" while its bump rule now says "the release hook's paths". Drift (left from before the move).
-- Shipping, bumps, shared branches, docs-only and end-of-session pushes: as on 2026-12-10 (Poly's one combined bullet is harmless drift).
+Session economy, Testing and Rules maintenance: unchanged since 2026-12-10.
+- Docs, BACKLOG: all four now add "A question or decision for Ricky logged there gives ... `Rec: <answer> (NN%)`" and "(the sweeps write `(CYYMMDD) <tag>: text`)". Same wording everywhere.
+- Docs, HISTORY: Lifebrained "The nightly sweep adds its own line every night."; the other three "The nightly sweeps add their own line". Drift: Lifebrained runs two sweeps now. Start dates (2026-11-20, Tavern 2026-11-21) intended.
+- Shipping: "Publishing runs no tests (Ricky, 2026-12-11)" and "Nightly-* merges bump one decimal" are the same in all four. Poly now names "the server's release hook" like the others (yesterday's drift fixed); its end-of-session push and tests/tools-only rules stay folded into other bullets (harmless drift, as before). Tavern alone says what the docs benchmark writes to `main` (intended).
 
 ### Best example of each doc
-- CLAUDE.md: Tavern. 24 rules, everything it names exists on `main`, and today's hosting change reads the same in Project and Shipping.
-- HANDOFF.md: Lifebrained. Hosting, release and rollback steps current, nothing stale in Next steps.
-- BACKLOG.md: Lifebrained. Six entries, all coded, none done.
-- HISTORY.md: BSH Companion. Every commit this week has its line, sweeps' and Ricky's answers included.
-- ARCHITECTURE.md: Lifebrained. Its Deploy section names repo, web folder, tunnel, address and release folder in one paragraph, all true on the box.
-- README.md: BSH Companion. A section per version, and today's Deploy section keeps the install steps per device.
-- Sweep docs: Poly Runner. Six sweeps; table, caps and prompt agree with the nightly script.
+- CLAUDE.md: Tavern. 25 rules, every name exists, the sweeps' write scope said once.
+- HANDOFF.md: Tavern. Updated this morning with v9, its tests and what it unblocks; nothing done left in Next steps.
+- BACKLOG.md: Lifebrained. Eight entries, answers under each question, "Built on Nightly-backlog" emptied at the publish.
+- HISTORY.md: BSH Companion. Every commit this week has its line, the sweeps' and the 7.3 publish included.
+- ARCHITECTURE.md: Tavern. Every file listed, including v9's `/sql` and `/logs` routes.
+- README.md: BSH Companion. A section per feature, and the 7.3 encounter-end change says to re-run `campaigns.sql`.
+- Sweep docs: Poly Runner. Six sweeps; table, slice counts and prompt agree with the nightly script.
 
 ### Recommendations
-1. [fact] BSH Companion, HANDOFF.md Next step 1: -> "Ricky: merge `Nightly-backlog` (dead characters' turns skipped; percentage changes multiply; Shift card, Respite and bow/crossbow texts match 0.3.1; SP back to full when an encounter ends, so `campaigns.sql` must be re-run when published), then pick BACKLOG items (no Bugs entries are left)." In progress: drop "the app-vs-rules mismatch (Bugs) and"; keep "BACKLOG.md holds the mechanics-automation ideas list". Update "Last updated".
-2. [fact] Tavern, SWEEPS.md (and the same sentence in Poly Runner's and BSH Companion's SWEEPS.md), "The nightly run": until B3 part 6 is done, add "(set up in B3 part 6; until then the run is started by hand)" after "at 0:00 America/Chicago", or write `docs/server-setup.md` step 15 with the timer when part 6 lands, whichever comes first.
-3. [fact] Tavern, ARCHITECTURE.md Files: `tools/server/` line -> "`tools/server/` (on `next` until the next publish): copies of the server's scripts and unit files (its README says where each lives)."; `docs/` line: "releases, nightly sweeps" -> "releases (nightly sweeps: step 15, B3 part 6)".
-4. [fact] Tavern, HANDOFF.md In progress, Part 4: "(move back: `docs/server-setup.md` step 13)" -> "(move back: `docs/server-setup.md`, Mirror until B5)". Update "Last updated".
-5. [fact] Tavern, HISTORY.md: append one correcting line for the three unlogged HANDOFF edits, e.g. `- 2026-12-11 HH:MM | main (docs) | HISTORY: lines missing for 22e4611, e599fbd, 2af8bd8 (HANDOFF trimmed under 40 lines, part count)`.
-6. [fact] Tavern, `docs/server-setup.md` step 12: drop "Poly Runner's downloads (release zips, `latest.json`) aren't there yet: B3 part 5." (step 13 now says where they live).
-7. [fact] Poly Runner, ARCHITECTURE.md: Files, `poly-runner.html`: "the release workflow" -> "the release hook"; Branches and versions: "The workflow replaces the files of a release with the same label" -> "The release hook rebuilds the files of a release with the same label (the tag stays where it was)". GLOSSARY.md "publish": "the release workflow does the rest" -> "the server's release hook does the rest".
-8. [decision] Poly Runner, CLAUDE.md: Project "(3.4 MB, generated, committed)" -> "(about 6 MB, generated, committed)"; Shipping "The release workflow does the rest" -> "The server's release hook does the rest" and "The release workflow publishes under the label" -> "The release hook publishes under the label".
+1. [fact] BSH Companion, HANDOFF.md: Done, add "Version 7.3 published 2026-12-12 (cache `bloodsoup-v67`): `Nightly-backlog` and `Nightly-perf-etc` merged; `campaigns.sql` must be re-run (SP back to full at encounter end)." Next steps 1 and 2 -> "1. Ricky: re-run `supabase/campaigns.sql` in the Supabase SQL editor (7.3). 2. Next publish is version 8, cache `bloodsoup-v68` (or 7.4 if a `Nightly-*` merge goes to `main` first)." and drop step 3. In progress: drop "the app-vs-rules mismatch (Bugs) and". Update "Last updated".
+2. [fact] Lifebrained, HANDOFF.md: Gotchas "Version is 7; the next release makes it 8." -> "Version is 7.2 (cache `lifebrained-v9`); the next whole release makes it 8."; Done, add "2026-12-12: 7.2 published (`Nightly-backlog` and `Nightly-perf-etc` merged)." Update "Last updated".
+3. [fact] Tavern, BACKLOG.md line 10, B5 step 1: "(after about a week side by side; first, the landing must serve the latest SQL files, see Ideas, since GitHub is where Ricky gets them until then)" -> "(after about a week side by side; the landing serves the SQL files since v9)".
+4. [fact] Tavern, HISTORY.md: append one correcting line, e.g. `- 2026-12-12 HH:MM | main (docs) | HISTORY: lines missing for 22e4611, e599fbd, 2af8bd8, 52fe262 (HANDOFF trims, part count) and e232d08 (claude-remote.service runs without approval prompts)`.
+5. [fact] Tavern, SWEEPS.md, Testing rules: delete "- A sweep that changes only `.md` files tests nothing." (the test budget's "No code changed" bullet already says it).
+6. [fact] Poly Runner, ARCHITECTURE.md, Branches and versions: "The workflow replaces the files of a release with the same label" -> "The release hook rebuilds the files of a release with the same label".
+7. [fact] Poly Runner, HANDOFF.md Done: add "v218.1 (published 2026-12-11): the six `Nightly-*` branches merged." Update "Last updated".
+8. [decision] Poly Runner, CLAUDE.md, Project: "(3.4 MB, generated, committed)" -> "(about 6 MB, generated, committed)".
+9. [decision] Lifebrained, CLAUDE.md, Docs (HISTORY.md): "The nightly sweep adds its own line every night." -> "The nightly sweeps add their own line every night."
