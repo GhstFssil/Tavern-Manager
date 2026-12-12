@@ -135,3 +135,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 09:59 | main | HANDOFF.md and BACKLOG.md from next (Running now and Sweeps tab unpublished; sweeps manager entry done)
 - 2026-12-12 10:00 | v10 | publish: Running now view and Sweeps tab on the Docs page (APP_VERSION 10)
 - 2026-12-12 10:05 | main | docs benchmark: recommendations become docs: questions in each repo's BACKLOG.md (not the scorecard or message); sweep stats table (own score, minutes, turns, tokens, cost, commits, files, lines, impact) with tools/sweep-stats.py new/trends and a stat score (Ricky)
+- 2026-12-12 10:17 | main (docs) | CLAUDE.md Project: the docs benchmark also writes its recommendation questions to each repo's BACKLOG.md (Ricky approved)
