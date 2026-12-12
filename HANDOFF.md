@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-12 08:20 (SQL files box on the Docs page built on `next`, not published; before that, landing v8: Docs page).
+Last updated 2026-12-12 08:25 (SQL files box and Sweep logs tab on the Docs page built on `next`, not published; before that, landing v8: Docs page).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
@@ -10,7 +10,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - v8 (published 2026-12-11): Docs page (`docs.html`/`.js`, dev only, Docs button in the account panel): every `.md` on `main`, `next` and each `Nightly-*` branch, read-only, through the backlog service's new `/docs` routes (deployed to `/srv/backlog-service`, restarted). Also ships the Nightly Sweep Questions page. Tests: `docs-page-smoke.js` 30/30, service smoke 41/41, questions 34/34, backlog page 42/42, account 24/24.
 
 ## In progress
-- On `next`, unpublished (tests: service smoke 52/52, docs page 38/38, account 24/24): Docs page "SQL files" box, newest release SQL of BSH and Lifebrained, changed or not, Download/Copy; service routes `/sql`, `/sql/<repo>`. To publish: v9, copy the service to `/srv/backlog-service` and restart it (`SERVER.md`, Services), then delete the SQL-downloads BACKLOG entry. It unblocks B5 step 1.
+- On `next`, unpublished (tests: service smoke 64/64, docs page 50/50, account 24/24): Docs page "SQL files" box (newest release SQL of BSH and Lifebrained, changed or not, Download/Copy) and "Sweep logs" tab (summaries by night, how each ended); service routes `/sql`, `/sql/<repo>`, `/logs`, `/logs/file`. To publish: v9, copy the service to `/srv/backlog-service` and restart it (`SERVER.md`, Services), then delete the two BACKLOG entries (SQL downloads, sweep logs). It unblocks B5 step 1.
 - Live (landing v8): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `tools/server/nightly` copy sets `SWEEP_START` and logs run minutes (Ricky installs to `/srv/sweeps/nightly`).
 
 ## Decisions
