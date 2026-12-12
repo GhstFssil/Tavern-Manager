@@ -99,3 +99,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-11 19:21 | main (docs) | CLAUDE.md (Ricky's go): publishing runs no tests; the sessions that change files run the relevant tests
 - 2026-12-11 19:24 | main (docs) | BACKLOG idea (Ricky): dev-only download of the latest release SQL files on the landing
 - 2026-12-11 19:28 | main (docs) | BACKLOG: the SQL-files idea is wanted soon and must be live before the GitHub sunset (B5 step 1 now says so)
+- 2026-12-11 19:44 | main (docs) | Nightly backlog sweep added (Ricky): SWEEP-BACKLOG.md (built items, test review when nothing to build), SWEEPS.md for branch sweeps, CLAUDE.md/ARCHITECTURE/SERVER/SWEEP-DOCS/HANDOFF for Nightly-backlog; BACKLOG ideas: sweeps manager, read-only docs window
