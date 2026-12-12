@@ -22,6 +22,8 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 - [ ] (C261212) backlog: Sweeps manager for dev accounts (R261211); Q: start with a read-only view (each sweep's last run, how it ended, its message, what its branch holds over next), leaving run-by-hand and turn-off for later since they need server changes?; Rec: yes, read-only first, as a tab on the Docs page beside Sweep logs (80%); docs.html, docs.js, tools/backlog-service; asked 2026-12-12
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12
 - [ ] (C261212) backlog: Efficiency: a small reusable overflow check in tests/ (renders a page with long text at 390px and 1280px and reports anything wider than its box), so wrap and overflow items are confirmed in one command instead of a throwaway probe; Q: make it?; Rec: yes (55%); tests/, SWEEP-BACKLOG.md The work; asked 2026-12-12
+- [ ] (C261212) perf-etc: Load the Supabase library (220 KB, 76% of the landing's bytes) only for visitors with a saved session or who press Sign in; Q: make it?; Rec: yes, with a test guarding the session-key check, since a library update could rename the key (65%); app.js, initAccount()
+- [ ] (C261212) perf-etc: Efficiency: keep the landing measurement script (requests, bytes, sign-in time on the mock) in tools/ so slice 1 nights reuse it; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, slices 1 to 3
 
 ## Watch (untested)
 
