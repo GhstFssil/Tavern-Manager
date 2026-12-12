@@ -122,3 +122,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 08:25 | next | Docs page: Sweep logs tab (dev only): nightly sweep summaries from /srv/sweeps/logs by night, newest first, with how each ended; service routes /logs and /logs/file (Ricky)
 - 2026-12-12 08:25 | main | HANDOFF: Sweep logs tab waiting on next too
 - 2026-12-12 08:29 | v9 | published: Docs page SQL files box and Sweep logs tab (dev only); their BACKLOG ideas deleted (Ricky)
+- 2026-12-12 08:30 | main | HANDOFF: v9 published, service redeployed
