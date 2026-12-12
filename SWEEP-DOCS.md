@@ -19,6 +19,7 @@ Score each pass / warn / fail, with one line of evidence:
 - ARCHITECTURE.md: every path and file it names exists; versions and cache names match `APP_VERSION` / `CACHE` (Poly-Runner: the `<div class="ver">` label); the structure it describes matches the code.
 - README.md (and USER_GUIDE.md): current features (no version check; Poly-Runner: no features check, Ricky 2026-12-07); no instructions that no longer work.
 - Sweep docs (every repo with a SWEEPS.md): its table, times and prompt match its SWEEP-*.md files. Poly-Runner: GLOSSARY terms used as spelled.
+- Economy: no two docs point back and forth for the same fact (each fact lives in one doc; the other links to it), no doc says in many words what fewer, plainer ones would (name the longest few, with the shorter text), and no doc is stale or unread (nothing links to it and no rule names it).
 - Cross-doc: HANDOFF and ARCHITECTURE agree on version; HANDOFF, ARCHITECTURE and README agree on hosting address and branches.
 Each repo's score is passes / checks scored.
 
