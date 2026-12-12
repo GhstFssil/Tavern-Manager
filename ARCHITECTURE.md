@@ -13,8 +13,9 @@
 - `vendor/supabase.js`: supabase-js 2.119.0 browser build, the same file BSH-Companion vendors (MIT, `vendor/supabase-LICENSE.txt`); loaded only when the Tavern project is configured.
 - `supabase/tavern-account.sql`: `tavern_roles` and `is_dev()` for the Tavern project (Task: Tavern server).
 - `tools/supabase-inventory.sql`, `tools/lifebrained-export.sql`, `tools/lifebrained-check.sql`: run by Ricky in the Supabase SQL editor (inventory; Lifebrained move; before/after check).
-- `docs/`: Task: Tavern server design and guides (`tavern-account.md`, Part A design; `server-setup.md`, the home server: install, repos, web server, tunnel, releases, nightly sweeps).
-- `tools/server/`: copies of the server's scripts and unit files (its README says where each lives).
+- `docs/`: Task: Tavern server design and guides (`tavern-account.md`, Part A design; the old server install guide was retired 2026-12-11, see `SERVER.md`).
+- `SERVER.md`: how the home server runs (box, access, services, repos, web and tunnel, releases, nightly sweeps, the GitHub mirror until B5).
+- `tools/server/` (on `next` until the next publish): copies of the server's scripts and unit files (its README says where each lives).
 - `tools/make_floor.py`: needs Pillow and numpy.
 - `CNAME`: the custom domain, one line, nothing else.
 
@@ -22,7 +23,7 @@
 Per door, in `doorUrl()`: `domain` + `subdomain` -> `https://<subdomain>.<domain>/` (a subdomain containing a dot is used as a full host). Else `githubPage` if set. Else the door is locked: the button shows and says "Coming soon". Only `https:` URLs are accepted.
 
 ## Deploy
-The home server hosts this page and the three apps (`docs/server-setup.md`). Repos: `/srv/git/<repo>.git`, the `origin` of every working copy. Caddy serves each repo's `main` from `/srv/www/<repo>` (Poly Runner: its `site/` folder plus the downloads), deployed on every push of `main` to the server; the Cloudflare Tunnel `tavern` puts all four names online with https (no open ports). The server's release hook (`/srv/git/hooks/release`) makes a `vN` release (N = `APP_VERSION`) with a zip of the site in `/srv/releases/tavern-manager/vN/` on every push to `main` that changes the site (not docs, tests or tools); the zip is an archive copy. Branches: `next` (all agent work), `main` (published versions). Release steps are in CLAUDE.md.
+The home server hosts this page and the three apps (`SERVER.md`). Repos: `/srv/git/<repo>.git`, the `origin` of every working copy. Caddy serves each repo's `main` from `/srv/www/<repo>` (Poly Runner: its `site/` folder plus the downloads), deployed on every push of `main` to the server; the Cloudflare Tunnel `tavern` puts all four names online with https (no open ports). The server's release hook (`/srv/git/hooks/release`) makes a `vN` release (N = `APP_VERSION`) with a zip of the site in `/srv/releases/tavern-manager/vN/` on every push to `main` that changes the site (not docs, tests or tools); the zip is an archive copy. Branches: `next` (all agent work), `main` (published versions). Release steps are in CLAUDE.md.
 
 ## Run and test
 Open `index.html` through any static server (`python3 -m http.server`). The quick check is in CLAUDE.md. `tests/`: `node tests/account-smoke.js .` (page blank and with a mocked Tavern project, 390/1280px, Playwright), `sh tests/tavern-sql.sh` and `sh tests/tavern-migrate.sh` (local Postgres 16 with `tests/supabase-stub.sql`; need the sibling BSH-Companion and Lifebrained checkouts).

@@ -36,14 +36,14 @@ A6 (Ricky) Cut-over
 
 ### Part B: Home server
 B1 (Claude) Setup guide
-- [x] `docs/server-setup.md`: Debian 13 headless install, SSH keys, firewall, automatic security updates, Claude Code + Remote Control.
+- [x] `docs/server-setup.md`: Debian 13 headless install, SSH keys, firewall, automatic security updates, Claude Code + Remote Control. Retired 2026-12-11 (Ricky): how the server runs is in `SERVER.md`.
 B2 (Ricky) Install
-- [x] Check Claude Code runs and look for a second drive (live stick), wipe, install, follow the guide. Done when a session can attach to the server. Done 2026-12-10 (`docs/server-setup.md`, step 9).
+- [x] Check Claude Code runs and look for a second drive (live stick), wipe, install, follow the guide. Done when a session can attach to the server. Done 2026-12-10.
 B3 (Ricky + Claude on the server) Repos and hosting
-- [x] Bare repos with every branch; working copies for Claude Code. Done 2026-12-11 (`docs/server-setup.md`, step 11).
-- [x] Web server for the three sites and the landing; Cloudflare Tunnel (no open ports, home IP hidden); DNS moves. Done 2026-12-11 (`docs/server-setup.md` steps 12-13).
-- [x] Git hooks replace Pages publishing and release.yml (tag, zip, SQL per repo). Done 2026-12-11 (`docs/server-setup.md` steps 12 and 14); the workflows themselves go at B5.
-- [ ] Nightly sweeps move to Claude Code on the server (local scheduled jobs).
+- [x] Bare repos with every branch; working copies for Claude Code. Done 2026-12-11 (`SERVER.md`, Repos).
+- [x] Web server for the three sites and the landing; Cloudflare Tunnel (no open ports, home IP hidden); DNS moves. Done 2026-12-11 (`SERVER.md`, Web).
+- [x] Git hooks replace Pages publishing and release.yml (tag, zip, SQL per repo). Done 2026-12-11 (`SERVER.md`, Releases); the workflows themselves go at B5.
+- [x] Nightly sweeps move to Claude Code on the server (local scheduled jobs). Done 2026-12-11 (`SERVER.md`, Nightly sweeps): one runner, all eight in order from 0:00; docs sweep test run passed.
 B4 (Ricky + Claude) Backups
 - [ ] Layer 1: nightly snapshot to the 64 GB eMMC (Ricky, 2026-12-11).
 - [ ] Layer 2: nightly copy to Ricky's Google Drive (off-site).
