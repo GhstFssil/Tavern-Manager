@@ -12,4 +12,5 @@ Copies of what runs on the home server (`SERVER.md` says how they fit together).
 | `cloudflared-config.yml` | `~/.cloudflared/config.yml`: which public names the tunnel sends to Caddy (the secret JSON beside it is never copied here) |
 | `cloudflared-tavern.service` | `~/.config/systemd/user/` |
 | `nightly` | `/srv/sweeps/nightly`: the nightly sweeps, one after another, each in a fresh clone in `/srv/sweeps/work/`; messages in `/srv/sweeps/logs/` (`SERVER.md`, Nightly sweeps) |
+| `backlog-service.service` | `~/.config/systemd/user/`: the backlog service (C1), running `/srv/backlog-service/backlog_service.py` (a copy of `tools/backlog-service/backlog_service.py`) |
 | `nightly-sweeps.service`, `nightly-sweeps.timer` | `~/.config/systemd/user/`: start `nightly` at 0:00 America/Chicago |

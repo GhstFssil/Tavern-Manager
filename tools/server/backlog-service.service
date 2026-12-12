@@ -1,0 +1,18 @@
+# Tavern backlog service (C1). Install: copy to ~/.config/systemd/user/, then
+#   systemctl --user daemon-reload && systemctl --user enable --now backlog-service
+[Unit]
+Description=Tavern backlog service (BACKLOG.md editor API, localhost:8090)
+After=network-online.target
+
+[Service]
+Environment=GIT_ROOT=/srv/git
+Environment=SUPABASE_URL=https://gncvcjotrtwegrxtsttu.supabase.co
+Environment=SUPABASE_KEY=sb_publishable_JxtoBDCEOfYSvXPBTphyvw_sYFiLMUY
+Environment=HOST=127.0.0.1
+Environment=PORT=8090
+ExecStart=/usr/bin/python3 -I /srv/backlog-service/backlog_service.py
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

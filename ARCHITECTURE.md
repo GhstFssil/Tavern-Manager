@@ -17,7 +17,7 @@
 - `tools/supabase-inventory.sql`, `tools/lifebrained-export.sql`, `tools/lifebrained-check.sql`: run by Ricky in the Supabase SQL editor (inventory; Lifebrained move; before/after check).
 - `docs/`: Task: Tavern server design and guides (`tavern-account.md`, Part A design; the old server install guide was retired 2026-12-11, see `SERVER.md`).
 - `SERVER.md`: how the home server runs (box, access, services, repos, web and tunnel, releases, nightly sweeps, the GitHub mirror until B5).
-- `tools/server/` (on `next` until the next publish): copies of the server's scripts and unit files (its README says where each lives).
+- `tools/server/`: copies of the server's scripts and unit files (its README says where each lives).
 - `tools/make_floor.py`: needs Pillow and numpy.
 - `CNAME`: the custom domain, one line, nothing else.
 

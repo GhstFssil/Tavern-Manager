@@ -1,17 +1,17 @@
 # Handoff
-Last updated 2026-12-11 18:58 (C1-C2 built on `next`; C3 is Ricky's).
+Last updated 2026-12-11 19:02 (Part C done: backlog editor live in landing v7).
 
 ## Goal
-Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Now: Task: Tavern server, Part C (dev-only backlog editor). Part A (one Tavern account) done 2026-12-08; Part B: B1-B3 done 2026-12-11, B4 (backups) and B5 (unplug GitHub) later, when Ricky chooses.
+Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Task: Tavern server: Part A (one Tavern account) done 2026-12-08; B1-B3 done 2026-12-11; Part C (dev-only backlog editor) done 2026-12-11. Left: B4 (backups) and B5 (unplug GitHub), when Ricky chooses.
 
 ## Done
-- B3 done 2026-12-11: how the server runs is in `SERVER.md`; script copies in `tools/server/` (on `next`).
-- C1 (2026-12-11, `next`): `tools/backlog-service/` (stdlib Python, localhost:8090): list, load, save one commit pushed into the bare repo (hooks run), 409 if `main` moved; dev accounts only. Unit file and install steps in its README.
-- C2 (2026-12-11, `next`): `backlog.html`/`.js`/`.css` (four tabs; add/edit/tick/move/delete; Undo, Discard; 409 replays the edits on the latest copy) and a Backlog button in the dev account panel.
+- B3 done 2026-12-11: how the server runs is in `SERVER.md`; script copies in `tools/server/`.
+- C1 (2026-12-11): `tools/backlog-service/` (stdlib Python, localhost:8090): list, load, save one commit pushed into the bare repo (hooks run), 409 if `main` moved; dev accounts only. Installed at C3 (`SERVER.md`, Services; Web).
+- C2 (2026-12-11): `backlog.html`/`.js`/`.css` (four tabs; add/edit/tick/move/delete; Undo, Discard; 409 replays the edits on the latest copy) and a Backlog button in the dev account panel.
 
 ## In progress
-- Nothing running. C3 (Ricky): install the service, add the Caddy route, publish the landing as v7 (`APP_VERSION` not bumped yet: bump at publish).
-- Waiting on Ricky: CLAUDE.md's Project rule says the landing's only backend is the Tavern sign-in; with the backlog service that changes (wording proposed in the session, not applied).
+- Nothing running. The backlog editor is live (landing v7): `backlog.html`, service `backlog-service` (`SERVER.md`, Services).
+- Watch: the home network's gateway still sent theunassumingtavern.dev to GitHub Pages' old addresses at 19:00 (public DNS is right); at home the editor fails until that cache clears.
 
 ## Decisions
 - Ricky (2026-12-11): docs describe the home server, not GitHub/Pages; the GitHub mirror is written up only in `SERVER.md` ("Mirror until B5"). Sweep messages go to log files for now; reading them on the landing is a BACKLOG idea.
@@ -25,7 +25,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. Ricky: C3 (`tools/backlog-service/README.md`, Install), then publish; check signed out that `/api/backlog/repos` answers 401.
+1. Ricky: try the editor from the phone (Tavern sign-in as dev, Backlog button); if it fails at home only, it's the gateway's DNS cache (try mobile data).
 2. Check the first full night of sweeps (`/srv/sweeps/logs/2026-12-12-*.md`).
 3. Later: B4 backups, B5 GitHub sunset (due 2026-12-20).
 

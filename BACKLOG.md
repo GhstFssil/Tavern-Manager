@@ -9,7 +9,7 @@ Status: approved 2026-12-07; Part A started 2026-12-08 12:52, done 2026-12-08; P
 One Tavern account across all four apps (still on Supabase), the project moved off GitHub onto Ricky's home server (mini PC) with backups, then a dev-only backlog editor on the landing.
 
 ### Where things stand
-Part A done 2026-12-08: one Tavern account on BSH's Supabase project across the four apps; landing v6 with the Tavern sign-in. Part B: B1-B3 done 2026-12-11 (the home server holds the repos, serves the sites through the Cloudflare Tunnel, makes the releases and runs the nightly sweeps); B4 (backups) and B5 (unplug GitHub) later, Ricky's call. Part C: C1 and C2 built on `next` 2026-12-11, not deployed; C3 (Ricky) next.
+Part A done 2026-12-08: one Tavern account on BSH's Supabase project across the four apps; landing v6 with the Tavern sign-in. Part B: B1-B3 done 2026-12-11 (the home server holds the repos, serves the sites through the Cloudflare Tunnel, makes the releases and runs the nightly sweeps); B4 (backups) and B5 (unplug GitHub) later, Ricky's call. Part C done 2026-12-11: the backlog editor is live on the landing (v7) for dev accounts.
 
 ### Workflow
 - Phases are **Claude** (Claude works in a session Ricky starts with the repos attached) or **Ricky** (needs Ricky's actions). No scheduled phase sessions: they can't get the repos attached.
@@ -59,7 +59,7 @@ C1 (Claude) Service
 - [x] Auth: checks the Tavern sign-in with Supabase; only dev accounts may save. Smoke: user rejected, dev allowed. Done 2026-12-11; every request (load too) needs a dev account.
 C2 (Claude) Page
 - [x] Dev-only backlog page on the landing: four tabs, add/edit/delete/move entries, auto `(RYYMMDD)`. Smoke: CLAUDE.md checks; hidden for user accounts. Done 2026-12-11 (on `next`): `backlog.html`, Backlog button in the dev account panel.
-C3 (Ricky) Deploy and publish. Steps: `tools/backlog-service/README.md` (service unit, Caddy route), then publish the landing (v7).
+- [x] C3 (Ricky) Deploy and publish. Done 2026-12-11 (Claude on Ricky's go): `backlog-service` user unit, Caddy route `/api/backlog/*`, landing v7.
 
 ### Tests
 Each repo's own suite for what it touches; SQL and migration against the mock; the service against sandbox bare repos; restores from each backup layer.
@@ -77,6 +77,7 @@ Each repo's own suite for what it touches; SQL and migration against the mock; t
 - Q3 parked 2026-12-11 (Ricky): no Old Beast layer for now. If revived: it pulls over SSH when on; a missed week is logged, not fatal.
 
 ### Reports
+- C3 (2026-12-11 19:02): on Ricky's go: `backlog-service` user unit (`/srv/backlog-service`), Caddy route on the landing (API answers keep their own no-store header), CLAUDE.md wording approved and applied, landing v7 published. Signed out, `/api/backlog/repos` answers 401 through the tunnel. The home network's T-Mobile gateway still resolved the apex to GitHub Pages' old addresses an hour after the DNS move (public DNS is right).
 - C1-C2 (2026-12-11 19:05): service and page on `next`. `python3 tests/backlog-service-smoke.py .` 28/28, `node tests/backlog-page-smoke.js .` 42/42, `node tests/account-smoke.js .` 24/24; all four real backlogs parse and save back byte for byte; end to end (real page + service on bare copies of the four repos) saved a one-commit change to Poly Runner's backlog. Not installed: C3 is Ricky's.
 - B3 parts 1-2 (2026-12-11 12:30): Remote Control is a user service (`claude-remote`, linger on), reboot check passed. `/srv/git` holds bare copies of the four repos (18 MB); pushes there forward to GitHub (never forced), a 15-min timer fetches GitHub-side pushes back; `~/work` working copies push to the server. Next: part 3, Caddy.
 - B3 part 3 (2026-12-11 13:00): Caddy serves all four sites from `/srv/www` (byte-identical to Pages), deployed from `main` on push or sync. Poly Runner downloads wait for part 5. Next: part 4, tunnel (Ricky: Cloudflare account and DNS?).

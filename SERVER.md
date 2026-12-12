@@ -21,6 +21,7 @@ The box that hosts the four repos and sites (Task: Tavern server, Part B). Stabl
 | `cloudflared-tavern` | the Cloudflare Tunnel (below); retries after 30 s | `journalctl --user -u cloudflared-tavern` |
 | `nightly-sweeps.timer` | the nightly sweeps at 0:00 (below) | `/srv/sweeps/logs/` |
 | `git-sync.timer` | until B5 only (below) | `/srv/git/forward.log` |
+| `backlog-service` | the backlog service for the landing's dev-only editor: `/srv/backlog-service/backlog_service.py` on 127.0.0.1:8090, Caddy sends `/api/backlog/*` on the landing to it. Code and tests: `tools/backlog-service/` in tavern-manager; after changing it, copy it there and restart the unit | `journalctl --user -u backlog-service` |
 
 If Remote Control keeps exiting, run it by hand in tmux (`tmux new -s claude`, then `cd ~/work && claude remote-control`) and check the journal. Signed out: `claude`, then `/login` (it shows a link to open on the phone).
 
@@ -29,7 +30,7 @@ If Remote Control keeps exiting, run it by hand in tmux (`tmux new -s claude`, t
 - `/srv/git/hooks/post-receive` (linked into each repo): a pushed `main` is deployed at once and released in the background.
 
 ## Web
-- Caddy: `/etc/caddy/Caddyfile` only imports `/srv/www/Caddyfile`; Claude edits that and reloads without sudo (`caddy reload --config /etc/caddy/Caddyfile`). Plain http on port 80 for the four real names; at home also `http://tavern.local` (landing), `:8081` Poly Runner, `:8082` BSH, `:8083` Lifebrained.
+- Caddy: `/etc/caddy/Caddyfile` only imports `/srv/www/Caddyfile`; Claude edits that and reloads without sudo (`caddy reload --config /etc/caddy/Caddyfile`). Plain http on port 80 for the four real names; at home also `http://tavern.local` (landing), `:8081` Poly Runner, `:8082` BSH, `:8083` Lifebrained. On the landing, `/api/backlog/*` goes to the backlog service (with its own headers: no `max-age`).
 - `/srv/www/<repo>` is each repo's `main` (Poly Runner: its `site/` folder, plus its downloads from `/srv/www/.downloads/poly-runner`), switched live in one step by `/srv/git/hooks/deploy <repo>`.
 - Cloudflare Tunnel `tavern` (id `7ecd06eb-d21a-4344-b421-78da0ec824cd`). DNS is at Cloudflare: the four names are proxied CNAMEs to the tunnel; Cloudflare does https, no ports are open and the home IP stays hidden. `~/.cloudflared/config.yml` lists the names that reach Caddy (anything else 404); `test.theunassumingtavern.dev` serves the landing for checks. Secret: `~/.cloudflared/7ecd06eb-...json` (if lost: `cloudflared tunnel token --cred-file <that path> tavern`); `cert.pem` beside it lets Claude add DNS names.
 - Adding a name: put it in `config.yml`, restart `cloudflared-tavern`, then `cloudflared tunnel route dns tavern <name>` (`--overwrite-dns` to replace a record).

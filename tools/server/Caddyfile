@@ -11,7 +11,13 @@
 }
 http://theunassumingtavern.dev, http://tavern.local {
 	root * /srv/www/tavern-manager
-	import site
+	# Backlog service (Task: Tavern server, C1): dev accounts only, checked by the service.
+	handle /api/backlog/* {
+		reverse_proxy 127.0.0.1:8090
+	}
+	handle {
+		import site
+	}
 }
 http://poly-runner.theunassumingtavern.dev, http://tavern.local:8081 {
 	root * /srv/www/poly-runner
