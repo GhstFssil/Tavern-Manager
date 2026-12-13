@@ -7,7 +7,10 @@
    and a "Running now" button: the sweep going now, if any (/api/backlog/logs/running), refreshed every 30 s while open.
    Then "Sweeps", the read-only sweeps manager (/api/backlog/sweeps): each sweep's last run, its message, its recent
    run minutes and what its Nightly-<tag> branch holds over next. Then "Trends" (/api/backlog/trends, drawn by
-   trends.js): everything the nightly run scores and tracks, night by night. */
+   trends.js): everything the nightly run scores and tracks, night by night. On a repo tab, the Publish button
+   (/api/backlog/publish/<repo>): a preview first (?dry=1: what next and each Nightly-* branch bring, the version
+   before and after, the parked BACKLOG entries it deletes, changed SQL files, Poly Runner's CHANGELOG entry to
+   edit), then "Publish to main" sends the branches the preview saw; a 409 (something moved) shows a fresh preview. */
 (function () {
   var sb = null, repos = [], cur = '', lists = {}, busy = false, LOGS = '~logs', logList = null;
   var TRENDS = '~trends', SWEEPS = '~sweeps', liveTimer = null, LIVE_EVERY = 30000;
@@ -20,10 +23,12 @@
     return s.data && s.data.session ? s.data.session.access_token : '';
   }
 
-  async function api(path) {
+  async function api(path, body) {
     var t = await token();
     if (!t) throw { status: 401, error: 'Sign in again on the front page.' };
-    var r = await fetch(BACKLOG_API + path, { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } });
+    var opt = { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } };
+    if (body) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    var r = await fetch(BACKLOG_API + path, opt);
     var j = {};
     try { j = await r.json(); } catch (e) { j = { error: 'The backlog service did not answer (' + r.status + ').' }; }
     if (!r.ok) { j.status = r.status; throw j; }
@@ -66,6 +71,97 @@
     box.appendChild(tr);
     if (cur !== LOGS) liveClose();
     $('dc-live-btn').hidden = cur !== LOGS;
+    if (pubRepo !== cur) pubClose();
+    $('dc-pub-btn').hidden = repos.indexOf(cur) < 0;
+  }
+
+  // ---------- Publish ----------
+  var pubRepo = '', pubBusy = false;
+  function pubClose() {
+    pubRepo = ''; $('dc-pub').hidden = true; $('dc-pub').innerHTML = '';
+    $('dc-pub-btn').setAttribute('aria-expanded', 'false');
+  }
+  function plural(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }
+  function pubVersion(v) {
+    if (v.kind === 'whole') return 'Version ' + v.from + ' \u2192 ' + v.to + ' (next makes a release: the next whole number).';
+    if (v.kind === 'decimal') return 'Version ' + v.from + ' \u2192 ' + v.to + ' (nightly fixes: one decimal per branch that makes a release).';
+    return 'No release: only docs, tests or tools change. The version stays ' + v.from + '.';
+  }
+  function pubRender(d, note) {
+    var box = $('dc-pub'), name = REPO_LABELS[d.repo] || d.repo; box.innerHTML = '';
+    box.appendChild(el('h2', '', 'Publish ' + name));
+    if (note) box.appendChild(el('p', 'bl-note warn', note));
+    if (d.sweep_running) box.appendChild(el('p', 'bl-note warn dc-pub-sweep', 'A nightly sweep is running now. If it is in this repo, it may push while you publish (then nothing is pushed and you look again).'));
+    if (d.nothing) {
+      box.appendChild(el('p', 'bl-note dc-pub-nothing', 'Nothing to publish: next and the nightly branches hold nothing over main.'));
+      return pubButtons(box, null);
+    }
+    box.appendChild(el('p', 'bl-note dc-pub-ver', pubVersion(d.version)));
+    var ul = el('ul', 'dc-pub-branches');
+    d.branches.forEach(function (b) {
+      var li = el('li'), det = el('details');
+      det.appendChild(el('summary', '', b.name + ': ' + plural(b.commits.length, 'commit') + (b.release ? ', makes a release' : ', no release')));
+      var cl = el('ul'); b.commits.forEach(function (c) { cl.appendChild(el('li', '', c)); }); det.appendChild(cl);
+      li.appendChild(det); ul.appendChild(li);
+    });
+    box.appendChild(el('h3', '', 'Merged into main')); box.appendChild(ul);
+    if (d.backlog.length) {
+      var bd = el('details', 'dc-pub-backlog'); bd.appendChild(el('summary', '', 'Deletes ' + d.backlog.length + ' parked BACKLOG ' + (d.backlog.length === 1 ? 'entry' : 'entries') + ' (Built on Nightly-backlog)'));
+      var bl = el('ul'); d.backlog.forEach(function (x) { bl.appendChild(el('li', '', x)); }); bd.appendChild(bl); box.appendChild(bd);
+    }
+    box.appendChild(d.sql.length ? el('p', 'bl-note warn dc-pub-sql', 'SQL changed: re-run ' + d.sql.join(', ') + ' in the Supabase SQL editor after publishing.')
+      : el('p', 'bl-note dc-pub-sql', 'No SQL file changed.'));
+    var ta = null;
+    if (d.changelog != null) {
+      box.appendChild(el('h3', '', 'CHANGELOG entry for v' + d.version.to));
+      box.appendChild(el('p', 'bl-note', 'Title on the first line, then "## Heading" lines and "- " changes. Players see this.'));
+      ta = el('textarea', 'dc-pub-changelog'); ta.value = d.changelog; ta.setAttribute('aria-label', 'CHANGELOG entry'); box.appendChild(ta);
+    }
+    box.appendChild(el('p', 'bl-note', 'Publishing merges, bumps and pushes main and next (no tests). The server deploys main and makes the release; the nightly branches carry on.'));
+    pubButtons(box, function () { pubGo(d, ta ? ta.value : null); });
+  }
+  function pubButtons(box, go) {
+    var row = el('div', 'dc-pub-go');
+    if (go) { var b = el('button', 'bl-btn dc-pub-do', 'Publish to main'); b.type = 'button'; b.addEventListener('click', go); row.appendChild(b); }
+    var c = el('button', 'bl-btn dc-pub-cancel', go ? 'Cancel' : 'Close'); c.type = 'button'; c.addEventListener('click', pubClose); row.appendChild(c);
+    box.appendChild(row);
+  }
+  async function pubPreview(note) {
+    var repo = cur, box = $('dc-pub');
+    pubRepo = repo; box.hidden = false; $('dc-pub-btn').setAttribute('aria-expanded', 'true');
+    box.innerHTML = ''; box.appendChild(el('p', 'bl-note', 'Working out what would be published (a dry run, nothing is pushed)...'));
+    pubBusy = true;
+    try { var d = await api('/publish/' + encodeURIComponent(repo) + '?dry=1', {}); if (pubRepo === repo) pubRender(d, note); }
+    catch (e) { if (pubRepo === repo) pubFail(e); }
+    finally { pubBusy = false; }
+  }
+  function pubFail(e) {
+    var box = $('dc-pub'); box.innerHTML = '';
+    box.appendChild(el('h2', '', 'Publish ' + (REPO_LABELS[pubRepo] || pubRepo)));
+    box.appendChild(el('p', 'bl-note warn dc-pub-err', (e && e.error) || 'The backlog service is not reachable.'));
+    if (e && e.conflict) box.appendChild(el('p', 'bl-note', 'Conflict in ' + e.conflict.merge + ': ' + (e.conflict.files.join(', ') || '?') + '. Nothing was pushed.'));
+    pubButtons(box, null);
+  }
+  async function pubGo(d, changelog) {
+    if (pubBusy) return;
+    if (!window.confirm('Publish ' + (REPO_LABELS[d.repo] || d.repo) + ' to main' + (d.version.to !== d.version.from ? ' as version ' + d.version.to : '') + '?')) return;
+    var repo = d.repo, box = $('dc-pub'), body = { state: d.state };
+    if (changelog != null) body.changelog = changelog;
+    pubBusy = true; box.querySelectorAll('button, textarea').forEach(function (x) { x.disabled = true; });
+    show('Publishing...');
+    try {
+      var r = await api('/publish/' + encodeURIComponent(repo), body);
+      delete lists[repo];
+      box.innerHTML = ''; box.appendChild(el('h2', '', 'Published ' + (REPO_LABELS[repo] || repo)));
+      box.appendChild(el('p', 'bl-note dc-pub-done', 'main is now ' + r.commit.slice(0, 7) + (r.version.to !== r.version.from ? ', version ' + r.version.to : ', no release') +
+        '. The server deploys it and makes the release; next matches main.' + (r.sql.length ? ' Remember to re-run ' + r.sql.join(', ') + '.' : '')));
+      pubButtons(box, null); show('');
+    } catch (e) {
+      show('');
+      pubBusy = false;
+      if (e && e.status === 409 && e.state) return pubPreview('Something moved since the preview, so nothing was published. Here is the new state.');
+      pubFail(e);
+    } finally { pubBusy = false; }
   }
 
   function el(tag, cls, text) {
@@ -393,6 +489,7 @@
     fillFiles(br, was); openDoc();
   });
   $('dc-live-btn').addEventListener('click', liveToggle);
+  $('dc-pub-btn').addEventListener('click', function () { if (pubBusy) return; if (pubRepo === cur) pubClose(); else pubPreview(); });
   $('dc-file').addEventListener('change', function () { if (!busy) openDoc(); });
   $('bl-reload').addEventListener('click', function () {
     if (busy || !cur) return;

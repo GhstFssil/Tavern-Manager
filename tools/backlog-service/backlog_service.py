@@ -35,6 +35,14 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
                                     tracks, from DOCS-SCORECARD.md on SCORECARD_REPO's main: the docs scores, the sweep
                                     stats (each row with its stat score; summary and night totals) and the backlog
                                     counts, summed up by SWEEP_STATS (tools/sweep-stats.py, installed beside this file)
+  POST /api/backlog/publish/<repo>?dry=1  body {}  -> {"repo", "state", "branches": [{"name", "commits", "release"}],
+                                    "version": {"from", "to", "kind"}, "backlog", "sql", "changelog", "nothing",
+                                    "commit", "sweep_running"}  the Publish button's preview: next and every Nightly-*
+                                    merged into main and bumped in a throwaway clone (publish.py, beside this file);
+                                    nothing pushed. 409 {"error", "conflict": {"merge", "files"}} on a merge conflict
+  POST /api/backlog/publish/<repo>  body {"state", "changelog"?}  -> the same plus "pushed": true: does it for real
+                                    and pushes main and next together (--atomic); 409 {"state"} if any branch moved
+                                    since the preview's state; 409 while another publish of that repo runs
 
 Every request needs `Authorization: Bearer <Tavern sign-in token>` from a dev
 account (checked with Supabase: /auth/v1/user, then rpc is_dev with the same
@@ -62,6 +70,9 @@ import urllib.request
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from zoneinfo import ZoneInfo
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import publish  # noqa: E402  (publish.py, installed beside this file)
 
 GIT_ROOT = os.environ.get('GIT_ROOT', '/srv/git')
 SUPABASE_URL = os.environ.get('SUPABASE_URL', '').rstrip('/')
@@ -96,6 +107,8 @@ LIVE_STEPS = 8                  # last steps shown for the running sweep
 MAX_MESSAGE = 4000              # characters of a message sent
 RECENT_RUNS = 7                 # runs averaged per sweep
 MAX_BRANCH_COMMITS = 15
+PUBLISH_TMP = os.environ.get('PUBLISH_TMP') or None   # where the throwaway clones go (default: the system temp)
+_publish_locks = {}
 TAG_RE = re.compile(r'^v\d+(\.\d+)*$')
 
 _auth_cache = {}                # token -> (expires, user or None)
@@ -605,6 +618,40 @@ def save(name, base, text, summary, user):
         return {'commit': commit}
 
 
+def run_publish(name, user, dry, body):
+    with _repo_locks_lock:
+        lock = _publish_locks.setdefault(name, threading.Lock())
+    if not lock.acquire(blocking=False):
+        raise Refusal(409, 'A publish of this repo is already running.')
+    try:
+        expect, changelog = None, None
+        if not dry:
+            expect, changelog = body.get('state'), body.get('changelog')
+            if not isinstance(expect, dict) or not all(isinstance(k, str) and isinstance(v, str) and SHA_RE.match(v)
+                                                       for k, v in expect.items()) or 'main' not in expect:
+                raise Refusal(400, 'Preview first: the publish needs the branches the preview saw.')
+            if changelog is not None and not isinstance(changelog, str):
+                raise Refusal(400, 'The changelog must be text.')
+        try:
+            if dry:
+                out = publish.run(name, repo_path(name), user['username'], datetime.now(TZ), tmp_root=PUBLISH_TMP)
+            else:
+                with repo_lock(name):   # no backlog-editor save in between
+                    out = publish.run(name, repo_path(name), user['username'], datetime.now(TZ), expect=expect,
+                                      changelog=changelog, push=True, tmp_root=PUBLISH_TMP)
+        except publish.PublishError as e:
+            raise Refusal(e.status, e.message, e.extra)
+        if not dry and out.get('nothing'):
+            raise Refusal(422, 'Nothing to publish.')
+        out['sweep_running'] = sweep_lock_held()
+        if not dry:
+            log('published %s %s by %s (%s)' % (name, out['commit'][:7], user['username'],
+                                                 (out['version'] or {}).get('to')))
+        return out
+    finally:
+        lock.release()
+
+
 # ---------- sign-in ----------
 
 def supabase(path, token, body=None):
@@ -695,6 +742,9 @@ class Handler(BaseHTTPRequestHandler):
             return 'sweeps', None
         if path == PREFIX + '/trends':
             return 'trends', None
+        m = re.match(r'^' + re.escape(PREFIX) + r'/publish/([a-z0-9][a-z0-9-]*)$', path)
+        if m:
+            return 'publish', m.group(1)
         m = re.match(r'^' + re.escape(PREFIX) + r'/sql/([a-z0-9][a-z0-9-]*)$', path)
         if m:
             return 'sqlfile', m.group(1)
@@ -723,7 +773,7 @@ class Handler(BaseHTTPRequestHandler):
             kind, name = self.route()
             if kind is None:
                 raise Refusal(404, 'Not found.')
-            if kind in ('repos', 'docs', 'docfile', 'sql', 'sqlfile', 'logs', 'logfile', 'running', 'sweeps', 'trends') and method != 'GET' or kind == 'repo' and method not in ('GET', 'PUT'):
+            if kind in ('repos', 'docs', 'docfile', 'sql', 'sqlfile', 'logs', 'logfile', 'running', 'sweeps', 'trends') and method != 'GET' or kind == 'repo' and method not in ('GET', 'PUT') or kind == 'publish' and method != 'POST':
                 raise Refusal(405, 'Method not allowed.')
             if not SUPABASE_URL or not SUPABASE_KEY:
                 raise Refusal(503, 'The backlog service has no Tavern sign-in settings.')
@@ -752,6 +802,9 @@ class Handler(BaseHTTPRequestHandler):
             if kind == 'docfile':
                 q = urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '')
                 return self.send_json(200, doc_file(name, (q.get('branch') or [''])[0], (q.get('path') or [''])[0]))
+            if kind == 'publish':
+                q = urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '')
+                return self.send_json(200, run_publish(name, user, (q.get('dry') or [''])[0] == '1', self.read_body()))
             if method == 'GET':
                 head = main_commit(name)
                 text = read_file(name, head, 'BACKLOG.md')
