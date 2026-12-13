@@ -136,15 +136,25 @@ One row per repo per finished night, appended by the docs benchmark (`tools/swee
 | 2026-12-12 run 2 | tavern-manager | 2 | 11 | - | - | - | - | - |
 
 ## Usage trends
-The weekly usage limit (seven-day percent) per night: what the sweeps themselves used (each from its own session's first and last reading), what other use took before and between them (interactive sessions, chat), and the week's percent at the end of the night; then the averages and trends. Goal: sweeps about 12% a night, 85% a week (Ricky, 2026-12-12). From `tools/sweep-stats.py usage-trends` over "Usage by nights"; rebuilt each night.
+The weekly usage limit (seven-day percent) per day, midnight to midnight (Chicago): what the sweeps themselves used (each from its own session's first and last reading), what other use took before and between them (interactive sessions, chat), and the week's percent at the end of the day; then the averages and trends over the days that are over (today is "(so far)"). Goal: sweeps about 12% a day, 85% a week (Ricky, 2026-12-12); the health HUD judges it per day. From `tools/sweep-stats.py usage-trends` over "Usage by nights"; rebuilt each run.
 
-| Night | Sweeps | Sweeps % | Other use % | Week at end % |
+| Day | Sweeps | Sweeps % | Other use % | Week at end % |
 |---|---|---|---|---|
 | 2026-12-11 | 1 | 1 | - | 5 |
 | 2026-12-12 | 13 | 12 | 13 | 30 |
 | 2026-12-12 run 2 | 13 | 10 | 5 | 45 |
-| 2026-12-13 | 7 | 4 | 10 | 59 |
-| Average (trend) | 4 | 7 | 9 | 35 |
+| 2026-12-13 (so far) | 7 | 4 | 10 | 59 |
+| Average (trend) | 3 | 8 | 9 | 27 |
+
+### Usage by cycles
+The same per round of the sweep cycle (every sweep but the docs benchmark once; before the cycle, each night was one): its first and last run, hours to the next round's start, the sweeps' total, other use and the week at its end. The docs benchmark runs once a day, so its own use counts per day only. The round still going is "(so far)" and out of the averages. From `tools/sweep-stats.py usage-cycles`; rebuilt each run (Ricky, 2026-12-13).
+
+| Cycle | Last run | Sweeps | Hours | Sweeps % | Other use % | Week at end % |
+|---|---|---|---|---|---|---|
+| 2026-12-12 | 2026-12-12 | 12 | - | 11 | 13 | 30 |
+| 2026-12-12 run 2 | 2026-12-12 run 2 | 12 | - | 7 | 5 | 45 |
+| 2026-12-13 00:45 (so far) | 2026-12-13 05:15 | 7 | - | 4 | 10 | 59 |
+| Average (trend) |  | 2 | - | 9 | 9 | 38 |
 
 ### Usage by nights
 Appended each night from `tools/sweep-stats.py usage`; never edited. Percent are whole numbers (the readings are), so a short sweep can show 0. Seeded 2026-12-12 from the logs.
