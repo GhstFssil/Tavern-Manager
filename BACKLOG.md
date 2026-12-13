@@ -18,10 +18,6 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 ## Ideas
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261213) backlog: Sweep logs, Sweeps, Trends and Dials moved to their own Sweeps/Trends page (R261213); tests/docs-page-smoke.js
-- [x] (C261213) backlog: 5-hour usage tracker: a sweep under 2% of the week counts its five-hour rise / 12, rounded up to a tenth (R261213); tests/sweep-stats-smoke.py
-- [x] (C261213) backlog: tools/measure-landing.js, the landing measurement kept for perf-etc nights (C261212); run by hand, no test
-- [x] (C261213) backlog: tools/docs-checks.sh, the docs benchmark's mechanical checks for all repos at once (C261212); run by hand, no test
 
 ## Nightly Sweep Questions
 - [ ] (C261213) backlog: Watchdog plan: review the sweeps for regular tasks a plain script could serve them (R261213); Q: a sweep may read only its own sweep file, so it can't review them all: draft the plan in a session you start?; Rec: yes, a session that reads every sweep file and the server's nightly and cycle scripts and writes the plan to BACKLOG.md (80%); SWEEP-*.md, tools/server/nightly, tools/server/cycle; asked 2026-12-13
