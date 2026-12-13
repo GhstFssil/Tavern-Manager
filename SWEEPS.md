@@ -4,12 +4,19 @@ Each sweep takes a small, fixed share of the work every night, unattended. Each 
 
 | Sweep | Tag | Branch | Its file | Each night |
 |---|---|---|---|---|
-| The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to two BACKLOG.md items built; nothing to build: a test sweep night |
+| The backlog | `backlog` | `Nightly-backlog` | `SWEEP-BACKLOG.md` | up to the `backlog` dial of BACKLOG.md items built; nothing to build: a test sweep night |
 | Performance & etc. | `perf-etc` | `Nightly-perf-etc` | `SWEEP-PERF-ETC.md` | one slice (7): the code measured for wasted work, or the files no other sweep reads; economy throughout |
-| The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | not scheduled: a backlog night with nothing to build becomes one; one test area, at most 3 tests changed |
+| The test suite | `tests` | `Nightly-tests` | `SWEEP-TESTS.md` | not scheduled: a backlog night with nothing to build becomes one; one test area, at most the `edits:tests` dial of tests changed |
 | Docs benchmark (all five projects) | `docs` | none: `main`, `DOCS-SCORECARD.md`, and its questions in each repo's BACKLOG.md | `SWEEP-DOCS.md` | every project's docs scored |
 
 Two kinds of sweep. A **no-branch sweep** (Branch "none") changes no code and keeps no branch: it writes only the files its sweep file names, straight to `main` ("Writing to main"). A **branch sweep** works on its own long-lived `Nightly-<tag>` branch (CLAUDE.md, Shipping) and writes to `main` only its BACKLOG.md changes and appended `.md` notes ("Writing to main"). Sections below marked with one kind apply only to it.
+
+## Dials
+`SWEEP-DIALS.md` holds the night's numbers (Ricky sets them on the Tavern landing's Docs page, Dials tab): read it from `main` with this file. Where these rules or a sweep file say "the `<name>` dial", use its value there. If the file or a value is missing, say so in the report and use the starting value in brackets.
+- `backlog` (2): BACKLOG.md items a backlog night builds, at most.
+- `efficiency` (2): efficiency improvements each sweep proposes a night, at most (Time and efficiency).
+- `questions` (5): about how many questions for Ricky each sweep writes a night. A guide, not a limit (Ricky, 2026-12-12): under it, turn into questions more of the items you would otherwise skip or leave unclear, where his answer would move them on; over it is fine when each one is needed. Never invent one to reach the number.
+- `edits:<tag>` (the sweep file's own cap; `any` if it has none): changes a non-backlog sweep makes a night, at most. Each fix, speed-up, test or doc change counts as one; `any` means no cap. Work past it goes in the report only, and comes round again.
 
 ## Unattended rules
 - Nobody is watching: never ask. Decide, or leave the thing alone and write the question for Ricky (no-branch: in the message; branch: in BACKLOG.md, "For Ricky", never in the message).
@@ -107,7 +114,7 @@ Every sweep's questions, the docs benchmark's recommendations included (`docs:` 
 - **Start.** Right after reading this file and the sweep file, run `echo "${SWEEP_START:-$(date +%s)}" > /tmp/sweep-start-<tag>` (the nightly run sets `SWEEP_START` as it starts the session). A backlog night that becomes a test sweep night keeps the backlog's file and start.
 - **How long.** `echo $(( ($(date +%s) - $(cat /tmp/sweep-start-<tag>)) / 60 ))` minutes: worked out when the report is written (the report, the state file and the HISTORY.md lines give it) and again just before the message (the message gives that one).
 - **Efficiency score**, 1 to 100: how much of the night's work (reads, commands, test runs, waits) went into its result. Points off for a file or range read twice, a read larger than it needed, a command or test re-run with nothing changed, a failed attempt, a long wait, and a step these docs asked for that gave nothing tonight. 90 or more: almost nothing wasted. Give it with one line on the biggest waste. Branch sweeps: the state file keeps one line a night under "## Time and efficiency by nights": `- <night>: NN min, efficiency NN`.
-- **One or two improvements** a night: the changes that would most cut that waste on later nights, in the sweep file or this one, CLAUDE.md, another doc, or the files the sweep checks (a slow test, a file too long to search). Each is a question in this repo's BACKLOG.md on `main` (branch sweeps: "For Ricky"; the docs benchmark: in its "Writing to main" commit): `- [ ] (CYYMMDD) <tag>: Efficiency: the change, short; Q: make it?; Rec: yes (NN%); the file and section`. Never one already in "## Nightly Sweep Questions", open or declined. None worth making: say so in the report.
+- **Improvements**, up to the `efficiency` dial a night (Dials): the changes that would most cut that waste on later nights, in the sweep file or this one, CLAUDE.md, another doc, or the files the sweep checks (a slow test, a file too long to search). Each is a question in this repo's BACKLOG.md on `main` (branch sweeps: "For Ricky"; the docs benchmark: in its "Writing to main" commit): `- [ ] (CYYMMDD) <tag>: Efficiency: the change, short; Q: make it?; Rec: yes (NN%); the file and section`. Never one already in "## Nightly Sweep Questions", open or declined. None worth making: say so in the report.
 
 ## The report and the message
 - The report (branch sweeps, `sweep-reports/<night>.md`): the share, what you looked at, what you built (with its tests), what you removed or moved in BACKLOG.md and why, what you left for Ricky, any limit you hit, and any setup oddity (a merge that was skipped, a clone that was already there).
