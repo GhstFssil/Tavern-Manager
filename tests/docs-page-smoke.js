@@ -5,7 +5,9 @@
 // and downloads and copies it. The Sweep logs tab lists the summaries by night, newest first, with how each ended; its
 // Running now button shows the sweep going now (task list, last message, steps, a quiet one warned) and closes again.
 // The Sweeps tab lists each sweep by repo with its last run, branch over next and message, and opens its log. The
-// Trends tab draws nightly totals, docs scores, own vs stat scores and backlog counts, with hover values and tables. Mocked Supabase and docs service; 390px and 1280px.
+// Trends tab draws nightly totals, docs scores, own vs stat scores and backlog counts, with hover values and tables. The
+// Publish button previews (version, branches, SQL, parked entries, Poly Runner's changelog), handles a 409 with a fresh
+// preview, a conflict and nothing to publish, and sends the edited changelog. Mocked Supabase and docs service; 390px and 1280px.
 // Run from the repo root: node tests/docs-page-smoke.js .
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -19,7 +21,7 @@ const user = id => ({ id, aud: 'authenticated', role: 'authenticated', email: id
 const session = id => JSON.stringify({ access_token: 'tok-' + id, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user: user(id) });
 
 async function setup(b, w, who) {
-  const p = await b.newPage({ viewport: { width: w, height: 844 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] }); const errs = [], puts = [], api = [];
+  const p = await b.newPage({ viewport: { width: w, height: 844 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] }); const errs = [], puts = [], api = [], pubs = [];
   p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', e => errs.push(e.message));
   p.on('dialog', d => d.accept());
   await p.route('**/config.js', async rt => { const r = await rt.fetch(); let s = await r.text();
@@ -70,6 +72,19 @@ async function setup(b, w, who) {
       backlog: { columns: ['Night', 'Repo', 'Questions', 'Items', 'Q added', 'Q removed', 'Items added', 'Items removed'],
         rows: [['2026-12-11', 'tavern-manager', '0', '21', '0', '0', '2', '0'], ['2026-12-12', 'tavern-manager', '8', '14', '8', '0', '0', '6']],
         summary: { columns: ['Repo', 'Nights', 'Questions'], rows: [['tavern-manager', '2', '4'], ['All (night totals)', '2', '4']] } } });
+    const pb = /\/publish\/([a-z-]+)$/.exec(u.pathname);
+    if (pb) {
+      const body = JSON.parse(q.postData() || '{}'), st = { main: 'a'.repeat(40), next: 'b'.repeat(40) };
+      if (!u.searchParams.get('dry')) { pubs.push([pb[1], body]); if (pubs.length === 1) return json(rt, { error: 'A branch moved since the preview.', state: st }, 409); }
+      if (pb[1] === 'lifebrained') return json(rt, { error: 'Merging next into main conflicts (app.js).', conflict: { merge: 'next into main', files: ['app.js'] } }, 409);
+      if (pb[1] === 'tavern-manager') return json(rt, { repo: pb[1], state: st, branches: [], nothing: true, sweep_running: false });
+      const poly = pb[1] === 'poly-runner';
+      return json(rt, { repo: pb[1], state: st, nothing: false, sweep_running: poly, commit: 'c'.repeat(40), pushed: !u.searchParams.get('dry') || undefined,
+        branches: [{ name: 'next', commits: ['abc1234 Feature <b>x</b>'], release: true }, { name: 'Nightly-backlog', commits: ['def5678 Fix', 'aaa1111 Fix two'], release: true }],
+        version: poly ? { from: '218.1', to: '219', kind: 'whole' } : { from: '8', to: '9', kind: 'whole' },
+        backlog: ['[x] (C261212) backlog: built one'], sql: poly ? [] : ['supabase/campaigns.sql'],
+        changelog: poly ? 'Version 219\n## Changed\n- Feature x\n' : null });
+    }
     if (u.pathname.endsWith('/logs/file')) return json(rt, { name: u.searchParams.get('name'), text: 'log ' + u.searchParams.get('name') + '\n<i>x</i>' });
     const sq = /\/sql\/([a-z-]+)$/.exec(u.pathname);
     if (sq) return json(rt, { repo: sq[1], file: 'x.sql', tag: 'v7', text: 'select 1; -- ' + sq[1] });
@@ -78,7 +93,7 @@ async function setup(b, w, who) {
     const br = u.searchParams.get('branch'), path = u.searchParams.get('path');
     if (!files[br] || !files[br].includes(path)) return json(rt, { error: 'No such file on that branch.' }, 404);
     return json(rt, { repo: m[1], branch: br, commit: 'f'.repeat(40), path, text: m[1] + ' ' + br + ' ' + path + '\n<b>not bold</b>' }); });
-  return { p, errs, api };
+  return { p, errs, api, pubs };
 }
 
 (async () => {
@@ -193,7 +208,36 @@ async function setup(b, w, who) {
     ok((await p.textContent('.bl-tab.on')) === 'Trends', w + 'px dev: trends: opens from the address');
     await p.click('.bl-tab[data-repo=bsh-companion]'); await p.waitForSelector('.dc-text:has-text("bsh-companion main HANDOFF.md")');
     ok(await p.locator('#dc-branch-lab').isVisible() && (await p.textContent('#dc-file-name')) === 'Doc', w + 'px dev: back to a repo, branch menu back');
-    ok(!t.api.some(a => !a.startsWith('GET ')), w + 'px dev: read-only (GET only)');
+    // Publish: a preview first, then the real one with the preview's state; 409 shows a fresh preview
+    ok(await p.locator('#dc-pub-btn').isVisible(), w + 'px dev: publish: button on a repo tab');
+    await p.click('#dc-pub-btn'); await p.waitForSelector('.dc-pub-ver');
+    ok((await p.textContent('.dc-pub-ver')).startsWith('Version 8 \u2192 9') && (await p.locator('.dc-pub-branches > li').count()) === 2
+      && (await p.textContent('.dc-pub-branches')).includes('Nightly-backlog: 2 commits, makes a release') && await p.locator('.dc-pub b').count() === 0, w + 'px dev: publish: preview, version and branches, text as text');
+    ok((await p.textContent('.dc-pub-sql')).includes('re-run supabase/campaigns.sql') && (await p.textContent('.dc-pub-backlog summary')).startsWith('Deletes 1 parked BACKLOG entry')
+      && await p.locator('.dc-pub-changelog').count() === 0 && await p.locator('.dc-pub-sweep').count() === 0, w + 'px dev: publish: SQL, parked entries, no changelog outside Poly Runner');
+    ok(t.pubs.length === 0 && t.api.some(a => a === 'POST /api/backlog/publish/bsh-companion?dry=1'), w + 'px dev: publish: the preview is a dry run');
+    await p.click('.dc-pub-do'); await p.waitForSelector('.dc-pub .bl-note.warn:has-text("Something moved")');
+    ok(t.pubs.length === 1 && t.pubs[0][1].state.main === 'a'.repeat(40) && await p.locator('.dc-pub-do').isVisible(), w + 'px dev: publish: 409 shows a fresh preview');
+    await p.click('.dc-pub-do'); await p.waitForSelector('.dc-pub-done');
+    ok((await p.textContent('.dc-pub-done')).includes('version 9') && (await p.textContent('.dc-pub-done')).includes('re-run supabase/campaigns.sql') && t.pubs.length === 2, w + 'px dev: publish: published, SQL reminder');
+    await p.click('.dc-pub-cancel'); ok(await p.locator('#dc-pub').isHidden(), w + 'px dev: publish: closes');
+    await p.click('.bl-tab[data-repo=poly-runner]'); await p.waitForSelector('.dc-text:has-text("poly-runner main")');
+    await p.click('#dc-pub-btn'); await p.waitForSelector('.dc-pub-changelog');
+    ok((await p.inputValue('.dc-pub-changelog')) === 'Version 219\n## Changed\n- Feature x\n' && await p.locator('.dc-pub-sweep').isVisible(), w + 'px dev: publish: Poly Runner changelog draft, sweep running warned');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: publish: no sideways scroll');
+    if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-publish-390.png', fullPage: true });
+    await p.fill('.dc-pub-changelog', 'Edited\n## Fixed\n- Thing\n'); await p.click('.dc-pub-do'); await p.waitForSelector('.dc-pub-done');
+    ok(t.pubs[2][0] === 'poly-runner' && t.pubs[2][1].changelog === 'Edited\n## Fixed\n- Thing\n', w + 'px dev: publish: the edited changelog is sent');
+    await p.click('.bl-tab[data-repo=lifebrained]'); await p.waitForSelector('.dc-text:has-text("lifebrained main")');
+    ok(await p.locator('#dc-pub').isHidden(), w + 'px dev: publish: closed on another tab');
+    await p.click('#dc-pub-btn'); await p.waitForSelector('.dc-pub-err');
+    ok((await p.textContent('#dc-pub')).includes('Conflict in next into main: app.js') && await p.locator('.dc-pub-do').count() === 0, w + 'px dev: publish: a conflict, no publish button');
+    await p.click('.bl-tab[data-repo=tavern-manager]'); await p.waitForSelector('.dc-text:has-text("tavern-manager main")');
+    await p.click('#dc-pub-btn'); await p.waitForSelector('.dc-pub-nothing');
+    ok(await p.locator('.dc-pub-do').count() === 0, w + 'px dev: publish: nothing to publish');
+    await p.click('.bl-tab[data-repo="~logs"]'); await p.waitForSelector('.dc-log-meta, .dc-text');
+    ok(await p.locator('#dc-pub-btn').isHidden() && await p.locator('#dc-pub').isHidden(), w + 'px dev: publish: no button off the repo tabs');
+    ok(!t.api.some(a => !a.startsWith('GET ') && !a.startsWith('POST /api/backlog/publish/')), w + 'px dev: only GET, except Publish');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: no sideways scroll');
     ok(t.errs.filter(e => !/40[0349]|Failed to load resource/.test(e)).length === 0, w + 'px dev: no console errors ' + t.errs.join('|'));
     await p.close();

@@ -441,6 +441,31 @@ def main():
         s, _ = call(port, 'PUT', A + '/trends', 'dev-token', {})
         check('trends: PUT 405', s == 405)
 
+        # the Publish button's routes (the engine itself: tests/publish-smoke.py)
+        P = A + '/publish/demo'
+        s, b = call(port, 'POST', P + '?dry=1', 'user-token', {})
+        check('publish: user account 403', s == 403, (s, b))
+        s, _ = call(port, 'GET', P, 'dev-token')
+        check('publish: GET 405', s == 405)
+        s, b = call(port, 'POST', A + '/publish/nope?dry=1', 'dev-token', {})
+        check('publish: unknown repo 404', s == 404, (s, b))
+        s, b = call(port, 'POST', P + '?dry=1', 'dev-token', {})
+        check('publish: no version file 422', s == 422 and 'APP_VERSION' in b.get('error', ''), (s, b))
+        sh('git', 'checkout', '-q', '-B', 'next', 'origin/next', cwd=work)
+        with open(os.path.join(work, 'app.js'), 'w') as f:
+            f.write("const APP_VERSION = '3';\n")
+        sh('git', 'commit', '-qam', 'Version', cwd=work)
+        sh('git', 'push', '-q', 'origin', 'next', cwd=work)
+        s, b = call(port, 'POST', P + '?dry=1', 'dev-token', {})
+        check('publish: preview answers, pushes nothing', s == 200 and b.get('state', {}).get('main') == sh('git', '--git-dir', os.path.join(tmp, 'git', 'demo.git'), 'rev-parse', 'main')
+              and 'pushed' not in b and b.get('sweep_running') is False and [x['name'] for x in b.get('branches', [])] == ['next', 'Nightly-backlog']
+              and b['version'] == {'from': '3', 'to': '4', 'kind': 'whole'}, (s, b))
+        s, b = call(port, 'POST', P, 'dev-token', {})
+        check('publish: without the preview state 400', s == 400, (s, b))
+        stale = {'main': '0' * 40}
+        s, b = call(port, 'POST', P, 'dev-token', {'state': stale})
+        check('publish: a stale state 409 with the new one', s == 409 and SHA_LIKE((b.get('state') or {}).get('main')), (s, b))
+
         # sign-in results are cached briefly
         n = len(supabase_calls)
         call(port, 'GET', A + '/repos', 'dev-token')

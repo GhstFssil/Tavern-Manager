@@ -103,6 +103,11 @@
 .dc-live-btn[aria-expanded="true"] { border-color: var(--orange); color: var(--orange-hi); }
 .dc-live { max-width: 860px; margin: 12px auto 0; border-color: var(--teal-lo); }
 .dc-live[hidden] { display: none; }
+.dc-pub textarea { display: block; width: 100%; box-sizing: border-box; min-height: 8em; margin: 4px 0; padding: 6px; border: 3px solid var(--teal-lo); background: #fff6e0; color: var(--ink); font: inherit; font-size: 17px; border-radius: 0; resize: vertical; }
+.dc-pub textarea:focus { outline: none; border-color: var(--orange); }
+.dc-pub-go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.dc-pub-branches { list-style: none; padding-left: 4px !important; }
+.dc-pub details { margin: 4px 0; color: #fff6e0; font-size: 19px; overflow-wrap: anywhere; }
 .dc-live h3, .dc-sweep h3 { margin: 10px 0 4px; color: var(--teal-hi); font-size: 19px; font-weight: normal; }
 .dc-live ul, .dc-sweep ul { margin: 4px 0; padding-left: 22px; color: #fff6e0; font-size: 19px; line-height: 1.1; overflow-wrap: anywhere; }
 .dc-todo-in_progress { color: var(--orange-hi); }
