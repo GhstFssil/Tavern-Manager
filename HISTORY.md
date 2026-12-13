@@ -179,3 +179,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 14:35 | Nightly-perf-etc | perf-etc: slice 2 (backlog editor, questions page) measured; questions page parses once per load, not per keystroke; report sweep-reports/2026-12-12-run2-perf-etc.md; 5 min, efficiency 80
 - 2026-12-12 20:14 | v12 | Published with the Docs page's Publish button (ricky): next, Nightly-backlog, Nightly-perf-etc; version 11 to 12; 2 parked BACKLOG entries deleted; no SQL change
 - 2026-12-12 20:15 | main | CLAUDE.md Shipping: publishing may also be done with the Tavern Docs page's Publish button (Ricky approved)
+- 2026-12-12 20:16 | main | HANDOFF: step 3 shipped (v12, service installed, CLAUDE.md wording)
