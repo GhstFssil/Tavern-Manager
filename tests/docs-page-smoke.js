@@ -130,14 +130,14 @@ async function setup(b, w, who) {
     await t.p.goto(base + 'docs.html'); await t.p.waitForSelector('.bl-stop:has-text("dev accounts only")');
     ok(t.api.length === 0, w + 'px user account: turned away');
     await t.p.goto(base); await t.p.click('.acct-chip');
-    ok(await t.p.locator('a[href="docs.html"]').count() === 0, w + 'px user account: no Docs button on the landing');
+    ok(await t.p.locator('a[href="docs.html"], a[href="sweeps.html"]').count() === 0, w + 'px user account: no Docs or Sweeps/Trends button on the landing');
     await t.p.close();
 
     t = await setup(b, w, 'dev'); const p = t.p;
     await p.goto(base); await p.waitForSelector('.acct-dev'); await p.click('.acct-chip');
     ok(await p.locator('a[href="docs.html"]').count() === 1, w + 'px dev: Docs button on the landing');
     await p.click('a[href="docs.html"]'); await p.waitForSelector('.dc-text');
-    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Tavern|Poly Runner|Bloodsoup Hell|Lifebrained|Sweep logs|Sweeps|Trends|Dials', w + 'px dev: four repo tabs in order, then Sweep logs, Sweeps, Trends and Dials');
+    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Tavern|Poly Runner|Bloodsoup Hell|Lifebrained', w + 'px dev: the four repo tabs in order, no sweep tabs');
     ok(await p.locator('#dc-live-btn').isHidden(), w + 'px dev: no Running now button on a repo tab');
     ok((await p.locator('#dc-branch option').allTextContents()).join('|') === 'main (3)|next (2)|Nightly-backlog (2)', w + 'px dev: branches with doc counts');
     ok(await p.locator('#dc-file optgroup[label="docs/"]').count() === 1, w + 'px dev: docs grouped by folder');
@@ -160,7 +160,13 @@ async function setup(b, w, who) {
     await p.click('#dc-sql-list li[data-repo=lifebrained] .dc-sql-cp'); await p.waitForSelector('#bl-msg:has-text("Copied")');
     ok((await p.evaluate(() => navigator.clipboard.readText())) === 'select 1; -- lifebrained', w + 'px dev: SQL copy');
     if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-docs-sql-390.png' });
-    await p.click('.bl-tab[data-repo="~logs"]'); await p.waitForSelector('.dc-text:has-text("log 2026-12-12-tavern-manager-backlog.md")');
+    await p.goto(base); await p.goto(base + 'docs.html#~sweeps'); await p.waitForSelector('.dc-sweep');
+    ok(new URL(p.url()).pathname.endsWith('/sweeps.html') && decodeURIComponent(new URL(p.url()).hash) === '#~sweeps', w + 'px dev: an old docs.html sweeps address opens the Sweeps/Trends page');
+    await p.goto(base); await p.waitForSelector('.acct-dev'); await p.click('.acct-chip');
+    ok(await p.locator('a[href="sweeps.html"]').count() === 1, w + 'px dev: Sweeps/Trends button on the landing');
+    await p.click('a[href="sweeps.html"]'); await p.waitForSelector('.dc-text:has-text("log 2026-12-12-tavern-manager-backlog.md")');
+    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Sweep logs|Sweeps|Trends|Dials' && (await p.textContent('h1')) === 'Sweeps/Trends'
+      && await p.locator('#dc-sql').count() === 0 && await p.locator('#dc-pub-btn').isHidden(), w + 'px dev: Sweeps/Trends page: its four tabs, Sweep logs first, no SQL box or Publish');
     ok(await p.locator('#dc-branch-lab').isHidden() && (await p.textContent('#dc-file-name')) === 'Log', w + 'px dev: logs: newest opens, no branch menu');
     ok((await p.locator('#dc-file optgroup').evaluateAll(g => g.map(x => x.label + ':' + x.children.length))).join('|') === '2026-12-12:2|2026-12-11:1'
       && (await p.textContent('#dc-file option')) === 'Tavern: backlog, exited with code 1', w + 'px dev: logs grouped by night, with how each ended');
@@ -259,7 +265,7 @@ async function setup(b, w, who) {
     if (w === 1280) await p.screenshot({ path: require('os').tmpdir() + '/tavern-dials-1280.png', fullPage: true });
     await p.reload(); await p.waitForSelector('.dc-dials-sec');
     ok((await p.textContent('.bl-tab.on')) === 'Dials', w + 'px dev: dials: opens from the address');
-    await p.click('.bl-tab[data-repo=bsh-companion]'); await p.waitForSelector('.dc-text:has-text("bsh-companion main HANDOFF.md")');
+    await p.goto(base); await p.goto(base + 'docs.html#bsh-companion'); await p.waitForSelector('.dc-text:has-text("bsh-companion main HANDOFF.md")');
     ok(await p.locator('#dc-branch-lab').isVisible() && (await p.textContent('#dc-file-name')) === 'Doc', w + 'px dev: back to a repo, branch menu back');
     // Publish: a preview first, then the real one with the preview's state; 409 shows a fresh preview
     ok(await p.locator('#dc-pub-btn').isVisible(), w + 'px dev: publish: button on a repo tab');
@@ -288,8 +294,6 @@ async function setup(b, w, who) {
     await p.click('.bl-tab[data-repo=tavern-manager]'); await p.waitForSelector('.dc-text:has-text("tavern-manager main")');
     await p.click('#dc-pub-btn'); await p.waitForSelector('.dc-pub-nothing');
     ok(await p.locator('.dc-pub-do').count() === 0, w + 'px dev: publish: nothing to publish');
-    await p.click('.bl-tab[data-repo="~logs"]'); await p.waitForSelector('.dc-log-meta, .dc-text');
-    ok(await p.locator('#dc-pub-btn').isHidden() && await p.locator('#dc-pub').isHidden(), w + 'px dev: publish: no button off the repo tabs');
     ok(!t.api.some(a => !a.startsWith('GET ') && !a.startsWith('POST /api/backlog/publish/') && !a.startsWith('PUT /api/backlog/dials/')), w + 'px dev: only GET, except Publish and Dials');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: no sideways scroll');
     ok(t.errs.filter(e => !/40[0349]|Failed to load resource/.test(e)).length === 0, w + 'px dev: no console errors ' + t.errs.join('|'));
