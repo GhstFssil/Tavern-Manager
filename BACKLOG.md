@@ -17,6 +17,22 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 
 ## Ideas
 - [ ] (R261212) A fourth door, "Portent Companion", to https://portent-companion.theunassumingtavern.dev: only once Portent Companion version 1 is live (its HANDOFF.md says so). Ricky approved it 2026-12-12, including changing CLAUDE.md's three doors and fixed button names to four (keep the rule count).
+- [ ] (R261212) Review what data the trends page collects and builds from. Should include overall number of open questions and to-do items night-over-night for each backlog. I want to be able to see overall backlog sizes trending toward a goal size.
+- [ ] (R261212) Add a readout to the trends page that just gives hard numbers for: Average number of to-do items completed each night over the tracked period; Average number of questions answered each night over the tracked period; Number of to-do items completed last night; and Number of questions answered last night. Give me that readout for all repos total as well as for each repo individually.
+- [ ] (R261212) My goal is for nightly sweeps is to use a total of about 85% of my usage each week. Can you write a script for the nightly package to run when it starts and ends, that records my before and after weekly usage percent? If not, maybe I can log it manually.
+- [ ] (R261212) An "Auto-Suite Efficiency Health" HUD in trends, that tracks: whether nightly usage is trending toward 12%; whether the number of open tasks is trending toward the number of tasks completed each night; and whether the number of open questions is trending toward the number of open tasks each night.
+  This way I can know at a glance whether I need to turn the dial on focus toward efficiency gains or number of tasks/questions addressed in order to keep the ball rolling steadily as efficiency gradually improves.
+- [ ] (R261212) A control panel for each repo that gives me dials to easily adjust the following parameters on its sweeps (probably translates to live edits to the rules docs):
+  1. Approximate number of session efficiency suggestions to make.
+  2. Number of backlog tasks to complete.
+  3. Number of questions to ask in the questions page.
+  4. Number of routine edits to make for non-backlog sweeps.
+- [ ] (R261212) A trend/readout for total number of contributions made by nightly sweeps (last session and average) - contributions include completed backlog tasks, backlog tasks added, questions asked, questions answered but not added to the backlog, and additions or edits to the code the session made on its own that were never on the backlog.
+  Addendum to the efficiency health tracker after that's in: checks that the total number of contributions is trending up.
+  And I want to know how many just non-backlog contributions each sweep is making as a regular part of its routine, as well.
+- [ ] (R261212) Change the backlog sweep rules so they work through the categories in this order: Bugs, Ideas, Answered Questions; and they start with the oldest items of each list first.
+- [ ] (R261212) Consider having the sweeps run roughly an hour apart on a constant cycle instead of nightly. Would require tweaks to some of the tracking rules, like each sweep would have to track its own limit usage instead of one before and after for the whole suite. I would also want a knob to adjust the duration between sweeps. Might be good though, because it would be a powerful lever to pull on to balance the efficiency/production ratio, and it would allow new sweeps to slot right into the routine without throwing the balance off.
+  Edit: Replace duration between sweeps with intervals. The next sweep should begin when the current sweep's interval ends: e.g. if the interval is set to an hour and a sweep starts running at 5:00, the next sweep will start at 6:00 whether the first takes 5 minutes or 59 minutes. If a session overflows into the next interval, the next session just starts immediately after it and the intervals don't offset.
 
 ## Built on Nightly-backlog (not yet published)
 - [x] (C261212) backlog: the sign-in library loads only with a saved session or when the sign-in panel opens (perf-etc question, answered); tests/account-smoke.js
@@ -24,7 +40,9 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 
 ## Nightly Sweep Questions
 - [ ] (C261212) backlog: Email sign-in fails, username works (R261208); Q: which app did it fail in? The landing and Poly Runner send an email with a period as typed, but Bloodsoup Hell's sign-in box looks every entry up as a username, so an email can never work there; Rec: Bloodsoup Hell; a BSH session gives its sign-in the landing's email path (70%); bsh-companion backend.js signIn(); asked 2026-12-12 run 2
+  - A (Ricky, 2026-12-12): Bloodsoup Hell
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
+  - A (Ricky, 2026-12-12): Read-only weekly sweep.
 - [ ] (C261212) perf-etc: Efficiency: keep the landing measurement script (requests, bytes, sign-in time on the mock) in tools/ so slice 1 nights reuse it; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, slices 1 to 3
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) docs: Efficiency: a script `tools/docs-checks.sh` that prints the mechanical checks for all four repos at once (CLAUDE.md rule count and named files, HANDOFF lines, sections and Last updated, BACKLOG entry form and duplicates, non-merge commits without a HISTORY.md line, perf-etc slice counts), so each night reads only its output plus the docs to judge; Q: make it?; Rec: yes (80%); SWEEP-DOCS.md, The checks
@@ -32,8 +50,16 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 - [ ] (C261212) docs: Efficiency: say in SWEEP-DOCS.md, The checks, HISTORY.md, that Ricky's own web edits ("Update BACKLOG.md", "Update SWEEPS.md") need no line and aren't listed, so each night stops re-checking and re-listing them; Q: make it?; Rec: yes (75%); SWEEP-DOCS.md, The checks
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) perf-etc: Editor redraws the whole list on every edit (151 ms a move on Poly Runner's backlog, 6.5 s at 10x its length); Q: redraw only the sections an edit touches?; Rec: yes, guarded by the backlog page test (60%); backlog.js render()
+  - A (Ricky, 2026-12-12): yes, guarded by the backlog page test
 - [ ] (C261212) perf-etc: Sign-in and service helpers (token, api, stop, dev check, repo order) are copied in three page scripts; Q: share them from backlog.js instead?; Rec: yes (65%); backlog.js, questions.js, docs.js page parts
+  - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) perf-etc: Efficiency: move the mocked Supabase and backlog service setup the page tests copy into one tests/ helper, so measurement nights reuse it; Q: make it?; Rec: yes (70%); tests/questions-page-smoke.js, tests/backlog-page-smoke.js setup()
+  - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) docs: [fact] HANDOFF.md In progress says the installed `/srv/sweeps/nightly` still lacks `SWEEP_START`; it is identical to `tools/server/nightly` now: drop "(Ricky installs to `/srv/sweeps/nightly`; the installed copy still lacks it, so the Sweeps tab works run minutes out from start and end times)"; Q: make it?; Rec: yes (85%); HANDOFF.md, In progress
+- [ ] (C261212) docs: [fact] BACKLOG.md B5 step 1 still waits on SQL files the landing serves since v9: "(after about a week side by side; first, the landing must serve the latest SQL files, see Ideas, since GitHub is where Ricky gets them until then)" -> "(after about a week side by side; the landing serves the SQL files since v9)"; Q: make it?; Rec: yes (85%); BACKLOG.md, Server: on or after 2026-12-20
+- [ ] (C261212) docs: [fact] HISTORY.md has no line for four 2026-12-11 commits: append "- YYYY-MM-DD HH:MM | main (docs) | (correction) lines missing for 22e4611, e599fbd, 2af8bd8 (HANDOFF trims, part count) and e232d08 (claude-remote.service runs without approval prompts)"; Q: make it?; Rec: yes (80%); HISTORY.md
+- [ ] (C261212) docs: [fact] SWEEPS.md says the same thing twice: delete "- A sweep that changes only `.md` files tests nothing." (the test budget's "No code changed (only `.md` files, or nothing): no tests." already says it); Q: make it?; Rec: yes (85%); SWEEPS.md, Testing rules
+- [ ] (C261212) docs: Efficiency: in SWEEPS.md, The nightly run, have the prompt show SWEEPS.md and the sweep file in two commands, so the pair (about 30 KB) isn't cut off, saved to a file and read a second time; Q: make it?; Rec: yes (70%); SWEEPS.md, The nightly run (and `tools/server/nightly`)
 
 ## Watch (untested)
 

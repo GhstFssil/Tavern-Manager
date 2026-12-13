@@ -146,3 +146,12 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 13:04 | next, main | removed tools/__pycache__ committed by mistake; .gitignore has __pycache__/
 - 2026-12-12 14:29 | Nightly-backlog | backlog: built lazy sign-in library load and tests/overflow-check.js; report sweep-reports/2026-12-12-run2-backlog.md; 2 min, efficiency 85
 - 2026-12-12 14:35 | Nightly-perf-etc | perf-etc: slice 2 (backlog editor, questions page) measured; questions page parses once per load, not per keystroke; report sweep-reports/2026-12-12-run2-perf-etc.md; 5 min, efficiency 80
+- 2026-12-12 14:50 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
+- 2026-12-12 14:52 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 3 answers (Gh_stF_ssil)
+- 2026-12-12 15:47 | main (backlog editor) | BACKLOG: added 2 entries (Gh_stF_ssil)
+- 2026-12-12 16:30 | main (backlog editor) | BACKLOG: added 4, edited 5 entries (Gh_stF_ssil)
+- 2026-12-12 17:20 | main (backlog editor) | BACKLOG: added "(R261212) Change the backlog sweep rules so they work thr..." (Gh_stF_ssil)
+- 2026-12-12 17:43 | main (backlog editor) | BACKLOG: added 1, edited 3 entries (Gh_stF_ssil)
+- 2026-12-12 17:44 | main (backlog editor) | BACKLOG: edited "(R261212) My goal is for nightly sweeps is to use a total..." (Gh_stF_ssil)
+- 2026-12-12 18:12 | main (backlog editor) | BACKLOG: edited 2 entries (Gh_stF_ssil)
+- 2026-12-12 18:39 | main (docs) | docs: 2026-12-12 run 2 scored all five projects (Portent Companion added), 12 sweep rows with impact, 5 questions here and 6 in the other repos; 4 min, efficiency 80
