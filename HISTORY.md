@@ -209,3 +209,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 09:01 | main (Docs page) | Dials: backlog 2 to 4, efficiency 2 to 1, questions 5 to 3 (Gh_stF_ssil)
 - 2026-12-13 10:10 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next; no release (version stays 14); no SQL change
 - 2026-12-13 10:23 | main (backlog editor) | BACKLOG: added 1, edited 1 entries (Gh_stF_ssil)
+- 2026-12-13 11:21 | main (Docs page) | Dials: interval 75 to 150 (Gh_stF_ssil)
