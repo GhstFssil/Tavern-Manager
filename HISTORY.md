@@ -213,4 +213,8 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 11:33 | main (backlog editor) | BACKLOG: added "(R261213) Add a 5 hour limit usage tracker for each sweep..." (Gh_stF_ssil)
 - 2026-12-13 11:36 | main (backlog editor) | BACKLOG: edited "(R261213) Add a 5 hour limit usage tracker for each sweep..." (Gh_stF_ssil)
 - 2026-12-13 11:37 | main (Docs page) | Dials: interval 150 to 75 (Gh_stF_ssil)
+- 2026-12-13 13:48 | Nightly-backlog | backlog: Sweep logs, Sweeps, Trends and Dials moved off the Docs page to their own Sweeps/Trends page (sweeps.html, account menu button; old docs.html#~ addresses redirect) (R261213)
+- 2026-12-13 13:49 | Nightly-backlog | backlog: sweep-stats usage: a sweep under 2% of the weekly limit is measured on its five-hour window / 12, rounded up to a tenth (FIVE_HOUR_PER_WEEK to retune) (R261213)
+- 2026-12-13 13:50 | Nightly-backlog | backlog: tools/measure-landing.js, the landing measurement (requests, bytes, sign-in times on the mock) kept for the perf-etc sweep's landing slices (C261212, answered yes)
+- 2026-12-13 13:51 | Nightly-backlog | backlog: tools/docs-checks.sh prints the docs benchmark's mechanical checks for all five repos at once (C261212, answered yes)
 - 2026-12-13 13:52 | Nightly-backlog | backlog: Sweeps/Trends page, five-hour usage estimate, tools/measure-landing.js, tools/docs-checks.sh; report sweep-reports/2026-12-13-1345-backlog.md; 7 min, efficiency 85

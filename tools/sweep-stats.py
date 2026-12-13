@@ -26,7 +26,8 @@
   python3 tools/sweep-stats.py usage [--table ...] [--logs ...]
       "Usage by nights" rows the table doesn't have yet, one per finished sweep: the weekly usage percent at its
       session's first and last reading (the rate_limit_event lines in its .log, seven-day window), what the sweep
-      itself used (the rise between them), and what everything else used since the previous sweep's last reading
+      itself used (the rise between them; under 2%, its five-hour window's rise / 12, rounded up to a tenth, since
+      whole weekly percents hide a small run), and what everything else used since the previous sweep's last reading
       (interactive sessions, chat), so other use never counts as the sweep's. A weekly reset is followed through.
   python3 tools/sweep-stats.py usage-trends [--table ...]
       Per day (midnight to midnight, Chicago; the weekly limit's measure and the health HUD's): the sweeps' total,
@@ -62,6 +63,7 @@ loses an eighth. Gap = own score - stat score: positive means it rates itself hi
 import argparse
 import datetime
 import json
+import math
 import os
 import re
 import statistics
@@ -673,10 +675,12 @@ US_CYCLES = ['Cycle', 'Last run', 'Sweeps', 'Hours', 'Sweeps %', 'Other use %', 
 DOCS_SWEEP = 'tavern-manager docs'   # once a day, not once a cycle
 SO_FAR = ' (so far)'
 RESET_GAP = 3600          # a seven-day resetsAt this much later is a new week, not a drift
+SMALL_RUN = 2             # a sweep whose weekly rise is under this many percent is measured on the five-hour window
+FIVE_HOUR_PER_WEEK = 12   # five-hour percent / this = weekly percent (Ricky, 2026-12-13; change it if the two drift apart)
 
 
-def week_readings(path):
-    """[(percent, resetsAt)] in session order: the seven-day window of each rate_limit_event in a whole session."""
+def week_readings(path, window='seven_day'):
+    """[(percent, resetsAt)] in session order: the seven-day (or five-hour) window of each rate_limit_event in a whole session."""
     out = []
     try:
         f = open(path, errors='replace')
@@ -687,7 +691,7 @@ def week_readings(path):
             if 'rate_limit_event' not in line:
                 continue
             try:
-                w = json.loads(line)['rate_limit_info']['unifiedWindows']['seven_day']
+                w = json.loads(line)['rate_limit_info']['unifiedWindows'][window]
                 out.append((int(round(float(w['utilization']) * 100)), int(w['resetsAt'])))
             except (ValueError, KeyError, TypeError):
                 continue
@@ -710,6 +714,22 @@ def rise(readings):
                 hw = pct
             week = max(week, at)
     return total
+
+
+def own_use(week, five):
+    """A sweep's share of the weekly limit: its weekly rise; under SMALL_RUN (whole percents hide it), its five-hour
+    rise / FIVE_HOUR_PER_WEEK, rounded up to a tenth."""
+    up = rise(week)
+    if up >= SMALL_RUN or not five:
+        return str(up)
+    return pct1(math.ceil(rise(five) * 10 / FIVE_HOUR_PER_WEEK - 1e-9) / 10)
+
+
+def pct1(v):
+    """A usage percent: whole if it is, else one decimal; '-' for none."""
+    if v is None:
+        return '-'
+    return str(int(round(v))) if abs(v - round(v)) < 1e-9 else '%.1f' % v
 
 
 def usage_rows(logs):
@@ -738,7 +758,7 @@ def usage_rows(logs):
             rows[(night, sweep)] = [night, sweep, '-', '-', '-', '-']
             continue
         before = str(rise([last, r[0]])) if last else '-'
-        rows[(night, sweep)] = [night, sweep, str(r[0][0]), str(r[-1][0]), str(rise(r)), before]
+        rows[(night, sweep)] = [night, sweep, str(r[0][0]), str(r[-1][0]), own_use(r, week_readings(log, 'five_hour')), before]
         last = r[-1]
     return rows
 
@@ -755,7 +775,7 @@ def usage_summary(rows):
         ends = [num(r[3]) for r in items if num(r[3]) is not None]
         per.append([n, len(items), total(4), total(5), ends[-1] if ends else None])
     for p in per:
-        out.append([p[0] + (SO_FAR if p[0] == today() else ''), str(p[1])] + [fmt(v) for v in p[2:]])
+        out.append([p[0] + (SO_FAR if p[0] == today() else ''), str(p[1])] + [pct1(v) for v in p[2:]])
     per = [p for p in per if p[0] != today()]
     out.append(['Average (trend)', str(len(per))] + [avg_trend([p[c] for p in per]) for c in range(2, len(US_SUMMARY))])
     return out
@@ -801,7 +821,7 @@ def usage_cycles(rows):
         hours = (t1 - t0).total_seconds() / 3600 if t0 and t1 else None
         going = i == last_cyc
         vals = [hours, total(sw, 4), total(g['rows'], 5), ends[-1] if ends else None]
-        out.append([g['rows'][0][0] + (SO_FAR if going else ''), g['rows'][-1][0], str(len(sw)), fmt(hours, 1)] + [fmt(v) for v in vals[1:]])
+        out.append([g['rows'][0][0] + (SO_FAR if going else ''), g['rows'][-1][0], str(len(sw)), fmt(hours, 1)] + [pct1(v) for v in vals[1:]])
         if not going:
             done.append([len(sw)] + vals)
     out.append(['Average (trend)', '', str(len(done)), avg_trend([d[1] for d in done], 1)] + [avg_trend([d[c] for d in done]) for c in (2, 3, 4)])

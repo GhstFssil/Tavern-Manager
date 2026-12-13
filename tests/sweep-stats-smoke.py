@@ -244,25 +244,25 @@ def main():
     # usage: each sweep's own rise from its session's readings, other use between sweeps kept apart, a reset
     ul = os.path.join(tmp, 'usage-logs')
     os.makedirs(ul)
-    ev = lambda pct, at: json.dumps({'type': 'rate_limit_event', 'rate_limit_info': {'unifiedWindows': {
-        'five_hour': {'utilization': 0.5, 'resetsAt': 1}, 'seven_day': {'utilization': pct / 100.0, 'resetsAt': at}}}})
+    ev = lambda pct, at, f5=50: json.dumps({'type': 'rate_limit_event', 'rate_limit_info': {'unifiedWindows': {
+        'five_hour': {'utilization': f5 / 100.0, 'resetsAt': 1}, 'seven_day': {'utilization': pct / 100.0, 'resetsAt': at}}}})
     W1, W2 = 1797606000, 1797606000 + 7 * 86400
     def sess(name, start, end, readings):
         with open(os.path.join(ul, name + '.md'), 'w') as f:
             f.write('# %s\nSweep: x (demo). Started %s, ended %s (5 min), finished. Whole session: x.log\n\nefficiency 80\n' % (name, start, end))
         with open(os.path.join(ul, name + '.log'), 'w') as f:
-            f.write('\n'.join(['junk'] + [ev(p, a) for p, a in readings]) + '\n')
+            f.write('\n'.join(['junk'] + [ev(*x) for x in readings]) + '\n')
         os.utime(os.path.join(ul, name + '.log'), (1, 1))
     sess('2026-12-01-demo-zeta', '2026-12-01 00:00', '00:20', [(10, W1), (11, W1), (10, W1), (13, W1)])   # a dip isn't counted twice
-    sess('2026-12-01-demo-alpha', '2026-12-01 00:30', '00:40', [(13, W1), (14, W1)])                       # runs second, sorts first
+    sess('2026-12-01-demo-alpha', '2026-12-01 00:30', '00:40', [(13, W1, 10), (14, W1, 17)])               # runs second, sorts first; under 2%: five-hour 7 / 12, up to 0.6
     sess('2026-12-02-demo-zeta', '2026-12-02 00:00', '00:20', [(30, W1), (99, W1), (2, W2), (4, W2)])     # daytime use, then a reset
     sess('2026-12-02-demo-alpha', '2026-12-02 00:30', '00:40', [])
     sess('2026-12-02-demo-beta', '2026-12-02 00:45', '00:50', [(6, W2), (6, W2)])
     p = run('usage', '--table', table, '--logs', ul)
     ur = [[c.strip() for c in l.strip('|').split('|')] for l in p.stdout.strip().split('\n') if l]
     check('usage: runs', p.returncode == 0, p.stderr)
-    check('usage: rows in run order, own rise, other use before, reset followed, no readings', ur == [
-        ['2026-12-01', 'demo zeta', '10', '13', '3', '-'], ['2026-12-01', 'demo alpha', '13', '14', '1', '0'],
+    check('usage: rows in run order, own rise (a small one from the five-hour window), other use before, reset followed, no readings', ur == [
+        ['2026-12-01', 'demo zeta', '10', '13', '3', '-'], ['2026-12-01', 'demo alpha', '13', '14', '0.6', '0'],
         ['2026-12-02', 'demo zeta', '30', '4', '73', '16'], ['2026-12-02', 'demo alpha', '-', '-', '-', '-'],
         ['2026-12-02', 'demo beta', '6', '6', '0', '2']], ur)
     ut = os.path.join(tmp, 'usage-table.md')
@@ -274,7 +274,7 @@ def main():
         f.write(p.stdout)
     p = run('usage-trends', '--table', ut)
     ul_lines = p.stdout.strip().split('\n')
-    check('usage trends: per night totals, then averages', p.returncode == 0 and ul_lines[2] == '| 2026-12-01 | 2 | 4 | 0 | 14 |'
+    check('usage trends: per night totals, then averages', p.returncode == 0 and ul_lines[2] == '| 2026-12-01 | 2 | 3.6 | 0 | 14 |'
           and ul_lines[3] == '| 2026-12-02 | 3 | 73 | 18 | 6 |' and ul_lines[4].startswith('| Average (trend) | 2 | 38 | 9 | 10 |'), p.stdout)
 
 
