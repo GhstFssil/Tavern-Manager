@@ -14,6 +14,13 @@
       question added). A night still running is left for the next night.
   python3 tools/sweep-stats.py backlog-trends [--table ...]
       Each count's average and trend per repo, and for all repos (night totals).
+  python3 tools/sweep-stats.py usage [--table ...] [--logs ...]
+      "Usage by nights" rows the table doesn't have yet, one per finished sweep: the weekly usage percent at its
+      session's first and last reading (the rate_limit_event lines in its .log, seven-day window), what the sweep
+      itself used (the rise between them), and what everything else used since the previous sweep's last reading
+      (interactive sessions, chat), so other use never counts as the sweep's. A weekly reset is followed through.
+  python3 tools/sweep-stats.py usage-trends [--table ...]
+      Per night: the sweeps' total, other use and the week's percent at the end; then averages and trends.
   python3 tools/sweep-stats.py trends [--table DOCS-SCORECARD.md]
       The summary table: per sweep, each stat's average over all its nights and its trend (the mean of its
       last 7 nights less the mean of the 7 before; blank under 8 nights), the stat score and its gap to the
@@ -400,15 +407,115 @@ def backlog_summary(rows):
     return out
 
 
+# ---------- usage (weekly limit) ----------
+
+US_HEADING = '### Usage by nights'
+US_COLUMNS = ['Night', 'Sweep', 'Start %', 'End %', 'Sweep %', 'Other use before %']
+US_SUMMARY = ['Night', 'Sweeps', 'Sweeps %', 'Other use %', 'Week at end %']
+RESET_GAP = 3600          # a seven-day resetsAt this much later is a new week, not a drift
+
+
+def week_readings(path):
+    """[(percent, resetsAt)] in session order: the seven-day window of each rate_limit_event in a whole session."""
+    out = []
+    try:
+        f = open(path, errors='replace')
+    except OSError:
+        return out
+    with f:
+        for line in f:
+            if 'rate_limit_event' not in line:
+                continue
+            try:
+                w = json.loads(line)['rate_limit_info']['unifiedWindows']['seven_day']
+                out.append((int(round(float(w['utilization']) * 100)), int(w['resetsAt'])))
+            except (ValueError, KeyError, TypeError):
+                continue
+    return out
+
+
+def rise(readings):
+    """Percent used across readings: each rise over the week's high-water mark; after a reset the new week's
+    reading counts from 0. A dip within a week (rounding) is not counted twice."""
+    total, hw, week = 0, None, None
+    for pct, at in readings:
+        if week is None:
+            hw, week = pct, at
+        elif at > week + RESET_GAP:
+            total += pct
+            hw, week = pct, at
+        else:
+            if pct > hw:
+                total += pct - hw
+                hw = pct
+            week = max(week, at)
+    return total
+
+
+def usage_rows(logs):
+    """{(night, sweep): row} for every finished sweep, in start order (dict order), each chained to the sweep before it."""
+    found = []
+    try:
+        names = sorted(os.listdir(logs))
+    except OSError:
+        return {}
+    for n in names:
+        m = LOG_RE.match(n)
+        if not m or m.group(4) != 'md':
+            continue
+        h = HEAD_RE.search(read_text(os.path.join(logs, n))[:4096])
+        if not h:
+            continue
+        repo, rest = h.group(2), m.group(3)
+        tag = rest[len(repo) + 1:] if rest.startswith(repo + '-') else rest
+        day = datetime.datetime.strptime(h.group(3), '%Y-%m-%d')
+        start = day.replace(hour=int(h.group(4)), minute=int(h.group(5)), tzinfo=TZ)
+        found.append((start.timestamp(), night_of(m), '%s %s' % (repo, tag), os.path.join(logs, n[:-3] + '.log')))
+    rows, last = {}, None
+    for _, night, sweep, log in sorted(found):
+        r = week_readings(log)
+        if not r:
+            rows[(night, sweep)] = [night, sweep, '-', '-', '-', '-']
+            continue
+        before = str(rise([last, r[0]])) if last else '-'
+        rows[(night, sweep)] = [night, sweep, str(r[0][0]), str(r[-1][0]), str(rise(r)), before]
+        last = r[-1]
+    return rows
+
+
+def usage_summary(rows):
+    """One row per night (sweeps' total, other use before and between them, the week at its end), then averages."""
+    out, per = [], []
+    for n in sorted(set(r[0] for r in rows)):
+        items = [r for r in rows if r[0] == n]
+        def total(c):
+            vals = [num(r[c]) for r in items if num(r[c]) is not None]
+            return sum(vals) if vals else None
+        ends = [num(r[3]) for r in items if num(r[3]) is not None]
+        per.append([n, len(items), total(4), total(5), ends[-1] if ends else None])
+    for p in per:
+        out.append([p[0], str(p[1])] + [fmt(v) for v in p[2:]])
+    out.append(['Average (trend)', str(len(per))] + [avg_trend([p[c] for p in per]) for c in range(2, len(US_SUMMARY))])
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    ap.add_argument('cmd', choices=['new', 'trends', 'backlog', 'backlog-trends'])
+    ap.add_argument('cmd', choices=['new', 'trends', 'backlog', 'backlog-trends', 'usage', 'usage-trends'])
     ap.add_argument('--table', default='DOCS-SCORECARD.md')
     ap.add_argument('--logs', default='/srv/sweeps/logs')
     ap.add_argument('--git', default='/srv/git')
     a = ap.parse_args()
     text = read_text(a.table)
-    if a.cmd in ('new', 'backlog'):
+    if a.cmd == 'usage':
+        have = {(r[0], r[1]) for r in table_rows(text, US_HEADING, len(US_COLUMNS))}
+        rows = usage_rows(a.logs)
+        for k in rows:                      # in start order
+            if k not in have:
+                print('| ' + ' | '.join(rows[k]) + ' |')
+    elif a.cmd == 'usage-trends':
+        print(md_table(US_SUMMARY, usage_summary(table_rows(text, US_HEADING, len(US_COLUMNS)))))
+    elif a.cmd in ('new', 'backlog'):
         have_rows = table_rows(text, HEADING, len(COLUMNS)) if a.cmd == 'new' else table_rows(text, BL_HEADING, len(BL_COLUMNS))
         have = {(r[0], r[1]) for r in have_rows}
         rows = collect(a.logs, a.git) if a.cmd == 'new' else backlog_rows(a.logs, a.git)

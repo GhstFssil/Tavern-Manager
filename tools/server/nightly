@@ -59,6 +59,18 @@ run() {   # key repo tag file name phrase
   {
     echo "# $night"
     echo "Sweep: $name ($repo). Started $start, ended $(date '+%H:%M') ($(( ($(date +%s) - t0) / 60 )) min), $status. Whole session: $night.log"
+    # weekly usage at this session's first and last reading (its own, so other use in between never counts;
+    # tools/sweep-stats.py usage does the same from the .log, with a reset followed through)
+    python3 -I -c 'import json,sys
+r=[]
+for l in open(sys.argv[1], errors="replace"):
+    if "rate_limit_event" not in l: continue
+    try: w=json.loads(l)["rate_limit_info"]["unifiedWindows"]["seven_day"]; r.append((round(float(w["utilization"])*100), int(w["resetsAt"])))
+    except Exception: pass
+if r:
+    up=r[-1][0]-r[0][0] if r[-1][1]<=r[0][1]+3600 else r[-1][0]
+    print("Usage: week %d%% at the start, %d%% at the end (+%d) (seven-day limit, this session only)." % (r[0][0], r[-1][0], max(up,0)))
+else: print("Usage: no reading in the session.")' "$LOGS/$night.log"
     echo
     python3 -I -c 'import json,sys
 r=""

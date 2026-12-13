@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Smoke test for tools/sweep-stats.py: new rows from sandbox logs and a sandbox repo (own score phrasings,
 cumulative cost and tokens, summed turns, commits in the sweep's time only, HISTORY.md left out, rows already in
-the table skipped), then trends: the stat score formula, gap, trend over 16 nights, the All row.
+the table skipped), then trends: the stat score formula, gap, trend over 16 nights, the All row; then usage
+(each sweep's own rise in weekly usage, other use between sweeps, a reset, a night's totals).
 Usage: python3 tests/sweep-stats-smoke.py [repo root]
 """
 import importlib.util
@@ -184,6 +185,42 @@ def main():
     check('trends: All row', any(k.startswith('All') for k in lines) and lines[[k for k in lines if k.startswith('All')][0]][1] == '17', out)
     p = run('trends', '--table', table)
     check('trends: reads the table', p.returncode == 0 and '| demo docs | 1 |' in p.stdout and 'not' not in p.stdout, p.stdout + p.stderr)
+
+    # usage: each sweep's own rise from its session's readings, other use between sweeps kept apart, a reset
+    ul = os.path.join(tmp, 'usage-logs')
+    os.makedirs(ul)
+    ev = lambda pct, at: json.dumps({'type': 'rate_limit_event', 'rate_limit_info': {'unifiedWindows': {
+        'five_hour': {'utilization': 0.5, 'resetsAt': 1}, 'seven_day': {'utilization': pct / 100.0, 'resetsAt': at}}}})
+    W1, W2 = 1797606000, 1797606000 + 7 * 86400
+    def sess(name, start, end, readings):
+        with open(os.path.join(ul, name + '.md'), 'w') as f:
+            f.write('# %s\nSweep: x (demo). Started %s, ended %s (5 min), finished. Whole session: x.log\n\nefficiency 80\n' % (name, start, end))
+        with open(os.path.join(ul, name + '.log'), 'w') as f:
+            f.write('\n'.join(['junk'] + [ev(p, a) for p, a in readings]) + '\n')
+        os.utime(os.path.join(ul, name + '.log'), (1, 1))
+    sess('2026-12-12-demo-zeta', '2026-12-12 00:00', '00:20', [(10, W1), (11, W1), (10, W1), (13, W1)])   # a dip isn't counted twice
+    sess('2026-12-12-demo-alpha', '2026-12-12 00:30', '00:40', [(13, W1), (14, W1)])                       # runs second, sorts first
+    sess('2026-12-13-demo-zeta', '2026-12-13 00:00', '00:20', [(30, W1), (99, W1), (2, W2), (4, W2)])     # daytime use, then a reset
+    sess('2026-12-13-demo-alpha', '2026-12-13 00:30', '00:40', [])
+    sess('2026-12-13-demo-beta', '2026-12-13 00:45', '00:50', [(6, W2), (6, W2)])
+    p = run('usage', '--table', table, '--logs', ul)
+    ur = [[c.strip() for c in l.strip('|').split('|')] for l in p.stdout.strip().split('\n') if l]
+    check('usage: runs', p.returncode == 0, p.stderr)
+    check('usage: rows in run order, own rise, other use before, reset followed, no readings', ur == [
+        ['2026-12-12', 'demo zeta', '10', '13', '3', '-'], ['2026-12-12', 'demo alpha', '13', '14', '1', '0'],
+        ['2026-12-13', 'demo zeta', '30', '4', '73', '16'], ['2026-12-13', 'demo alpha', '-', '-', '-', '-'],
+        ['2026-12-13', 'demo beta', '6', '6', '0', '2']], ur)
+    ut = os.path.join(tmp, 'usage-table.md')
+    with open(ut, 'w') as f:
+        f.write('### Usage by nights\n| h |\n' + '\n'.join(p.stdout.strip().split('\n')[:2]) + '\n')
+    p = run('usage', '--table', ut, '--logs', ul)
+    check('usage: rows in the table are not printed again', p.returncode == 0 and '2026-12-12' not in p.stdout and p.stdout.count('\n') == 3, p.stdout)
+    with open(ut, 'a') as f:
+        f.write(p.stdout)
+    p = run('usage-trends', '--table', ut)
+    ul_lines = p.stdout.strip().split('\n')
+    check('usage trends: per night totals, then averages', p.returncode == 0 and ul_lines[2] == '| 2026-12-12 | 2 | 4 | 0 | 14 |'
+          and ul_lines[3] == '| 2026-12-13 | 3 | 73 | 18 | 6 |' and ul_lines[4].startswith('| Average (trend) | 2 | 38 | 9 | 10 |'), p.stdout)
 
     print('%d passed, %d failed' % (passed, failed))
     if failed:
