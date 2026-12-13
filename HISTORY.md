@@ -197,3 +197,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 07:12 | next | tools/server/cycle: no daytime limits, docs benchmark in the day's last slot (last_slot), caught up after an overrun past midnight (docs_day) (Ricky); installed
 - 2026-12-13 07:13 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 6 answers (Gh_stF_ssil)
 - 2026-12-13 07:25 | main | Usage per day and per cycle: SWEEP-DOCS.md step 5 (usage-cycles, finished days only), scorecard "Usage by cycles" seeded, a usage line in the benchmark message (Ricky)
+- 2026-12-13 07:27 | next | Usage per day and per cycle: sweep-stats.py usage-cycles, finished days only for the health HUD, today "(so far)"; service /trends usage.cycles; Trends tab Usage section (Ricky); stats tool and service installed

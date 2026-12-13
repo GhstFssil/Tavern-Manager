@@ -253,30 +253,55 @@ def main():
         with open(os.path.join(ul, name + '.log'), 'w') as f:
             f.write('\n'.join(['junk'] + [ev(p, a) for p, a in readings]) + '\n')
         os.utime(os.path.join(ul, name + '.log'), (1, 1))
-    sess('2026-12-12-demo-zeta', '2026-12-12 00:00', '00:20', [(10, W1), (11, W1), (10, W1), (13, W1)])   # a dip isn't counted twice
-    sess('2026-12-12-demo-alpha', '2026-12-12 00:30', '00:40', [(13, W1), (14, W1)])                       # runs second, sorts first
-    sess('2026-12-13-demo-zeta', '2026-12-13 00:00', '00:20', [(30, W1), (99, W1), (2, W2), (4, W2)])     # daytime use, then a reset
-    sess('2026-12-13-demo-alpha', '2026-12-13 00:30', '00:40', [])
-    sess('2026-12-13-demo-beta', '2026-12-13 00:45', '00:50', [(6, W2), (6, W2)])
+    sess('2026-12-01-demo-zeta', '2026-12-01 00:00', '00:20', [(10, W1), (11, W1), (10, W1), (13, W1)])   # a dip isn't counted twice
+    sess('2026-12-01-demo-alpha', '2026-12-01 00:30', '00:40', [(13, W1), (14, W1)])                       # runs second, sorts first
+    sess('2026-12-02-demo-zeta', '2026-12-02 00:00', '00:20', [(30, W1), (99, W1), (2, W2), (4, W2)])     # daytime use, then a reset
+    sess('2026-12-02-demo-alpha', '2026-12-02 00:30', '00:40', [])
+    sess('2026-12-02-demo-beta', '2026-12-02 00:45', '00:50', [(6, W2), (6, W2)])
     p = run('usage', '--table', table, '--logs', ul)
     ur = [[c.strip() for c in l.strip('|').split('|')] for l in p.stdout.strip().split('\n') if l]
     check('usage: runs', p.returncode == 0, p.stderr)
     check('usage: rows in run order, own rise, other use before, reset followed, no readings', ur == [
-        ['2026-12-12', 'demo zeta', '10', '13', '3', '-'], ['2026-12-12', 'demo alpha', '13', '14', '1', '0'],
-        ['2026-12-13', 'demo zeta', '30', '4', '73', '16'], ['2026-12-13', 'demo alpha', '-', '-', '-', '-'],
-        ['2026-12-13', 'demo beta', '6', '6', '0', '2']], ur)
+        ['2026-12-01', 'demo zeta', '10', '13', '3', '-'], ['2026-12-01', 'demo alpha', '13', '14', '1', '0'],
+        ['2026-12-02', 'demo zeta', '30', '4', '73', '16'], ['2026-12-02', 'demo alpha', '-', '-', '-', '-'],
+        ['2026-12-02', 'demo beta', '6', '6', '0', '2']], ur)
     ut = os.path.join(tmp, 'usage-table.md')
     with open(ut, 'w') as f:
         f.write('### Usage by nights\n| h |\n' + '\n'.join(p.stdout.strip().split('\n')[:2]) + '\n')
     p = run('usage', '--table', ut, '--logs', ul)
-    check('usage: rows in the table are not printed again', p.returncode == 0 and '2026-12-12' not in p.stdout and p.stdout.count('\n') == 3, p.stdout)
+    check('usage: rows in the table are not printed again', p.returncode == 0 and '2026-12-01' not in p.stdout and p.stdout.count('\n') == 3, p.stdout)
     with open(ut, 'a') as f:
         f.write(p.stdout)
     p = run('usage-trends', '--table', ut)
     ul_lines = p.stdout.strip().split('\n')
-    check('usage trends: per night totals, then averages', p.returncode == 0 and ul_lines[2] == '| 2026-12-12 | 2 | 4 | 0 | 14 |'
-          and ul_lines[3] == '| 2026-12-13 | 3 | 73 | 18 | 6 |' and ul_lines[4].startswith('| Average (trend) | 2 | 38 | 9 | 10 |'), p.stdout)
+    check('usage trends: per night totals, then averages', p.returncode == 0 and ul_lines[2] == '| 2026-12-01 | 2 | 4 | 0 | 14 |'
+          and ul_lines[3] == '| 2026-12-02 | 3 | 73 | 18 | 6 |' and ul_lines[4].startswith('| Average (trend) | 2 | 38 | 9 | 10 |'), p.stdout)
 
+
+    # usage per cycle: a round of the sweep cycle ends when a sweep comes round again; the docs benchmark only adds
+    # other use and the week's end; an old night is one cycle; the last cycle is "(so far)" and out of the averages
+    D = 'tavern-manager docs'
+    cr = [['2026-12-01', 'a x', '1', '3', '2', '-'], ['2026-12-01', D, '3', '4', '1', '0'],
+          ['2026-12-02 00:00', 'a x', '4', '6', '2', '0'], ['2026-12-02 00:45', 'b x', '6', '7', '1', '0'],
+          ['2026-12-02 06:00', D, '9', '10', '1', '2'], ['2026-12-02 06:45', 'a x', '11', '14', '3', '1'],
+          ['2026-12-02 07:30', 'b x', '14', '15', '1', '0'], ['2026-12-02 08:15', 'a x', '15', '16', '1', '0']]
+    cy = m.usage_cycles(cr)
+    check('usage cycles: old night, two rounds, the last so far, averages of the finished', cy == [
+        ['2026-12-01', '2026-12-01', '1', '-', '2', '0', '4'],
+        ['2026-12-02 00:00', '2026-12-02 06:00', '2', '6.8', '3', '2', '10'],
+        ['2026-12-02 06:45', '2026-12-02 07:30', '2', '1.5', '4', '1', '15'],
+        ['2026-12-02 08:15 (so far)', '2026-12-02 08:15', '1', '-', '1', '0', '16'],
+        ['Average (trend)', '', '3', '4.1', '3', '1', '10']], cy)
+    with open(ut, 'a') as f:
+        f.write(''.join('| ' + ' | '.join(r) + ' |\n' for r in cr[2:]))
+    p = run('usage-cycles', '--table', ut)
+    check('usage cycles: from the table', p.returncode == 0 and p.stdout.startswith('| Cycle | Last run | Sweeps | Hours |') and '(so far)' in p.stdout, p.stdout + p.stderr)
+    tday = m.today()
+    us2 = [['2026-12-01', 'a x', '1', '21', '20', '-'], [tday + ' 00:45', 'a x', '21', '22', '1', '0']]
+    s2 = m.usage_summary(us2)
+    check('usage per day: today is "(so far)" and out of the averages', s2[1][0] == tday + ' (so far)' and s2[-1][:3] == ['Average (trend)', '1', '20'], s2)
+    h2 = {x['key']: x for x in m.health([], [], us2)}['usage']
+    check('health: usage judges only the days that are over', h2['now'] == 20 and h2['dial'] == 'efficiency', h2)
     print('%d passed, %d failed' % (passed, failed))
     if failed:
         print('sandbox kept: ' + tmp)

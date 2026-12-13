@@ -222,12 +222,6 @@ window.TavernTrends = (function () {
                   { name: 'stat score', color: ORANGE, values: nights.map(function (p) { return p.Stat; }) }];
       var f = lineChart({ title: 'Scores (mean of the sweeps)', labels: lab, series: both, max: 100 });
       f.insertBefore(legend(both), f.children[1]); g1.appendChild(f);
-      if (us.rows.length) {
-        var use = [{ name: 'sweeps % of the week', color: TEAL, values: us.rows.map(function (r) { return num(r[2]); }) },
-                   { name: 'goal ' + us.goal + '%', color: ORANGE, dash: true, values: us.rows.map(function () { return us.goal; }) }];
-        var fu = lineChart({ title: 'Usage (% of the weekly limit)', labels: us.rows.map(function (r) { return r[0]; }), series: use });
-        fu.insertBefore(legend(use), fu.children[1]); g1.appendChild(fu);
-      }
       var pn = [];
       pr.rows.forEach(function (r) { if (pn.indexOf(r[0]) < 0) pn.push(r[0]); });
       var con = pn.map(function (n) {
@@ -241,6 +235,28 @@ window.TavernTrends = (function () {
       })));
     } else s1.appendChild(el('p', 'bl-note', 'No sweep stats yet.'));
     box.appendChild(s1);
+
+    // usage: per day (the weekly limit's measure, the goal and the HUD) and per cycle (a round of the sweeps)
+    var cy = us.cycles || { columns: [], rows: [] };
+    var s5 = section('Usage', 'Share of the weekly limit. Per day (midnight to midnight) is what the ' + us.goal + '% goal and the health check use; per cycle is one round of every sweep but the docs benchmark (once a day, so per day only). "(so far)" is still going and left out of averages.');
+    if (us.rows.length || cy.rows.length) {
+      var g5 = grid();
+      if (us.rows.length) {
+        var use = [{ name: 'sweeps % of the week', color: TEAL, values: us.rows.map(function (r) { return num(r[2]); }) },
+                   { name: 'goal ' + us.goal + '%', color: ORANGE, dash: true, values: us.rows.map(function () { return us.goal; }) }];
+        var fu = lineChart({ title: 'Usage per day (% of the weekly limit)', labels: us.rows.map(function (r) { return r[0]; }), series: use });
+        fu.insertBefore(legend(use), fu.children[1]); g5.appendChild(fu);
+      }
+      if (cy.rows.length) {
+        var cl = cy.rows.map(function (r) { return r[0]; });
+        g5.appendChild(lineChart({ title: 'Usage per cycle (% of the weekly limit)', labels: cl, series: [{ name: 'sweeps % of the week', color: TEAL, values: cy.rows.map(function (r) { return num(r[4]); }) }] }));
+        g5.appendChild(lineChart({ title: 'Hours per cycle', labels: cl, series: [{ name: 'hours', color: TEAL, values: cy.rows.map(function (r) { return num(r[3]); }) }], dp: 1 }));
+      }
+      s5.appendChild(g5);
+      if (us.rows.length) s5.appendChild(table(us.columns, us.rows, 'Per day'));
+      if (cy.rows.length) s5.appendChild(table(cy.columns, cy.rows, 'Per cycle'));
+    } else s5.appendChild(el('p', 'bl-note', 'No usage readings yet.'));
+    box.appendChild(s5);
 
     // docs scores
     var dc = d.docs, s2 = section('Docs scores', 'Checks passed out of checks scored, per project, each night (the docs benchmark).');

@@ -460,7 +460,10 @@ def main():
         pr = b['progress']
         check('trends: progress rows and readout', len(pr['rows']) == 2 and pr['summary']['columns'][2] == 'Completed'
               and pr['summary']['rows'][-1][:4] == ['All (night totals)', '2', '0.5', '1'] and pr['summary']['rows'][-1][6:8] == ['5.0', '5'], pr)
-        check('trends: usage per night with its goal', [r[2] for r in b['usage']['rows']] == ['5', '11'] and b['usage']['goal'] == 12, b['usage'])
+        check('trends: usage per day with its goal', [r[2] for r in b['usage']['rows']] == ['5', '11'] and b['usage']['goal'] == 12, b['usage'])
+        cy = b['usage'].get('cycles') or {}
+        check('trends: usage per cycle (an old night each, the averages row left out)', cy.get('columns', [])[:4] == ['Cycle', 'Last run', 'Sweeps', 'Hours']
+              and [r[0] for r in cy.get('rows', [])] == ['2026-12-11', '2026-12-12'] and [r[4] for r in cy['rows']] == ['5', '11'], cy)
         hk = {h['key']: h for h in b['health']}
         check('trends: health HUD', list(hk) == ['usage', 'items', 'questions', 'contributions'] and hk['usage']['status'] == 'on'
               and hk['items']['status'] == 'on' and hk['items']['target'] == 0.5 and hk['questions']['status'] == 'on' and hk['contributions']['status'] == 'new', b['health'])
