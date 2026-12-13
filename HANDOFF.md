@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-12 12:50 (docs: the docs benchmark scores a fifth repo, Portent Companion; before that, landing v11 published: Trends tab on the Docs page; backlog trends in the docs benchmark).
+Last updated 2026-12-12 19:52 (docs: Ricky approved the plan for the nine new Ideas plus a Publish button; step 1 done in all five repos: backlog sweep order and a Counts line in SWEEPS.md).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
@@ -27,9 +27,9 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. Tonight, check the first docs benchmark with questions and stats (questions in all four BACKLOG.md files, stats rows with impact), the Running now view on a live `.log` (first real run), and that the first full night's sweeps (`/srv/sweeps/logs/2026-12-12-*.md`) all finished with no pushes refused.
-2. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section).
-3. Ricky, when he chooses: retire the old Lifebrained project.
+1. The Ideas plan (Ricky approved 2026-12-12; BACKLOG.md Ideas): 2 usage per sweep, before and after each auto session only (rate_limit_event lines in its log), 3 Publish button on the Docs page, 4 Trends (goal sizes, readout, contributions, health HUD), 5 dials (`SWEEP-DIALS.md` per repo), 6 fourth door (Portent Companion v1 is live), 7 sweeps on a fixed interval cycle (skip the 13:30 reboot slot).
+2. Tonight, check the first docs benchmark with questions and stats (questions in all four BACKLOG.md files, stats rows with impact), the Running now view on a live `.log` (first real run), and that the first full night's sweeps (`/srv/sweeps/logs/2026-12-12-*.md`) all finished with no pushes refused.
+3. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section). Also, when Ricky chooses: retire the old Lifebrained project.
 
 ## Gotchas
 - Pushes go to `origin` (`/srv/git`); until B5 refused forwards show in `/srv/git/forward.log` (`SERVER.md`, Mirror until B5).

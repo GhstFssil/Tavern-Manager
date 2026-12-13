@@ -159,3 +159,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 18:45 | next | tools/server copies: Caddyfile (Portent Companion block; also the live no-cache header the copy lacked), cloudflared-config.yml (Portent name), release (Portent Companion in APPS, design/ left out of its zip)
 - 2026-12-12 18:59 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 5 answers (Gh_stF_ssil)
 - 2026-12-12 19:47 | main | docs: backlog sweep order is build-now answers, then bugs, then ideas, then other answered questions, oldest first (SWEEP-BACKLOG.md); every sweep ends its report and message with a Counts line for the Trends page (SWEEPS.md) (Ricky)
+- 2026-12-12 19:53 | main | docs: HANDOFF.md next steps carry Ricky's approved Ideas plan
