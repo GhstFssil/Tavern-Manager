@@ -196,3 +196,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 07:10 | main | Sweep cycle rules: steady pace all day (no daytime limits), docs benchmark in the day's last slot, caught up right after an overrun past midnight (Ricky)
 - 2026-12-13 07:13 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 6 answers (Gh_stF_ssil)
 - 2026-12-13 07:25 | main | Usage per day and per cycle: SWEEP-DOCS.md step 5 (usage-cycles, finished days only), scorecard "Usage by cycles" seeded, a usage line in the benchmark message (Ricky)
+- 2026-12-13 07:24 | main (docs) | the docs benchmark applies Ricky's answers to its own docs: questions (SWEEP-DOCS.md, Ricky's answers; SWEEPS.md, Answers from Ricky) (Ricky)
