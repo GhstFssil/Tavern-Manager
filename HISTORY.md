@@ -189,3 +189,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 21:47 | next | Docs page Dials tab and service dials route (GET/PUT /api/backlog/dials/<repo>, SWEEP-DIALS.md on main, one commit a save; Ideas plan step 5). Tests: service 115/115, docs page 154/154
 - 2026-12-12 21:47 | next | HANDOFF: under 40 lines
 - 2026-12-12 21:47 | main (docs) | HANDOFF: Ideas plan step 5 (dials)
+- 2026-12-12 21:51 | next | Fourth door "Portent Companion" to portent-companion.theunassumingtavern.dev (Ideas plan step 6; Portent v1 is live); CLAUDE.md doors and button names made four (Ricky approved), README, ARCHITECTURE
