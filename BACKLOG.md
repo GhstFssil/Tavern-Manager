@@ -16,7 +16,6 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 ## Bugs
 
 ## Ideas
-- [ ] (R261212) A fourth door, "Portent Companion", to https://portent-companion.theunassumingtavern.dev: only once Portent Companion version 1 is live (its HANDOFF.md says so). Ricky approved it 2026-12-12, including changing CLAUDE.md's three doors and fixed button names to four (keep the rule count).
 - [ ] (R261212) Review what data the trends page collects and builds from. Should include overall number of open questions and to-do items night-over-night for each backlog. I want to be able to see overall backlog sizes trending toward a goal size.
 - [ ] (R261212) Add a readout to the trends page that just gives hard numbers for: Average number of to-do items completed each night over the tracked period; Average number of questions answered each night over the tracked period; Number of to-do items completed last night; and Number of questions answered last night. Give me that readout for all repos total as well as for each repo individually.
 - [ ] (R261212) My goal is for nightly sweeps is to use a total of about 85% of my usage each week. Can you write a script for the nightly package to run when it starts and ends, that records my before and after weekly usage percent? If not, maybe I can log it manually.
