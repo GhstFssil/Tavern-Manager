@@ -1,6 +1,6 @@
 # Nightly sweep: the backlog
 
-Tag `backlog`, branch `Nightly-backlog` (a branch sweep), share: up to two BACKLOG.md items built a night; on a night with nothing left to build, the session becomes a test sweep (SWEEP-TESTS.md). Every night this sweep works down BACKLOG.md, builds what it can without a decision from Ricky, removes what is already done, and turns the rest into questions. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job. This file is Ricky asking the sweep to act on BACKLOG.md entries (CLAUDE.md, Docs).
+Tag `backlog`, branch `Nightly-backlog` (a branch sweep), share: up to the `backlog` dial of BACKLOG.md items built a night (SWEEPS.md, Dials); on a night with nothing left to build, the session becomes a test sweep (SWEEP-TESTS.md). Every night this sweep works down BACKLOG.md, builds what it can without a decision from Ricky, removes what is already done, and turns the rest into questions. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job. This file is Ricky asking the sweep to act on BACKLOG.md entries (CLAUDE.md, Docs).
 
 It changes only this repository. The sibling clones (`/srv/sweeps/work/bsh-companion`, `poly-runner`, `lifebrained`) are read-only: read them when an item leans on them, and turn the part that would change them into a question.
 
@@ -18,7 +18,7 @@ For each item, in order:
    A wrap or overflow item is confirmed with `node tests/overflow-check.js . <page> --long "<selector>"` (ARCHITECTURE.md, Run and test), not a throwaway probe.
 5. After two failed attempts at the same build, undo it and move the item to "## Nightly Sweep Questions" with what went wrong.
 
-Stop when two items are built, or every item has been looked at. A part taken from a split counts as one item. An answered question is built from its answer, and its question entry is removed when it is built.
+Stop when the `backlog` dial of items are built, or every item has been looked at. A part taken from a split counts as one item. An answered question is built from its answer, and its question entry is removed when it is built.
 
 ## When there is nothing to build: the test sweep
 If the backlog pass built nothing tonight because no item was left to complete (every one was already done, parked, skipped, an open question, or moved to Questions), close the backlog night first: report, push and "For Ricky", but not the message yet. Then this session becomes a test sweep session: read `SWEEP-TESTS.md` as it is on `main` (`git show origin/main:SWEEP-TESTS.md`, completely: the one other sweep file this session reads) and run a whole night of it as SWEEPS.md says, tag `tests`, from "What a night does" step 1 (its own branch `Nightly-tests`, its state file, report, HISTORY.md lines and "For Ricky" commit; first `git worktree remove --force /tmp/pr-main`). If a usage limit is near, skip it and say so in the message. On a night that built anything, stop after the backlog night and report.

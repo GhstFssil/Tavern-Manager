@@ -183,3 +183,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 20:17 | main | HANDOFF: Portent CLAUDE.md done (warn rule, Publish button)
 - 2026-12-12 20:23 | main | HANDOFF: Portent SQL file wired up (installed)
 - 2026-12-12 21:13 | main (docs) | DOCS-SCORECARD.md: Progress trends and Progress by nights (seeded from git); SWEEP-DOCS.md step 6, Progress (Ideas plan step 4; skipped until v13); HANDOFF
+- 2026-12-12 21:43 | main (docs) | SWEEP-DIALS.md: the sweeps' dials (backlog items, efficiency improvements, questions as a guide, edits per sweep), set from the landing's Docs page; SWEEPS.md Dials and the sweep files point at it (Ideas plan step 5, Ricky)
