@@ -194,3 +194,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 22:04 | v13 | Published with the Docs page's Publish button (Gh_stF_ssil): next; version 12 to 13; no SQL change
 - 2026-12-13 06:00 | main (docs) | docs: five repos scored (Lifebrained 7/9, Poly 7/9, BSH 7/9, Tavern 4/9, Portent 8/9), 8 sweep rows, backlog and usage rows; 7 docs questions (Tavern 5 + 1 efficiency, Poly 1, Portent 1); 5 min, efficiency 80
 - 2026-12-13 07:10 | main | Sweep cycle rules: steady pace all day (no daytime limits), docs benchmark in the day's last slot, caught up right after an overrun past midnight (Ricky)
+- 2026-12-13 07:12 | next | tools/server/cycle: no daytime limits, docs benchmark in the day's last slot (last_slot), caught up after an overrun past midnight (docs_day) (Ricky); installed
