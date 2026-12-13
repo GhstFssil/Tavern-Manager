@@ -165,3 +165,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 19:56 | main | docs: SWEEP-DOCS.md step 5, Usage (skipped until sweep-stats usage is published); DOCS-SCORECARD.md Usage trends and Usage by nights, seeded from the logs; ARCHITECTURE, SERVER, HANDOFF (Ideas plan, step 2)
 - 2026-12-12 19:59 | main | published next (tools and tests only: sweep-stats usage, nightly copy's Usage line, server file copies; no release, no bump) (Ricky)
 - 2026-12-12 19:59 | main | docs: nightly script installed with the Usage line; SWEEP-DOCS.md usage step no longer skipped; HANDOFF
+- 2026-12-12 20:12 | main | HANDOFF: Ideas plan step 3 (Publish button) built on next, not yet published
