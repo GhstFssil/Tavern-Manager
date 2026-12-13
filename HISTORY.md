@@ -188,3 +188,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 21:43 | main (docs) | SWEEP-DIALS.md: the sweeps' dials (backlog items, efficiency improvements, questions as a guide, edits per sweep), set from the landing's Docs page; SWEEPS.md Dials and the sweep files point at it (Ideas plan step 5, Ricky)
 - 2026-12-12 21:47 | next | Docs page Dials tab and service dials route (GET/PUT /api/backlog/dials/<repo>, SWEEP-DIALS.md on main, one commit a save; Ideas plan step 5). Tests: service 115/115, docs page 154/154
 - 2026-12-12 21:47 | next | HANDOFF: under 40 lines
+- 2026-12-12 21:47 | main (docs) | HANDOFF: Ideas plan step 5 (dials)
