@@ -6,7 +6,7 @@ The box that hosts the five repos and sites (Task: Tavern server, Part B). Stabl
 - Ouvislite AK3V: Celeron N3350 (2 cores, no AVX), 4 GB RAM, 512 GB SSD (Debian 13, `sda`), 64 GB eMMC (`mmcblk1`, old partitions untouched; B4's first backup layer). Hostname `tavern`, reached as `tavern.local` (avahi); no fixed address (the T-Mobile gateway has no DHCP reservation). Wired only: Wi-Fi is commented out in `/etc/network/interfaces`, Ethernet in `/etc/network/interfaces.d/ethernet`.
 - BIOS: power on after power loss ("State After G3: Power On"); boots `UEFI Hard Disk: debian` first.
 - Slow at browser tests and short of memory: run one browser at a time. zram gives about 2 GB of compressed swap (`/etc/default/zramswap`); the journal is capped at 200 MB.
-- Time zone America/Chicago (`timedatectl`): the reboot time and the nightly timer depend on it.
+- Time zone America/Chicago (`timedatectl`): the reboot time and the sweep cycle depend on it.
 
 ## Access and safety
 - SSH with keys only (`/etc/ssh/sshd_config.d/10-tavern.conf`: no passwords, no root). Locked out: at the console, `sudo rm` that file and `sudo systemctl reload ssh`. Keep the key backed up.
@@ -19,7 +19,7 @@ The box that hosts the five repos and sites (Task: Tavern server, Part B). Stabl
 |---|---|---|
 | `claude-remote` | Claude Code Remote Control in `~/work`, `--permission-mode bypassPermissions`. Restarting it ends every session on the box: do it over SSH. The first start after a reboot can fail (network not up); it retries after 30 s. | `journalctl --user -u claude-remote` |
 | `cloudflared-tavern` | the Cloudflare Tunnel (below); retries after 30 s | `journalctl --user -u cloudflared-tavern` |
-| `nightly-sweeps.timer` | the nightly sweeps at 0:00 (below) | `/srv/sweeps/logs/` |
+| `sweep-cycle.service` | the sweep cycle, one sweep a slot (below) | `/srv/sweeps/logs/`, `journalctl --user -u sweep-cycle` |
 | `git-sync.timer` | until B5 only (below) | `/srv/git/forward.log` |
 | `backlog-service` | the backlog service for the landing's dev-only editor: `/srv/backlog-service/backlog_service.py` on 127.0.0.1:8090, Caddy sends `/api/backlog/*` on the landing to it. Code and tests: `tools/backlog-service/` in tavern-manager; after changing it (or `tools/sweep-stats.py`, copied beside it as `sweep-stats.py`), copy it there (with `publish.py`, the Publish button) and restart the unit | `journalctl --user -u backlog-service` |
 
@@ -38,12 +38,13 @@ If Remote Control keeps exiting, run it by hand in tmux (`tmux new -s claude`, t
 
 ## Releases
 - `/srv/git/hooks/release <repo>` runs after a pushed `main`. Landing, BSH, Lifebrained and Portent Companion release when a change touches anything but `.md` files, `tests/`, `tools/`, `.gitignore`, `.gitattributes`; Poly Runner when `poly-runner.html`, `desktop/`, `tools/build_release.py` or the release hook change.
-- Results in `/srv/releases/<repo>/<tag>/`: the zip (Poly Runner: game and desktop zips, from its `tools/build_release.py`; Portent Companion's leaves out `design/`), the SQL file (BSH `campaigns.sql`, Lifebrained `supabase-setup.sql`; Portent Companion none until it has `supabase/portent.sql`), `notes.md`, `release.json`. The tag `vN` goes into the server repo on the released commit and is never moved. Poly Runner's three.js and fonts come from the npm registry, cached in `/srv/releases/.deps`; after a build its downloads page is refreshed and redeployed.
+- Results in `/srv/releases/<repo>/<tag>/`: the zip (Poly Runner: game and desktop zips, from its `tools/build_release.py`; Portent Companion's leaves out `design/`), the SQL file (BSH `campaigns.sql`, Lifebrained `supabase-setup.sql`, Portent Companion `portent.sql`), `notes.md`, `release.json`. The tag `vN` goes into the server repo on the released commit and is never moved. Poly Runner's three.js and fonts come from the npm registry, cached in `/srv/releases/.deps`; after a build its downloads page is refreshed and redeployed.
 - By hand: `/srv/git/hooks/release <repo> --force`. Every run is one line in `/srv/releases/release.log`.
 
-## Nightly sweeps
-- `/srv/sweeps/nightly`, started by `nightly-sweeps.timer` at 0:00, runs the thirteen sweeps one after another: BSH backlog, performance & etc.; Lifebrained backlog, performance & etc.; Poly Runner backlog, bugs, perf, gameplay edges, Editor edges & etc., tests; Tavern backlog, performance & etc.; the Tavern docs benchmark last. One sweep by hand: `/srv/sweeps/nightly <key>` (keys in the script, e.g. `tavern-docs`); a lock stops two runs at once.
-- Each sweep gets a fresh clone in `/srv/sweeps/work/<repo>` (the Tavern sweeps: all five, with `BSH-Companion` and `Lifebrained` links for the SQL tests), runs `claude -p` headless with no approval prompts, at most 90 minutes. Its final message: `/srv/sweeps/logs/<date>-<repo>-<tag>.md` (with start, end, whether it finished, and the weekly usage at its first and last reading: the `Usage:` line, from the `.log`'s rate-limit lines); the whole session: the `.log` beside it, kept 60 days.
+## Sweeps
+- Since 2026-12-12 the sweeps run on a cycle, not nightly (Ricky): `sweep-cycle.service` runs `/srv/sweeps/cycle`, which starts one sweep a slot through `/srv/sweeps/nightly <key>` (SWEEPS.md, The sweep cycle: the grid, the `interval` dial, the reboot and daytime skips, the daily docs benchmark). Its state is `/srv/sweeps/cycle-state.json`; `/srv/sweeps/cycle --plan` prints the next 24 hours' slots and runs nothing. Restarting the service ends a sweep that is running.
+- `/srv/sweeps/nightly` with no key runs all thirteen one after another (by hand only; `nightly-sweeps.service`): BSH backlog, performance & etc.; Lifebrained backlog, performance & etc.; Poly Runner backlog, bugs, perf, gameplay edges, Editor edges & etc., tests; Tavern backlog, performance & etc.; the Tavern docs benchmark last. One sweep by hand: `/srv/sweeps/nightly <key>` (keys in the script, e.g. `tavern-docs`); a lock stops two runs at once (the cycle waits for the next slot).
+- Each sweep gets a fresh clone in `/srv/sweeps/work/<repo>` (the Tavern sweeps: all five, with `BSH-Companion` and `Lifebrained` links for the SQL tests), runs `claude -p` headless with no approval prompts, at most 90 minutes. Its final message: `/srv/sweeps/logs/<date>-<HHMM>-<repo>-<tag>.md` (HHMM: its start; by hand without the cycle, `<date>-<repo>-<tag>.md`) (with start, end, whether it finished, and the weekly usage at its first and last reading: the `Usage:` line, from the `.log`'s rate-limit lines); the whole session: the `.log` beside it, kept 60 days.
 - Tools for the tests: node 20 and npm (apt), Playwright for Python (`pip --user`) and node (global, same version), Chromium headless shell in `~/.cache/ms-playwright`. Node scripts need `NODE_PATH=$(npm root -g)` (the script sets it).
 - The rules for the sweeps themselves are each repo's `SWEEPS.md`.
 

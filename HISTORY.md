@@ -181,7 +181,13 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 20:15 | main | CLAUDE.md Shipping: publishing may also be done with the Tavern Docs page's Publish button (Ricky approved)
 - 2026-12-12 20:16 | main | HANDOFF: step 3 shipped (v12, service installed, CLAUDE.md wording)
 - 2026-12-12 20:17 | main | HANDOFF: Portent CLAUDE.md done (warn rule, Publish button)
+- 2026-12-12 20:23 | next | Portent's portent.sql in its releases and the Docs page's SQL files box (release hook, SQL_FILES; installed, v2 rebuilt)
 - 2026-12-12 20:23 | main | HANDOFF: Portent SQL file wired up (installed)
+- 2026-12-12 21:12 | next | Trends (Ideas plan step 4): efficiency health HUD, readout (completed, answered, contributions, own: avg a night and last night, all repos and each), backlog goal sizes, usage and contributions charts; sweep-stats.py progress/progress-trends/health (completed and answers from git, the sweeps' Counts lines), parked Built entries no longer counted open; /trends serves them. Tests: sweep stats 45/45, service 99/99, docs page 138/138, backlog 42/42, questions 34/34, account 32/32
 - 2026-12-12 21:13 | main (docs) | DOCS-SCORECARD.md: Progress trends and Progress by nights (seeded from git); SWEEP-DOCS.md step 6, Progress (Ideas plan step 4; skipped until v13); HANDOFF
 - 2026-12-12 21:43 | main (docs) | SWEEP-DIALS.md: the sweeps' dials (backlog items, efficiency improvements, questions as a guide, edits per sweep), set from the landing's Docs page; SWEEPS.md Dials and the sweep files point at it (Ideas plan step 5, Ricky)
+- 2026-12-12 21:47 | next | Docs page Dials tab and service dials route (GET/PUT /api/backlog/dials/<repo>, SWEEP-DIALS.md on main, one commit a save; Ideas plan step 5). Tests: service 115/115, docs page 154/154
+- 2026-12-12 21:47 | next | HANDOFF: under 40 lines
 - 2026-12-12 21:47 | main (docs) | HANDOFF: Ideas plan step 5 (dials)
+- 2026-12-12 21:51 | next | Fourth door "Portent Companion" to portent-companion.theunassumingtavern.dev (Ideas plan step 6; Portent v1 is live); CLAUDE.md doors and button names made four (Ricky approved), README, ARCHITECTURE
+- 2026-12-12 22:00 | next + main (docs) | Sweep cycle (Ideas plan step 7, Ricky): tools/server/cycle + sweep-cycle.service replace the 0:00 nightly timer (installed; first start 23:59:30); interval dial (45 min), reboot slot skipped, docs benchmark daily from 6:00, daytime no-browser sweeps only; nightly SWEEP_SLOT run labels replace SWEEP_RUN; sweep-stats rows per run, totals per day; Sweeps tab shows the cycle; SWEEPS.md in all five repos
