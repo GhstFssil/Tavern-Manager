@@ -1,6 +1,6 @@
 # Home server: how it runs
 
-The box that hosts the five repos and four sites (Task: Tavern server, Part B). Stable facts; update when they change. The old install guide (`docs/server-setup.md`) is retired: it is in git history. Copies of the server's scripts and unit files: `tools/server/` (on `next`; its README says where each lives).
+The box that hosts the five repos and sites (Task: Tavern server, Part B). Stable facts; update when they change. The old install guide (`docs/server-setup.md`) is retired: it is in git history. Copies of the server's scripts and unit files: `tools/server/` (on `next`; its README says where each lives).
 
 ## The box
 - Ouvislite AK3V: Celeron N3350 (2 cores, no AVX), 4 GB RAM, 512 GB SSD (Debian 13, `sda`), 64 GB eMMC (`mmcblk1`, old partitions untouched; B4's first backup layer). Hostname `tavern`, reached as `tavern.local` (avahi); no fixed address (the T-Mobile gateway has no DHCP reservation). Wired only: Wi-Fi is commented out in `/etc/network/interfaces`, Ethernet in `/etc/network/interfaces.d/ethernet`.
@@ -10,7 +10,7 @@ The box that hosts the five repos and four sites (Task: Tavern server, Part B). 
 
 ## Access and safety
 - SSH with keys only (`/etc/ssh/sshd_config.d/10-tavern.conf`: no passwords, no root). Locked out: at the console, `sudo rm` that file and `sudo systemctl reload ssh`. Keep the key backed up.
-- ufw: nothing in from outside; SSH (22), and Caddy's home ports (80, 8081-8083), from the home network only. The router forwards no ports. The tunnel and Remote Control connect outwards.
+- ufw: nothing in from outside; SSH (22), and Caddy's home ports (80, 8081-8084), from the home network only. The router forwards no ports. The tunnel and Remote Control connect outwards.
 - unattended-upgrades installs security updates and reboots by itself at 13:30 when needed (Ricky, 2026-12-10; `/etc/apt/apt.conf.d/52tavern-reboot`). `cloudflared` updates the same way (`52unattended-upgrades-cloudflared`).
 - Claude on the server has passwordless sudo (`/etc/sudoers.d/90-ricky-nopasswd`) and no approval prompts (Ricky, 2026-12-11; risk accepted).
 
@@ -26,19 +26,19 @@ The box that hosts the five repos and four sites (Task: Tavern server, Part B). 
 If Remote Control keeps exiting, run it by hand in tmux (`tmux new -s claude`, then `cd ~/work && claude remote-control`) and check the journal. Signed out: `claude`, then `/login` (it shows a link to open on the phone).
 
 ## Repos
-- `/srv/git/<repo>.git`: bare repos for `tavern-manager`, `bsh-companion`, `poly-runner`, `lifebrained`, `portent-companion` (since 2026-12-12; not served or released yet, no GitHub mirror), every branch and tag. `~/work/<repo>`: interactive sessions' working copies, `origin` = the server repo.
+- `/srv/git/<repo>.git`: bare repos for `tavern-manager`, `bsh-companion`, `poly-runner`, `lifebrained`, `portent-companion` (since 2026-12-12; no GitHub mirror), every branch and tag. `~/work/<repo>`: interactive sessions' working copies, `origin` = the server repo.
 - `/srv/git/hooks/post-receive` (linked into each repo): a pushed `main` is deployed at once and released in the background.
 
 ## Web
-- Caddy: `/etc/caddy/Caddyfile` only imports `/srv/www/Caddyfile`; Claude edits that and reloads without sudo (`caddy reload --config /etc/caddy/Caddyfile`). Plain http on port 80 for the four real names; at home also `http://tavern.local` (landing), `:8081` Poly Runner, `:8082` BSH, `:8083` Lifebrained. On the landing, `/api/backlog/*` goes to the backlog service (with its own headers: no `max-age`).
+- Caddy: `/etc/caddy/Caddyfile` only imports `/srv/www/Caddyfile`; Claude edits that and reloads without sudo (`caddy reload --config /etc/caddy/Caddyfile`). Plain http on port 80 for the five real names; at home also `http://tavern.local` (landing), `:8081` Poly Runner, `:8082` BSH, `:8083` Lifebrained, `:8084` Portent Companion (which refuses `/design/*`, Ricky's unpublished design documents). On the landing, `/api/backlog/*` goes to the backlog service (with its own headers: no `max-age`).
 - `/srv/www/<repo>` is each repo's `main` (Poly Runner: its `site/` folder, plus its downloads from `/srv/www/.downloads/poly-runner`), switched live in one step by `/srv/git/hooks/deploy <repo>`.
-- Cloudflare Tunnel `tavern` (id `7ecd06eb-d21a-4344-b421-78da0ec824cd`). DNS is at Cloudflare: the four names are proxied CNAMEs to the tunnel; Cloudflare does https, no ports are open and the home IP stays hidden. `~/.cloudflared/config.yml` lists the names that reach Caddy (anything else 404); `test.theunassumingtavern.dev` serves the landing for checks. Secret: `~/.cloudflared/7ecd06eb-...json` (if lost: `cloudflared tunnel token --cred-file <that path> tavern`); `cert.pem` beside it lets Claude add DNS names.
+- Cloudflare Tunnel `tavern` (id `7ecd06eb-d21a-4344-b421-78da0ec824cd`). DNS is at Cloudflare: the five names are proxied CNAMEs to the tunnel; Cloudflare does https, no ports are open and the home IP stays hidden. `~/.cloudflared/config.yml` lists the names that reach Caddy (anything else 404); `test.theunassumingtavern.dev` serves the landing for checks. Secret: `~/.cloudflared/7ecd06eb-...json` (if lost: `cloudflared tunnel token --cred-file <that path> tavern`); `cert.pem` beside it lets Claude add DNS names.
 - Adding a name: put it in `config.yml`, restart `cloudflared-tavern`, then `cloudflared tunnel route dns tavern <name>` (`--overwrite-dns` to replace a record).
 - Plain http isn't redirected to https (the tunnel's token can't change zone settings); to be thorough, turn on Always Use HTTPS (SSL/TLS > Edge Certificates) in the Cloudflare dashboard.
 
 ## Releases
-- `/srv/git/hooks/release <repo>` runs after a pushed `main`. Landing, BSH and Lifebrained release when a change touches anything but `.md` files, `tests/`, `tools/`, `.gitignore`, `.gitattributes`; Poly Runner when `poly-runner.html`, `desktop/`, `tools/build_release.py` or the release hook change.
-- Results in `/srv/releases/<repo>/<tag>/`: the zip (Poly Runner: game and desktop zips, from its `tools/build_release.py`), the SQL file (BSH `campaigns.sql`, Lifebrained `supabase-setup.sql`), `notes.md`, `release.json`. The tag `vN` goes into the server repo on the released commit and is never moved. Poly Runner's three.js and fonts come from the npm registry, cached in `/srv/releases/.deps`; after a build its downloads page is refreshed and redeployed.
+- `/srv/git/hooks/release <repo>` runs after a pushed `main`. Landing, BSH, Lifebrained and Portent Companion release when a change touches anything but `.md` files, `tests/`, `tools/`, `.gitignore`, `.gitattributes`; Poly Runner when `poly-runner.html`, `desktop/`, `tools/build_release.py` or the release hook change.
+- Results in `/srv/releases/<repo>/<tag>/`: the zip (Poly Runner: game and desktop zips, from its `tools/build_release.py`; Portent Companion's leaves out `design/`), the SQL file (BSH `campaigns.sql`, Lifebrained `supabase-setup.sql`; Portent Companion none until it has `supabase/portent.sql`), `notes.md`, `release.json`. The tag `vN` goes into the server repo on the released commit and is never moved. Poly Runner's three.js and fonts come from the npm registry, cached in `/srv/releases/.deps`; after a build its downloads page is refreshed and redeployed.
 - By hand: `/srv/git/hooks/release <repo> --force`. Every run is one line in `/srv/releases/release.log`.
 
 ## Nightly sweeps
