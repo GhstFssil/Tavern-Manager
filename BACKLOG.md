@@ -26,11 +26,13 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
   1. Approximate number of session efficiency suggestions to make.
   2. Number of backlog tasks to complete.
   3. Number of questions to ask in the questions page.
+  4. Number of routine edits to make for non-backlog sweeps.
 - [ ] (R261212) A trend/readout for total number of contributions made by nightly sweeps (last session and average) - contributions include completed backlog tasks, backlog tasks added, questions asked, questions answered but not added to the backlog, and additions or edits to the code the session made on its own that were never on the backlog.
   Addendum to the efficiency health tracker after that's in: checks that the total number of contributions is trending up.
   And I want to know how many just non-backlog contributions each sweep is making as a regular part of its routine, as well.
 - [ ] (R261212) Change the backlog sweep rules so they work through the categories in this order: Bugs, Ideas, Answered Questions; and they start with the oldest items of each list first.
 - [ ] (R261212) Consider having the sweeps run roughly an hour apart on a constant cycle instead of nightly. Would require tweaks to some of the tracking rules, like each sweep would have to track its own limit usage instead of one before and after for the whole suite. I would also want a knob to adjust the duration between sweeps. Might be good though, because it would be a powerful lever to pull on to balance the efficiency/production ratio, and it would allow new sweeps to slot right into the routine without throwing the balance off.
+  Edit: Replace duration between sweeps with intervals. The next sweep should begin when the current sweep's interval ends: e.g. if the interval is set to an hour and a sweep starts running at 5:00, the next sweep will start at 6:00 whether the first takes 5 minutes or 59 minutes. If a session overflows into the next interval, the next session just starts immediately after it and the intervals don't offset.
 
 ## Built on Nightly-backlog (not yet published)
 - [x] (C261212) backlog: the sign-in library loads only with a saved session or when the sign-in panel opens (perf-etc question, answered); tests/account-smoke.js

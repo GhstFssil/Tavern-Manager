@@ -153,3 +153,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 17:20 | main (backlog editor) | BACKLOG: added "(R261212) Change the backlog sweep rules so they work thr..." (Gh_stF_ssil)
 - 2026-12-12 17:43 | main (backlog editor) | BACKLOG: added 1, edited 3 entries (Gh_stF_ssil)
 - 2026-12-12 17:44 | main (backlog editor) | BACKLOG: edited "(R261212) My goal is for nightly sweeps is to use a total..." (Gh_stF_ssil)
+- 2026-12-12 18:12 | main (backlog editor) | BACKLOG: edited 2 entries (Gh_stF_ssil)
