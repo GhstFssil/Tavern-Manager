@@ -217,3 +217,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 13:49 | Nightly-backlog | backlog: sweep-stats usage: a sweep under 2% of the weekly limit is measured on its five-hour window / 12, rounded up to a tenth (FIVE_HOUR_PER_WEEK to retune) (R261213)
 - 2026-12-13 13:50 | Nightly-backlog | backlog: tools/measure-landing.js, the landing measurement (requests, bytes, sign-in times on the mock) kept for the perf-etc sweep's landing slices (C261212, answered yes)
 - 2026-12-13 13:51 | Nightly-backlog | backlog: tools/docs-checks.sh prints the docs benchmark's mechanical checks for all five repos at once (C261212, answered yes)
+- 2026-12-13 13:52 | Nightly-backlog | backlog: Sweeps/Trends page, five-hour usage estimate, tools/measure-landing.js, tools/docs-checks.sh; report sweep-reports/2026-12-13-1345-backlog.md; 7 min, efficiency 85
