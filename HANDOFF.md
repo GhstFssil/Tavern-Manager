@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-12 20:25 (step 2 of the Ideas plan on `next`: sweep usage from each session's own readings; step 1 and the "warn before committing" rule (not yet in Portent Companion) on `main`).
+Last updated 2026-12-12 20:35 (Ideas plan step 2 published and the nightly script installed: sweep usage per session; tools only, no release).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: three doors to Poly Runner, Bloodsoup Hell and Lifebrained. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
@@ -11,7 +11,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - C1/C2 (2026-12-11): `tools/backlog-service/` (stdlib Python, localhost:8090; save one commit, 409 if `main` moved; dev only; `SERVER.md`, Services); the backlog editor `backlog.html`.
 
 ## In progress
-- Live (landing v11): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `tools/server/nightly` copy sets `SWEEP_START` and logs run minutes (Ricky installs to `/srv/sweeps/nightly`; the installed copy still lacks it, so the Sweeps tab works run minutes out from start and end times).
+- Live (landing v11): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `/srv/sweeps/nightly` matches `tools/server/nightly` (installed 2026-12-12: `SWEEP_START`, run minutes, the `Usage:` line).
 
 ## Decisions
 - Ricky (2026-12-11): a backlog night with nothing left to build becomes a test sweep night (`SWEEP-TESTS.md`). Every question for Ricky in BACKLOG.md gives `Rec: <answer> (NN%)`; the backlog sweep notes each date it asks one, and after two asks a Rec of 80%+ is taken as the answer and built. A nightly performance & etc. sweep (`SWEEP-PERF-ETC.md`, `Nightly-perf-etc`) measures the code and reads the files no other sweep reads; test sweeps read for economy (combine tests, stale files, simpler wording). Ricky (2026-12-11): every sweep reports its run time and a 1-100 efficiency score and proposes one or two efficiency changes as BACKLOG questions; sweeps ask nothing in the session: questions go to BACKLOG.md "## Nightly Sweep Questions", answered on the Tavern landing's Nightly Sweep Questions page (SWEEPS.md, Time and efficiency; Answers from Ricky). Ricky (2026-12-11): branch sweeps' HISTORY.md lines give their minutes and efficiency too; the docs benchmark scores every sweep's efficiency (minutes, own score, what it did) in DOCS-SCORECARD.md, Sweep efficiency, with each sweep's average and trend.
@@ -27,7 +27,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. The Ideas plan (Ricky approved 2026-12-12; BACKLOG.md Ideas): 2 usage per sweep built on `next` (`sweep-stats.py usage`, the nightly copy's `Usage:` line; seeded in DOCS-SCORECARD.md; the benchmark skips it until published and the nightly copy installed), 3 Publish button on the Docs page, 4 Trends (goal sizes, readout, contributions, health HUD), 5 dials (`SWEEP-DIALS.md` per repo), 6 fourth door (Portent Companion v1 is live), 7 sweeps on a fixed interval cycle (skip the 13:30 reboot slot).
+1. The Ideas plan (Ricky approved 2026-12-12; BACKLOG.md Ideas): 2 usage per sweep done (published 2026-12-12, nightly installed: each summary's `Usage:` line, `sweep-stats.py usage` in the benchmark), 3 Publish button on the Docs page, 4 Trends (goal sizes, readout, contributions, health HUD), 5 dials (`SWEEP-DIALS.md` per repo), 6 fourth door (Portent Companion v1 is live), 7 sweeps on a fixed interval cycle (skip the 13:30 reboot slot).
 2. Tonight, check the first docs benchmark with questions and stats (questions in all four BACKLOG.md files, stats rows with impact), the Running now view on a live `.log` (first real run), and that the first full night's sweeps (`/srv/sweeps/logs/2026-12-12-*.md`) all finished with no pushes refused.
 3. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section). Also, when Ricky chooses: retire the old Lifebrained project.
 
