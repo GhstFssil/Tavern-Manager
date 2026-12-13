@@ -1,9 +1,9 @@
-/* Docs (docs.html): dev accounts only, read-only. Every .md file of each repo on main, next and each Nightly-*
+/* Docs (docs.html) and Sweeps/Trends (sweeps.html, body data-page="sweeps"): dev accounts only, read-only. Every .md file of each repo on main, next and each Nightly-*
    branch (the sweep reports are there), through the backlog service (/api/backlog/docs/...), which checks the
    sign-in again on every request. Loads after backlog.js for BACKLOG_API, REPO_LABELS and REPO_ORDER. The address
    keeps the open doc (#repo|branch|path), so a doc can be bookmarked or reloaded. Above the docs, "SQL files": the
    SQL file of BSH's, Lifebrained's and Portent Companion's newest server release (/api/backlog/sql), to download or copy for Supabase.
-   After the repo tabs, "Sweep logs": each nightly sweep's summary (/api/backlog/logs), newest first, with how it ended,
+   docs.html has the repo tabs; sweeps.html has the rest (an old docs.html#~... address goes there): "Sweep logs": each nightly sweep's summary (/api/backlog/logs), newest first, with how it ended,
    and a "Running now" button: the sweep going now, if any (/api/backlog/logs/running), refreshed every 30 s while open.
    Then "Sweeps", the read-only sweeps manager (/api/backlog/sweeps): each sweep's last run, its message, its recent
    run minutes and what its Nightly-<tag> branch holds over next. Then "Trends" (/api/backlog/trends, drawn by
@@ -17,6 +17,7 @@
   var sb = null, repos = [], cur = '', lists = {}, busy = false, LOGS = '~logs', logList = null;
   var TRENDS = '~trends', SWEEPS = '~sweeps', DIALS = '~dials', liveTimer = null, LIVE_EVERY = 30000;
   var $ = function (id) { return document.getElementById(id); };
+  var ON_SWEEPS = document.body.getAttribute('data-page') === 'sweeps', SWEEP_TABS = [LOGS, SWEEPS, TRENDS, DIALS];
 
   function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
 
@@ -46,36 +47,24 @@
 
   function failed(e) { show((e && e.error) || 'The backlog service is not reachable.', true); }
 
+  function tab(box, key, label, open, cls) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'bl-tab' + cls + (key === cur ? ' on' : ''); b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', key === cur ? 'true' : 'false'); b.setAttribute('data-repo', key);
+    b.textContent = label;
+    b.addEventListener('click', function () { if (!busy) open(); });
+    box.appendChild(b);
+  }
+
   function renderTabs() {
     var box = $('bl-tabs'); box.innerHTML = '';
-    repos.forEach(function (r) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'bl-tab' + (r === cur ? ' on' : ''); b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', r === cur ? 'true' : 'false'); b.setAttribute('data-repo', r);
-      b.textContent = REPO_LABELS[r] || r;
-      b.addEventListener('click', function () { if (!busy) openRepo(r); });
-      box.appendChild(b);
-    });
-    var l = document.createElement('button');
-    l.type = 'button'; l.className = 'bl-tab dc-logs-tab' + (cur === LOGS ? ' on' : ''); l.setAttribute('role', 'tab');
-    l.setAttribute('aria-selected', cur === LOGS ? 'true' : 'false'); l.setAttribute('data-repo', LOGS); l.textContent = 'Sweep logs';
-    l.addEventListener('click', function () { if (!busy) openLogs(); });
-    box.appendChild(l);
-    var w = document.createElement('button');
-    w.type = 'button'; w.className = 'bl-tab dc-logs-tab' + (cur === SWEEPS ? ' on' : ''); w.setAttribute('role', 'tab');
-    w.setAttribute('aria-selected', cur === SWEEPS ? 'true' : 'false'); w.setAttribute('data-repo', SWEEPS); w.textContent = 'Sweeps';
-    w.addEventListener('click', function () { if (!busy) openSweeps(); });
-    box.appendChild(w);
-    var tr = document.createElement('button');
-    tr.type = 'button'; tr.className = 'bl-tab dc-logs-tab' + (cur === TRENDS ? ' on' : ''); tr.setAttribute('role', 'tab');
-    tr.setAttribute('aria-selected', cur === TRENDS ? 'true' : 'false'); tr.setAttribute('data-repo', TRENDS); tr.textContent = 'Trends';
-    tr.addEventListener('click', function () { if (!busy) openTrends(); });
-    box.appendChild(tr);
-    var dl = document.createElement('button');
-    dl.type = 'button'; dl.className = 'bl-tab dc-logs-tab' + (cur === DIALS ? ' on' : ''); dl.setAttribute('role', 'tab');
-    dl.setAttribute('aria-selected', cur === DIALS ? 'true' : 'false'); dl.setAttribute('data-repo', DIALS); dl.textContent = 'Dials';
-    dl.addEventListener('click', function () { if (!busy) openDials(); });
-    box.appendChild(dl);
+    if (!ON_SWEEPS) repos.forEach(function (r) { tab(box, r, REPO_LABELS[r] || r, function () { openRepo(r); }, ''); });
+    else {
+      tab(box, LOGS, 'Sweep logs', function () { openLogs(); }, ' dc-logs-tab');
+      tab(box, SWEEPS, 'Sweeps', openSweeps, ' dc-logs-tab');
+      tab(box, TRENDS, 'Trends', openTrends, ' dc-logs-tab');
+      tab(box, DIALS, 'Dials', openDials, ' dc-logs-tab');
+    }
     if (cur !== LOGS) liveClose();
     $('dc-live-btn').hidden = cur !== LOGS;
     if (pubRepo !== cur) pubClose();
@@ -558,6 +547,9 @@
   }
 
   async function boot() {
+    var want = (location.hash || '').slice(1).split('|').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } });
+    if (!ON_SWEEPS && SWEEP_TABS.indexOf(want[0]) > -1)
+      return location.replace('sweeps.html' + location.hash);  // an old bookmark of a sweeps tab
     var cfg = window.TAVERN_CONFIG || {};
     var url = (cfg.tavernUrl || '').trim(), key = (cfg.tavernKey || '').trim();
     if (!url || !key) return stop('The Tavern sign-in is not set up on this site.');
@@ -579,9 +571,9 @@
       });
     } catch (e) { return e && (e.status === 401 || e.status === 403) ? stop(e.error) : stop((e && e.error) || 'The backlog service is not reachable.'); }
     if (!repos.length) return stop('No repos found.');
+    if (ON_SWEEPS) return openRepo(SWEEP_TABS.indexOf(want[0]) > -1 ? want[0] : LOGS, want[1], want[2]);
     loadSql();
-    var want = (location.hash || '').slice(1).split('|').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } });
-    openRepo(repos.indexOf(want[0]) > -1 || want[0] === LOGS || want[0] === SWEEPS || want[0] === TRENDS || want[0] === DIALS ? want[0] : repos[0], want[1], want[2]);
+    openRepo(repos.indexOf(want[0]) > -1 ? want[0] : repos[0], want[1], want[2]);
   }
 
   $('dc-branch').addEventListener('change', function () {
