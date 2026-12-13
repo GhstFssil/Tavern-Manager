@@ -219,3 +219,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 13:51 | Nightly-backlog | backlog: tools/docs-checks.sh prints the docs benchmark's mechanical checks for all five repos at once (C261212, answered yes)
 - 2026-12-13 13:52 | Nightly-backlog | backlog: Sweeps/Trends page, five-hour usage estimate, tools/measure-landing.js, tools/docs-checks.sh; report sweep-reports/2026-12-13-1345-backlog.md; 7 min, efficiency 85
 - 2026-12-13 15:02 | Nightly-perf-etc | backlog service save: one ls-tree and one update-index for both files, not one each (13 to 11 git calls a save, same commit tree)
+- 2026-12-13 15:02 | Nightly-perf-etc | perf-etc: slice 3, backlog service save 2 git calls lighter; report sweep-reports/2026-12-13-1500-perf-etc.md; 2 min, efficiency 85
