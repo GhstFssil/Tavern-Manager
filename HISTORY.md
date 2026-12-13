@@ -203,3 +203,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 07:47 | next | Portent's backlog and performance & etc. sweeps in tools/server/nightly (installed); Questions page marks and counts answers that need a session (Ricky)
 - 2026-12-13 07:36 | main (Docs page) | Dials: interval 45 to 75 (Gh_stF_ssil)
 - 2026-12-13 08:46 | main (backlog editor) | BACKLOG: deleted "(R261212) My goal is for nightly sweeps is to use a total..." (Gh_stF_ssil)
+- 2026-12-13 08:50 | v14 | Published with the Docs page's Publish button (Gh_stF_ssil): next; version 13 to 14; no SQL change
