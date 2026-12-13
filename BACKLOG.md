@@ -55,6 +55,11 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) perf-etc: Efficiency: move the mocked Supabase and backlog service setup the page tests copy into one tests/ helper, so measurement nights reuse it; Q: make it?; Rec: yes (70%); tests/questions-page-smoke.js, tests/backlog-page-smoke.js setup()
   - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) docs: [fact] HANDOFF.md In progress says the installed `/srv/sweeps/nightly` still lacks `SWEEP_START`; it is identical to `tools/server/nightly` now: drop "(Ricky installs to `/srv/sweeps/nightly`; the installed copy still lacks it, so the Sweeps tab works run minutes out from start and end times)"; Q: make it?; Rec: yes (85%); HANDOFF.md, In progress
+- [ ] (C261212) docs: [fact] BACKLOG.md B5 step 1 still waits on SQL files the landing serves since v9: "(after about a week side by side; first, the landing must serve the latest SQL files, see Ideas, since GitHub is where Ricky gets them until then)" -> "(after about a week side by side; the landing serves the SQL files since v9)"; Q: make it?; Rec: yes (85%); BACKLOG.md, Server: on or after 2026-12-20
+- [ ] (C261212) docs: [fact] HISTORY.md has no line for four 2026-12-11 commits: append "- YYYY-MM-DD HH:MM | main (docs) | (correction) lines missing for 22e4611, e599fbd, 2af8bd8 (HANDOFF trims, part count) and e232d08 (claude-remote.service runs without approval prompts)"; Q: make it?; Rec: yes (80%); HISTORY.md
+- [ ] (C261212) docs: [fact] SWEEPS.md says the same thing twice: delete "- A sweep that changes only `.md` files tests nothing." (the test budget's "No code changed (only `.md` files, or nothing): no tests." already says it); Q: make it?; Rec: yes (85%); SWEEPS.md, Testing rules
+- [ ] (C261212) docs: Efficiency: in SWEEPS.md, The nightly run, have the prompt show SWEEPS.md and the sweep file in two commands, so the pair (about 30 KB) isn't cut off, saved to a file and read a second time; Q: make it?; Rec: yes (70%); SWEEPS.md, The nightly run (and `tools/server/nightly`)
 
 ## Watch (untested)
 
