@@ -205,3 +205,5 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 08:46 | main (backlog editor) | BACKLOG: deleted "(R261212) My goal is for nightly sweeps is to use a total..." (Gh_stF_ssil)
 - 2026-12-13 08:50 | v14 | Published with the Docs page's Publish button (Gh_stF_ssil): next; version 13 to 14; no SQL change
 - 2026-12-13 08:55 | main (docs) | HANDOFF.md brought up to v14 (v13 and v14 published, Ideas plan finished, next step 1 done, Decisions on the security sweep and backlog dial); BACKLOG.md: the six done Ideas entries and four stale docs questions deleted, B5 step 1 no longer points at Ideas; SWEEP-DOCS.md: the two waits for v13 deleted (Ricky asked)
+- 2026-12-13 08:59 | main (backlog editor) | BACKLOG: added "(R261213) Move the sweeps, sweep logs, trends, and dials ..." (Gh_stF_ssil)
+- 2026-12-13 09:01 | main (Docs page) | Dials: backlog 2 to 4, efficiency 2 to 1, questions 5 to 3 (Gh_stF_ssil)

@@ -16,6 +16,7 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 ## Bugs
 
 ## Ideas
+- [ ] (R261213) Move the sweeps, sweep logs, trends, and dials pages from the Docs section to their own section, called Sweeps/Trends
 
 ## Built on Nightly-backlog (not yet published)
 
