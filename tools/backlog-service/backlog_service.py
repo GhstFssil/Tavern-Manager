@@ -36,11 +36,11 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
                                     and what its Nightly-<tag> branch holds over next (commits, unmerged reports)
   GET  /api/backlog/trends         -> {"commit", "docs": {"columns", "rows"}, "sweeps": {"columns", "rows", "summary", "nights"},
                                     "backlog": {"columns", "rows", "summary"}, "progress": {"columns", "rows", "summary"},
-                                    "usage": {"columns", "rows", "goal"}, "health": [{"key", "name", "status", "now",
+                                    "usage": {"columns", "rows", "goal", "cycles": {"columns", "rows"}}, "health": [{"key", "name", "status", "now",
                                     "target", "text", "dial"}]}  everything the nightly run scores and tracks, from
                                     DOCS-SCORECARD.md on SCORECARD_REPO's main: the docs scores, the sweep stats (each
                                     row with its stat score; summary and night totals), the backlog counts, the work done
-                                    per night (readout), usage per night and the health HUD, summed up by SWEEP_STATS
+                                    per night (readout), usage per day and per cycle and the health HUD, summed up by SWEEP_STATS
                                     (tools/sweep-stats.py, installed beside this file)
   POST /api/backlog/publish/<repo>?dry=1  body {}  -> {"repo", "state", "branches": [{"name", "commits", "release"}],
                                     "version": {"from", "to", "kind"}, "backlog", "sql", "changelog", "nothing",
@@ -582,7 +582,8 @@ def trends_view():
                        'summary': {'columns': t.SUMMARY, 'rows': t.summary(stats)}, 'nights': t.night_totals(scored)},
             'backlog': {'columns': t.BL_COLUMNS, 'rows': bl, 'summary': {'columns': t.BL_SUMMARY, 'rows': t.backlog_summary(bl)}},
             'progress': {'columns': t.PR_COLUMNS, 'rows': pr, 'summary': {'columns': t.PR_SUMMARY, 'rows': t.progress_summary(pr)}},
-            'usage': {'columns': t.US_SUMMARY, 'rows': t.usage_summary(us)[:-1], 'goal': t.USAGE_GOAL},
+            'usage': {'columns': t.US_SUMMARY, 'rows': t.usage_summary(us)[:-1], 'goal': t.USAGE_GOAL,
+                      'cycles': {'columns': t.US_CYCLES, 'rows': t.usage_cycles(us)[:-1]}},
             'health': t.health(bl, pr, us)}
 
 

@@ -66,6 +66,9 @@
 .q-card { margin-top: 12px; padding: 10px 12px 12px; background: rgba(26, 11, 5, .88); border: 4px solid var(--orange-lo); line-height: 1.05; overflow-wrap: anywhere; }
 .q-card.eff { border-color: var(--teal-lo); }
 .q-card.answered { border-color: var(--teal); }
+.q-card.session { border-color: var(--orange-hi); }
+.q-session, .q-sessions { color: var(--orange-hi); }
+.q-sessions { margin-top: 12px; }
 .q-card p { margin: 0 0 6px; }
 .q-meta { color: rgba(255, 246, 224, .55); font-size: 18px; }
 .q-item { color: #fff6e0; }

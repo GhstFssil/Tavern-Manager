@@ -29,7 +29,14 @@
       itself used (the rise between them), and what everything else used since the previous sweep's last reading
       (interactive sessions, chat), so other use never counts as the sweep's. A weekly reset is followed through.
   python3 tools/sweep-stats.py usage-trends [--table ...]
-      Per night: the sweeps' total, other use and the week's percent at the end; then averages and trends.
+      Per day (midnight to midnight, Chicago; the weekly limit's measure and the health HUD's): the sweeps' total,
+      other use and the week's percent at the end; today, not over yet, is marked "(so far)" and left out of the
+      averages and trends.
+  python3 tools/sweep-stats.py usage-cycles [--table ...]
+      Per cycle (a round of the sweep cycle: every sweep but the docs benchmark once; before the cycle, each night
+      was one): its first and last run, sweeps, hours to the next cycle's start, the sweeps' total, other use and the
+      week's percent at its end; the cycle still going is marked "(so far)" and left out of the averages and trends.
+      The docs benchmark runs once a day, not once a cycle: its own use counts per day only.
   python3 tools/sweep-stats.py trends [--table DOCS-SCORECARD.md]
       The summary table: per sweep, each stat's average over all its nights and its trend (the mean of its
       last 7 nights less the mean of the 7 before; blank under 8 nights), the stat score and its gap to the
@@ -472,7 +479,7 @@ PR_SUMMARY = ['Repo', 'Nights', 'Completed', 'Completed last', 'Answered', 'Answ
 COUNTS = ('built', 'added', 'asked', 'resolved', 'own')
 COUNTS_RE = re.compile(r'Counts: built (\d+), added (\d+), asked (\d+), resolved (\d+), own (\d+)')
 ANSWER_RE = re.compile(r'^\s*- A \(Ricky\b')
-USAGE_GOAL = 12           # sweeps' percent of the weekly limit a night (Ricky, 2026-12-12: 85% a week)
+USAGE_GOAL = 12           # sweeps' percent of the weekly limit a day (Ricky, 2026-12-12: 85% a week)
 
 
 def answers_between(git_root, repo, t0, t1):
@@ -612,8 +619,8 @@ def health(bl_rows, pr_rows, us_rows):
     status: on, toward, away, new, up, flat, down or none. dial: which way to turn the sweeps (output: more tasks
     and questions per sweep; efficiency: spend less per item)."""
     out = []
-    # 1. usage toward 12% a night
-    per = usage_summary(us_rows)[:-1]
+    # 1. usage toward 12% a day: the days that are over (the weekly limit is what it guards)
+    per = [p for p in usage_summary(us_rows)[:-1] if not p[0].endswith(SO_FAR)]
     use = [num(p[2]) for p in per]
     st = heading(use, [USAGE_GOAL] * len(use), lambda t: 2)
     now = next((u for u in reversed(use) if u is not None), None)
@@ -661,7 +668,10 @@ def health(bl_rows, pr_rows, us_rows):
 
 US_HEADING = '### Usage by nights'
 US_COLUMNS = ['Night', 'Sweep', 'Start %', 'End %', 'Sweep %', 'Other use before %']
-US_SUMMARY = ['Night', 'Sweeps', 'Sweeps %', 'Other use %', 'Week at end %']
+US_SUMMARY = ['Day', 'Sweeps', 'Sweeps %', 'Other use %', 'Week at end %']
+US_CYCLES = ['Cycle', 'Last run', 'Sweeps', 'Hours', 'Sweeps %', 'Other use %', 'Week at end %']
+DOCS_SWEEP = 'tavern-manager docs'   # once a day, not once a cycle
+SO_FAR = ' (so far)'
 RESET_GAP = 3600          # a seven-day resetsAt this much later is a new week, not a drift
 
 
@@ -734,7 +744,8 @@ def usage_rows(logs):
 
 
 def usage_summary(rows):
-    """One row per night (sweeps' total, other use before and between them, the week at its end), then averages."""
+    """One row per day (sweeps' total, other use before and between them, the week at its end), then averages over
+    the days that are over (today is marked "(so far)")."""
     out, per = [], []
     for n in sorted(set(day_of(r[0]) for r in rows)):
         items = [r for r in rows if day_of(r[0]) == n]
@@ -744,14 +755,62 @@ def usage_summary(rows):
         ends = [num(r[3]) for r in items if num(r[3]) is not None]
         per.append([n, len(items), total(4), total(5), ends[-1] if ends else None])
     for p in per:
-        out.append([p[0], str(p[1])] + [fmt(v) for v in p[2:]])
+        out.append([p[0] + (SO_FAR if p[0] == today() else ''), str(p[1])] + [fmt(v) for v in p[2:]])
+    per = [p for p in per if p[0] != today()]
     out.append(['Average (trend)', str(len(per))] + [avg_trend([p[c] for p in per]) for c in range(2, len(US_SUMMARY))])
+    return out
+
+
+def label_time(label):
+    try:
+        return datetime.datetime.strptime(label, '%Y-%m-%d %H:%M')
+    except ValueError:
+        return None
+
+
+def usage_cycles(rows):
+    """One row per cycle, then averages over the finished ones. Rows in table (start) order. Under the sweep cycle a
+    cycle ends when a sweep comes round again; before it, each night's label was one. The docs benchmark joins the
+    cycle it ran in for other use and the week's end, never for the sweeps' count or total."""
+    groups = []
+    for r in rows:
+        cyc = label_time(r[0]) is not None
+        g = groups[-1] if groups else None
+        same = g is not None and g['cyc'] == cyc and (cyc or r[0] == g['rows'][0][0])
+        if r[1] == DOCS_SWEEP:
+            new = not same
+        else:
+            new = not same or (cyc and r[1] in g['keys'])
+        if new:
+            g = {'rows': [], 'keys': set(), 'cyc': cyc}
+            groups.append(g)
+        g['rows'].append(r)
+        if r[1] != DOCS_SWEEP:
+            g['keys'].add(r[1])
+    groups = [g for g in groups if g['keys']]
+    out, done = [], []
+    last_cyc = max([i for i, g in enumerate(groups) if g['cyc']], default=None)
+    for i, g in enumerate(groups):
+        sw = [r for r in g['rows'] if r[1] != DOCS_SWEEP]
+        def total(items, c):
+            vals = [num(r[c]) for r in items if num(r[c]) is not None]
+            return sum(vals) if vals else None
+        ends = [num(r[3]) for r in g['rows'] if num(r[3]) is not None]
+        t0 = label_time(g['rows'][0][0])
+        t1 = label_time(groups[i + 1]['rows'][0][0]) if i + 1 < len(groups) else None
+        hours = (t1 - t0).total_seconds() / 3600 if t0 and t1 else None
+        going = i == last_cyc
+        vals = [hours, total(sw, 4), total(g['rows'], 5), ends[-1] if ends else None]
+        out.append([g['rows'][0][0] + (SO_FAR if going else ''), g['rows'][-1][0], str(len(sw)), fmt(hours, 1)] + [fmt(v) for v in vals[1:]])
+        if not going:
+            done.append([len(sw)] + vals)
+    out.append(['Average (trend)', '', str(len(done)), avg_trend([d[1] for d in done], 1)] + [avg_trend([d[c] for d in done]) for c in (2, 3, 4)])
     return out
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    ap.add_argument('cmd', choices=['new', 'trends', 'backlog', 'backlog-trends', 'progress', 'progress-trends', 'usage', 'usage-trends'])
+    ap.add_argument('cmd', choices=['new', 'trends', 'backlog', 'backlog-trends', 'progress', 'progress-trends', 'usage', 'usage-trends', 'usage-cycles'])
     ap.add_argument('--table', default='DOCS-SCORECARD.md')
     ap.add_argument('--logs', default='/srv/sweeps/logs')
     ap.add_argument('--git', default='/srv/git')
@@ -773,6 +832,8 @@ def main():
         print(md_table(PR_SUMMARY, progress_summary(table_rows(text, PR_HEADING, len(PR_COLUMNS)))))
     elif a.cmd == 'usage-trends':
         print(md_table(US_SUMMARY, usage_summary(table_rows(text, US_HEADING, len(US_COLUMNS)))))
+    elif a.cmd == 'usage-cycles':
+        print(md_table(US_CYCLES, usage_cycles(table_rows(text, US_HEADING, len(US_COLUMNS)))))
     elif a.cmd in ('new', 'backlog'):
         have_rows = table_rows(text, HEADING, len(COLUMNS)) if a.cmd == 'new' else table_rows(text, BL_HEADING, len(BL_COLUMNS))
         have = {(r[0], r[1]) for r in have_rows}

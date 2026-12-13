@@ -87,7 +87,9 @@ async function setup(b, w, who) {
         rows: [['2026-12-11', 'tavern-manager', '2', '8', '-', '-', '-', '-', '-'], ['2026-12-12', 'tavern-manager', '6', '3', '2', '1', '2', '0', '2']],
         summary: { columns: ['Repo', 'Nights', 'Completed', 'Completed last', 'Answered', 'Answered last', 'Contributions', 'Contributions last', 'Own', 'Own last'],
           rows: [['tavern-manager', '2', '4.0', '6', '5.5', '3', '-', '7', '-', '2'], ['All (night totals)', '2', '4.0', '6', '5.5', '3', '-', '7', '-', '2']] } },
-      usage: { columns: ['Night', 'Sweeps', 'Sweeps %', 'Other use %', 'Week at end %'], rows: [['2026-12-11', '1', '1', '-', '5'], ['2026-12-12', '13', '20', '13', '30']], goal: 12 },
+      usage: { columns: ['Day', 'Sweeps', 'Sweeps %', 'Other use %', 'Week at end %'], rows: [['2026-12-11', '1', '1', '-', '5'], ['2026-12-12', '13', '20', '13', '30']], goal: 12,
+        cycles: { columns: ['Cycle', 'Last run', 'Sweeps', 'Hours', 'Sweeps %', 'Other use %', 'Week at end %'],
+          rows: [['2026-12-13 00:45', '2026-12-13 08:15', '12', '9.0', '7', '3', '40'], ['2026-12-13 09:45 (so far)', '2026-12-13 12:00', '4', '-', '2', '1', '43']] } },
       health: [{ key: 'usage', name: 'Usage toward 12% a night', status: 'away', now: 20, target: 12, text: 'Last night the sweeps used 20% of the week (goal 12%).', dial: 'efficiency' },
         { key: 'items', name: 'Open items toward a night\'s work', status: 'toward', now: 14, target: 4, text: '14 open items; the sweeps complete about 4.0 a night.', dial: 'output' },
         { key: 'questions', name: 'Open questions toward open items', status: 'on', now: 8, target: 14, text: '8 against 14.', dial: null },
@@ -201,31 +203,33 @@ async function setup(b, w, who) {
     await p.click('.dc-sweep[data-key=poly-bugs] .dc-sweep-log'); await p.waitForSelector('.dc-text:has-text("log 2026-12-12-poly-runner-bugs.md")');
     ok((await p.textContent('.bl-tab.on')) === 'Sweep logs' && await p.locator('#dc-live-btn').isVisible(), w + 'px dev: sweeps: opens a sweep\'s log');
     await p.click('.bl-tab[data-repo="~trends"]'); await p.waitForSelector('.tr-chart');
-    ok((await p.locator('.tr-sec h2').allTextContents()).join('|') === 'Efficiency health|Readout|Every night|Docs scores|Sweeps|Backlogs' && await p.locator('#dc-pick').isHidden(), w + 'px dev: trends: six sections, no menus');
+    ok((await p.locator('.tr-sec h2').allTextContents()).join('|') === 'Efficiency health|Readout|Every night|Usage|Docs scores|Sweeps|Backlogs' && await p.locator('#dc-pick').isHidden(), w + 'px dev: trends: seven sections, no menus');
     ok((await p.locator('.tr-hud-status').allTextContents()).join('|') === 'Drifting|Heading there|On track|One night so far'
       && (await p.locator('.tr-hud-card.bad .tr-hud-dial').textContent()).startsWith('Turn toward efficiency') && await p.locator('.tr-hud-card.good').count() === 2
       && (await p.textContent('.tr-hud-sum')) === 'Overall: the checks pull both ways; hold the dials.', w + 'px dev: trends: health HUD, a word for each status, which way to turn');
     ok((await p.locator('.tr-tile-num').allTextContents()).join('|') === '4.0|5.5|6|3|-|7|-|2' && (await p.locator('.tr-readout tbody td').first().textContent()) === 'Tavern',
       w + 'px dev: trends: readout tiles for all repos and a row per repo');
-    ok(await p.locator('.tr-sec').nth(2).locator('.tr-chart').count() === 6 && await p.locator('.tr-sec').nth(3).locator('.tr-chart').count() === 2
-      && await p.locator('.tr-sec').nth(4).locator('.tr-chart').count() === 2 && await p.locator('.tr-sec').nth(5).locator('.tr-chart').count() === 2, w + 'px dev: trends: a chart per total, project, sweep and backlog');
-    ok((await p.locator('.tr-sec').nth(3).locator('.tr-title').allTextContents()).join('|') === 'Lifebrained: 8/9 (was 7/8)|Tavern: 6/9 (was 5/8)', w + 'px dev: trends: docs titles with the change');
-    ok((await p.locator('.tr-sec').nth(4).locator('.tr-title').allTextContents()).join('|') === 'Poly Runner: bugs|Tavern: docs' && await p.locator('.tr-sec').nth(4).locator('.tr-legend-item').count() === 2,
+    ok(await p.locator('.tr-sec').nth(2).locator('.tr-chart').count() === 5 && await p.locator('.tr-sec').nth(4).locator('.tr-chart').count() === 2
+      && await p.locator('.tr-sec').nth(5).locator('.tr-chart').count() === 2 && await p.locator('.tr-sec').nth(6).locator('.tr-chart').count() === 2, w + 'px dev: trends: a chart per total, project, sweep and backlog');
+    ok((await p.locator('.tr-sec').nth(3).locator('.tr-title').allTextContents()).join('|') === 'Usage per day (% of the weekly limit)|Usage per cycle (% of the weekly limit)|Hours per cycle'
+      && (await p.locator('.tr-sec').nth(3).locator('.tr-numbers summary').allTextContents()).join('|') === 'Per day|Per cycle', w + 'px dev: trends: usage per day and per cycle, charts and tables');
+    ok((await p.locator('.tr-sec').nth(4).locator('.tr-title').allTextContents()).join('|') === 'Lifebrained: 8/9 (was 7/8)|Tavern: 6/9 (was 5/8)', w + 'px dev: trends: docs titles with the change');
+    ok((await p.locator('.tr-sec').nth(5).locator('.tr-title').allTextContents()).join('|') === 'Poly Runner: bugs|Tavern: docs' && await p.locator('.tr-sec').nth(5).locator('.tr-legend-item').count() === 2,
       w + 'px dev: trends: sweeps named, legend for own and stat');
-    ok((await p.locator('.tr-sec').nth(5).locator('.tr-title').allTextContents()).join('|') === 'All repos: 8 questions, 14 items|Tavern: 8 questions, 14 items' && (await p.locator('.tr-sec').nth(5).locator('.tr-note').nth(1).textContent()).includes('questions +8 -0, items +0 -6')
-      && (await p.locator('.tr-sec').nth(5).locator('.tr-note').nth(0).textContent()) === 'Goal: about 4.0 items' && await p.locator('.tr-sec').nth(5).locator('path[stroke-dasharray]').count() === 2,
+    ok((await p.locator('.tr-sec').nth(6).locator('.tr-title').allTextContents()).join('|') === 'All repos: 8 questions, 14 items|Tavern: 8 questions, 14 items' && (await p.locator('.tr-sec').nth(6).locator('.tr-note').nth(1).textContent()).includes('questions +8 -0, items +0 -6')
+      && (await p.locator('.tr-sec').nth(6).locator('.tr-note').nth(0).textContent()) === 'Goal: about 4.0 items' && await p.locator('.tr-sec').nth(6).locator('path[stroke-dasharray]').count() === 2,
       w + 'px dev: trends: backlog counts and last run');
     const cost = p.locator('.tr-sec').nth(2).locator('.tr-chart').nth(0); await cost.scrollIntoViewIfNeeded(); const cb = await cost.locator('svg').boundingBox();
     await p.mouse.move(cb.x + cb.width - 15, cb.y + cb.height / 2);
     ok(await cost.locator('.tr-tip').isVisible() && (await cost.locator('.tr-tip').textContent()) === '2026-12-123.49 cost', w + 'px dev: trends: hover shows the night and value');
     await p.mouse.move(0, 0);
     ok(await cost.locator('.tr-tip').isHidden(), w + 'px dev: trends: tooltip goes on leave');
-    await p.locator('.tr-sec').nth(4).locator('.tr-chart').nth(0).focus();
-    ok((await p.locator('.tr-sec').nth(4).locator('.tr-tip').first().textContent()).includes('80 own score') , w + 'px dev: trends: focus shows the last night');
+    await p.locator('.tr-sec').nth(5).locator('.tr-chart').nth(0).focus();
+    ok((await p.locator('.tr-sec').nth(5).locator('.tr-tip').first().textContent()).includes('80 own score') , w + 'px dev: trends: focus shows the last night');
     await p.keyboard.press('ArrowLeft');
-    ok((await p.locator('.tr-sec').nth(4).locator('.tr-tip').first().textContent()).startsWith('2026-12-1178 own score'), w + 'px dev: trends: arrow keys move');
-    await p.locator('.tr-sec').nth(3).locator('.tr-numbers summary').click();
-    ok(await p.locator('.tr-sec').nth(3).locator('.tr-table tbody tr').count() === 2 && await p.locator('.tr-table b').count() === 0, w + 'px dev: trends: numbers as a table, text as text');
+    ok((await p.locator('.tr-sec').nth(5).locator('.tr-tip').first().textContent()).startsWith('2026-12-1178 own score'), w + 'px dev: trends: arrow keys move');
+    await p.locator('.tr-sec').nth(4).locator('.tr-numbers summary').click();
+    ok(await p.locator('.tr-sec').nth(4).locator('.tr-table tbody tr').count() === 2 && await p.locator('.tr-table b').count() === 0, w + 'px dev: trends: numbers as a table, text as text');
     for (const sm of await p.locator('.tr-numbers summary').all()) { if (!(await sm.evaluate(e => e.parentElement.open))) await sm.click(); }
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: trends: no sideways scroll, tables open');
     if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-trends-390.png', fullPage: true });

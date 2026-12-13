@@ -10,7 +10,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
 let n = 0, fails = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 
-const FIXTURE = '# Backlog\n\n## Bugs\n- [ ] (R261201) a bug\n\n## Nightly Sweep Questions\n- [ ] (C261211) backlog: Winded; Q: does the first turn count?; Rec: yes, it counts (85%); app.js start_turn; asked 2026-12-12\n- [ ] (C261212) perf-etc: Efficiency: read only the slice\'s files; Q: make it?; Rec: yes (90%); SWEEP-PERF-ETC.md, Slices\n- [ ] (C261210) tests: already answered; Q: keep it?; Rec: no (60%); tests/x.js\n  - A (Ricky, 2026-12-11): keep it\n- [x] (C261209) perf-etc: Efficiency: old idea; Q: make it?; Rec: yes (70%); declined 2026-12-10\n\n## Watch (untested)\n';
+const FIXTURE = '# Backlog\n\n## Bugs\n- [ ] (R261201) a bug\n\n## Nightly Sweep Questions\n- [ ] (C261211) backlog: Winded; Q: does the first turn count?; Rec: yes, it counts (85%); app.js start_turn; asked 2026-12-12\n- [ ] (C261212) perf-etc: Efficiency: read only the slice\'s files; Q: make it?; Rec: yes (90%); SWEEP-PERF-ETC.md, Slices\n- [ ] (C261210) tests: already answered; Q: keep it?; Rec: no (60%); tests/x.js\n  - A (Ricky, 2026-12-11): keep it\n  - Needs a session (2026-12-12): it changes the server\n- [x] (C261209) perf-etc: Efficiency: old idea; Q: make it?; Rec: yes (70%); declined 2026-12-10\n\n## Watch (untested)\n';
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: '2-digit', month: '2-digit', day: '2-digit' }).format(new Date()).replace(/-/g, '');
 const user = id => ({ id, aud: 'authenticated', role: 'authenticated', email: id + '@x.test', user_metadata: {}, app_metadata: {}, created_at: '2026-01-01T00:00:00Z' });
 const session = id => JSON.stringify({ access_token: 'tok-' + id, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user: user(id) });
@@ -71,6 +71,8 @@ const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year
        && (await p.locator('.q-card').first().locator('.q-rec').textContent()) === 'Rec: yes, it counts (85%)', w + 'px dev: question and Rec shown');
     ok(await p.locator('.q-card.eff').count() === 1, w + 'px dev: efficiency entry marked');
     ok((await p.locator('.q-card').nth(2).locator('textarea').inputValue()) === 'keep it', w + 'px dev: saved answer prefilled');
+    ok(await p.locator('.q-card.session').count() === 1 && (await p.locator('.q-card.session .q-session').textContent()) === 'Needs a session you start: it changes the server'
+       && (await p.textContent('.q-sessions')).startsWith('1 answer needs a session you start') && await p.locator('.q-card.session .q-where').count() === 1, w + 'px dev: an answer no sweep can do is marked and counted');
     await p.click('.bl-tab[data-repo=lifebrained]'); await p.waitForSelector('.bl-stop:has-text("No open questions")');
     ok(true, w + 'px dev: a backlog with no section says so');
     await p.click('.bl-tab[data-repo=tavern-manager]'); await p.waitForSelector('.q-card');
