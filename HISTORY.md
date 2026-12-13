@@ -191,3 +191,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 21:47 | main (docs) | HANDOFF: Ideas plan step 5 (dials)
 - 2026-12-12 21:51 | next | Fourth door "Portent Companion" to portent-companion.theunassumingtavern.dev (Ideas plan step 6; Portent v1 is live); CLAUDE.md doors and button names made four (Ricky approved), README, ARCHITECTURE
 - 2026-12-12 22:00 | next + main (docs) | Sweep cycle (Ideas plan step 7, Ricky): tools/server/cycle + sweep-cycle.service replace the 0:00 nightly timer (installed; first start 23:59:30); interval dial (45 min), reboot slot skipped, docs benchmark daily from 6:00, daytime no-browser sweeps only; nightly SWEEP_SLOT run labels replace SWEEP_RUN; sweep-stats rows per run, totals per day; Sweeps tab shows the cycle; SWEEPS.md in all five repos
+- 2026-12-12 22:04 | v13 | Published with the Docs page's Publish button (Gh_stF_ssil): next; version 12 to 13; no SQL change
