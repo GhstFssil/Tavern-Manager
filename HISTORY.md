@@ -158,3 +158,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 18:45 | main | SERVER.md: Portent Companion is served (Caddy :8084 at home, /design/* refused; tunnel name and DNS added; ufw 8084 from home) and released by the release hook
 - 2026-12-12 18:59 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 5 answers (Gh_stF_ssil)
 - 2026-12-12 19:47 | main | docs: backlog sweep order is build-now answers, then bugs, then ideas, then other answered questions, oldest first (SWEEP-BACKLOG.md); every sweep ends its report and message with a Counts line for the Trends page (SWEEPS.md) (Ricky)
+- 2026-12-12 19:53 | main | docs: HANDOFF.md next steps carry Ricky's approved Ideas plan
