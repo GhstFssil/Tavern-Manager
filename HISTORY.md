@@ -156,3 +156,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 18:12 | main (backlog editor) | BACKLOG: edited 2 entries (Gh_stF_ssil)
 - 2026-12-12 18:39 | main (docs) | docs: 2026-12-12 run 2 scored all five projects (Portent Companion added), 12 sweep rows with impact, 5 questions here and 6 in the other repos; 4 min, efficiency 80
 - 2026-12-12 18:45 | main | SERVER.md: Portent Companion is served (Caddy :8084 at home, /design/* refused; tunnel name and DNS added; ufw 8084 from home) and released by the release hook
+- 2026-12-12 18:45 | next | tools/server copies: Caddyfile (Portent Companion block; also the live no-cache header the copy lacked), cloudflared-config.yml (Portent name), release (Portent Companion in APPS, design/ left out of its zip)

@@ -5,7 +5,7 @@
 	file_server {
 		hide .*
 	}
-	header Cache-Control "max-age=600"
+	header Cache-Control "no-cache"
 	header -Server
 	encode gzip
 }
@@ -29,5 +29,11 @@ http://bsh-companion.theunassumingtavern.dev, http://tavern.local:8082 {
 }
 http://lifebrained.theunassumingtavern.dev, http://tavern.local:8083 {
 	root * /srv/www/lifebrained
+	import site
+}
+http://portent-companion.theunassumingtavern.dev, http://tavern.local:8084 {
+	root * /srv/www/portent-companion
+	# Ricky's design documents are in the repo for reference only, never served.
+	respond /design/* 404
 	import site
 }
