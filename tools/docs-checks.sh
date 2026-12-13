@@ -1,0 +1,63 @@
+#!/bin/sh
+# The docs benchmark's mechanical checks for every project at once (SWEEP-DOCS.md, The checks), so a night reads
+# this output and only the docs it has to judge. Read-only. Run from this repo's root:
+#   sh tools/docs-checks.sh [DIR]      DIR holds the clones (default: this repo's parent folder)
+# Per repo: CLAUDE.md's rule count (top-level "- " bullets; 22 to 28) and the files it names in backticks that are
+# missing; HANDOFF.md's line count (under 40), missing sections and its "Last updated" line; BACKLOG.md entries not in
+# the `- [ ] (XYYMMDD) text` form (a split's `(XYYMMDD, split ...)` too) and duplicate entries; non-merge commits on
+# main (as deep as the clone goes) that add no HISTORY.md line, leaving out Ricky's own web edits ("Update <file>.md"); the perf-etc sweep's next slice (its
+# state file on Nightly-perf-etc, if fetched).
+DIR=${1:-$(cd "$(dirname "$0")/../.." && pwd)}
+for repo in tavern-manager poly-runner bsh-companion lifebrained portent-companion; do
+  R="$DIR/$repo"
+  echo "== $repo"
+  [ -d "$R/.git" ] || { echo "  no clone at $R"; continue; }
+  python3 -I - "$R" <<'EOF'
+import os, re, subprocess, sys
+R = sys.argv[1]
+def read(n):
+    try: return open(os.path.join(R, n), encoding='utf-8', errors='replace').read()
+    except OSError: return None
+def git(*a):
+    return subprocess.run(['git', '-C', R] + list(a), capture_output=True, text=True).stdout
+c = read('CLAUDE.md')
+if c is None: print('  CLAUDE.md: missing')
+else:
+    rules = [l for l in c.split('\n') if l.startswith('- ')]
+    names = sorted(set(m for m in re.findall(r'`([\w./-]+\.(?:md|js|html|css|py|sh|sql|json|png|svg|yml))`', c) if '<' not in m and '*' not in m))
+    gone = [n for n in names if not os.path.exists(os.path.join(R, n)) and not git('ls-files', '--', '*' + n).strip()]
+    print('  CLAUDE.md: %d rules%s; named files missing: %s' % (len(rules), '' if 22 <= len(rules) <= 28 else ' (OUT OF 22-28)', ', '.join(gone) or 'none'))
+h = read('HANDOFF.md')
+if h is None: print('  HANDOFF.md: missing')
+else:
+    lines = h.rstrip('\n').split('\n')
+    heads = ' '.join(l.lower() for l in lines if l.startswith('#'))
+    miss = [s for s in ['Goal', 'Done', 'In progress', 'Decisions', 'Next steps', 'Gotchas'] if s.lower() not in heads]
+    lu = [l.strip() for l in lines if 'last updated' in l.lower()]
+    print('  HANDOFF.md: %d lines%s; sections missing: %s; %s' % (len(lines), '' if len(lines) < 40 else ' (40 OR MORE)', ', '.join(miss) or 'none', lu[0][:90] if lu else 'NO "Last updated" LINE'))
+b = read('BACKLOG.md')
+if b is None: print('  BACKLOG.md: missing')
+else:
+    ents = [l for l in b.split('\n') if re.match(r'- \[[ xX]\]', l)]
+    bad = [l for l in ents if not re.match(r'- \[[ xX]\] \([CR]\d{6}(, [^)]+)?\) \S', l)]
+    seen, dup = {}, []
+    for l in ents:
+        k = re.sub(r'^- \[[ xX]\] (\([CR]\d{6}[^)]*\) )?', '', l).strip().lower()
+        if k in seen: dup.append(l)
+        seen[k] = 1
+    print('  BACKLOG.md: %d entries; not in form: %d; duplicates: %d' % (len(ents), len(bad), len(dup)))
+    for l in (bad + dup)[:10]: print('    ' + l[:120])
+ref = 'origin/main' if git('rev-parse', '-q', '--verify', 'origin/main').strip() else 'HEAD'
+miss = []
+for line in git('log', '--no-merges', '--since=2026-11-21', '--format=%h %s', ref).split('\n'):
+    if not line: continue
+    h_, s = line.split(' ', 1)
+    if re.match(r'Update \S+\.md$', s): continue
+    if 'HISTORY.md' not in git('show', '--name-only', '--format=', h_).split('\n'): miss.append(line)
+print('  HISTORY.md: %d non-merge commits on %s without a line%s' % (len(miss), ref, ':' if miss else ''))
+for l in miss[:10]: print('    ' + l[:120])
+st = git('show', 'origin/Nightly-perf-etc:sweep-reports/STATE-perf-etc.md')
+ns = re.search(r'Next slice: *(\S+)', st)
+print('  perf-etc: next slice %s' % (ns.group(1) if ns else '(state not fetched)'))
+EOF
+done
