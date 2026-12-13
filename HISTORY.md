@@ -214,3 +214,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 11:36 | main (backlog editor) | BACKLOG: edited "(R261213) Add a 5 hour limit usage tracker for each sweep..." (Gh_stF_ssil)
 - 2026-12-13 11:37 | main (Docs page) | Dials: interval 150 to 75 (Gh_stF_ssil)
 - 2026-12-13 13:52 | Nightly-backlog | backlog: Sweeps/Trends page, five-hour usage estimate, tools/measure-landing.js, tools/docs-checks.sh; report sweep-reports/2026-12-13-1345-backlog.md; 7 min, efficiency 85
+- 2026-12-13 15:02 | Nightly-perf-etc | perf-etc: slice 3, backlog service save 2 git calls lighter; report sweep-reports/2026-12-13-1500-perf-etc.md; 2 min, efficiency 85
