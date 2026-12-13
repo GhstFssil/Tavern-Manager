@@ -8,7 +8,8 @@
 // Trends tab draws the health HUD, the readout, nightly totals (usage against its goal, contributions), docs scores, own vs
 // stat scores and backlog counts with goal lines, with hover values and tables. The
 // Publish button previews (version, branches, SQL, parked entries, Poly Runner's changelog), handles a 409 with a fresh
-// preview, a conflict and nothing to publish, and sends the edited changelog. Mocked Supabase and docs service; 390px and 1280px.
+// preview, a conflict and nothing to publish, and sends the edited changelog. The Dials tab shows each repo's dials, steps
+// them, blocks a bad value, sends only the changes (no upper limit, any on edits), reloads on a 409 and after a save. Mocked Supabase and docs service; 390px and 1280px.
 // Run from the repo root: node tests/docs-page-smoke.js .
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -22,7 +23,9 @@ const user = id => ({ id, aud: 'authenticated', role: 'authenticated', email: id
 const session = id => JSON.stringify({ access_token: 'tok-' + id, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user: user(id) });
 
 async function setup(b, w, who) {
-  const p = await b.newPage({ viewport: { width: w, height: 844 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] }); const errs = [], puts = [], api = [], pubs = [];
+  const p = await b.newPage({ viewport: { width: w, height: 844 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] }); const errs = [], puts = [], api = [], pubs = [], dialPuts = [];
+  const dials = { 'bsh-companion': [{ name: 'backlog', value: 2, what: 'BACKLOG.md items a backlog night builds, at most' }, { name: 'questions', value: 5, what: 'questions for <b>Ricky</b>, about (a guide, not a limit)' }, { name: 'edits:tests', value: 3, what: 'tests the test sweep changes a night, at most' }],
+    'tavern-manager': [{ name: 'backlog', value: 2, what: 'items, at most' }, { name: 'edits:perf-etc', value: 'any', what: 'changes, at most' }], 'poly-runner': [{ name: 'backlog', value: 4, what: 'items, at most' }] };
   p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', e => errs.push(e.message));
   p.on('dialog', d => d.accept());
   await p.route('**/config.js', async rt => { const r = await rt.fetch(); let s = await r.text();
@@ -61,6 +64,12 @@ async function setup(b, w, who) {
         last: { name: '2026-12-12-tavern-manager-backlog.md', date: '2026-12-12', started: '2026-12-12 03:40', ended: '03:40 (0 min)', status: 'exited with code 1', ok: false },
         message: 'Stopped.', runs: [{ date: '2026-12-12', minutes: 0, ok: false }], avg_minutes: 0, branch: null },
       { key: 'tavern-docs', repo: 'tavern-manager', tag: 'docs', name: 'docs benchmark', file: 'SWEEP-DOCS.md', running: false, last: null, message: null, runs: [], avg_minutes: null, branch: null }] });
+    const dm = u.pathname.match(/\/dials\/([a-z-]+)$/);
+    if (dm) { const r = dm[1]; if (!dials[r]) return json(rt, { error: 'This repo has no SWEEP-DIALS.md on main.' }, 404);
+      if (q.method() === 'PUT') { const body = JSON.parse(q.postData()); dialPuts.push([r, body]);
+        if (dialPuts.length === 1) { dials[r][0].value = 3; return json(rt, { error: 'changed', repo: r, commit: 'b'.repeat(40), dials: dials[r] }, 409); }
+        dials[r].forEach(d => { if (d.name in body.values) d.value = body.values[d.name]; }); return json(rt, { commit: 'c'.repeat(40) }); }
+      return json(rt, { repo: r, commit: (dialPuts.length ? 'b' : 'a').repeat(40), dials: dials[r] }); }
     if (u.pathname.endsWith('/trends')) return json(rt, { commit: 'a'.repeat(40),
       docs: { columns: ['Night', 'Lifebrained', 'Tavern', 'Worst problem tonight'], rows: [['2026-12-11', '7/8', '5/8', 'x'], ['2026-12-12', '8/9', '6/9', '<b>y</b>']] },
       sweeps: { columns: ['Night', 'Sweep', 'Ended', 'Own', 'Min', 'Turns', 'Tokens k', 'Out k', 'Cost $', 'Commits', 'Files', 'Lines', 'Impact', 'Stat'],
@@ -103,7 +112,7 @@ async function setup(b, w, who) {
     const br = u.searchParams.get('branch'), path = u.searchParams.get('path');
     if (!files[br] || !files[br].includes(path)) return json(rt, { error: 'No such file on that branch.' }, 404);
     return json(rt, { repo: m[1], branch: br, commit: 'f'.repeat(40), path, text: m[1] + ' ' + br + ' ' + path + '\n<b>not bold</b>' }); });
-  return { p, errs, api, pubs };
+  return { p, errs, api, pubs, dialPuts };
 }
 
 (async () => {
@@ -125,7 +134,7 @@ async function setup(b, w, who) {
     await p.goto(base); await p.waitForSelector('.acct-dev'); await p.click('.acct-chip');
     ok(await p.locator('a[href="docs.html"]').count() === 1, w + 'px dev: Docs button on the landing');
     await p.click('a[href="docs.html"]'); await p.waitForSelector('.dc-text');
-    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Tavern|Poly Runner|Bloodsoup Hell|Lifebrained|Sweep logs|Sweeps|Trends', w + 'px dev: four repo tabs in order, then Sweep logs, Sweeps and Trends');
+    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Tavern|Poly Runner|Bloodsoup Hell|Lifebrained|Sweep logs|Sweeps|Trends|Dials', w + 'px dev: four repo tabs in order, then Sweep logs, Sweeps, Trends and Dials');
     ok(await p.locator('#dc-live-btn').isHidden(), w + 'px dev: no Running now button on a repo tab');
     ok((await p.locator('#dc-branch option').allTextContents()).join('|') === 'main (3)|next (2)|Nightly-backlog (2)', w + 'px dev: branches with doc counts');
     ok(await p.locator('#dc-file optgroup[label="docs/"]').count() === 1, w + 'px dev: docs grouped by folder');
@@ -222,6 +231,28 @@ async function setup(b, w, who) {
     ok(decodeURIComponent(new URL(p.url()).hash) === '#~trends', w + 'px dev: trends: kept in the address');
     await p.reload(); await p.waitForSelector('.tr-chart');
     ok((await p.textContent('.bl-tab.on')) === 'Trends', w + 'px dev: trends: opens from the address');
+    // Dials: a card per repo, steppers, a guide note on questions, any on edits only, 409 reloads the card
+    await p.click('.bl-tab[data-repo="~dials"]'); await p.waitForSelector('.dc-dials-sec');
+    const card = p.locator('.dc-dials-sec[data-repo=bsh-companion]');
+    ok((await p.locator('.dc-dials-sec h2').allTextContents()).join('|') === 'Tavern|Poly Runner|Bloodsoup Hell|Lifebrained'
+      && (await p.locator('.dc-dials-sec[data-repo=lifebrained]').textContent()).includes('No SWEEP-DIALS.md') && await card.locator('b').count() === 0, w + 'px dev: dials: a card per repo, a missing file said, text as text');
+    ok(await card.locator('.dc-dial-any').count() === 1 && (await p.inputValue('#dial-tavern-manager-edits-perf-etc')) === 'any'
+      && (await card.locator('.dc-dial').nth(1).locator('.dc-dial-hint').textContent()).includes('a guide, not a limit') && await card.locator('.dc-dial-save').isDisabled(), w + 'px dev: dials: values, any on edits only, questions a guide, nothing to save');
+    await card.getByRole('button', { name: 'Raise questions' }).click(); await card.getByRole('button', { name: 'Raise questions' }).click();
+    ok((await p.inputValue('#dial-bsh-companion-questions')) === '7' && await card.locator('.dc-dial-save').isEnabled() && (await card.locator('.dc-dial-msg').textContent()) === 'Not saved yet.', w + 'px dev: dials: + raises, save on');
+    await p.fill('#dial-bsh-companion-backlog', 'lots');
+    ok(await card.locator('.dc-dial-save').isDisabled() && (await card.locator('.dc-dial-msg').textContent()).includes('backlog dial takes a whole number'), w + 'px dev: dials: a bad value blocks saving');
+    await p.fill('#dial-bsh-companion-backlog', '2'); await p.fill('#dial-bsh-companion-questions', '250'); await card.locator('.dc-dial-any').click();
+    await card.locator('.dc-dial-save').click(); await card.locator('.bl-note.warn:has-text("nothing was saved")').waitFor();
+    ok(t.dialPuts.length === 1 && JSON.stringify(t.dialPuts[0][1]) === JSON.stringify({ base: 'a'.repeat(40), values: { questions: 250, 'edits:tests': 'any' } })
+      && (await p.inputValue('#dial-bsh-companion-backlog')) === '3' && (await p.inputValue('#dial-bsh-companion-questions')) === '5', w + 'px dev: dials: only changes sent, no upper limit, 409 reloads the latest');
+    await card.getByRole('button', { name: 'Lower backlog' }).click(); await card.locator('.dc-dial-save').click(); await card.locator('.bl-note:has-text("Saved to main")').waitFor();
+    ok(t.dialPuts.length === 2 && JSON.stringify(t.dialPuts[1][1]) === JSON.stringify({ base: 'b'.repeat(40), values: { backlog: 2 } }) && (await p.inputValue('#dial-bsh-companion-backlog')) === '2', w + 'px dev: dials: saved, card reloaded');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth) && decodeURIComponent(new URL(p.url()).hash) === '#~dials', w + 'px dev: dials: no sideways scroll, kept in the address');
+    if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-dials-390.png', fullPage: true });
+    if (w === 1280) await p.screenshot({ path: require('os').tmpdir() + '/tavern-dials-1280.png', fullPage: true });
+    await p.reload(); await p.waitForSelector('.dc-dials-sec');
+    ok((await p.textContent('.bl-tab.on')) === 'Dials', w + 'px dev: dials: opens from the address');
     await p.click('.bl-tab[data-repo=bsh-companion]'); await p.waitForSelector('.dc-text:has-text("bsh-companion main HANDOFF.md")');
     ok(await p.locator('#dc-branch-lab').isVisible() && (await p.textContent('#dc-file-name')) === 'Doc', w + 'px dev: back to a repo, branch menu back');
     // Publish: a preview first, then the real one with the preview's state; 409 shows a fresh preview
@@ -253,7 +284,7 @@ async function setup(b, w, who) {
     ok(await p.locator('.dc-pub-do').count() === 0, w + 'px dev: publish: nothing to publish');
     await p.click('.bl-tab[data-repo="~logs"]'); await p.waitForSelector('.dc-log-meta, .dc-text');
     ok(await p.locator('#dc-pub-btn').isHidden() && await p.locator('#dc-pub').isHidden(), w + 'px dev: publish: no button off the repo tabs');
-    ok(!t.api.some(a => !a.startsWith('GET ') && !a.startsWith('POST /api/backlog/publish/')), w + 'px dev: only GET, except Publish');
+    ok(!t.api.some(a => !a.startsWith('GET ') && !a.startsWith('POST /api/backlog/publish/') && !a.startsWith('PUT /api/backlog/dials/')), w + 'px dev: only GET, except Publish and Dials');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: no sideways scroll');
     ok(t.errs.filter(e => !/40[0349]|Failed to load resource/.test(e)).length === 0, w + 'px dev: no console errors ' + t.errs.join('|'));
     await p.close();

@@ -10,6 +10,9 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
   PUT  /api/backlog/<repo>         body {"base", "text", "summary"}
        -> 200 {"commit"}            saved: one commit (BACKLOG.md + its HISTORY.md line)
        -> 409 {"commit", "text"}    main moved since `base`: nothing saved, here is the latest
+  GET  /api/backlog/dials/<repo>   -> {"repo", "commit", "dials": [{"name", "value", "what"}]}  SWEEP-DIALS.md on main
+  PUT  /api/backlog/dials/<repo>   body {"base", "values": {name: whole number, or "any" for edits:*}}
+                                   -> 200 {"commit"} one commit (SWEEP-DIALS.md + its HISTORY.md line); 409 as above
   GET  /api/backlog/docs/<repo>    -> {"repo", "branches": [{"name", "commit", "files": [{"path", "size"}]}]}
                                     every .md file on main, next and each Nightly-* branch (read-only)
   GET  /api/backlog/docs/<repo>/file?branch=<b>&path=<p>
@@ -570,22 +573,82 @@ def repo_lock(name):
         return _repo_locks.setdefault(name, threading.Lock())
 
 
-def save(name, base, text, summary, user):
+DIALS_FILE = 'SWEEP-DIALS.md'
+DIAL_RE = re.compile(r'^- `([a-z][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?)`: (\d+|any): (.+)$')
+MAX_DIAL = 10 ** 6
+
+
+def parse_dials(text):
+    """The dials in SWEEP-DIALS.md: [{name, value, what}], value an int or 'any'."""
+    out = []
+    for line in text.split('\n'):
+        m = DIAL_RE.match(line)
+        if m:
+            v = m.group(2)
+            out.append({'name': m.group(1), 'value': v if v == 'any' else int(v), 'what': m.group(3)})
+    return out
+
+
+def set_dials(text, values):
+    """SWEEP-DIALS.md with the given {name: value} changed; every name must be a dial there.
+    Whole numbers only, no upper limit; 'any' (no cap) only on the edits dials."""
+    known = {d['name'] for d in parse_dials(text)}
+    for k, v in values.items():
+        if k not in known:
+            raise Refusal(400, 'No dial named %s.' % k)
+        if v == 'any' and k.startswith('edits:'):
+            continue
+        if isinstance(v, bool) or not isinstance(v, int) or v < 0 or v > MAX_DIAL:
+            raise Refusal(400, 'The %s dial takes a whole number%s.' % (k, ' or "any"' if k.startswith('edits:') else ''))
+    lines = []
+    for line in text.split('\n'):
+        m = DIAL_RE.match(line)
+        if m and m.group(1) in values:
+            line = '- `%s`: %s: %s' % (m.group(1), values[m.group(1)], m.group(3))
+        lines.append(line)
+    return '\n'.join(lines)
+
+
+def dials_view(name):
+    head = main_commit(name)
+    text = read_file(name, head, DIALS_FILE)
+    if text is None:
+        raise Refusal(404, 'This repo has no %s on main.' % DIALS_FILE)
+    return {'repo': name, 'commit': head, 'dials': parse_dials(text)}
+
+
+def save_dials(name, base, values, user):
+    if not isinstance(values, dict) or not values:
+        raise Refusal(400, 'No dials to save.')
     with repo_lock(name):
         head = main_commit(name)
         if head != base:
-            raise Refusal(409, 'BACKLOG.md changed on main since you loaded it.',
-                          {'commit': head, 'text': read_file(name, head, 'BACKLOG.md') or ''})
-        old = read_file(name, head, 'BACKLOG.md')
+            raise Refusal(409, '%s changed on main since you loaded it.' % DIALS_FILE, dials_view(name))
+        text = read_file(name, head, DIALS_FILE)
+        if text is None:
+            raise Refusal(404, 'This repo has no %s on main.' % DIALS_FILE)
+        old = {d['name']: d['value'] for d in parse_dials(text)}
+        new = set_dials(text, values)
+        summary = ', '.join('%s %s to %s' % (k, old[k], v) for k, v in sorted(values.items()) if old.get(k) != v)
+    return save(name, base, new, summary, user, DIALS_FILE, 'Dials', 'Docs page')
+
+
+def save(name, base, text, summary, user, path='BACKLOG.md', label='BACKLOG', tool='backlog editor'):
+    with repo_lock(name):
+        head = main_commit(name)
+        if head != base:
+            raise Refusal(409, '%s changed on main since you loaded it.' % path,
+                          {'commit': head, 'text': read_file(name, head, path) or ''})
+        old = read_file(name, head, path)
         if old is None:
-            raise Refusal(404, 'This repo has no BACKLOG.md on main.')
+            raise Refusal(404, 'This repo has no %s on main.' % path)
         if old == text:
             raise Refusal(422, 'Nothing changed.')
         history = read_file(name, head, 'HISTORY.md') or ''
         if history and not history.endswith('\n'):
             history += '\n'
         stamp = datetime.now(TZ).strftime('%Y-%m-%d %H:%M')
-        history += '- %s | main (backlog editor) | BACKLOG: %s (%s)\n' % (stamp, summary, user['username'])
+        history += '- %s | main (%s) | %s: %s (%s)\n' % (stamp, tool, label, summary, user['username'])
 
         fd, index = tempfile.mkstemp(prefix='backlog-index-')
         os.close(fd)
@@ -593,13 +656,13 @@ def save(name, base, text, summary, user):
         try:
             ienv = {'GIT_INDEX_FILE': index}
             git(name, 'read-tree', head, env=ienv)
-            for path, content in (('BACKLOG.md', text), ('HISTORY.md', history)):
+            for fpath, content in ((path, text), ('HISTORY.md', history)):
                 blob = git(name, 'hash-object', '-w', '--stdin', data=content.encode('utf-8')).decode().strip()
                 mode = '100644'
-                ls = git(name, 'ls-tree', head, '--', path).decode().split()
+                ls = git(name, 'ls-tree', head, '--', fpath).decode().split()
                 if ls:
                     mode = ls[0]
-                git(name, 'update-index', '--add', '--cacheinfo', '%s,%s,%s' % (mode, blob, path), env=ienv)
+                git(name, 'update-index', '--add', '--cacheinfo', '%s,%s,%s' % (mode, blob, fpath), env=ienv)
             tree = git(name, 'write-tree', env=ienv).decode().strip()
         finally:
             if os.path.exists(index):
@@ -608,7 +671,7 @@ def save(name, base, text, summary, user):
         cenv = {'GIT_AUTHOR_NAME': who, 'GIT_AUTHOR_EMAIL': 'backlog-editor@tavern.local',
                 'GIT_COMMITTER_NAME': 'Tavern backlog editor',
                 'GIT_COMMITTER_EMAIL': 'backlog-editor@tavern.local'}
-        message = 'BACKLOG: %s\n\nSaved by %s with the Tavern backlog editor.\n' % (summary, who)
+        message = '%s: %s\n\nSaved by %s with the Tavern %s.\n' % (label, summary, who, tool)
         commit = git(name, 'commit-tree', tree, '-p', head, data=message.encode('utf-8'),
                      env=cenv).decode().strip()
         # Push the commit into the repo itself, so receive-pack runs the usual hooks
@@ -619,8 +682,8 @@ def save(name, base, text, summary, user):
         except RuntimeError as e:
             now = main_commit(name)
             if now != head:
-                raise Refusal(409, 'BACKLOG.md changed on main while saving.',
-                              {'commit': now, 'text': read_file(name, now, 'BACKLOG.md') or ''})
+                raise Refusal(409, '%s changed on main while saving.' % path,
+                              {'commit': now, 'text': read_file(name, now, path) or ''})
             raise
         log('saved %s %s by %s' % (name, commit[:7], who))
         return {'commit': commit}
@@ -753,6 +816,9 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r'^' + re.escape(PREFIX) + r'/publish/([a-z0-9][a-z0-9-]*)$', path)
         if m:
             return 'publish', m.group(1)
+        m = re.match(r'^' + re.escape(PREFIX) + r'/dials/([a-z0-9][a-z0-9-]*)$', path)
+        if m:
+            return 'dials', m.group(1)
         m = re.match(r'^' + re.escape(PREFIX) + r'/sql/([a-z0-9][a-z0-9-]*)$', path)
         if m:
             return 'sqlfile', m.group(1)
@@ -781,7 +847,7 @@ class Handler(BaseHTTPRequestHandler):
             kind, name = self.route()
             if kind is None:
                 raise Refusal(404, 'Not found.')
-            if kind in ('repos', 'docs', 'docfile', 'sql', 'sqlfile', 'logs', 'logfile', 'running', 'sweeps', 'trends') and method != 'GET' or kind == 'repo' and method not in ('GET', 'PUT') or kind == 'publish' and method != 'POST':
+            if kind in ('repos', 'docs', 'docfile', 'sql', 'sqlfile', 'logs', 'logfile', 'running', 'sweeps', 'trends') and method != 'GET' or kind in ('repo', 'dials') and method not in ('GET', 'PUT') or kind == 'publish' and method != 'POST':
                 raise Refusal(405, 'Method not allowed.')
             if not SUPABASE_URL or not SUPABASE_KEY:
                 raise Refusal(503, 'The backlog service has no Tavern sign-in settings.')
@@ -810,6 +876,14 @@ class Handler(BaseHTTPRequestHandler):
             if kind == 'docfile':
                 q = urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '')
                 return self.send_json(200, doc_file(name, (q.get('branch') or [''])[0], (q.get('path') or [''])[0]))
+            if kind == 'dials':
+                if method == 'GET':
+                    return self.send_json(200, dials_view(name))
+                body = self.read_body()
+                base = body.get('base')
+                if not isinstance(base, str) or not SHA_RE.match(base):
+                    raise Refusal(400, 'Missing the commit the dials were loaded from.')
+                return self.send_json(200, save_dials(name, base, body.get('values'), user))
             if kind == 'publish':
                 q = urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '')
                 return self.send_json(200, run_publish(name, user, (q.get('dry') or [''])[0] == '1', self.read_body()))

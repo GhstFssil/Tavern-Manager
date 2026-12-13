@@ -478,6 +478,45 @@ def main():
         s, b = call(port, 'POST', P, 'dev-token', {'state': stale})
         check('publish: a stale state 409 with the new one', s == 409 and SHA_LIKE((b.get('state') or {}).get('main')), (s, b))
 
+        # the Dials tab: SWEEP-DIALS.md on main
+        D = A + '/dials/demo'
+        s, b = call(port, 'GET', D, 'dev-token')
+        check('dials: none yet 404', s == 404, (s, b))
+        sh('git', 'checkout', '-q', '-B', 'main', 'origin/main', cwd=work)
+        sh('git', 'pull', '-q', 'origin', 'main', cwd=work)
+        with open(os.path.join(work, 'SWEEP-DIALS.md'), 'w') as f:
+            f.write('# Sweep dials\n\nText.\n\n- `backlog`: 2: items, at most\n- `questions`: 5: questions, about\n'
+                    '- `edits:perf-etc`: any: changes, at most\n- `edits:tests`: 3: tests, at most\n')
+        sh('git', 'add', '.', cwd=work)
+        sh('git', 'commit', '-q', '-m', 'dials', cwd=work)
+        sh('git', 'push', '-q', 'origin', 'main', cwd=work)
+        dhead = sh('git', '-C', bare, 'rev-parse', 'main')
+        s, b = call(port, 'GET', D, 'user-token')
+        check('dials: user account 403', s == 403, (s, b))
+        s, b = call(port, 'GET', D, 'dev-token')
+        check('dials: load', s == 200 and b.get('commit') == dhead and b.get('dials') == [
+            {'name': 'backlog', 'value': 2, 'what': 'items, at most'}, {'name': 'questions', 'value': 5, 'what': 'questions, about'},
+            {'name': 'edits:perf-etc', 'value': 'any', 'what': 'changes, at most'}, {'name': 'edits:tests', 'value': 3, 'what': 'tests, at most'}], (s, b))
+        for bad, why in (({'nope': 1}, 'unknown dial'), ({'backlog': 'any'}, 'any off an edits dial'), ({'backlog': -1}, 'negative'),
+                         ({'backlog': 1.5}, 'not whole'), ({'backlog': True}, 'a bool'), ({}, 'nothing')):
+            s, b = call(port, 'PUT', D, 'dev-token', {'base': dhead, 'values': bad})
+            check('dials: refused, ' + why, s == 400, (s, b))
+        s, b = call(port, 'PUT', D, 'dev-token', {'base': dhead, 'values': {'backlog': 2}})
+        check('dials: no change 422', s == 422, (s, b))
+        s, b = call(port, 'PUT', D, 'dev-token', {'base': dhead, 'values': {'questions': 40, 'edits:tests': 'any', 'edits:perf-etc': 6}})
+        check('dials: saved (no upper limit, any on edits)', s == 200 and SHA_LIKE(b.get('commit')), (s, b))
+        saved = sh('git', '-C', bare, 'show', 'main:SWEEP-DIALS.md')
+        check('dials: only the values changed', '- `questions`: 40: questions, about' in saved and '- `edits:tests`: any: tests, at most' in saved
+              and '- `edits:perf-etc`: 6: changes, at most' in saved and '- `backlog`: 2: items, at most' in saved and 'Text.' in saved, saved)
+        files = sh('git', '-C', bare, 'diff', '--name-only', dhead, 'main').split()
+        check('dials: SWEEP-DIALS.md and HISTORY.md only', files == ['HISTORY.md', 'SWEEP-DIALS.md'], files)
+        hist = sh('git', '-C', bare, 'show', 'main:HISTORY.md').splitlines()[-1]
+        check('dials: HISTORY line', '| main (Docs page) | Dials: ' in hist and 'questions 5 to 40' in hist and 'edits:tests 3 to any' in hist, hist)
+        s, b = call(port, 'PUT', D, 'dev-token', {'base': dhead, 'values': {'backlog': 3}})
+        check('dials: stale base 409 with the latest', s == 409 and b.get('dials', [{}])[1].get('value') == 40, (s, b))
+        s, b = call(port, 'POST', D, 'dev-token', {})
+        check('dials: POST 405', s == 405, (s, b))
+
         # sign-in results are cached briefly
         n = len(supabase_calls)
         call(port, 'GET', A + '/repos', 'dev-token')

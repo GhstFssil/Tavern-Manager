@@ -7,13 +7,15 @@
    and a "Running now" button: the sweep going now, if any (/api/backlog/logs/running), refreshed every 30 s while open.
    Then "Sweeps", the read-only sweeps manager (/api/backlog/sweeps): each sweep's last run, its message, its recent
    run minutes and what its Nightly-<tag> branch holds over next. Then "Trends" (/api/backlog/trends, drawn by
-   trends.js): everything the nightly run scores and tracks, night by night. On a repo tab, the Publish button
+   trends.js): everything the nightly run scores and tracks, night by night. Then "Dials" (/api/backlog/dials/<repo>):
+   each repo's SWEEP-DIALS.md on main, the numbers its sweeps work to, with a Save per repo (one commit to main; a 409
+   reloads that repo's card). On a repo tab, the Publish button
    (/api/backlog/publish/<repo>): a preview first (?dry=1: what next and each Nightly-* branch bring, the version
    before and after, the parked BACKLOG entries it deletes, changed SQL files, Poly Runner's CHANGELOG entry to
    edit), then "Publish to main" sends the branches the preview saw; a 409 (something moved) shows a fresh preview. */
 (function () {
   var sb = null, repos = [], cur = '', lists = {}, busy = false, LOGS = '~logs', logList = null;
-  var TRENDS = '~trends', SWEEPS = '~sweeps', liveTimer = null, LIVE_EVERY = 30000;
+  var TRENDS = '~trends', SWEEPS = '~sweeps', DIALS = '~dials', liveTimer = null, LIVE_EVERY = 30000;
   var $ = function (id) { return document.getElementById(id); };
 
   function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
@@ -23,11 +25,11 @@
     return s.data && s.data.session ? s.data.session.access_token : '';
   }
 
-  async function api(path, body) {
+  async function api(path, body, method) {
     var t = await token();
     if (!t) throw { status: 401, error: 'Sign in again on the front page.' };
     var opt = { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } };
-    if (body) { opt.method = 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    if (body) { opt.method = method || 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
     var r = await fetch(BACKLOG_API + path, opt);
     var j = {};
     try { j = await r.json(); } catch (e) { j = { error: 'The backlog service did not answer (' + r.status + ').' }; }
@@ -69,6 +71,11 @@
     tr.setAttribute('aria-selected', cur === TRENDS ? 'true' : 'false'); tr.setAttribute('data-repo', TRENDS); tr.textContent = 'Trends';
     tr.addEventListener('click', function () { if (!busy) openTrends(); });
     box.appendChild(tr);
+    var dl = document.createElement('button');
+    dl.type = 'button'; dl.className = 'bl-tab dc-logs-tab' + (cur === DIALS ? ' on' : ''); dl.setAttribute('role', 'tab');
+    dl.setAttribute('aria-selected', cur === DIALS ? 'true' : 'false'); dl.setAttribute('data-repo', DIALS); dl.textContent = 'Dials';
+    dl.addEventListener('click', function () { if (!busy) openDials(); });
+    box.appendChild(dl);
     if (cur !== LOGS) liveClose();
     $('dc-live-btn').hidden = cur !== LOGS;
     if (pubRepo !== cur) pubClose();
@@ -264,6 +271,91 @@
     } catch (e) { failed(e); } finally { busy = false; }
   }
 
+  // ---------- Dials ----------
+  function dialCard(sec, r, d, note) {
+    sec.innerHTML = '';
+    sec.appendChild(el('h2', '', REPO_LABELS[r] || r));
+    if (note) sec.appendChild(el('p', 'bl-note warn', note));
+    if (!d) { sec.appendChild(el('p', 'bl-note', 'No SWEEP-DIALS.md on main.')); return; }
+    var ul = el('ul', 'dc-dials'), inputs = {};
+    d.dials.forEach(function (x) {
+      var li = el('li', 'dc-dial'), id = 'dial-' + r + '-' + x.name.replace(':', '-'), edits = x.name.indexOf('edits:') === 0;
+      var lab = el('label', '', x.name.replace('edits:', 'edits: ') + ', ' + x.what); lab.htmlFor = id;
+      var box = el('span', 'dc-dial-set'), inp = el('input');
+      inp.id = id; inp.type = 'text'; inp.inputMode = 'numeric'; inp.value = String(x.value); inp.setAttribute('data-dial', x.name);
+      inp.setAttribute('aria-describedby', id + '-hint');
+      var step = function (by) {
+        var v = inp.value.trim();
+        if (v === 'any') v = by > 0 ? 'any' : '0';
+        else { var n = parseInt(v, 10); n = isNaN(n) ? 0 : n + by; v = n < 0 ? "0" : String(n); }
+        inp.value = v; dirty();
+      };
+      var minus = el('button', 'bl-btn dc-dial-step', '\u2212'), plus = el('button', 'bl-btn dc-dial-step', '+');
+      minus.type = plus.type = 'button';
+      minus.setAttribute('aria-label', 'Lower ' + x.name); plus.setAttribute('aria-label', 'Raise ' + x.name);
+      minus.addEventListener('click', function () { step(-1); }); plus.addEventListener('click', function () { step(1); });
+      inp.addEventListener('input', dirty);
+      box.appendChild(minus); box.appendChild(inp); box.appendChild(plus);
+      if (edits) {
+        var any = el('button', 'bl-btn dc-dial-any', 'any'); any.type = 'button';
+        any.setAttribute('aria-label', 'No cap on ' + x.name);
+        any.addEventListener('click', function () { inp.value = 'any'; dirty(); }); box.appendChild(any);
+      }
+      li.appendChild(lab); li.appendChild(box);
+      li.appendChild(el('span', 'dc-dial-hint', edits ? 'A whole number, or any for no cap.' : x.name === 'questions' ? 'A whole number: a guide, not a limit.' : 'A whole number.'));
+      li.lastChild.id = id + '-hint';
+      inputs[x.name] = { input: inp, was: String(x.value) }; ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+    var save = el('button', 'bl-btn dc-dial-save', 'Save ' + (REPO_LABELS[r] || r) + ' dials'); save.type = 'button'; save.disabled = true;
+    var msg = el('p', 'bl-note dc-dial-msg', ''); msg.setAttribute('role', 'status');
+    function values() {
+      var out = {}, bad = '';
+      Object.keys(inputs).forEach(function (k) {
+        var v = inputs[k].input.value.trim();
+        if (v === inputs[k].was) return;
+        if (v === 'any' && k.indexOf('edits:') === 0) out[k] = 'any';
+        else if (/^\d+$/.test(v)) out[k] = parseInt(v, 10);
+        else bad = bad || k;
+      });
+      return { out: out, bad: bad };
+    }
+    function dirty() {
+      var v = values(); save.disabled = !!v.bad || !Object.keys(v.out).length;
+      msg.className = 'bl-note dc-dial-msg' + (v.bad ? ' warn' : '');
+      msg.textContent = v.bad ? 'The ' + v.bad + ' dial takes a whole number' + (v.bad.indexOf('edits:') === 0 ? ' or any.' : '.') : Object.keys(v.out).length ? 'Not saved yet.' : '';
+    }
+    save.addEventListener('click', async function () {
+      var v = values(); if (v.bad || !Object.keys(v.out).length || busy) return;
+      busy = true; save.disabled = true; msg.className = 'bl-note dc-dial-msg'; msg.textContent = 'Saving...';
+      try {
+        await api('/dials/' + r, { base: d.commit, values: v.out }, 'PUT');
+        dialCard(sec, r, await api('/dials/' + r), 'Saved to main. The sweeps use it from tonight.');
+      } catch (e) {
+        if (e && e.status === 409 && e.dials) dialCard(sec, r, e, 'Someone changed these dials or main since you loaded them, so nothing was saved. Here are the latest.');
+        else { msg.className = 'bl-note dc-dial-msg warn'; msg.textContent = (e && e.error) || 'The backlog service is not reachable.'; dirty(); }
+      } finally { busy = false; }
+    });
+    sec.appendChild(save); sec.appendChild(msg);
+  }
+
+  async function openDials() {
+    cur = DIALS; renderTabs(); busy = true; show('Loading...');
+    $('dc-pick').hidden = true;
+    try {
+      var got = await Promise.all(repos.map(function (r) {
+        return api('/dials/' + r).catch(function (e) { if (e && e.status === 404) return null; throw e; });
+      }));
+      var body = $('bl-body'); body.innerHTML = '';
+      repos.forEach(function (r, i) {
+        var sec = el('section', 'bl-sec dc-dials-sec'); sec.setAttribute('data-repo', r);
+        dialCard(sec, r, got[i]); body.appendChild(sec);
+      });
+      history.replaceState(null, '', '#' + DIALS);
+      show("Each repo's SWEEP-DIALS.md on main: the numbers its nightly sweeps work to. Saving makes one commit to main.");
+    } catch (e) { failed(e); } finally { busy = false; }
+  }
+
   async function openSweeps() {
     cur = SWEEPS; renderTabs(); busy = true; show('Loading...');
     $('dc-pick').hidden = true;
@@ -367,6 +459,7 @@
     if (repo === LOGS) return openLogs(wantPath);
     if (repo === SWEEPS) return openSweeps();
     if (repo === TRENDS) return openTrends();
+    if (repo === DIALS) return openDials();
     cur = repo; renderTabs(); busy = true; show('Loading...');
     $('dc-branch-lab').hidden = false; $('dc-file-name').textContent = 'Doc';
     try {
@@ -480,7 +573,7 @@
     if (!repos.length) return stop('No repos found.');
     loadSql();
     var want = (location.hash || '').slice(1).split('|').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } });
-    openRepo(repos.indexOf(want[0]) > -1 || want[0] === LOGS || want[0] === SWEEPS || want[0] === TRENDS ? want[0] : repos[0], want[1], want[2]);
+    openRepo(repos.indexOf(want[0]) > -1 || want[0] === LOGS || want[0] === SWEEPS || want[0] === TRENDS || want[0] === DIALS ? want[0] : repos[0], want[1], want[2]);
   }
 
   $('dc-branch').addEventListener('change', function () {
@@ -497,6 +590,7 @@
     if (cur === LOGS) { logList = null; if (liveTimer) liveLoad(); return openLogs(p); }
     if (cur === SWEEPS) return openSweeps();
     if (cur === TRENDS) return openTrends();
+    if (cur === DIALS) return openDials();
     delete lists[cur]; openRepo(cur, b, p);
   });
   boot().catch(function () { stop('Something went wrong. Reload the page.'); });
