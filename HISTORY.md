@@ -160,3 +160,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 18:59 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 5 answers (Gh_stF_ssil)
 - 2026-12-12 19:47 | main | docs: backlog sweep order is build-now answers, then bugs, then ideas, then other answered questions, oldest first (SWEEP-BACKLOG.md); every sweep ends its report and message with a Counts line for the Trends page (SWEEPS.md) (Ricky)
 - 2026-12-12 19:53 | main | docs: HANDOFF.md next steps carry Ricky's approved Ideas plan
+- 2026-12-12 20:05 | main | docs: CLAUDE.md Shipping: before each commit, check for another session working in the repo and warn Ricky (Ricky approved; rule count unchanged)
