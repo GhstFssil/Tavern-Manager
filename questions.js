@@ -70,7 +70,7 @@ if (typeof document !== 'undefined') (function () {
   var $ = function (id) { return document.getElementById(id); };
 
   function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
-  function model(repo) { return QM.parseBacklog(state[repo].text); }
+  function model(repo) { var s = state[repo]; return s.model || (s.model = QM.parseBacklog(s.text)); }  // state[repo] is replaced whenever its text is
 
   function edits(repo) {  // the answers changed on this tab, as backlog edits
     var s = state[repo], out = [], today = chicagoDate();
