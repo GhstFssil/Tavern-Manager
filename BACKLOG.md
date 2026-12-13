@@ -61,11 +61,17 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 - [ ] (C261212) docs: Efficiency: in SWEEPS.md, The nightly run, have the prompt show SWEEPS.md and the sweep file in two commands, so the pair (about 30 KB) isn't cut off, saved to a file and read a second time; Q: make it?; Rec: yes (70%); SWEEPS.md, The nightly run (and `tools/server/nightly`)
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261213) docs: [fact] ARCHITECTURE.md still says three apps: "The home server hosts this page and the three apps" -> "The home server hosts this page and the four apps"; Q: make it?; Rec: yes (90%); ARCHITECTURE.md, Deploy
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) docs: [fact] SWEEPS.md still checks three doors: "all three doors present" -> "all four doors present" (CLAUDE.md, Testing says four); Q: make it?; Rec: yes (90%); SWEEPS.md, Testing rules
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) docs: [fact] HANDOFF.md predates v13: In progress "Live (landing v12)" -> "Live (landing v13)"; Next step 1 "(publish them: v13; then delete SWEEP-DOCS.md's "below 13" sentence)" -> "(published as v13, 2026-12-12 22:04)"; Done, add "2026-12-12 22:04: v13 published with the Publish button"; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, Done, In progress, Next steps
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) docs: [fact] SWEEP-DOCS.md still waits for v13, which is live: delete "While `APP_VERSION` in `app.js` on `main` is below 13, run the server's installed copy instead, ... until v13 ships the new one)." and, in step 6, "Until the script on `main` has these commands (landing v13), skip this step and say so in one line."; Q: make it?; Rec: yes (90%); SWEEP-DOCS.md, Sweep efficiency
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) docs: [decision] The Docs page's Publish button writes no HANDOFF.md, so after its 2026-12-12 22:04 publishes three HANDOFFs fell over a day behind: have it also add a Done line ("YYYY-MM-DD HH:MM: version N published with the Publish button: <branches merged>") and set "Last updated" in the repo's HANDOFF.md; Q: make it?; Rec: yes (65%); tools/backlog-service (Publish), each repo's CLAUDE.md, Shipping
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) docs: Efficiency: in tools/sweep-stats.py, read the own score from "NN min, efficiency NN" first: OWN_RE took last run's "efficiency questions ... 12" as an own score of 12, so the benchmark had to find and correct the row by hand; Q: make it?; Rec: yes (85%); tools/sweep-stats.py, OWN_RE and own_score()
+  - A (Ricky, 2026-12-13): yes
 
 ## Watch (untested)
 
