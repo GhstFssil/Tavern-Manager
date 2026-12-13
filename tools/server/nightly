@@ -1,10 +1,12 @@
 #!/bin/bash
-# Nightly sweeps, one after another (docs/server-setup.md, step 15). Lives at /srv/sweeps/nightly.
+# The sweeps, one after another (docs/server-setup.md, step 15). Lives at /srv/sweeps/nightly. The sweep cycle
+# (/srv/sweeps/cycle, SWEEPS.md "The sweep cycle") starts it for one sweep a slot; by hand it runs any of them.
 # Usage: nightly            every sweep, in order
 #        nightly <key>...   only those (keys below, e.g. tavern-docs)
-#        SWEEP_RUN=2 nightly [<key>...]   an extra run of a day that already ran (Ricky's exception to one run a
-#                           night): its logs are <date>-run2-<repo>-<tag>, so the first run's aren't overwritten,
-#                           and the docs benchmark scores it as its own night, "<date> run 2" (tools/sweep-stats.py)
+#        SWEEP_SLOT=HHMM nightly <key>   a run of the cycle (the cycle sets it to the run's start): its logs are
+#                           <date>-<HHMM>-<repo>-<tag> and the sweep labels everything "<date> HH:MM", so a sweep that
+#                           runs twice a day overwrites nothing; tools/sweep-stats.py adds its rows to that day
+# Exit 75: another run holds the lock (the cycle tries again next slot).
 set -u
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
 export NODE_PATH="$(npm root -g 2>/dev/null)"
@@ -12,15 +14,17 @@ export TZ=America/Chicago
 ROOT=/srv/sweeps; WORK=$ROOT/work; LOGS=$ROOT/logs; CAP=90m
 mkdir -p "$WORK" "$LOGS"
 exec 9>"$ROOT/.lock"
-flock -n 9 || { echo "nightly: another run is going; quitting"; exit 1; }
-RUN=${SWEEP_RUN:-}; DAY=$(date +%F)   # the day is fixed at the start, so a run past midnight keeps its label
-case "$RUN" in ''|[2-9]) ;; *) echo "nightly: SWEEP_RUN must be 2 to 9"; exit 1 ;; esac
+flock -n 9 || { echo "nightly: another run is going; quitting"; exit 75; }
+SLOT=${SWEEP_SLOT:-}; DAY=$(date +%F)   # the day is fixed at the start, so a run past midnight keeps its label
+case "$SLOT" in '') ;; [01][0-9][0-5][0-9]|2[0-3][0-5][0-9]) ;; *) echo "nightly: SWEEP_SLOT must be HHMM"; exit 1 ;; esac
 
 # key | repo | tag | sweep file | sweep name | project phrase
 SWEEPS='bsh-backlog|bsh-companion|backlog|SWEEP-BACKLOG.md|backlog|Ricky'"'"'s BLOODSOUP HELL Companion
 bsh-perf-etc|bsh-companion|perf-etc|SWEEP-PERF-ETC.md|performance & etc.|Ricky'"'"'s BLOODSOUP HELL Companion
 lifebrained-backlog|lifebrained|backlog|SWEEP-BACKLOG.md|backlog|Ricky'"'"'s app Lifebrained
 lifebrained-perf-etc|lifebrained|perf-etc|SWEEP-PERF-ETC.md|performance & etc.|Ricky'"'"'s app Lifebrained
+portent-backlog|portent-companion|backlog|SWEEP-BACKLOG.md|backlog|Ricky'"'"'s card game Portent'"'"'s companion app, Portent Companion
+portent-perf-etc|portent-companion|perf-etc|SWEEP-PERF-ETC.md|performance & etc.|Ricky'"'"'s card game Portent'"'"'s companion app, Portent Companion
 poly-backlog|poly-runner|backlog|SWEEP-BACKLOG.md|backlog|Ricky'"'"'s game Poly Runner
 poly-bugs|poly-runner|bugs|SWEEP-BUGS.md|bugs in the code|Ricky'"'"'s game Poly Runner
 poly-perf|poly-runner|perf|SWEEP-PERF.md|performance|Ricky'"'"'s game Poly Runner
@@ -37,7 +41,7 @@ fresh() {   # a fresh clone of the server repo
 
 run() {   # key repo tag file name phrase
   local key=$1 repo=$2 tag=$3 file=$4 name=$5 phrase=$6
-  local night; night="$(date +%F)-$repo-$tag"; [ -n "$RUN" ] && night="$DAY-run$RUN-$repo-$tag"
+  local night; night="$(date +%F)-$repo-$tag"; [ -n "$SLOT" ] && night="$DAY-$SLOT-$repo-$tag"
   local when="before switching branches"; [ "$tag" = docs ] && when="before doing anything else"
   rm -rf /tmp/pr-main /tmp/tv-main /tmp/prev   # worktrees a cut-short night may have left
   fresh "$repo" || { echo "# $night: clone of $repo failed" > "$LOGS/$night.md"; return; }
@@ -49,8 +53,9 @@ run() {   # key repo tag file name phrase
 
 1. The working directory is a fresh clone of the home server's repo \`/srv/git/$repo.git\` (its \`origin\`), with push access. Use it; clone or add no other repository unless the sweep file says so.
 2. Run \`git fetch --depth=1 origin main:refs/remotes/origin/main\`, then read SWEEPS.md and $file as they are on main (\`git show origin/main:SWEEPS.md\`, \`git show origin/main:$file\`), completely, $when, and do exactly what they say. Read no other SWEEP-*.md file unless the sweep file says so. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them."
-  [ -n "$RUN" ] && prompt="$prompt
-3. This is run $RUN of $DAY: today's sweeps already ran once, and Ricky made an exception to the one-run-a-night rule. Wherever SWEEPS.md or the sweep file names the night (reports, state, HISTORY.md lines, commit subjects, scorecard rows), use \`$DAY run $RUN\` (\`$DAY-run$RUN\` in file names), so nothing from the first run is overwritten or merged with this one. This run's own logs are \`$LOGS/$DAY-run$RUN-<repo>-<tag>.md\`; \`tools/sweep-stats.py\` reads them as the night \`$DAY run $RUN\`, a separate entry."
+  local label="$DAY ${SLOT:0:2}:${SLOT:2:2}"
+  [ -n "$SLOT" ] && prompt="$prompt
+3. The sweeps run on a fixed cycle, one a slot, so this sweep may run more than once a day. This run is \`$label\`: wherever SWEEPS.md or the sweep file names the night (reports, state, HISTORY.md lines, commit subjects, scorecard rows), use \`$label\` (\`$DAY-$SLOT\` in file names), so no other run of the day is overwritten or merged with this one. \"Tonight\" in them means this run; dates in BACKLOG.md entry codes stay today's date. This run's own logs are \`$LOGS/$DAY-$SLOT-<repo>-<tag>.md\`."
   local start; start=$(date '+%F %H:%M'); local t0; t0=$(date +%s)
   ( cd "$WORK/$repo" && SWEEP_START=$t0 timeout "$CAP" claude -p "$prompt" --permission-mode bypassPermissions \
       --output-format stream-json --verbose ) > "$LOGS/$night.log" 2>&1
@@ -59,6 +64,18 @@ run() {   # key repo tag file name phrase
   {
     echo "# $night"
     echo "Sweep: $name ($repo). Started $start, ended $(date '+%H:%M') ($(( ($(date +%s) - t0) / 60 )) min), $status. Whole session: $night.log"
+    # weekly usage at this session's first and last reading (its own, so other use in between never counts;
+    # tools/sweep-stats.py usage does the same from the .log, with a reset followed through)
+    python3 -I -c 'import json,sys
+r=[]
+for l in open(sys.argv[1], errors="replace"):
+    if "rate_limit_event" not in l: continue
+    try: w=json.loads(l)["rate_limit_info"]["unifiedWindows"]["seven_day"]; r.append((round(float(w["utilization"])*100), int(w["resetsAt"])))
+    except Exception: pass
+if r:
+    up=r[-1][0]-r[0][0] if r[-1][1]<=r[0][1]+3600 else r[-1][0]
+    print("Usage: week %d%% at the start, %d%% at the end (+%d) (seven-day limit, this session only)." % (r[0][0], r[-1][0], max(up,0)))
+else: print("Usage: no reading in the session.")' "$LOGS/$night.log"
     echo
     python3 -I -c 'import json,sys
 r=""

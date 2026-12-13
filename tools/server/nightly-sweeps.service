@@ -1,5 +1,5 @@
 [Unit]
-Description=Nightly sweeps, one after another (/srv/sweeps/nightly)
+Description=Every sweep once, one after another, by hand only since the sweep cycle (/srv/sweeps/nightly)
 
 [Service]
 Type=oneshot

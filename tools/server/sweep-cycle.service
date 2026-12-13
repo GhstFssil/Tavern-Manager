@@ -1,0 +1,13 @@
+[Unit]
+Description=Sweep cycle: one sweep a slot, around the clock (/srv/sweeps/cycle; SWEEPS.md, The sweep cycle)
+
+[Service]
+Type=simple
+ExecStart=/srv/sweeps/cycle
+Restart=on-failure
+RestartSec=60
+Nice=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

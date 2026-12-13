@@ -1,6 +1,6 @@
 # Nightly sweep: the backlog
 
-Tag `backlog`, branch `Nightly-backlog` (a branch sweep), share: up to two BACKLOG.md items built a night; on a night with nothing left to build, the session becomes a test sweep (SWEEP-TESTS.md). Every night this sweep works down BACKLOG.md, builds what it can without a decision from Ricky, removes what is already done, and turns the rest into questions. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job. This file is Ricky asking the sweep to act on BACKLOG.md entries (CLAUDE.md, Docs).
+Tag `backlog`, branch `Nightly-backlog` (a branch sweep), share: up to the `backlog` dial of BACKLOG.md items built a night (SWEEPS.md, Dials); on a night with nothing left to build, the session becomes a test sweep (SWEEP-TESTS.md). Every night this sweep works down BACKLOG.md, builds what it can without a decision from Ricky, removes what is already done, and turns the rest into questions. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job. This file is Ricky asking the sweep to act on BACKLOG.md entries (CLAUDE.md, Docs).
 
 It changes only this repository. The sibling clones (`/srv/sweeps/work/bsh-companion`, `poly-runner`, `lifebrained`) are read-only: read them when an item leans on them, and turn the part that would change them into a question.
 
@@ -8,7 +8,7 @@ It changes only this repository. The sibling clones (`/srv/sweeps/work/bsh-compa
 `sweep-reports/STATE-backlog.md` holds only "Tests added by nights" (nothing to start with). The test areas are SWEEPS.md's (Testing rules).
 
 ## The work
-Read BACKLOG.md as it is on `main` (after step 1 the branch has the same copy). Go through the items in this order: questions in "## Nightly Sweep Questions" that Ricky has answered, then "## Bugs", then "## Ideas", each top to bottom. Skip entries marked "Parked by Ricky", the "Built on Nightly-backlog" section, open questions, "## Watch (untested)", "## Future Projects" (not this repo's work), and every "## Server" section (they run in sessions Ricky starts, on the dates they give). An entry that lists several separate points counts as one item per point.
+Read BACKLOG.md as it is on `main` (after step 1 the branch has the same copy). Go through the items in this order (Ricky, 2026-12-12): first any answered question whose answer says to build it now ("build now", "do this next", "first", or the like), oldest first; then "## Bugs", then "## Ideas", then the other questions in "## Nightly Sweep Questions" that Ricky has answered. Within each section, oldest first: by the date in the entry's `(XYYMMDD)` code (same date or no code: the file's order; the parts of a split entry: their build order). Skip entries marked "Parked by Ricky", the "Built on Nightly-backlog" section, open questions, "## Watch (untested)", "## Future Projects" (not this repo's work), and every "## Server" section (they run in sessions Ricky starts, on the dates they give). An entry that lists several separate points counts as one item per point.
 
 For each item, in order:
 1. **Already done** (the page, the backlog service or the SQL already do it): remove it from BACKLOG.md and say what you checked in the report.
@@ -18,7 +18,7 @@ For each item, in order:
    A wrap or overflow item is confirmed with `node tests/overflow-check.js . <page> --long "<selector>"` (ARCHITECTURE.md, Run and test), not a throwaway probe.
 5. After two failed attempts at the same build, undo it and move the item to "## Nightly Sweep Questions" with what went wrong.
 
-Stop when two items are built, or every item has been looked at. A part taken from a split counts as one item. An answered question is built from its answer, and its question entry is removed when it is built.
+Stop when the `backlog` dial of items are built, or every item has been looked at. A part taken from a split counts as one item. An answered question is built from its answer, and its question entry is removed when it is built.
 
 ## When there is nothing to build: the test sweep
 If the backlog pass built nothing tonight because no item was left to complete (every one was already done, parked, skipped, an open question, or moved to Questions), close the backlog night first: report, push and "For Ricky", but not the message yet. Then this session becomes a test sweep session: read `SWEEP-TESTS.md` as it is on `main` (`git show origin/main:SWEEP-TESTS.md`, completely: the one other sweep file this session reads) and run a whole night of it as SWEEPS.md says, tag `tests`, from "What a night does" step 1 (its own branch `Nightly-tests`, its state file, report, HISTORY.md lines and "For Ricky" commit; first `git worktree remove --force /tmp/pr-main`). If a usage limit is near, skip it and say so in the message. On a night that built anything, stop after the backlog night and report.
@@ -30,7 +30,7 @@ Every open question in "## Nightly Sweep Questions" carries a recommended answer
 - The session's last "For Ricky" commit appends tonight's date to the `asked` note of every open question (starting it if missing). An open question with no Rec gets one then.
 
 ## Efficiency answers
-Answered `Efficiency:` entries (SWEEPS.md, Time and efficiency) are answered questions like the rest, and count toward the night's items. They are never taken from the Rec after two asks: they wait for Ricky. A "yes" is his approval for that change, CLAUDE.md included (keeping its rule count): build it on the branch like any item (a change only to `.md` docs needs no tests) and remove the entry; it takes effect when Ricky merges the branch. A change to the nightly run's prompt (Tavern-Manager's `tools/server/nightly`) or to another repo is not built: say so in the message and leave the entry. A "no": tick the entry and add `; declined YYYY-MM-DD`, and leave it where it is, so no sweep proposes it again.
+Answered `Efficiency:` entries (SWEEPS.md, Time and efficiency) are answered questions like the rest, and count toward the night's items. They are never taken from the Rec after two asks: they wait for Ricky. A "yes" is his approval for that change, CLAUDE.md included (keeping its rule count): build it on the branch like any item (a change only to `.md` docs needs no tests) and remove the entry; it takes effect when Ricky merges the branch. A change to the nightly run's prompt (Tavern-Manager's `tools/server/nightly`), to another repo or to the server is not built: mark it `Needs a session` (SWEEPS.md, Answers from Ricky) and leave the entry. A "no": tick the entry and add `; declined YYYY-MM-DD`, and leave it where it is, so no sweep proposes it again.
 
 ## BACKLOG.md on `main`
 All of tonight's BACKLOG.md changes go in the "For Ricky" commit (SWEEPS.md, Writing to main): removals of done items, splits, moves to Questions, entries in "Built on Nightly-backlog". The branch never edits BACKLOG.md.

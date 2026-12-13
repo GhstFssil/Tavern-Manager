@@ -1,0 +1,177 @@
+#!/usr/bin/python3 -I
+"""The sweep cycle (SWEEPS.md, "The sweep cycle"; Ricky, 2026-12-12). Lives at /srv/sweeps/cycle, run by the user
+service sweep-cycle.service. Starts one sweep a slot through /srv/sweeps/nightly, around the clock.
+
+- Slots sit on a fixed grid from midnight (America/Chicago), one every `interval` minutes: the dial of that name in
+  tavern-manager's SWEEP-DIALS.md on main, read at every slot (Ricky sets it on the Docs page, Dials tab).
+- A sweep that runs past its slot makes the next one start right after it; the slots after that keep the grid.
+- A slot whose window touches the 13:30 reboot (unattended-upgrades; 13:30 to 13:40) is skipped.
+- The docs benchmark has a fixed daily slot: the day's last slot (Ricky, 2026-12-13), so it sees the whole day.
+- Every other sweep runs once a round, in the nightly script's order, at the same pace all day; then a new round
+  starts.
+State (round so far, the docs benchmark's last day, the next slot) is in /srv/sweeps/cycle-state.json, which the
+Docs page's Sweeps tab shows. Its messages go to the journal: journalctl --user -u sweep-cycle.
+"""
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo('America/Chicago')
+ROOT = os.environ.get('SWEEP_ROOT', '/srv/sweeps')
+NIGHTLY = os.path.join(ROOT, 'nightly')
+STATE = os.path.join(ROOT, 'cycle-state.json')
+DIALS_REPO = os.environ.get('SWEEP_DIALS_REPO', '/srv/git/tavern-manager.git')
+INTERVAL = 45             # minutes, when the dial is missing
+MIN_INTERVAL = 15
+REBOOT = (13 * 60 + 30, 13 * 60 + 40)    # the daily reboot window
+DOCS = 'tavern-docs'
+ROW_RE = re.compile(r"^(?:SWEEPS=')?([a-z0-9-]+)\|[a-z0-9-]+\|[a-z0-9-]+\|SWEEP-[A-Z0-9-]+\.md\|", re.M)
+DIAL_RE = re.compile(r'^- `interval`: (\d+):', re.M)
+
+
+def say(msg):
+    print(msg, flush=True)
+
+
+def order():
+    """The sweep keys in the nightly script's order."""
+    with open(NIGHTLY, errors='replace') as f:
+        return ROW_RE.findall(f.read())
+
+
+def interval():
+    try:
+        text = subprocess.run(['git', '--git-dir', DIALS_REPO, 'show', 'main:SWEEP-DIALS.md'],
+                              capture_output=True, text=True, timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
+        text = ''
+    m = DIAL_RE.search(text)
+    return max(MIN_INTERVAL, int(m.group(1))) if m else INTERVAL
+
+
+def load():
+    try:
+        with open(STATE) as f:
+            s = json.load(f)
+        if isinstance(s, dict):
+            return s
+    except (OSError, ValueError):
+        pass
+    return {}
+
+
+def save(s):
+    tmp = STATE + '.tmp'
+    with open(tmp, 'w') as f:
+        json.dump(s, f, indent=1)
+    os.replace(tmp, STATE)
+
+
+def minute(t):
+    return t.hour * 60 + t.minute
+
+
+def next_slot(now, iv):
+    """The first grid slot strictly after `now` (the grid restarts at midnight)."""
+    mid = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    k = (minute(now) // iv) + 1
+    t = mid + datetime.timedelta(minutes=k * iv)
+    nxt = mid + datetime.timedelta(days=1)
+    return nxt.replace(tzinfo=TZ) if t >= nxt else t
+
+
+def last_slot(iv):
+    """The minute of the day's last grid slot (the docs benchmark's)."""
+    return (24 * 60 - 1) // iv * iv
+
+
+def docs_day(t, iv):
+    """The day whose docs benchmark a slot at t is for: today from the last slot on, else yesterday."""
+    return (t if minute(t) >= last_slot(iv) else t - datetime.timedelta(days=1)).strftime('%Y-%m-%d')
+
+
+def by_reboot(m, iv):
+    return m <= REBOOT[1] and m + iv >= REBOOT[0]
+
+
+def choose(s, t, iv, keys):
+    """(key or None, why) for a slot starting at t."""
+    m = minute(t)
+    if by_reboot(m, iv):
+        return None, 'the 13:30 reboot'
+    # the docs benchmark is owed for the last day whose last slot has come: today from that slot on, else
+    # yesterday, so a sweep that runs past midnight is followed right away by the day's docs run it pushed out
+    if DOCS in keys and s.get('docs', '') < docs_day(t, iv):
+        return DOCS, 'the daily docs benchmark'
+    rest = [k for k in keys if k != DOCS]
+    done = [k for k in s.get('done', []) if k in rest]
+    if len(done) >= len(rest):
+        done = []
+    s['done'] = done
+    left = [k for k in rest if k not in done]
+    return (left[0], 'round') if left else (None, 'nothing to run')
+
+
+def run(s, t, iv):
+    """Run the slot starting at t (now). True if a sweep ran."""
+    keys = order()
+    key, why = choose(s, t, iv, keys)
+    if not key:
+        say('%s: idle (%s)' % (t.strftime('%Y-%m-%d %H:%M'), why))
+        return False
+    say('%s: %s (%s, every %d min)' % (t.strftime('%Y-%m-%d %H:%M'), key, why, iv))
+    s['running'] = {'key': key, 'at': t.strftime('%Y-%m-%d %H:%M')}
+    save(s)
+    env = dict(os.environ, SWEEP_SLOT=t.strftime('%H%M'))
+    rc = subprocess.run([NIGHTLY, key], env=env, stdin=subprocess.DEVNULL).returncode
+    s.pop('running', None)
+    if rc == 75:
+        say('  another run holds the lock; %s tries again next slot' % key)
+        return True
+    if key == DOCS:
+        s['docs'] = docs_day(t, iv)
+    else:
+        s['done'] = s.get('done', []) + [key]
+    s['last'] = {'key': key, 'at': t.strftime('%Y-%m-%d %H:%M'), 'ended': datetime.datetime.now(TZ).strftime('%H:%M'), 'rc': rc}
+    return True
+
+
+def main():
+    s = load()
+    s.pop('running', None)
+    due_now = False          # a sweep ran past the slot after its own: start the next one right away
+    while True:
+        iv = interval()
+        now = datetime.datetime.now(TZ)
+        if due_now:
+            t = now.replace(second=0, microsecond=0)
+        else:
+            t = next_slot(now, iv)
+            s['next'] = {'at': t.strftime('%Y-%m-%d %H:%M'), 'interval': iv}
+            save(s)
+            while datetime.datetime.now(TZ) < t:
+                time.sleep(min(60, max(1, (t - datetime.datetime.now(TZ)).total_seconds())))
+        ran = run(s, t, iv)
+        due_now = ran and datetime.datetime.now(TZ) >= next_slot(t, iv)
+        save(s)
+
+
+if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == '--plan':   # show the next day's slots without running anything
+        s, iv, keys = load(), interval(), order()
+        t = next_slot(datetime.datetime.now(TZ), iv)
+        for _ in range(24 * 60 // iv):
+            key, why = choose(s, t, iv, keys)
+            print(t.strftime('%m-%d %H:%M'), key or '-', why)
+            if key == DOCS:
+                s['docs'] = docs_day(t, iv)
+            elif key:
+                s['done'] = s.get('done', []) + [key]
+            t = next_slot(t, iv)
+        sys.exit(0)
+    sys.exit(main())

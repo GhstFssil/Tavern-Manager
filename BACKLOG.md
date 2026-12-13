@@ -7,7 +7,7 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 - [ ] (R261211) B4 backups, layer 1: nightly snapshot to the box's 64 GB eMMC (`mmcblk1`) of the bare repos (`/srv/git`) and Supabase dumps (Tavern project). Done when a restore from it is tested.
 - [ ] (R261211) B4 backups, layer 2 (off-site): nightly copy of the same to Ricky's Google Drive via rclone, limited to one app folder (Ricky, 2026-12-11); the Drive token stays on the server only. Done when a restore from it is tested.
 - [ ] (R261211) B4 backups, layer 3, parked (Ricky, 2026-12-11): weekly copy to the Old Beast (14-year-old desktop, 1 TB; unreliable, never the only copy). If revived: it pulls over SSH when on; a missed week is logged, not fatal.
-- [ ] (R261211) B5 GitHub sunset, step 1 (after about a week side by side; first, the landing must serve the latest SQL files, see Ideas, since GitHub is where Ricky gets them until then): delete each repo's `release.yml` (and Poly Runner's `pages.yml`), turn Pages off, then archive the four GitHub repos (read-only, not deleted).
+- [ ] (R261211) B5 GitHub sunset, step 1 (after about a week side by side; the landing serves the SQL files since v9): delete each repo's `release.yml` (and Poly Runner's `pages.yml`), turn Pages off, then archive the four GitHub repos (read-only, not deleted).
 - [ ] (R261211) B5 GitHub sunset, step 2: take the mirror off the server: `post-receive`'s forward, `sync-from-github`, `git-sync.timer`, the token in `~/.git-credentials`, the working copies' `github` remote; delete `SERVER.md`'s "Mirror until B5" section and the "until B5" notes (SERVER.md, `tools/server/`, HANDOFF Gotchas).
 - [ ] (C261211) B5 GitHub sunset, step 3: remove the `githubPage` fallbacks from `config.js` and `doorUrl()` (old github.io addresses; a landing release), and the CLAUDE.md test rule that names them (Ricky approves).
 - [ ] (R261211) B5 GitHub sunset, step 4: update every repo's docs for a GitHub-free setup (ARCHITECTURE.md, SWEEPS.md, CLAUDE.md with Ricky's approval).
@@ -16,21 +16,44 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 ## Bugs
 
 ## Ideas
-- [ ] (R261212) A fourth door, "Portent Companion", to https://portent-companion.theunassumingtavern.dev: only once Portent Companion version 1 is live (its HANDOFF.md says so). Ricky approved it 2026-12-12, including changing CLAUDE.md's three doors and fixed button names to four (keep the rule count).
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261212) backlog: the sign-in library loads only with a saved session or when the sign-in panel opens (perf-etc question, answered); tests/account-smoke.js
-- [x] (C261212) backlog: tests/overflow-check.js, a reusable overflow check at 390/1280px with optional long text (Efficiency question, answered); tests/overflow-check.js
+- [x] (C261213) backlog: Sweep logs, Sweeps, Trends and Dials moved to their own Sweeps/Trends page (R261213); tests/docs-page-smoke.js
+- [x] (C261213) backlog: 5-hour usage tracker: a sweep under 2% of the week counts its five-hour rise / 12, rounded up to a tenth (R261213); tests/sweep-stats-smoke.py
+- [x] (C261213) backlog: tools/measure-landing.js, the landing measurement kept for perf-etc nights (C261212); run by hand, no test
+- [x] (C261213) backlog: tools/docs-checks.sh, the docs benchmark's mechanical checks for all repos at once (C261212); run by hand, no test
 
 ## Nightly Sweep Questions
+- [ ] (C261213) backlog: Watchdog plan: review the sweeps for regular tasks a plain script could serve them (R261213); Q: a sweep may read only its own sweep file, so it can't review them all: draft the plan in a session you start?; Rec: yes, a session that reads every sweep file and the server's nightly and cycle scripts and writes the plan to BACKLOG.md (80%); SWEEP-*.md, tools/server/nightly, tools/server/cycle; asked 2026-12-13
+- [ ] (C261213) backlog: Efficiency: have the docs benchmark run `sh tools/docs-checks.sh` first and judge only from its output plus the docs (built tonight on Nightly-backlog); Q: make it?; Rec: yes (80%); SWEEP-DOCS.md, The checks; asked 2026-12-13
 - [ ] (C261212) backlog: Email sign-in fails, username works (R261208); Q: which app did it fail in? The landing and Poly Runner send an email with a period as typed, but Bloodsoup Hell's sign-in box looks every entry up as a username, so an email can never work there; Rec: Bloodsoup Hell; a BSH session gives its sign-in the landing's email path (70%); bsh-companion backend.js signIn(); asked 2026-12-12 run 2
+  - A (Ricky, 2026-12-12): Bloodsoup Hell
+  - Needs a session (2026-12-13): the fix is in Bloodsoup Hell's repo, not this one
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
-- [ ] (C261212) perf-etc: Efficiency: keep the landing measurement script (requests, bytes, sign-in time on the mock) in tools/ so slice 1 nights reuse it; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, slices 1 to 3
-  - A (Ricky, 2026-12-12): yes
-- [ ] (C261212) docs: Efficiency: a script `tools/docs-checks.sh` that prints the mechanical checks for all four repos at once (CLAUDE.md rule count and named files, HANDOFF lines, sections and Last updated, BACKLOG entry form and duplicates, non-merge commits without a HISTORY.md line, perf-etc slice counts), so each night reads only its output plus the docs to judge; Q: make it?; Rec: yes (80%); SWEEP-DOCS.md, The checks
-  - A (Ricky, 2026-12-12): yes
+  - A (Ricky, 2026-12-12): Read-only weekly sweep.
+  - Needs a session (2026-12-13): a new sweep goes in the nightly run's list and the cycle on the server
 - [ ] (C261212) docs: Efficiency: say in SWEEP-DOCS.md, The checks, HISTORY.md, that Ricky's own web edits ("Update BACKLOG.md", "Update SWEEPS.md") need no line and aren't listed, so each night stops re-checking and re-listing them; Q: make it?; Rec: yes (75%); SWEEP-DOCS.md, The checks
   - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) perf-etc: Editor redraws the whole list on every edit (151 ms a move on Poly Runner's backlog, 6.5 s at 10x its length); Q: redraw only the sections an edit touches?; Rec: yes, guarded by the backlog page test (60%); backlog.js render()
+  - A (Ricky, 2026-12-12): yes, guarded by the backlog page test
+- [ ] (C261212) perf-etc: Sign-in and service helpers (token, api, stop, dev check, repo order) are copied in three page scripts; Q: share them from backlog.js instead?; Rec: yes (65%); backlog.js, questions.js, docs.js page parts
+  - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) perf-etc: Efficiency: move the mocked Supabase and backlog service setup the page tests copy into one tests/ helper, so measurement nights reuse it; Q: make it?; Rec: yes (70%); tests/questions-page-smoke.js, tests/backlog-page-smoke.js setup()
+  - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) docs: [fact] HISTORY.md has no line for four 2026-12-11 commits: append "- YYYY-MM-DD HH:MM | main (docs) | (correction) lines missing for 22e4611, e599fbd, 2af8bd8 (HANDOFF trims, part count) and e232d08 (claude-remote.service runs without approval prompts)"; Q: make it?; Rec: yes (80%); HISTORY.md
+  - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) docs: [fact] SWEEPS.md says the same thing twice: delete "- A sweep that changes only `.md` files tests nothing." (the test budget's "No code changed (only `.md` files, or nothing): no tests." already says it); Q: make it?; Rec: yes (85%); SWEEPS.md, Testing rules
+  - A (Ricky, 2026-12-12): yes
+- [ ] (C261212) docs: Efficiency: in SWEEPS.md, The nightly run, have the prompt show SWEEPS.md and the sweep file in two commands, so the pair (about 30 KB) isn't cut off, saved to a file and read a second time; Q: make it?; Rec: yes (70%); SWEEPS.md, The nightly run (and `tools/server/nightly`)
+  - A (Ricky, 2026-12-12): yes
+- [ ] (C261213) docs: [fact] ARCHITECTURE.md still says three apps: "The home server hosts this page and the three apps" -> "The home server hosts this page and the four apps"; Q: make it?; Rec: yes (90%); ARCHITECTURE.md, Deploy
+  - A (Ricky, 2026-12-13): yes
+- [ ] (C261213) docs: [fact] SWEEPS.md still checks three doors: "all three doors present" -> "all four doors present" (CLAUDE.md, Testing says four); Q: make it?; Rec: yes (90%); SWEEPS.md, Testing rules
+  - A (Ricky, 2026-12-13): yes
+- [ ] (C261213) docs: [decision] The Docs page's Publish button writes no HANDOFF.md, so after its 2026-12-12 22:04 publishes three HANDOFFs fell over a day behind: have it also add a Done line ("YYYY-MM-DD HH:MM: version N published with the Publish button: <branches merged>") and set "Last updated" in the repo's HANDOFF.md; Q: make it?; Rec: yes (65%); tools/backlog-service (Publish), each repo's CLAUDE.md, Shipping
+  - A (Ricky, 2026-12-13): yes
+- [ ] (C261213) docs: Efficiency: in tools/sweep-stats.py, read the own score from "NN min, efficiency NN" first: OWN_RE took last run's "efficiency questions ... 12" as an own score of 12, so the benchmark had to find and correct the row by hand; Q: make it?; Rec: yes (85%); tools/sweep-stats.py, OWN_RE and own_score()
+  - A (Ricky, 2026-12-13): yes
 
 ## Watch (untested)
 

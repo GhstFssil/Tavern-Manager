@@ -165,7 +165,7 @@ def main():
     port = free_port()
     env = dict(os.environ, GIT_ROOT=git_root, SUPABASE_URL='http://127.0.0.1:%d' % sb.server_port,
                SUPABASE_KEY='pub-key', PORT=str(port), RELEASES_ROOT=rel, SWEEP_LOGS=logs,
-               SWEEP_LOCK=os.path.join(tmp, 'sweep.lock'), SWEEP_SCRIPT=os.path.join(tmp, 'nightly'),
+               SWEEP_LOCK=os.path.join(tmp, 'sweep.lock'), SWEEP_SCRIPT=os.path.join(tmp, 'nightly'), SWEEP_CYCLE=os.path.join(tmp, 'cycle-state.json'),
                SCORECARD_REPO='demo', SWEEP_STATS=os.path.join(ROOT, 'tools', 'sweep-stats.py'))
     logf = open(os.path.join(tmp, 'service.log'), 'w')
     svc = subprocess.Popen([sys.executable, '-I', SERVICE], env=env, stderr=logf)
@@ -397,6 +397,20 @@ def main():
                   and br.get('reports') == ['sweep-reports/2026-12-11-backlog.md', 'sweep-reports/2026-12-12-backlog.md'], br)
             check('sweeps: no branch, docs has none', w['demo-tests']['branch'] is None and w['demo-docs']['branch'] is None, w)
             check('sweeps: last message without its header', w['demo-docs']['message'] == 'all good' and w['demo-backlog']['message'] == '', w)
+            check('sweeps: no cycle state, cycle null', b.get('cycle') is None, b.get('cycle'))
+            cyc_md = os.path.join(logs, '2026-12-13-0600-demo-docs.md')
+            with open(cyc_md, 'w') as f:
+                f.write('# x\nSweep: docs benchmark (demo). Started 2026-12-13 06:00, ended 06:05 (5 min), finished. Whole session: x.log\n\ncycle run\n')
+            with open(os.path.join(tmp, 'cycle-state.json'), 'w') as f:
+                json.dump({'next': {'at': '2026-12-13 06:45', 'interval': 45}, 'done': ['demo-backlog', 7], 'docs': '2026-12-13',
+                           'last': {'key': 'demo-docs', 'at': '2026-12-13 06:00', 'ended': '06:05', 'rc': 0}}, f)
+            s, b = call(port, 'GET', A + '/sweeps', 'dev-token')
+            w = {x['key']: x for x in b.get('sweeps', [])}
+            check('sweeps: a cycle run (<date>-HHMM-) is the sweep\'s last', s == 200 and w['demo-docs']['last']['name'] == '2026-12-13-0600-demo-docs.md'
+                  and w['demo-docs']['message'] == 'cycle run' and [r['minutes'] for r in w['demo-docs']['runs']] == [5, 4], w.get('demo-docs'))
+            check('sweeps: the cycle\'s next slot, interval and round', b.get('cycle') == {'next': '2026-12-13 06:45', 'interval': 45, 'done': ['demo-backlog'],
+                  'docs': '2026-12-13', 'last': {'key': 'demo-docs', 'at': '2026-12-13 06:00', 'ended': '06:05', 'rc': 0}}, b.get('cycle'))
+            os.remove(cyc_md)
             s, _ = call(port, 'PUT', A + '/sweeps', 'dev-token', {})
             check('sweeps: PUT 405', s == 405)
 
@@ -412,7 +426,8 @@ def main():
 
         # trends: the scorecard's tables on main, summed by tools/sweep-stats.py
         s, b = call(port, 'GET', A + '/trends', 'dev-token')
-        check('trends: no scorecard yet, empty', s == 200 and b['docs']['rows'] == [] and b['sweeps']['rows'] == [] and b['backlog']['rows'] == [], (s, b))
+        check('trends: no scorecard yet, empty', s == 200 and b['docs']['rows'] == [] and b['sweeps']['rows'] == [] and b['backlog']['rows'] == []
+              and b['progress']['rows'] == [] and [h['status'] for h in b['health']] == ['none'] * 4, (s, b))
         sh('git', 'checkout', '-q', 'main', cwd=work)
         sh('git', 'fetch', '-q', 'origin', cwd=work)
         sh('git', 'reset', '-q', '--hard', 'origin/main', cwd=work)
@@ -424,7 +439,11 @@ def main():
                     '| 2026-12-12 | demo backlog | ok | 90 | 20 | 20 | 1000 | 10 | 2.00 | 2 | 3 | 40 | 2 |\n'
                     '| 2026-12-12 | demo tests | code 1 | 70 | 5 | 5 | 100 | 1 | 0.50 | 0 | 0 | 0 | ? |\n\n'
                     '### Backlog by nights\n| Night | Repo | Questions | Items | Q added | Q removed | Items added | Items removed |\n|---|---|---|---|---|---|---|---|\n'
-                    '| 2026-12-11 | demo | 1 | 3 | 0 | 0 | 0 | 0 |\n| 2026-12-12 | demo | 2 | 2 | 1 | 0 | 0 | 1 |\n')
+                    '| 2026-12-11 | demo | 1 | 3 | 0 | 0 | 0 | 0 |\n| 2026-12-12 | demo | 2 | 2 | 1 | 0 | 0 | 1 |\n\n'
+                    '### Progress by nights\n| Night | Repo | Completed | Answered | Built | Added | Asked | Resolved | Own |\n|---|---|---|---|---|---|---|---|---|\n'
+                    '| 2026-12-11 | demo | 0 | 0 | - | - | - | - | - |\n| 2026-12-12 | demo | 1 | 2 | 1 | 0 | 1 | 0 | 3 |\n\n'
+                    '### Usage by nights\n| Night | Sweep | Start % | End % | Sweep % | Other use before % |\n|---|---|---|---|---|---|\n'
+                    '| 2026-12-11 | demo backlog | 4 | 9 | 5 | - |\n| 2026-12-12 | demo backlog | 10 | 21 | 11 | 1 |\n')
         sh('git', 'add', 'DOCS-SCORECARD.md', cwd=work)
         sh('git', 'commit', '-q', '-m', 'scorecard', cwd=work)
         sh('git', 'push', '-q', 'origin', 'main', cwd=work)
@@ -438,8 +457,82 @@ def main():
         check('trends: sweep summary and night totals', b['sweeps']['summary']['rows'][0][:5] == ['demo backlog', '2', '85', '75', '10']
               and [n['Night'] for n in b['sweeps']['nights']] == ['2026-12-11', '2026-12-12'] and b['sweeps']['nights'][1]['Cost $'] == 2.5, b['sweeps'])
         check('trends: backlog rows and summary', len(b['backlog']['rows']) == 2 and b['backlog']['summary']['rows'][-1][0] == 'All (night totals)', b['backlog'])
+        pr = b['progress']
+        check('trends: progress rows and readout', len(pr['rows']) == 2 and pr['summary']['columns'][2] == 'Completed'
+              and pr['summary']['rows'][-1][:4] == ['All (night totals)', '2', '0.5', '1'] and pr['summary']['rows'][-1][6:8] == ['5.0', '5'], pr)
+        check('trends: usage per day with its goal', [r[2] for r in b['usage']['rows']] == ['5', '11'] and b['usage']['goal'] == 12, b['usage'])
+        cy = b['usage'].get('cycles') or {}
+        check('trends: usage per cycle (an old night each, the averages row left out)', cy.get('columns', [])[:4] == ['Cycle', 'Last run', 'Sweeps', 'Hours']
+              and [r[0] for r in cy.get('rows', [])] == ['2026-12-11', '2026-12-12'] and [r[4] for r in cy['rows']] == ['5', '11'], cy)
+        hk = {h['key']: h for h in b['health']}
+        check('trends: health HUD', list(hk) == ['usage', 'items', 'questions', 'contributions'] and hk['usage']['status'] == 'on'
+              and hk['items']['status'] == 'on' and hk['items']['target'] == 0.5 and hk['questions']['status'] == 'on' and hk['contributions']['status'] == 'new', b['health'])
         s, _ = call(port, 'PUT', A + '/trends', 'dev-token', {})
         check('trends: PUT 405', s == 405)
+
+        # the Publish button's routes (the engine itself: tests/publish-smoke.py)
+        P = A + '/publish/demo'
+        s, b = call(port, 'POST', P + '?dry=1', 'user-token', {})
+        check('publish: user account 403', s == 403, (s, b))
+        s, _ = call(port, 'GET', P, 'dev-token')
+        check('publish: GET 405', s == 405)
+        s, b = call(port, 'POST', A + '/publish/nope?dry=1', 'dev-token', {})
+        check('publish: unknown repo 404', s == 404, (s, b))
+        s, b = call(port, 'POST', P + '?dry=1', 'dev-token', {})
+        check('publish: no version file 422', s == 422 and 'APP_VERSION' in b.get('error', ''), (s, b))
+        sh('git', 'checkout', '-q', '-B', 'next', 'origin/next', cwd=work)
+        with open(os.path.join(work, 'app.js'), 'w') as f:
+            f.write("const APP_VERSION = '3';\n")
+        sh('git', 'commit', '-qam', 'Version', cwd=work)
+        sh('git', 'push', '-q', 'origin', 'next', cwd=work)
+        s, b = call(port, 'POST', P + '?dry=1', 'dev-token', {})
+        check('publish: preview answers, pushes nothing', s == 200 and b.get('state', {}).get('main') == sh('git', '--git-dir', os.path.join(tmp, 'git', 'demo.git'), 'rev-parse', 'main')
+              and 'pushed' not in b and b.get('sweep_running') is False and [x['name'] for x in b.get('branches', [])] == ['next', 'Nightly-backlog']
+              and b['version'] == {'from': '3', 'to': '4', 'kind': 'whole'}, (s, b))
+        s, b = call(port, 'POST', P, 'dev-token', {})
+        check('publish: without the preview state 400', s == 400, (s, b))
+        stale = {'main': '0' * 40}
+        s, b = call(port, 'POST', P, 'dev-token', {'state': stale})
+        check('publish: a stale state 409 with the new one', s == 409 and SHA_LIKE((b.get('state') or {}).get('main')), (s, b))
+
+        # the Dials tab: SWEEP-DIALS.md on main
+        D = A + '/dials/demo'
+        s, b = call(port, 'GET', D, 'dev-token')
+        check('dials: none yet 404', s == 404, (s, b))
+        sh('git', 'checkout', '-q', '-B', 'main', 'origin/main', cwd=work)
+        sh('git', 'pull', '-q', 'origin', 'main', cwd=work)
+        with open(os.path.join(work, 'SWEEP-DIALS.md'), 'w') as f:
+            f.write('# Sweep dials\n\nText.\n\n- `backlog`: 2: items, at most\n- `questions`: 5: questions, about\n'
+                    '- `edits:perf-etc`: any: changes, at most\n- `edits:tests`: 3: tests, at most\n')
+        sh('git', 'add', '.', cwd=work)
+        sh('git', 'commit', '-q', '-m', 'dials', cwd=work)
+        sh('git', 'push', '-q', 'origin', 'main', cwd=work)
+        dhead = sh('git', '-C', bare, 'rev-parse', 'main')
+        s, b = call(port, 'GET', D, 'user-token')
+        check('dials: user account 403', s == 403, (s, b))
+        s, b = call(port, 'GET', D, 'dev-token')
+        check('dials: load', s == 200 and b.get('commit') == dhead and b.get('dials') == [
+            {'name': 'backlog', 'value': 2, 'what': 'items, at most'}, {'name': 'questions', 'value': 5, 'what': 'questions, about'},
+            {'name': 'edits:perf-etc', 'value': 'any', 'what': 'changes, at most'}, {'name': 'edits:tests', 'value': 3, 'what': 'tests, at most'}], (s, b))
+        for bad, why in (({'nope': 1}, 'unknown dial'), ({'backlog': 'any'}, 'any off an edits dial'), ({'backlog': -1}, 'negative'),
+                         ({'backlog': 1.5}, 'not whole'), ({'backlog': True}, 'a bool'), ({}, 'nothing')):
+            s, b = call(port, 'PUT', D, 'dev-token', {'base': dhead, 'values': bad})
+            check('dials: refused, ' + why, s == 400, (s, b))
+        s, b = call(port, 'PUT', D, 'dev-token', {'base': dhead, 'values': {'backlog': 2}})
+        check('dials: no change 422', s == 422, (s, b))
+        s, b = call(port, 'PUT', D, 'dev-token', {'base': dhead, 'values': {'questions': 40, 'edits:tests': 'any', 'edits:perf-etc': 6}})
+        check('dials: saved (no upper limit, any on edits)', s == 200 and SHA_LIKE(b.get('commit')), (s, b))
+        saved = sh('git', '-C', bare, 'show', 'main:SWEEP-DIALS.md')
+        check('dials: only the values changed', '- `questions`: 40: questions, about' in saved and '- `edits:tests`: any: tests, at most' in saved
+              and '- `edits:perf-etc`: 6: changes, at most' in saved and '- `backlog`: 2: items, at most' in saved and 'Text.' in saved, saved)
+        files = sh('git', '-C', bare, 'diff', '--name-only', dhead, 'main').split()
+        check('dials: SWEEP-DIALS.md and HISTORY.md only', files == ['HISTORY.md', 'SWEEP-DIALS.md'], files)
+        hist = sh('git', '-C', bare, 'show', 'main:HISTORY.md').splitlines()[-1]
+        check('dials: HISTORY line', '| main (Docs page) | Dials: ' in hist and 'questions 5 to 40' in hist and 'edits:tests 3 to any' in hist, hist)
+        s, b = call(port, 'PUT', D, 'dev-token', {'base': dhead, 'values': {'backlog': 3}})
+        check('dials: stale base 409 with the latest', s == 409 and b.get('dials', [{}])[1].get('value') == 40, (s, b))
+        s, b = call(port, 'POST', D, 'dev-token', {})
+        check('dials: POST 405', s == 405, (s, b))
 
         # sign-in results are cached briefly
         n = len(supabase_calls)

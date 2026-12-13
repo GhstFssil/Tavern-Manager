@@ -1,6 +1,6 @@
 # The Unassuming Tavern (landing page)
 
-A single static page: a worn wooden tavern floor in 32-bit pixel art, a title sign reading "the Unassuming Tavern", and three bright orange and teal buttons that open Poly Runner, Bloodsoup Hell and Lifebrained. No build step. Its only backend is the Tavern account sign-in (corner of the page; the shared Supabase project in `config.js`); it keeps no data of its own.
+A single static page: a worn wooden tavern floor in 32-bit pixel art, a title sign reading "the Unassuming Tavern", and four bright orange and teal buttons that open Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. No build step. Its only backend is the Tavern account sign-in (corner of the page; the shared Supabase project in `config.js`); it keeps no data of its own.
 
 ## Deploy (home server)
 Ricky's home server hosts everything (`SERVER.md`): the repo is `/srv/git/tavern-manager.git` (`origin`), Caddy serves `main` from `/srv/www/tavern-manager`, and the Cloudflare Tunnel `tavern` puts it online with https. Pushing `main` to the server publishes it.
@@ -14,6 +14,7 @@ Current values (also in `config.js`):
 | Poly Runner subdomain | `poly-runner.theunassumingtavern.dev` (its Downloads page) |
 | Bloodsoup Hell subdomain | `bsh-companion.theunassumingtavern.dev` |
 | Lifebrained subdomain | `lifebrained.theunassumingtavern.dev` |
+| Portent Companion subdomain | `portent-companion.theunassumingtavern.dev` |
 
 DNS is at Cloudflare: each of the four names is a proxied CNAME to the tunnel, and `~/.cloudflared/config.yml` on the server sends it to Caddy (`SERVER.md`, Web, also says how to add a name).
 
