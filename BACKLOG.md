@@ -17,6 +17,7 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 
 ## Ideas
 - [ ] (R261213) Move the sweeps, sweep logs, trends, and dials pages from the Docs section to their own section, called Sweeps/Trends
+- [ ] (R261213) Review the nightly sweeps for any regular tasks they perform that could be run by a non-agentic watchdog function instead. Draft a plan to narrow the scope of the sweeps and have their automateable tasks served up to them by helper/watchdog functions that run alongside them. Goal: reduce the compute load on sweeps without changing the results.
 
 ## Built on Nightly-backlog (not yet published)
 
