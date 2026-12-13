@@ -208,3 +208,9 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 08:59 | main (backlog editor) | BACKLOG: added "(R261213) Move the sweeps, sweep logs, trends, and dials ..." (Gh_stF_ssil)
 - 2026-12-13 09:01 | main (Docs page) | Dials: backlog 2 to 4, efficiency 2 to 1, questions 5 to 3 (Gh_stF_ssil)
 - 2026-12-13 10:10 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next; no release (version stays 14); no SQL change
+- 2026-12-13 10:23 | main (backlog editor) | BACKLOG: added 1, edited 1 entries (Gh_stF_ssil)
+- 2026-12-13 11:21 | main (Docs page) | Dials: interval 75 to 150 (Gh_stF_ssil)
+- 2026-12-13 11:33 | main (backlog editor) | BACKLOG: added "(R261213) Add a 5 hour limit usage tracker for each sweep..." (Gh_stF_ssil)
+- 2026-12-13 11:36 | main (backlog editor) | BACKLOG: edited "(R261213) Add a 5 hour limit usage tracker for each sweep..." (Gh_stF_ssil)
+- 2026-12-13 11:37 | main (Docs page) | Dials: interval 150 to 75 (Gh_stF_ssil)
+- 2026-12-13 13:52 | Nightly-backlog | backlog: Sweeps/Trends page, five-hour usage estimate, tools/measure-landing.js, tools/docs-checks.sh; report sweep-reports/2026-12-13-1345-backlog.md; 7 min, efficiency 85
