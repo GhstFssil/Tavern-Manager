@@ -412,7 +412,8 @@ def main():
 
         # trends: the scorecard's tables on main, summed by tools/sweep-stats.py
         s, b = call(port, 'GET', A + '/trends', 'dev-token')
-        check('trends: no scorecard yet, empty', s == 200 and b['docs']['rows'] == [] and b['sweeps']['rows'] == [] and b['backlog']['rows'] == [], (s, b))
+        check('trends: no scorecard yet, empty', s == 200 and b['docs']['rows'] == [] and b['sweeps']['rows'] == [] and b['backlog']['rows'] == []
+              and b['progress']['rows'] == [] and [h['status'] for h in b['health']] == ['none'] * 4, (s, b))
         sh('git', 'checkout', '-q', 'main', cwd=work)
         sh('git', 'fetch', '-q', 'origin', cwd=work)
         sh('git', 'reset', '-q', '--hard', 'origin/main', cwd=work)
@@ -424,7 +425,11 @@ def main():
                     '| 2026-12-12 | demo backlog | ok | 90 | 20 | 20 | 1000 | 10 | 2.00 | 2 | 3 | 40 | 2 |\n'
                     '| 2026-12-12 | demo tests | code 1 | 70 | 5 | 5 | 100 | 1 | 0.50 | 0 | 0 | 0 | ? |\n\n'
                     '### Backlog by nights\n| Night | Repo | Questions | Items | Q added | Q removed | Items added | Items removed |\n|---|---|---|---|---|---|---|---|\n'
-                    '| 2026-12-11 | demo | 1 | 3 | 0 | 0 | 0 | 0 |\n| 2026-12-12 | demo | 2 | 2 | 1 | 0 | 0 | 1 |\n')
+                    '| 2026-12-11 | demo | 1 | 3 | 0 | 0 | 0 | 0 |\n| 2026-12-12 | demo | 2 | 2 | 1 | 0 | 0 | 1 |\n\n'
+                    '### Progress by nights\n| Night | Repo | Completed | Answered | Built | Added | Asked | Resolved | Own |\n|---|---|---|---|---|---|---|---|---|\n'
+                    '| 2026-12-11 | demo | 0 | 0 | - | - | - | - | - |\n| 2026-12-12 | demo | 1 | 2 | 1 | 0 | 1 | 0 | 3 |\n\n'
+                    '### Usage by nights\n| Night | Sweep | Start % | End % | Sweep % | Other use before % |\n|---|---|---|---|---|---|\n'
+                    '| 2026-12-11 | demo backlog | 4 | 9 | 5 | - |\n| 2026-12-12 | demo backlog | 10 | 21 | 11 | 1 |\n')
         sh('git', 'add', 'DOCS-SCORECARD.md', cwd=work)
         sh('git', 'commit', '-q', '-m', 'scorecard', cwd=work)
         sh('git', 'push', '-q', 'origin', 'main', cwd=work)
@@ -438,6 +443,13 @@ def main():
         check('trends: sweep summary and night totals', b['sweeps']['summary']['rows'][0][:5] == ['demo backlog', '2', '85', '75', '10']
               and [n['Night'] for n in b['sweeps']['nights']] == ['2026-12-11', '2026-12-12'] and b['sweeps']['nights'][1]['Cost $'] == 2.5, b['sweeps'])
         check('trends: backlog rows and summary', len(b['backlog']['rows']) == 2 and b['backlog']['summary']['rows'][-1][0] == 'All (night totals)', b['backlog'])
+        pr = b['progress']
+        check('trends: progress rows and readout', len(pr['rows']) == 2 and pr['summary']['columns'][2] == 'Completed'
+              and pr['summary']['rows'][-1][:4] == ['All (night totals)', '2', '0.5', '1'] and pr['summary']['rows'][-1][6:8] == ['5.0', '5'], pr)
+        check('trends: usage per night with its goal', [r[2] for r in b['usage']['rows']] == ['5', '11'] and b['usage']['goal'] == 12, b['usage'])
+        hk = {h['key']: h for h in b['health']}
+        check('trends: health HUD', list(hk) == ['usage', 'items', 'questions', 'contributions'] and hk['usage']['status'] == 'on'
+              and hk['items']['status'] == 'on' and hk['items']['target'] == 0.5 and hk['questions']['status'] == 'on' and hk['contributions']['status'] == 'new', b['health'])
         s, _ = call(port, 'PUT', A + '/trends', 'dev-token', {})
         check('trends: PUT 405', s == 405)
 

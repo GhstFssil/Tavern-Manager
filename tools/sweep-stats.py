@@ -14,6 +14,15 @@
       question added). A night still running is left for the next night.
   python3 tools/sweep-stats.py backlog-trends [--table ...]
       Each count's average and trend per repo, and for all repos (night totals).
+  python3 tools/sweep-stats.py progress [--table ...] [--logs ...] [--git ...]
+      "Progress by nights" rows the table doesn't have yet, one per repo per finished night: items completed in the
+      run (from git: newly parked under "## Built on ..." or gone from the open items, not moved to the questions),
+      Ricky's answers since the previous night's run (`- A (Ricky...` lines added on `main`), and the sweeps' own
+      Counts lines summed (built, added, asked, resolved, own; "-" before the sweeps wrote them).
+  python3 tools/sweep-stats.py progress-trends [--table ...]
+      The readout: completed, answered, contributions (built + added + asked + resolved + own) and own, each its
+      average a night and last night's, per repo and all repos. health() (used by the backlog service's /trends)
+      gives the efficiency health HUD from the backlog, progress and usage tables.
   python3 tools/sweep-stats.py usage [--table ...] [--logs ...]
       "Usage by nights" rows the table doesn't have yet, one per finished sweep: the weekly usage percent at its
       session's first and last reading (the rate_limit_event lines in its .log, seven-day window), what the sweep
@@ -310,21 +319,37 @@ BL_HEADING = '### Backlog by nights'
 BL_COLUMNS = ['Night', 'Repo', 'Questions', 'Items', 'Q added', 'Q removed', 'Items added', 'Items removed']
 BL_SUMMARY = ['Repo', 'Nights', 'Questions', 'Items', 'Q added', 'Q removed', 'Items added', 'Items removed']
 OPEN_RE = re.compile(r'^- \[ \] (.+)$')
+PARKED_RE = re.compile(r'^- \[[ x]\] (.+)$')   # parked entries are written either way
 
 
 def backlog_entries(text):
-    """(questions, items): the keys of the open entries, under "## Nightly Sweep Questions" and everywhere else.
+    """(questions, items): the keys of the open entries, under "## Nightly Sweep Questions" and everywhere else
+    but "## Built on ..." (entries built on a nightly branch, parked until it is published).
     A key is the entry up to its first ";" (later "; asked ..." notes and answers don't change it)."""
-    qs, items, in_q = set(), set(), False
+    qs, items, in_q, built = set(), set(), False, False
     for line in (text or '').split('\n'):
         if line.startswith('## '):
             in_q = line.lower().startswith('## nightly sweep questions')
+            built = line.lower().startswith('## built on')   # parked, built: not open (from 2026-12-12 night 2 on)
             continue
         m = OPEN_RE.match(line)
-        if m:
+        if m and not built:
             key = re.sub(r'\s+', ' ', m.group(1).split(';', 1)[0]).strip()[:120]
             (qs if in_q else items).add(key)
     return qs, items
+
+
+def built_entries(text):
+    """The keys of the entries under "## Built on ..." (built on a nightly branch, parked until it is published)."""
+    out, inside = set(), False
+    for line in (text or '').split('\n'):
+        if line.startswith('## '):
+            inside = line.lower().startswith('## built on')
+            continue
+        m = PARKED_RE.match(line)
+        if m and inside:
+            out.add(re.sub(r'\s+', ' ', m.group(1).split(';', 1)[0]).strip()[:120])
+    return out
 
 
 def backlog_at(git_root, repo, t):
@@ -404,6 +429,199 @@ def backlog_summary(rows):
         items = [r for r in rows if r[0] == n]
         per.append([n, 'All'] + [str(sum(num(r[c]) or 0 for r in items)) for c in range(2, len(BL_COLUMNS))])
     out.append(line('All (night totals)', per))
+    return out
+
+
+# ---------- progress: work done per night, contributions, health ----------
+
+PR_HEADING = '### Progress by nights'
+PR_COLUMNS = ['Night', 'Repo', 'Completed', 'Answered', 'Built', 'Added', 'Asked', 'Resolved', 'Own']
+PR_SUMMARY = ['Repo', 'Nights', 'Completed', 'Completed last', 'Answered', 'Answered last', 'Contributions', 'Contributions last', 'Own', 'Own last']
+COUNTS = ('built', 'added', 'asked', 'resolved', 'own')
+COUNTS_RE = re.compile(r'Counts: built (\d+), added (\d+), asked (\d+), resolved (\d+), own (\d+)')
+ANSWER_RE = re.compile(r'^\s*- A \(Ricky\b')
+USAGE_GOAL = 12           # sweeps' percent of the weekly limit a night (Ricky, 2026-12-12: 85% a week)
+
+
+def answers_between(git_root, repo, t0, t1):
+    """New answer lines from Ricky (`- A (Ricky...`) put in BACKLOG.md on `main` between unix times t0 and t1, from
+    each commit's diff, so an answer the night's sweep already removed still counts. An answer only reworded in a
+    commit (removed and added under the same date) is not counted again."""
+    path = os.path.join(git_root, repo + '.git')
+    p = subprocess.run(['git', '-C', path, 'log', 'main', '--first-parent', '-p', '--format=@%H', '--since=@%d' % t0,
+                        '--until=@%d' % t1, '--', 'BACKLOG.md'], capture_output=True, text=True)
+    if p.returncode:
+        return None
+    total = 0
+    for chunk in p.stdout.split('\n@')[0:]:
+        added = [l[1:].strip() for l in chunk.split('\n') if l.startswith('+') and not l.startswith('+++') and ANSWER_RE.match(l[1:])]
+        gone = [l[1:].strip() for l in chunk.split('\n') if l.startswith('-') and not l.startswith('---') and ANSWER_RE.match(l[1:])]
+        stamps = [g.split(')', 1)[0] for g in gone]
+        for a in added:
+            st = a.split(')', 1)[0]
+            if st in stamps:
+                stamps.remove(st)
+            else:
+                total += 1
+    return total
+
+
+def night_counts(logs):
+    """{(night, repo): [built, added, asked, resolved, own]} summed over the night's sweeps' `Counts:` lines
+    (SWEEPS.md, Time and efficiency); a night or repo whose sweeps wrote none is left out."""
+    out = {}
+    try:
+        names = sorted(os.listdir(logs))
+    except OSError:
+        return out
+    for n in names:
+        m = LOG_RE.match(n)
+        if not m or m.group(4) != 'md':
+            continue
+        text = read_text(os.path.join(logs, n))
+        h = HEAD_RE.search(text[:4096])
+        found = COUNTS_RE.findall(text)
+        if not h or not found:
+            continue
+        k = (night_of(m), h.group(2))
+        out[k] = [a + int(b) for a, b in zip(out.get(k, [0] * 5), found[-1])]
+    return out
+
+
+def progress_rows(logs, git_root, repos=None):
+    """{(night, repo): row} for every finished night. Completed: entries newly parked under "## Built on ..."
+    (an item or an answered question built) or the open items at the run's start that are gone at its end, whichever
+    is more (a parked entry is rewritten, so it can't be matched to the item it was; the larger count covers both). Answered: Ricky's answers since the previous night's
+    run ended (the first night: since its own start). An item whose text is now in a question was moved, not
+    completed. Built to Own: the sweeps' Counts lines ("-" if none)."""
+    out = {}
+    nights = suite_nights(logs)
+    counts = night_counts(logs)
+    every = sorted(set(r for v in nights.values() for r in v[2])) if repos is None else repos
+    prev_end = None
+    for night in sorted(nights):
+        start, end, _, done = nights[night]
+        if not done:
+            break
+        for repo in every:
+            if not os.path.isdir(os.path.join(git_root, repo + '.git')):
+                continue
+            t0, t1 = backlog_at(git_root, repo, int(start) - 1), backlog_at(git_root, repo, int(end))
+            q0, i0 = backlog_entries(t0)
+            q1, i1 = backlog_entries(t1)
+            parked = built_entries(t1) - built_entries(t0)
+            ans = answers_between(git_root, repo, int(prev_end if prev_end else start), int(end))
+            c = counts.get((night, repo))
+            asked = [plain(q) for q in q1]
+            gone = [i for i in i0 - i1 - parked if not any(plain(i)[:40] in q for q in asked)]
+            out[(night, repo)] = [night, repo, str(max(len(gone), len(parked))), fmt(ans)] + ([str(x) for x in c] if c else ['-'] * 5)
+        prev_end = end
+    return out
+
+
+def plain(key):
+    """An entry's text without its `(XYYMMDD)` and `<tag>:` prefixes, lowercased: an item moved into the questions
+    is rewritten as `(C...) backlog: <the item>; Q: ...`, so its text is found in the question's."""
+    k = re.sub(r'^\([A-Z]\d{6}\)\s*', '', key)
+    return re.sub(r'^[a-z0-9-]+:\s*', '', k).lower()
+
+
+def contributions_of(r):
+    vals = [num(x) for x in r[4:9]]
+    return sum(vals) if all(v is not None for v in vals) else None
+
+
+def progress_summary(rows):
+    """The readout: per repo, then All (night totals): completed, answered, contributions and own, each its average
+    per night and last night's."""
+    def line(name, items):
+        items = sorted(items, key=lambda r: r[0])
+        cells = [name, str(len(items))]
+        for get in (lambda r: num(r[2]), lambda r: num(r[3]), contributions_of, lambda r: num(r[8])):
+            vals = [get(r) for r in items]
+            cells += [avg_trend(vals, 1) if any(v is not None for v in vals) else '-', fmt(vals[-1]) if vals else '-']
+        return cells
+    out = [line(repo, [r for r in rows if r[1] == repo]) for repo in sorted(set(r[1] for r in rows))]
+    out.append(line('All (night totals)', night_sums(rows)))
+    return out
+
+
+def night_sums(rows):
+    """Progress rows summed per night (a column is '-' when any repo's is)."""
+    per = []
+    for n in sorted(set(r[0] for r in rows)):
+        items = [r for r in rows if r[0] == n]
+        cells = [n, 'All']
+        for c in range(2, len(PR_COLUMNS)):
+            vals = [num(r[c]) for r in items]
+            cells.append('-' if any(v is None for v in vals) else str(int(sum(vals))))
+        per.append(cells)
+    return per
+
+
+def heading(values, targets, tol):
+    """'on' (within tol of the target), 'toward' (closer than before), 'away', or 'new' (one night, off target);
+    None with no values. Before = the mean distance over the nights before the last k, now = over the last k."""
+    pts = [(v, t) for v, t in zip(values, targets) if v is not None and t is not None]
+    if not pts:
+        return None
+    v, t = pts[-1]
+    if abs(v - t) <= tol(t):
+        return 'on'
+    if len(pts) < 2:
+        return 'new'
+    k = min(3, len(pts) // 2)
+    d = [abs(a - b) for a, b in pts]
+    return 'toward' if sum(d[-k:]) / k < sum(d[-2 * k:-k]) / k else 'away'
+
+
+def health(bl_rows, pr_rows, us_rows):
+    """The efficiency health HUD (Ricky, 2026-12-12): [{key, name, status, now, target, text, dial}].
+    status: on, toward, away, new, up, flat, down or none. dial: which way to turn the sweeps (output: more tasks
+    and questions per sweep; efficiency: spend less per item)."""
+    out = []
+    # 1. usage toward 12% a night
+    per = usage_summary(us_rows)[:-1]
+    use = [num(p[2]) for p in per]
+    st = heading(use, [USAGE_GOAL] * len(use), lambda t: 2)
+    now = next((u for u in reversed(use) if u is not None), None)
+    out.append({'key': 'usage', 'name': 'Usage toward %d%% a night' % USAGE_GOAL, 'status': st or 'none', 'now': now, 'target': USAGE_GOAL,
+                'text': 'No usage readings yet.' if now is None else 'Last night the sweeps used %s%% of the week (goal %d%%).' % (fmt(now), USAGE_GOAL),
+                'dial': None if now is None or st == 'on' else ('output' if now < USAGE_GOAL else 'efficiency')})
+    # 2. open items toward the items completed a night
+    nights = sorted(set(r[0] for r in bl_rows))
+    items = [sum(num(r[3]) or 0 for r in bl_rows if r[0] == n) for n in nights]
+    qs = [sum(num(r[2]) or 0 for r in bl_rows if r[0] == n) for n in nights]
+    done = {p[0]: num(p[2]) for p in night_sums(pr_rows)}
+    goal, seen = [], []
+    for n in nights:
+        if done.get(n) is not None:
+            seen.append(done[n])
+        goal.append(sum(seen) / len(seen) if seen else None)
+    st = heading(items, goal, lambda t: max(2, 0.15 * t))
+    g = goal[-1] if goal else None
+    out.append({'key': 'items', 'name': 'Open items toward a night\'s work', 'status': st or 'none', 'now': items[-1] if items else None, 'target': g,
+                'text': 'No backlog counts yet.' if g is None else '%s open items; the sweeps complete about %s a night.' % (fmt(items[-1]), fmt(g, 1)),
+                'dial': None if g is None or st == 'on' else ('output' if items[-1] > g else 'efficiency')})
+    # 3. open questions toward open items
+    st = heading(qs, items, lambda t: max(2, 0.15 * t))
+    out.append({'key': 'questions', 'name': 'Open questions toward open items', 'status': st or 'none', 'now': qs[-1] if qs else None,
+                'target': items[-1] if items else None,
+                'text': 'No backlog counts yet.' if not qs else '%s open questions against %s open items.' % (fmt(qs[-1]), fmt(items[-1])),
+                'dial': None if not qs or st == 'on' else ('output' if qs[-1] < items[-1] else 'efficiency')})
+    # 4. contributions trending up
+    con = [contributions_of(p) for p in night_sums(pr_rows)]
+    con = [c for c in con if c is not None]
+    if len(con) >= 2:
+        k = min(3, len(con) // 2)
+        d = sum(con[-k:]) / k - sum(con[-2 * k:-k]) / k
+        st = 'up' if d > 0 else 'down' if d < 0 else 'flat'
+    else:
+        st = 'new' if con else 'none'
+    out.append({'key': 'contributions', 'name': 'Contributions trending up', 'status': st, 'now': con[-1] if con else None, 'target': None,
+                'text': 'No Counts lines yet (the sweeps write them from 2026-12-13).' if not con else '%s contributions last night%s.' % (
+                    fmt(con[-1]), '' if len(con) < 2 else ', %s before' % fmt(con[-2])),
+                'dial': 'output' if st in ('down', 'flat') else None})
     return out
 
 
@@ -501,7 +719,7 @@ def usage_summary(rows):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    ap.add_argument('cmd', choices=['new', 'trends', 'backlog', 'backlog-trends', 'usage', 'usage-trends'])
+    ap.add_argument('cmd', choices=['new', 'trends', 'backlog', 'backlog-trends', 'progress', 'progress-trends', 'usage', 'usage-trends'])
     ap.add_argument('--table', default='DOCS-SCORECARD.md')
     ap.add_argument('--logs', default='/srv/sweeps/logs')
     ap.add_argument('--git', default='/srv/git')
@@ -513,6 +731,14 @@ def main():
         for k in rows:                      # in start order
             if k not in have:
                 print('| ' + ' | '.join(rows[k]) + ' |')
+    elif a.cmd == 'progress':
+        have = {(r[0], r[1]) for r in table_rows(text, PR_HEADING, len(PR_COLUMNS))}
+        rows = progress_rows(a.logs, a.git)
+        for k in sorted(rows):
+            if k not in have:
+                print('| ' + ' | '.join(rows[k]) + ' |')
+    elif a.cmd == 'progress-trends':
+        print(md_table(PR_SUMMARY, progress_summary(table_rows(text, PR_HEADING, len(PR_COLUMNS)))))
     elif a.cmd == 'usage-trends':
         print(md_table(US_SUMMARY, usage_summary(table_rows(text, US_HEADING, len(US_COLUMNS)))))
     elif a.cmd in ('new', 'backlog'):

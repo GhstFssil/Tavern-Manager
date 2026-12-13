@@ -2,7 +2,8 @@
 """Smoke test for tools/sweep-stats.py: new rows from sandbox logs and a sandbox repo (own score phrasings,
 cumulative cost and tokens, summed turns, commits in the sweep's time only, HISTORY.md left out, rows already in
 the table skipped), then trends: the stat score formula, gap, trend over 16 nights, the All row; then usage
-(each sweep's own rise in weekly usage, other use between sweeps, a reset, a night's totals).
+(each sweep's own rise in weekly usage, other use between sweeps, a reset, a night's totals); progress (completed,
+answered, Counts lines, the readout) and the health HUD.
 Usage: python3 tests/sweep-stats-smoke.py [repo root]
 """
 import importlib.util
@@ -132,6 +133,25 @@ def main():
     lines_bl = [l for l in p.stdout.split('\n') if l.startswith('| ')]
     check('backlog trends: a row per repo and All', len(lines_bl) == 3 and lines_bl[1].startswith('| demo | 2 | 2 |') and lines_bl[2].startswith('| All (night totals) | 2 |'), p.stdout)
 
+    # progress: completed and answered from git, the sweeps' Counts lines summed per night (the last line of each)
+    with open(os.path.join(logs, '2026-12-12-demo-backlog.md'), 'a') as f:
+        f.write('Counts: built 1, added 0, asked 1, resolved 0, own 2\n')
+    with open(os.path.join(logs, '2026-12-12-demo-tests.md'), 'a') as f:
+        f.write('Counts: built 9, added 9, asked 9, resolved 9, own 9\nCounts: built 0, added 1, asked 0, resolved 0, own 1\n')
+    p = run('progress', '--table', table, '--logs', logs, '--git', git)
+    pr = [[c.strip() for c in l.strip('|').split('|')] for l in p.stdout.strip().split('\n') if l]
+    check('progress: runs', p.returncode == 0, p.stderr)
+    check('progress: an item moved into the questions is not completed, answers since the night before, Counts summed', pr == [
+        ['2026-12-11', 'demo', '0', '0', '-', '-', '-', '-', '-'], ['2026-12-12', 'demo', '0', '1', '1', '1', '1', '0', '3']], pr)
+    with open(table, 'a') as f:
+        f.write('\n### Progress by nights\n| Night | Repo |\n|---|---|\n' + p.stdout)
+    p = run('progress', '--table', table, '--logs', logs, '--git', git)
+    check('progress: rows in the table are not printed again', p.returncode == 0 and p.stdout.strip() == '', p.stdout)
+    p = run('progress-trends', '--table', table)
+    pl = [l for l in p.stdout.split('\n') if l.startswith('| ')]
+    check('progress trends: the readout per repo and All', len(pl) == 3 and pl[1] == '| demo | 2 | 0.0 | 0 | 0.5 | 1 | 6.0 | 6 | 3.0 | 3 |'
+          and pl[2].startswith('| All (night totals) | 2 | 0.0 | 0 | 0.5 | 1 |'), p.stdout)
+
     # a second run of a day (SWEEP_RUN=2): logs <date>-run2-<repo>-<tag>, its own night "<date> run 2"
     md('2026-12-12-run2-demo-backlog.md', 'Sweep: backlog (demo). Started 2026-12-12 13:00, ended 13:20 (20 min), finished. Whole session: x.log', 'efficiency 75')
     run2_live = os.path.join(logs, '2026-12-12-run2-demo-tests.log')
@@ -157,6 +177,22 @@ def main():
                        ('efficiency:** about 2 minutes by the clock. Efficiency 85; waste', 85), ('Efficiency: the change; Rec: yes (70%)', 70),
                        ('nothing', None), ('efficiency 250', None)):
         check('own score %r -> %r' % (text, want), m.own_score(text) == want, m.own_score(text))
+    q, i = m.backlog_entries('## Bugs\n- [ ] (R1) open\n## Built on Nightly-backlog (not yet published)\n- [ ] (R2) parked\n## Nightly Sweep Questions\n- [ ] (C3) q\n')
+    check('built entries: only the parked ones', m.built_entries('## Bugs\n- [ ] (R1) open\n## Built on Nightly-backlog\n- [ ] (R2) parked; x\n- [x] (C3) ticked\n') == {'(R2) parked', '(C3) ticked'})
+    check('backlog entries: parked built entries are not open', len(i) == 1 and len(q) == 1, (q, i))
+    on = lambda t: 1
+    check('heading: on, toward, away, new, none', [m.heading([5], [5], on), m.heading([20, 15, 10], [5, 5, 5], on), m.heading([10, 20], [5, 5], on),
+          m.heading([9], [5], on), m.heading([None], [5], on)] == ['on', 'toward', 'away', 'new', None])
+    bl = [['n1', 'a', '1', '20', '0', '0', '0', '0'], ['n2', 'a', '2', '18', '0', '0', '0', '0']]
+    pr = [['n1', 'a', '2', '0', '2', '1', '1', '0', '1'], ['n2', 'a', '4', '1', '4', '0', '0', '0', '0']]
+    us = [['n1', 'a x', '1', '5', '4', '-'], ['n2', 'a x', '5', '25', '20', '0']]
+    h = {x['key']: x for x in m.health(bl, pr, us)}
+    check('health: usage over the goal turns toward efficiency', h['usage']['status'] == 'away' and h['usage']['dial'] == 'efficiency', h['usage'])
+    check('health: items above a night\'s work, getting closer', h['items']['status'] == 'toward' and h['items']['target'] == 3 and h['items']['dial'] == 'output', h['items'])
+    check('health: few questions against items: ask more', h['questions']['dial'] == 'output' and h['questions']['now'] == 2, h['questions'])
+    check('health: contributions falling', h['contributions']['status'] == 'down' and h['contributions']['dial'] == 'output', h['contributions'])
+    h = m.health([], [], [])
+    check('health: no data, nothing claimed', [x['status'] for x in h] == ['none'] * 4 and all(x['dial'] is None for x in h), h)
 
     # trends: 16 nights of one sweep, the last 7 cheaper; one night of another, unfinished
     rows = []

@@ -31,10 +31,13 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
                                     sweep in SWEEP_SCRIPT's table, its last run and message, its recent run minutes,
                                     and what its Nightly-<tag> branch holds over next (commits, unmerged reports)
   GET  /api/backlog/trends         -> {"commit", "docs": {"columns", "rows"}, "sweeps": {"columns", "rows", "summary", "nights"},
-                                    "backlog": {"columns", "rows", "summary"}}  everything the nightly run scores and
-                                    tracks, from DOCS-SCORECARD.md on SCORECARD_REPO's main: the docs scores, the sweep
-                                    stats (each row with its stat score; summary and night totals) and the backlog
-                                    counts, summed up by SWEEP_STATS (tools/sweep-stats.py, installed beside this file)
+                                    "backlog": {"columns", "rows", "summary"}, "progress": {"columns", "rows", "summary"},
+                                    "usage": {"columns", "rows", "goal"}, "health": [{"key", "name", "status", "now",
+                                    "target", "text", "dial"}]}  everything the nightly run scores and tracks, from
+                                    DOCS-SCORECARD.md on SCORECARD_REPO's main: the docs scores, the sweep stats (each
+                                    row with its stat score; summary and night totals), the backlog counts, the work done
+                                    per night (readout), usage per night and the health HUD, summed up by SWEEP_STATS
+                                    (tools/sweep-stats.py, installed beside this file)
   POST /api/backlog/publish/<repo>?dry=1  body {}  -> {"repo", "state", "branches": [{"name", "commits", "release"}],
                                     "version": {"from", "to", "kind"}, "backlog", "sql", "changelog", "nothing",
                                     "commit", "sweep_running"}  the Publish button's preview: next and every Nightly-*
@@ -549,12 +552,17 @@ def trends_view():
     stats = t.table_rows(text, t.HEADING, len(t.COLUMNS))
     scored = t.stat_scores(stats)
     bl = t.table_rows(text, t.BL_HEADING, len(t.BL_COLUMNS))
+    pr = t.table_rows(text, t.PR_HEADING, len(t.PR_COLUMNS))
+    us = t.table_rows(text, t.US_HEADING, len(t.US_COLUMNS))
     cols, rows = scores_table(text)
     return {'commit': head,
             'docs': {'columns': cols, 'rows': rows},
             'sweeps': {'columns': t.COLUMNS + ['Stat'], 'rows': [[d[c] for c in t.COLUMNS] + [s] for d, s in scored],
                        'summary': {'columns': t.SUMMARY, 'rows': t.summary(stats)}, 'nights': t.night_totals(scored)},
-            'backlog': {'columns': t.BL_COLUMNS, 'rows': bl, 'summary': {'columns': t.BL_SUMMARY, 'rows': t.backlog_summary(bl)}}}
+            'backlog': {'columns': t.BL_COLUMNS, 'rows': bl, 'summary': {'columns': t.BL_SUMMARY, 'rows': t.backlog_summary(bl)}},
+            'progress': {'columns': t.PR_COLUMNS, 'rows': pr, 'summary': {'columns': t.PR_SUMMARY, 'rows': t.progress_summary(pr)}},
+            'usage': {'columns': t.US_SUMMARY, 'rows': t.usage_summary(us)[:-1], 'goal': t.USAGE_GOAL},
+            'health': t.health(bl, pr, us)}
 
 
 def repo_lock(name):

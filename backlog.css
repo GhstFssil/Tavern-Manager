@@ -135,6 +135,23 @@
 .tr-tip strong { color: #fff6e0; font-weight: normal; }
 .tr-key { display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; }
 .tr-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0; color: #fff6e0; font-size: 19px; }
+.tr-key-dash { height: 0; border-top: 2px dashed currentColor; background: none !important; color: var(--teal-hi); }
+.tr-sub { margin: 10px 0 4px; color: var(--teal-hi); font-size: 19px; font-weight: normal; }
+.tr-hud { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
+.tr-hud-card { padding: 8px 10px; background: rgba(0, 0, 0, .25); border: 2px solid rgba(255, 246, 224, .2); border-left-width: 8px; }
+.tr-hud-card.good { border-left-color: #10a998; }
+.tr-hud-card.bad { border-left-color: #ee7a14; }
+.tr-hud-name { color: rgba(255, 246, 224, .75); font-size: 17px; line-height: 1.1; }
+.tr-hud-status { color: #fff6e0; font-size: 24px; line-height: 1.1; margin-top: 2px; }
+.tr-hud-card.bad .tr-hud-status { color: #ff9a3c; }
+.tr-hud-card.good .tr-hud-status { color: var(--teal-hi); }
+.tr-hud-text, .tr-hud-dial { margin: 4px 0 0; color: rgba(255, 246, 224, .75); font-size: 17px; line-height: 1.1; }
+.tr-hud-dial { color: #fff6e0; }
+.tr-hud-sum { margin-top: 8px; color: #fff6e0; }
+.tr-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.tr-tile { padding: 6px 8px; background: rgba(0, 0, 0, .25); border: 2px solid rgba(255, 246, 224, .14); }
+.tr-tile-num { color: #fff6e0; font-size: 28px; line-height: 1; }
+.tr-tile-label { color: rgba(255, 246, 224, .6); font-size: 16px; line-height: 1.1; margin-top: 2px; }
 .tr-numbers { margin-top: 10px; color: var(--teal-hi); font-size: 19px; }
 .tr-numbers summary { cursor: pointer; }
 .tr-numbers summary:focus-visible { outline: 3px solid var(--teal-hi); outline-offset: 2px; }
