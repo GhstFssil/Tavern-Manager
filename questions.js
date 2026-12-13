@@ -2,10 +2,13 @@
    backlog service (/api/backlog), which checks the sign-in again on every request. It shows the open entries under
    "## Nightly Sweep Questions" in each repo's BACKLOG.md on main (the sweeps write them there: SWEEPS.md, For Ricky),
    each with a field for Ricky's answer, and saves the answers as `  - A (Ricky, YYYY-MM-DD): ...` lines under their
-   entries, one commit per repo. It reads main afresh on every open, so it always shows what the last sweep left.
+   entries, one commit per repo. An answer no sweep can carry out has a `  - Needs a session (YYYY-MM-DD): why` line
+   from the sweep that found it: those cards are marked and counted at the top, for Ricky to do in a session he
+   starts. It reads main afresh on every open, so it always shows what the last sweep left.
    Loads after backlog.js and uses its model (parseBacklog, replayEdits, ...). */
 var QUESTIONS_HEAD = '## Nightly Sweep Questions';
 var ANSWER_RE = /^\s+- A \(Ricky, \d{4}-\d{2}-\d{2}\): ?/;
+var SESSION_RE = /^\s+- Needs a session \((\d{4}-\d{2}-\d{2})\): ?/;   // an answer no sweep can carry out (SWEEPS.md, Answers from Ricky)
 
 /* ---------- model (no DOM; tests load this part in node) ---------- */
 var QM = typeof module !== 'undefined' ? require('./backlog.js') : window;
@@ -22,7 +25,7 @@ function openQuestions(m) {  // open (unticked) entries in the section, in file 
 
 // An entry is `(CYYMMDD) <tag>: the item; Q: ...; Rec: ... (NN%); where; asked ...` plus indented lines under it.
 function questionParts(b) {
-  var first = b.raw[0].replace(/^- \[[ xX]\] /, ''), p = { who: '', date: '', tag: '', item: '', q: '', rec: '', where: [], asked: '', answer: '', notes: [] };
+  var first = b.raw[0].replace(/^- \[[ xX]\] /, ''), p = { who: '', date: '', tag: '', item: '', q: '', rec: '', where: [], asked: '', answer: '', notes: [], session: '' };
   var head = /^\(([A-Z])(\d{6})\)\s+(?:([\w.&-]+):\s+)?/.exec(first);
   if (head) {
     p.who = head[1]; p.date = '20' + head[2].slice(0, 2) + '-' + head[2].slice(2, 4) + '-' + head[2].slice(4); p.tag = head[3] || '';
@@ -39,6 +42,7 @@ function questionParts(b) {
   p.where = p.where.join('; ');
   b.raw.slice(1).forEach(function (l) {
     if (ANSWER_RE.test(l)) p.answer = l.replace(ANSWER_RE, '');
+    else if (SESSION_RE.test(l)) p.session = l.replace(SESSION_RE, '') || 'no sweep can do it';
     else p.notes.push(l.trim().replace(/^- /, ''));
   });
   p.efficiency = /^Efficiency\b/i.test(p.item);
@@ -70,7 +74,7 @@ if (typeof document !== 'undefined') (function () {
   var $ = function (id) { return document.getElementById(id); };
 
   function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
-  function model(repo) { return QM.parseBacklog(state[repo].text); }
+  function model(repo) { var s = state[repo]; return s.model || (s.model = QM.parseBacklog(s.text)); }  // state[repo] is replaced whenever its text is
 
   function edits(repo) {  // the answers changed on this tab, as backlog edits
     var s = state[repo], out = [], today = chicagoDate();
@@ -139,7 +143,7 @@ if (typeof document !== 'undefined') (function () {
 
   function card(b) {
     var s = state[cur], key = QM.blockKey(b), p = questionParts(b);
-    var li = el('li', 'q-card' + (p.efficiency ? ' eff' : '') + (p.answer ? ' answered' : ''));
+    var li = el('li', 'q-card' + (p.efficiency ? ' eff' : '') + (p.answer ? ' answered' : '') + (p.session ? ' session' : ''));
     var meta = [p.tag || 'sweep', p.date].filter(Boolean).join(' · ') + (p.asked ? ' · asked ' + p.asked : '');
     li.appendChild(el('p', 'q-meta', meta));
     li.appendChild(el('p', 'q-item', p.item));
@@ -147,7 +151,8 @@ if (typeof document !== 'undefined') (function () {
     if (p.rec) li.appendChild(el('p', 'q-rec', 'Rec: ' + p.rec));
     if (p.where) li.appendChild(el('p', 'q-where', p.where));
     p.notes.forEach(function (n) { li.appendChild(el('p', 'q-where', n)); });
-    var lab = el('label', 'q-ans', p.answer ? 'Your answer (saved; the next sweep acts on it)' : 'Your answer');
+    if (p.session) li.appendChild(el('p', 'q-session', 'Needs a session you start: ' + p.session));
+    var lab = el('label', 'q-ans', p.session ? 'Your answer (saved; no sweep can carry it out)' : p.answer ? 'Your answer (saved; the next sweep acts on it)' : 'Your answer');
     var ta = el('textarea');
     ta.rows = 2; ta.value = key in s.drafts ? s.drafts[key] : p.answer;
     ta.addEventListener('input', function () { s.drafts[key] = ta.value; renderTabs(); renderBar(); });
@@ -170,6 +175,8 @@ if (typeof document !== 'undefined') (function () {
     if (s.error) { body.appendChild(el('p', 'bl-stop', s.error)); return; }
     var qs = openQuestions(model(cur));
     if (!qs.length) { body.appendChild(el('p', 'bl-stop', 'No open questions from the sweeps here.')); return; }
+    var ns = qs.filter(function (b) { return questionParts(b).session; }).length;
+    if (ns) body.appendChild(el('p', 'q-sessions', ns + (ns === 1 ? ' answer needs' : ' answers need') + ' a session you start: no sweep can carry ' + (ns === 1 ? 'it' : 'them') + ' out (marked below).'));
     var list = el('ul', 'bl-list q-list');
     qs.forEach(function (b) { list.appendChild(card(b)); });
     body.appendChild(list);

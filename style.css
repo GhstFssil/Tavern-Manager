@@ -147,8 +147,8 @@ body {
 .btn .label {
   flex: 0 1 auto;
   text-align: center;
-  /* sized so the longest name ("Bloodsoup Hell", 14 characters) nearly fills the face */
-  font-size: min(28px, calc((min(88vw, 460px) - 44px) / 14.4));
+  /* sized so the longest name ("Portent Companion", 17 characters) nearly fills the face */
+  font-size: min(28px, calc((min(88vw, 460px) - 44px) / 17.4));
   line-height: 1.2;
   text-shadow: 2px 2px 0 rgba(143, 251, 234, .75);
 }
@@ -197,9 +197,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .btn { transition: none; }
 }
-@media (max-height: 640px) {
+@media (max-height: 820px) {  /* four doors: keep a 1280x800 screen from scrolling */
   .scene { gap: 28px; }
   .sign-wrap { margin-top: 36px; }
+  .doors { gap: 18px; }
 }
 
 /* ---------- Tavern account (top corner) ---------- */

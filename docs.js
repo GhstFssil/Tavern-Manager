@@ -2,15 +2,20 @@
    branch (the sweep reports are there), through the backlog service (/api/backlog/docs/...), which checks the
    sign-in again on every request. Loads after backlog.js for BACKLOG_API, REPO_LABELS and REPO_ORDER. The address
    keeps the open doc (#repo|branch|path), so a doc can be bookmarked or reloaded. Above the docs, "SQL files": the
-   SQL file of BSH's and Lifebrained's newest server release (/api/backlog/sql), to download or copy for Supabase.
+   SQL file of BSH's, Lifebrained's and Portent Companion's newest server release (/api/backlog/sql), to download or copy for Supabase.
    After the repo tabs, "Sweep logs": each nightly sweep's summary (/api/backlog/logs), newest first, with how it ended,
    and a "Running now" button: the sweep going now, if any (/api/backlog/logs/running), refreshed every 30 s while open.
    Then "Sweeps", the read-only sweeps manager (/api/backlog/sweeps): each sweep's last run, its message, its recent
    run minutes and what its Nightly-<tag> branch holds over next. Then "Trends" (/api/backlog/trends, drawn by
-   trends.js): everything the nightly run scores and tracks, night by night. */
+   trends.js): everything the nightly run scores and tracks, night by night. Then "Dials" (/api/backlog/dials/<repo>):
+   each repo's SWEEP-DIALS.md on main, the numbers its sweeps work to, with a Save per repo (one commit to main; a 409
+   reloads that repo's card). On a repo tab, the Publish button
+   (/api/backlog/publish/<repo>): a preview first (?dry=1: what next and each Nightly-* branch bring, the version
+   before and after, the parked BACKLOG entries it deletes, changed SQL files, Poly Runner's CHANGELOG entry to
+   edit), then "Publish to main" sends the branches the preview saw; a 409 (something moved) shows a fresh preview. */
 (function () {
   var sb = null, repos = [], cur = '', lists = {}, busy = false, LOGS = '~logs', logList = null;
-  var TRENDS = '~trends', SWEEPS = '~sweeps', liveTimer = null, LIVE_EVERY = 30000;
+  var TRENDS = '~trends', SWEEPS = '~sweeps', DIALS = '~dials', liveTimer = null, LIVE_EVERY = 30000;
   var $ = function (id) { return document.getElementById(id); };
 
   function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
@@ -20,10 +25,12 @@
     return s.data && s.data.session ? s.data.session.access_token : '';
   }
 
-  async function api(path) {
+  async function api(path, body, method) {
     var t = await token();
     if (!t) throw { status: 401, error: 'Sign in again on the front page.' };
-    var r = await fetch(BACKLOG_API + path, { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } });
+    var opt = { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } };
+    if (body) { opt.method = method || 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
+    var r = await fetch(BACKLOG_API + path, opt);
     var j = {};
     try { j = await r.json(); } catch (e) { j = { error: 'The backlog service did not answer (' + r.status + ').' }; }
     if (!r.ok) { j.status = r.status; throw j; }
@@ -64,8 +71,104 @@
     tr.setAttribute('aria-selected', cur === TRENDS ? 'true' : 'false'); tr.setAttribute('data-repo', TRENDS); tr.textContent = 'Trends';
     tr.addEventListener('click', function () { if (!busy) openTrends(); });
     box.appendChild(tr);
+    var dl = document.createElement('button');
+    dl.type = 'button'; dl.className = 'bl-tab dc-logs-tab' + (cur === DIALS ? ' on' : ''); dl.setAttribute('role', 'tab');
+    dl.setAttribute('aria-selected', cur === DIALS ? 'true' : 'false'); dl.setAttribute('data-repo', DIALS); dl.textContent = 'Dials';
+    dl.addEventListener('click', function () { if (!busy) openDials(); });
+    box.appendChild(dl);
     if (cur !== LOGS) liveClose();
     $('dc-live-btn').hidden = cur !== LOGS;
+    if (pubRepo !== cur) pubClose();
+    $('dc-pub-btn').hidden = repos.indexOf(cur) < 0;
+  }
+
+  // ---------- Publish ----------
+  var pubRepo = '', pubBusy = false;
+  function pubClose() {
+    pubRepo = ''; $('dc-pub').hidden = true; $('dc-pub').innerHTML = '';
+    $('dc-pub-btn').setAttribute('aria-expanded', 'false');
+  }
+  function plural(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }
+  function pubVersion(v) {
+    if (v.kind === 'whole') return 'Version ' + v.from + ' \u2192 ' + v.to + ' (next makes a release: the next whole number).';
+    if (v.kind === 'decimal') return 'Version ' + v.from + ' \u2192 ' + v.to + ' (nightly fixes: one decimal per branch that makes a release).';
+    return 'No release: only docs, tests or tools change. The version stays ' + v.from + '.';
+  }
+  function pubRender(d, note) {
+    var box = $('dc-pub'), name = REPO_LABELS[d.repo] || d.repo; box.innerHTML = '';
+    box.appendChild(el('h2', '', 'Publish ' + name));
+    if (note) box.appendChild(el('p', 'bl-note warn', note));
+    if (d.sweep_running) box.appendChild(el('p', 'bl-note warn dc-pub-sweep', 'A nightly sweep is running now. If it is in this repo, it may push while you publish (then nothing is pushed and you look again).'));
+    if (d.nothing) {
+      box.appendChild(el('p', 'bl-note dc-pub-nothing', 'Nothing to publish: next and the nightly branches hold nothing over main.'));
+      return pubButtons(box, null);
+    }
+    box.appendChild(el('p', 'bl-note dc-pub-ver', pubVersion(d.version)));
+    var ul = el('ul', 'dc-pub-branches');
+    d.branches.forEach(function (b) {
+      var li = el('li'), det = el('details');
+      det.appendChild(el('summary', '', b.name + ': ' + plural(b.commits.length, 'commit') + (b.release ? ', makes a release' : ', no release')));
+      var cl = el('ul'); b.commits.forEach(function (c) { cl.appendChild(el('li', '', c)); }); det.appendChild(cl);
+      li.appendChild(det); ul.appendChild(li);
+    });
+    box.appendChild(el('h3', '', 'Merged into main')); box.appendChild(ul);
+    if (d.backlog.length) {
+      var bd = el('details', 'dc-pub-backlog'); bd.appendChild(el('summary', '', 'Deletes ' + d.backlog.length + ' parked BACKLOG ' + (d.backlog.length === 1 ? 'entry' : 'entries') + ' (Built on Nightly-backlog)'));
+      var bl = el('ul'); d.backlog.forEach(function (x) { bl.appendChild(el('li', '', x)); }); bd.appendChild(bl); box.appendChild(bd);
+    }
+    box.appendChild(d.sql.length ? el('p', 'bl-note warn dc-pub-sql', 'SQL changed: re-run ' + d.sql.join(', ') + ' in the Supabase SQL editor after publishing.')
+      : el('p', 'bl-note dc-pub-sql', 'No SQL file changed.'));
+    var ta = null;
+    if (d.changelog != null) {
+      box.appendChild(el('h3', '', 'CHANGELOG entry for v' + d.version.to));
+      box.appendChild(el('p', 'bl-note', 'Title on the first line, then "## Heading" lines and "- " changes. Players see this.'));
+      ta = el('textarea', 'dc-pub-changelog'); ta.value = d.changelog; ta.setAttribute('aria-label', 'CHANGELOG entry'); box.appendChild(ta);
+    }
+    box.appendChild(el('p', 'bl-note', 'Publishing merges, bumps and pushes main and next (no tests). The server deploys main and makes the release; the nightly branches carry on.'));
+    pubButtons(box, function () { pubGo(d, ta ? ta.value : null); });
+  }
+  function pubButtons(box, go) {
+    var row = el('div', 'dc-pub-go');
+    if (go) { var b = el('button', 'bl-btn dc-pub-do', 'Publish to main'); b.type = 'button'; b.addEventListener('click', go); row.appendChild(b); }
+    var c = el('button', 'bl-btn dc-pub-cancel', go ? 'Cancel' : 'Close'); c.type = 'button'; c.addEventListener('click', pubClose); row.appendChild(c);
+    box.appendChild(row);
+  }
+  async function pubPreview(note) {
+    var repo = cur, box = $('dc-pub');
+    pubRepo = repo; box.hidden = false; $('dc-pub-btn').setAttribute('aria-expanded', 'true');
+    box.innerHTML = ''; box.appendChild(el('p', 'bl-note', 'Working out what would be published (a dry run, nothing is pushed)...'));
+    pubBusy = true;
+    try { var d = await api('/publish/' + encodeURIComponent(repo) + '?dry=1', {}); if (pubRepo === repo) pubRender(d, note); }
+    catch (e) { if (pubRepo === repo) pubFail(e); }
+    finally { pubBusy = false; }
+  }
+  function pubFail(e) {
+    var box = $('dc-pub'); box.innerHTML = '';
+    box.appendChild(el('h2', '', 'Publish ' + (REPO_LABELS[pubRepo] || pubRepo)));
+    box.appendChild(el('p', 'bl-note warn dc-pub-err', (e && e.error) || 'The backlog service is not reachable.'));
+    if (e && e.conflict) box.appendChild(el('p', 'bl-note', 'Conflict in ' + e.conflict.merge + ': ' + (e.conflict.files.join(', ') || '?') + '. Nothing was pushed.'));
+    pubButtons(box, null);
+  }
+  async function pubGo(d, changelog) {
+    if (pubBusy) return;
+    if (!window.confirm('Publish ' + (REPO_LABELS[d.repo] || d.repo) + ' to main' + (d.version.to !== d.version.from ? ' as version ' + d.version.to : '') + '?')) return;
+    var repo = d.repo, box = $('dc-pub'), body = { state: d.state };
+    if (changelog != null) body.changelog = changelog;
+    pubBusy = true; box.querySelectorAll('button, textarea').forEach(function (x) { x.disabled = true; });
+    show('Publishing...');
+    try {
+      var r = await api('/publish/' + encodeURIComponent(repo), body);
+      delete lists[repo];
+      box.innerHTML = ''; box.appendChild(el('h2', '', 'Published ' + (REPO_LABELS[repo] || repo)));
+      box.appendChild(el('p', 'bl-note dc-pub-done', 'main is now ' + r.commit.slice(0, 7) + (r.version.to !== r.version.from ? ', version ' + r.version.to : ', no release') +
+        '. The server deploys it and makes the release; next matches main.' + (r.sql.length ? ' Remember to re-run ' + r.sql.join(', ') + '.' : '')));
+      pubButtons(box, null); show('');
+    } catch (e) {
+      show('');
+      pubBusy = false;
+      if (e && e.status === 409 && e.state) return pubPreview('Something moved since the preview, so nothing was published. Here is the new state.');
+      pubFail(e);
+    } finally { pubBusy = false; }
   }
 
   function el(tag, cls, text) {
@@ -168,6 +271,91 @@
     } catch (e) { failed(e); } finally { busy = false; }
   }
 
+  // ---------- Dials ----------
+  function dialCard(sec, r, d, note) {
+    sec.innerHTML = '';
+    sec.appendChild(el('h2', '', REPO_LABELS[r] || r));
+    if (note) sec.appendChild(el('p', 'bl-note warn', note));
+    if (!d) { sec.appendChild(el('p', 'bl-note', 'No SWEEP-DIALS.md on main.')); return; }
+    var ul = el('ul', 'dc-dials'), inputs = {};
+    d.dials.forEach(function (x) {
+      var li = el('li', 'dc-dial'), id = 'dial-' + r + '-' + x.name.replace(':', '-'), edits = x.name.indexOf('edits:') === 0;
+      var lab = el('label', '', x.name.replace('edits:', 'edits: ') + ', ' + x.what); lab.htmlFor = id;
+      var box = el('span', 'dc-dial-set'), inp = el('input');
+      inp.id = id; inp.type = 'text'; inp.inputMode = 'numeric'; inp.value = String(x.value); inp.setAttribute('data-dial', x.name);
+      inp.setAttribute('aria-describedby', id + '-hint');
+      var step = function (by) {
+        var v = inp.value.trim();
+        if (v === 'any') v = by > 0 ? 'any' : '0';
+        else { var n = parseInt(v, 10); n = isNaN(n) ? 0 : n + by; v = n < 0 ? "0" : String(n); }
+        inp.value = v; dirty();
+      };
+      var minus = el('button', 'bl-btn dc-dial-step', '\u2212'), plus = el('button', 'bl-btn dc-dial-step', '+');
+      minus.type = plus.type = 'button';
+      minus.setAttribute('aria-label', 'Lower ' + x.name); plus.setAttribute('aria-label', 'Raise ' + x.name);
+      minus.addEventListener('click', function () { step(-1); }); plus.addEventListener('click', function () { step(1); });
+      inp.addEventListener('input', dirty);
+      box.appendChild(minus); box.appendChild(inp); box.appendChild(plus);
+      if (edits) {
+        var any = el('button', 'bl-btn dc-dial-any', 'any'); any.type = 'button';
+        any.setAttribute('aria-label', 'No cap on ' + x.name);
+        any.addEventListener('click', function () { inp.value = 'any'; dirty(); }); box.appendChild(any);
+      }
+      li.appendChild(lab); li.appendChild(box);
+      li.appendChild(el('span', 'dc-dial-hint', edits ? 'A whole number, or any for no cap.' : x.name === 'questions' ? 'A whole number: a guide, not a limit.' : 'A whole number.'));
+      li.lastChild.id = id + '-hint';
+      inputs[x.name] = { input: inp, was: String(x.value) }; ul.appendChild(li);
+    });
+    sec.appendChild(ul);
+    var save = el('button', 'bl-btn dc-dial-save', 'Save ' + (REPO_LABELS[r] || r) + ' dials'); save.type = 'button'; save.disabled = true;
+    var msg = el('p', 'bl-note dc-dial-msg', ''); msg.setAttribute('role', 'status');
+    function values() {
+      var out = {}, bad = '';
+      Object.keys(inputs).forEach(function (k) {
+        var v = inputs[k].input.value.trim();
+        if (v === inputs[k].was) return;
+        if (v === 'any' && k.indexOf('edits:') === 0) out[k] = 'any';
+        else if (/^\d+$/.test(v)) out[k] = parseInt(v, 10);
+        else bad = bad || k;
+      });
+      return { out: out, bad: bad };
+    }
+    function dirty() {
+      var v = values(); save.disabled = !!v.bad || !Object.keys(v.out).length;
+      msg.className = 'bl-note dc-dial-msg' + (v.bad ? ' warn' : '');
+      msg.textContent = v.bad ? 'The ' + v.bad + ' dial takes a whole number' + (v.bad.indexOf('edits:') === 0 ? ' or any.' : '.') : Object.keys(v.out).length ? 'Not saved yet.' : '';
+    }
+    save.addEventListener('click', async function () {
+      var v = values(); if (v.bad || !Object.keys(v.out).length || busy) return;
+      busy = true; save.disabled = true; msg.className = 'bl-note dc-dial-msg'; msg.textContent = 'Saving...';
+      try {
+        await api('/dials/' + r, { base: d.commit, values: v.out }, 'PUT');
+        dialCard(sec, r, await api('/dials/' + r), 'Saved to main. The sweeps use it from tonight.');
+      } catch (e) {
+        if (e && e.status === 409 && e.dials) dialCard(sec, r, e, 'Someone changed these dials or main since you loaded them, so nothing was saved. Here are the latest.');
+        else { msg.className = 'bl-note dc-dial-msg warn'; msg.textContent = (e && e.error) || 'The backlog service is not reachable.'; dirty(); }
+      } finally { busy = false; }
+    });
+    sec.appendChild(save); sec.appendChild(msg);
+  }
+
+  async function openDials() {
+    cur = DIALS; renderTabs(); busy = true; show('Loading...');
+    $('dc-pick').hidden = true;
+    try {
+      var got = await Promise.all(repos.map(function (r) {
+        return api('/dials/' + r).catch(function (e) { if (e && e.status === 404) return null; throw e; });
+      }));
+      var body = $('bl-body'); body.innerHTML = '';
+      repos.forEach(function (r, i) {
+        var sec = el('section', 'bl-sec dc-dials-sec'); sec.setAttribute('data-repo', r);
+        dialCard(sec, r, got[i]); body.appendChild(sec);
+      });
+      history.replaceState(null, '', '#' + DIALS);
+      show("Each repo's SWEEP-DIALS.md on main: the numbers its nightly sweeps work to. Saving makes one commit to main.");
+    } catch (e) { failed(e); } finally { busy = false; }
+  }
+
   async function openSweeps() {
     cur = SWEEPS; renderTabs(); busy = true; show('Loading...');
     $('dc-pick').hidden = true;
@@ -185,8 +373,16 @@
         sec.appendChild(ul); body.appendChild(sec);
       });
       history.replaceState(null, '', '#' + SWEEPS);
-      show('Read-only, in run order. The nightly run starts at 0:00.');
+      show(cycleNote(d.cycle));
     } catch (e) { failed(e); } finally { busy = false; }
+  }
+
+  // The sweep cycle's state (SWEEPS.md, The sweep cycle): its next slot and interval, the round so far.
+  function cycleNote(c) {
+    if (!c || !c.next) return 'Read-only, in run order. The sweep cycle has not started yet.';
+    var t = 'Read-only, in run order. The sweep cycle: a slot every ' + c.interval + ' min (the interval dial, Dials tab); next slot ' + c.next.slice(11) + '.';
+    if (c.done && c.done.length) t += ' This round so far: ' + c.done.length + ' sweep' + (c.done.length === 1 ? '' : 's') + '.';
+    return t;
   }
 
   function logLabel(e) { return e.repo ? (REPO_LABELS[e.repo] || e.repo) + ': ' + e.sweep : e.sweep; }
@@ -271,6 +467,7 @@
     if (repo === LOGS) return openLogs(wantPath);
     if (repo === SWEEPS) return openSweeps();
     if (repo === TRENDS) return openTrends();
+    if (repo === DIALS) return openDials();
     cur = repo; renderTabs(); busy = true; show('Loading...');
     $('dc-branch-lab').hidden = false; $('dc-file-name').textContent = 'Doc';
     try {
@@ -384,7 +581,7 @@
     if (!repos.length) return stop('No repos found.');
     loadSql();
     var want = (location.hash || '').slice(1).split('|').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } });
-    openRepo(repos.indexOf(want[0]) > -1 || want[0] === LOGS || want[0] === SWEEPS || want[0] === TRENDS ? want[0] : repos[0], want[1], want[2]);
+    openRepo(repos.indexOf(want[0]) > -1 || want[0] === LOGS || want[0] === SWEEPS || want[0] === TRENDS || want[0] === DIALS ? want[0] : repos[0], want[1], want[2]);
   }
 
   $('dc-branch').addEventListener('change', function () {
@@ -393,6 +590,7 @@
     fillFiles(br, was); openDoc();
   });
   $('dc-live-btn').addEventListener('click', liveToggle);
+  $('dc-pub-btn').addEventListener('click', function () { if (pubBusy) return; if (pubRepo === cur) pubClose(); else pubPreview(); });
   $('dc-file').addEventListener('change', function () { if (!busy) openDoc(); });
   $('bl-reload').addEventListener('click', function () {
     if (busy || !cur) return;
@@ -400,6 +598,7 @@
     if (cur === LOGS) { logList = null; if (liveTimer) liveLoad(); return openLogs(p); }
     if (cur === SWEEPS) return openSweeps();
     if (cur === TRENDS) return openTrends();
+    if (cur === DIALS) return openDials();
     delete lists[cur]; openRepo(cur, b, p);
   });
   boot().catch(function () { stop('Something went wrong. Reload the page.'); });

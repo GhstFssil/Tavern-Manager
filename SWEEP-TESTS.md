@@ -1,13 +1,13 @@
 # Nightly sweep: the test suite
 
-Tag `tests`, branch `Nightly-tests` (a branch sweep), one test area per night, at most 3 tests changed. It is not scheduled on its own: a backlog night that finds nothing left to build becomes a test sweep night (SWEEP-BACKLOG.md, "When there is nothing to build"). Every such night this sweep checks one area's tests for failing, flaky, stale and unclear ones, makes slow ones faster with the same checks, and writes tests for features in that area with no test. It changes only `tests/`, never the page, the backlog service, the SQL or the server. The shared rules are in `SWEEPS.md`: read it first, then this file (its "Take tonight's share" step: the state file's "Next area"). Together with CLAUDE.md they are the whole job.
+Tag `tests`, branch `Nightly-tests` (a branch sweep), one test area per night, at most the `edits:tests` dial of tests changed. It is not scheduled on its own: a backlog night that finds nothing left to build becomes a test sweep night (SWEEP-BACKLOG.md, "When there is nothing to build"). Every such night this sweep checks one area's tests for failing, flaky, stale and unclear ones, makes slow ones faster with the same checks, and writes tests for features in that area with no test. It changes only `tests/`, never the page, the backlog service, the SQL or the server. The shared rules are in `SWEEPS.md`: read it first, then this file (its "Take tonight's share" step: the state file's "Next area"). Together with CLAUDE.md they are the whole job.
 
 Never change features, looks, sign-in rules or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
 
 ## State
 `sweep-reports/STATE-tests.md` holds `Next area: landing` (the starting value) and "Tests added by nights". Areas, in order, and their tests (SWEEPS.md, Testing rules): landing (`tests/account-smoke.js`), backlog pages (`tests/backlog-page-smoke.js`, `tests/questions-page-smoke.js`), backlog service (`tests/backlog-service-smoke.py`), SQL (`tests/tavern-sql.sh`, `tests/tavern-migrate.sh`, `tests/supabase-stub.sql`); after SQL comes landing.
 
-**Nightly cap: 3 tests.** Each test added, edited (a fix, an update, a rename, a speed-up) or deleted counts as one (a check added to an existing file counts as one), in this order: stale updates and flaky fixes, then missing tests, then unclear and slow ones. Work past the cap goes in the report only; the area comes round again in four test nights. A regression is never touched, so it never counts.
+**Nightly cap: the `edits:tests` dial (SWEEPS.md, Dials).** Each test added, edited (a fix, an update, a rename, a speed-up) or deleted counts as one (a check added to an existing file counts as one), in this order: stale updates and flaky fixes, then missing tests, then unclear and slow ones. Work past the cap goes in the report only; the area comes round again in four test nights. A regression is never touched, so it never counts.
 
 ## The work
 1. **Run the area**, every test in it, one at a time, three times each; keep the times.

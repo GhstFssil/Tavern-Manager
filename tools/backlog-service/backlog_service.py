@@ -10,6 +10,9 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
   PUT  /api/backlog/<repo>         body {"base", "text", "summary"}
        -> 200 {"commit"}            saved: one commit (BACKLOG.md + its HISTORY.md line)
        -> 409 {"commit", "text"}    main moved since `base`: nothing saved, here is the latest
+  GET  /api/backlog/dials/<repo>   -> {"repo", "commit", "dials": [{"name", "value", "what"}]}  SWEEP-DIALS.md on main
+  PUT  /api/backlog/dials/<repo>   body {"base", "values": {name: whole number, or "any" for edits:*}}
+                                   -> 200 {"commit"} one commit (SWEEP-DIALS.md + its HISTORY.md line); 409 as above
   GET  /api/backlog/docs/<repo>    -> {"repo", "branches": [{"name", "commit", "files": [{"path", "size"}]}]}
                                     every .md file on main, next and each Nightly-* branch (read-only)
   GET  /api/backlog/docs/<repo>/file?branch=<b>&path=<p>
@@ -27,14 +30,26 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
                                     its latest message, last steps (each tool call's own description, never commands
                                     or thinking) and task list; {"running": {"name": null, ...}} between two sweeps
   GET  /api/backlog/sweeps         -> {"running", "sweeps": [{"key", "repo", "tag", "name", "file", "running", "last",
-                                    "message", "runs", "avg_minutes", "branch"}]}  the sweeps manager (read-only): each
+                                    "message", "runs", "avg_minutes", "branch"}], "cycle": {"next", "interval", "last",
+                                    "done", "docs"} or null}  the sweeps manager (read-only): the sweep cycle's state; each
                                     sweep in SWEEP_SCRIPT's table, its last run and message, its recent run minutes,
                                     and what its Nightly-<tag> branch holds over next (commits, unmerged reports)
   GET  /api/backlog/trends         -> {"commit", "docs": {"columns", "rows"}, "sweeps": {"columns", "rows", "summary", "nights"},
-                                    "backlog": {"columns", "rows", "summary"}}  everything the nightly run scores and
-                                    tracks, from DOCS-SCORECARD.md on SCORECARD_REPO's main: the docs scores, the sweep
-                                    stats (each row with its stat score; summary and night totals) and the backlog
-                                    counts, summed up by SWEEP_STATS (tools/sweep-stats.py, installed beside this file)
+                                    "backlog": {"columns", "rows", "summary"}, "progress": {"columns", "rows", "summary"},
+                                    "usage": {"columns", "rows", "goal", "cycles": {"columns", "rows"}}, "health": [{"key", "name", "status", "now",
+                                    "target", "text", "dial"}]}  everything the nightly run scores and tracks, from
+                                    DOCS-SCORECARD.md on SCORECARD_REPO's main: the docs scores, the sweep stats (each
+                                    row with its stat score; summary and night totals), the backlog counts, the work done
+                                    per night (readout), usage per day and per cycle and the health HUD, summed up by SWEEP_STATS
+                                    (tools/sweep-stats.py, installed beside this file)
+  POST /api/backlog/publish/<repo>?dry=1  body {}  -> {"repo", "state", "branches": [{"name", "commits", "release"}],
+                                    "version": {"from", "to", "kind"}, "backlog", "sql", "changelog", "nothing",
+                                    "commit", "sweep_running"}  the Publish button's preview: next and every Nightly-*
+                                    merged into main and bumped in a throwaway clone (publish.py, beside this file);
+                                    nothing pushed. 409 {"error", "conflict": {"merge", "files"}} on a merge conflict
+  POST /api/backlog/publish/<repo>  body {"state", "changelog"?}  -> the same plus "pushed": true: does it for real
+                                    and pushes main and next together (--atomic); 409 {"state"} if any branch moved
+                                    since the preview's state; 409 while another publish of that repo runs
 
 Every request needs `Authorization: Bearer <Tavern sign-in token>` from a dev
 account (checked with Supabase: /auth/v1/user, then rpc is_dev with the same
@@ -45,7 +60,7 @@ Settings (environment): GIT_ROOT (default /srv/git), SUPABASE_URL, SUPABASE_KEY
 (the publishable key from the landing's config.js), HOST (127.0.0.1), PORT (8090),
 TZ_NAME (America/Chicago, for HISTORY.md times), RELEASES_ROOT (/srv/releases),
 SWEEP_LOGS (/srv/sweeps/logs), SWEEP_LOCK (/srv/sweeps/.lock, the nightly run's lock; only looked up in
-/proc/locks, never taken), SWEEP_SCRIPT (/srv/sweeps/nightly, read for its table of sweeps), SCORECARD_REPO
+/proc/locks, never taken), SWEEP_SCRIPT (/srv/sweeps/nightly, read for its table of sweeps), SWEEP_CYCLE (/srv/sweeps/cycle-state.json), SCORECARD_REPO
 (tavern-manager), SWEEP_STATS (sweep-stats.py beside this file).
 """
 import json
@@ -63,16 +78,20 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import publish  # noqa: E402  (publish.py, installed beside this file)
+
 GIT_ROOT = os.environ.get('GIT_ROOT', '/srv/git')
 SUPABASE_URL = os.environ.get('SUPABASE_URL', '').rstrip('/')
 SUPABASE_KEY = os.environ.get('SUPABASE_KEY', '')
 HOST = os.environ.get('HOST', '127.0.0.1')
 PORT = int(os.environ.get('PORT', '8090'))
 RELEASES_ROOT = os.environ.get('RELEASES_ROOT', '/srv/releases')
-SQL_FILES = {'bsh-companion': 'campaigns.sql', 'lifebrained': 'supabase-setup.sql'}   # repo -> its release's SQL file
+SQL_FILES = {'bsh-companion': 'campaigns.sql', 'lifebrained': 'supabase-setup.sql', 'portent-companion': 'portent.sql'}   # repo -> its release's SQL file
 SWEEP_LOGS = os.environ.get('SWEEP_LOGS', '/srv/sweeps/logs')
 SWEEP_LOCK = os.environ.get('SWEEP_LOCK', '/srv/sweeps/.lock')
 SWEEP_SCRIPT = os.environ.get('SWEEP_SCRIPT', '/srv/sweeps/nightly')
+SWEEP_CYCLE = os.environ.get('SWEEP_CYCLE', '/srv/sweeps/cycle-state.json')
 SCORECARD_REPO = os.environ.get('SCORECARD_REPO', 'tavern-manager')
 SWEEP_STATS = os.environ.get('SWEEP_STATS', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sweep-stats.py'))
 TZ = ZoneInfo(os.environ.get('TZ_NAME', 'America/Chicago'))
@@ -89,6 +108,7 @@ MAX_DOC = 4 * 1024 * 1024       # one doc the reader sends, bytes
 LOG_RE = re.compile(r'^(\d{4}-\d{2}-\d{2})-([a-z0-9][a-z0-9-]*)\.md$')   # a sweep summary's file name
 LOG_HEAD_RE = re.compile(r'^Sweep: (.+) \(([a-z0-9-]+)\)\. Started (\S+ \S+), ended ([^,]+), (.+?)\. Whole session', re.M)
 MAX_LOGS = 300                  # newest summaries listed
+RUN_PREFIX_RE = re.compile(r'^(?:run[2-9]|[0-2]\d[0-5]\d)-')
 SESSION_RE = re.compile(r'^(\d{4}-\d{2}-\d{2})-([a-z0-9][a-z0-9-]*)\.log$')   # a sweep's whole session
 SWEEP_ROW_RE = re.compile(r"^(?:SWEEPS=')?([a-z0-9-]+)\|([a-z0-9-]+)\|([a-z0-9-]+)\|(SWEEP-[A-Z0-9-]+\.md)\|([^|]+)\|", re.M)
 MAX_SESSION = 64 * 1024 * 1024  # a live .log read for the running view, bytes
@@ -96,6 +116,8 @@ LIVE_STEPS = 8                  # last steps shown for the running sweep
 MAX_MESSAGE = 4000              # characters of a message sent
 RECENT_RUNS = 7                 # runs averaged per sweep
 MAX_BRANCH_COMMITS = 15
+PUBLISH_TMP = os.environ.get('PUBLISH_TMP') or None   # where the throwaway clones go (default: the system temp)
+_publish_locks = {}
 TAG_RE = re.compile(r'^v\d+(\.\d+)*$')
 
 _auth_cache = {}                # token -> (expires, user or None)
@@ -379,6 +401,7 @@ def sweep_running():
         return out   # between two sweeps (the next one's clones)
     path = os.path.join(SWEEP_LOGS, name)
     date, rest = SESSION_RE.match(name).groups()
+    rest = RUN_PREFIX_RE.sub('', rest)   # <date>-HHMM-<repo>-<tag> (the cycle) or the old -run2-
     for (r, t), n in names.items():
         if rest == '%s-%s' % (r, t):
             out.update(repo=r, tag=t, sweep=n)
@@ -479,7 +502,7 @@ def sweeps_view():
     logs = sweep_logs()
     out = []
     for key, repo, tag, file, name in sweep_table():
-        mine = [e for e in logs if e['name'] == '%s-%s-%s.md' % (e['date'], repo, tag)]
+        mine = [e for e in logs if RUN_PREFIX_RE.sub('', e['name'][11:]) == '%s-%s.md' % (repo, tag)]
         last = mine[0] if mine else None
         runs = [{'date': e['date'], 'minutes': run_minutes(e['started'], e['ended']), 'ok': e['ok']} for e in mine[:RECENT_RUNS]]
         mins = [r['minutes'] for r in runs if r['minutes'] is not None]
@@ -492,7 +515,21 @@ def sweeps_view():
                     'running': bool(running and running['repo'] == repo and running['tag'] == tag),
                     'last': last, 'message': message, 'runs': runs,
                     'avg_minutes': round(sum(mins) / len(mins)) if mins else None, 'branch': branch})
-    return {'running': running, 'sweeps': out}
+    return {'running': running, 'sweeps': out, 'cycle': cycle_state()}
+
+
+def cycle_state():
+    """The sweep cycle's next slot, interval, last run and round so far (/srv/sweeps/cycle-state.json), or None."""
+    try:
+        with open(SWEEP_CYCLE) as f:
+            s = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(s, dict):
+        return None
+    nxt = s.get('next') if isinstance(s.get('next'), dict) else {}
+    return {'next': nxt.get('at'), 'interval': nxt.get('interval'), 'last': s.get('last') if isinstance(s.get('last'), dict) else None,
+            'done': [k for k in s.get('done') or [] if isinstance(k, str)], 'docs': s.get('docs')}
 
 
 # ---------- trends ----------
@@ -536,12 +573,18 @@ def trends_view():
     stats = t.table_rows(text, t.HEADING, len(t.COLUMNS))
     scored = t.stat_scores(stats)
     bl = t.table_rows(text, t.BL_HEADING, len(t.BL_COLUMNS))
+    pr = t.table_rows(text, t.PR_HEADING, len(t.PR_COLUMNS))
+    us = t.table_rows(text, t.US_HEADING, len(t.US_COLUMNS))
     cols, rows = scores_table(text)
     return {'commit': head,
             'docs': {'columns': cols, 'rows': rows},
             'sweeps': {'columns': t.COLUMNS + ['Stat'], 'rows': [[d[c] for c in t.COLUMNS] + [s] for d, s in scored],
                        'summary': {'columns': t.SUMMARY, 'rows': t.summary(stats)}, 'nights': t.night_totals(scored)},
-            'backlog': {'columns': t.BL_COLUMNS, 'rows': bl, 'summary': {'columns': t.BL_SUMMARY, 'rows': t.backlog_summary(bl)}}}
+            'backlog': {'columns': t.BL_COLUMNS, 'rows': bl, 'summary': {'columns': t.BL_SUMMARY, 'rows': t.backlog_summary(bl)}},
+            'progress': {'columns': t.PR_COLUMNS, 'rows': pr, 'summary': {'columns': t.PR_SUMMARY, 'rows': t.progress_summary(pr)}},
+            'usage': {'columns': t.US_SUMMARY, 'rows': t.usage_summary(us)[:-1], 'goal': t.USAGE_GOAL,
+                      'cycles': {'columns': t.US_CYCLES, 'rows': t.usage_cycles(us)[:-1]}},
+            'health': t.health(bl, pr, us)}
 
 
 def repo_lock(name):
@@ -549,22 +592,82 @@ def repo_lock(name):
         return _repo_locks.setdefault(name, threading.Lock())
 
 
-def save(name, base, text, summary, user):
+DIALS_FILE = 'SWEEP-DIALS.md'
+DIAL_RE = re.compile(r'^- `([a-z][a-z0-9-]*(?::[a-z0-9][a-z0-9-]*)?)`: (\d+|any): (.+)$')
+MAX_DIAL = 10 ** 6
+
+
+def parse_dials(text):
+    """The dials in SWEEP-DIALS.md: [{name, value, what}], value an int or 'any'."""
+    out = []
+    for line in text.split('\n'):
+        m = DIAL_RE.match(line)
+        if m:
+            v = m.group(2)
+            out.append({'name': m.group(1), 'value': v if v == 'any' else int(v), 'what': m.group(3)})
+    return out
+
+
+def set_dials(text, values):
+    """SWEEP-DIALS.md with the given {name: value} changed; every name must be a dial there.
+    Whole numbers only, no upper limit; 'any' (no cap) only on the edits dials."""
+    known = {d['name'] for d in parse_dials(text)}
+    for k, v in values.items():
+        if k not in known:
+            raise Refusal(400, 'No dial named %s.' % k)
+        if v == 'any' and k.startswith('edits:'):
+            continue
+        if isinstance(v, bool) or not isinstance(v, int) or v < 0 or v > MAX_DIAL:
+            raise Refusal(400, 'The %s dial takes a whole number%s.' % (k, ' or "any"' if k.startswith('edits:') else ''))
+    lines = []
+    for line in text.split('\n'):
+        m = DIAL_RE.match(line)
+        if m and m.group(1) in values:
+            line = '- `%s`: %s: %s' % (m.group(1), values[m.group(1)], m.group(3))
+        lines.append(line)
+    return '\n'.join(lines)
+
+
+def dials_view(name):
+    head = main_commit(name)
+    text = read_file(name, head, DIALS_FILE)
+    if text is None:
+        raise Refusal(404, 'This repo has no %s on main.' % DIALS_FILE)
+    return {'repo': name, 'commit': head, 'dials': parse_dials(text)}
+
+
+def save_dials(name, base, values, user):
+    if not isinstance(values, dict) or not values:
+        raise Refusal(400, 'No dials to save.')
     with repo_lock(name):
         head = main_commit(name)
         if head != base:
-            raise Refusal(409, 'BACKLOG.md changed on main since you loaded it.',
-                          {'commit': head, 'text': read_file(name, head, 'BACKLOG.md') or ''})
-        old = read_file(name, head, 'BACKLOG.md')
+            raise Refusal(409, '%s changed on main since you loaded it.' % DIALS_FILE, dials_view(name))
+        text = read_file(name, head, DIALS_FILE)
+        if text is None:
+            raise Refusal(404, 'This repo has no %s on main.' % DIALS_FILE)
+        old = {d['name']: d['value'] for d in parse_dials(text)}
+        new = set_dials(text, values)
+        summary = ', '.join('%s %s to %s' % (k, old[k], v) for k, v in sorted(values.items()) if old.get(k) != v)
+    return save(name, base, new, summary, user, DIALS_FILE, 'Dials', 'Docs page')
+
+
+def save(name, base, text, summary, user, path='BACKLOG.md', label='BACKLOG', tool='backlog editor'):
+    with repo_lock(name):
+        head = main_commit(name)
+        if head != base:
+            raise Refusal(409, '%s changed on main since you loaded it.' % path,
+                          {'commit': head, 'text': read_file(name, head, path) or ''})
+        old = read_file(name, head, path)
         if old is None:
-            raise Refusal(404, 'This repo has no BACKLOG.md on main.')
+            raise Refusal(404, 'This repo has no %s on main.' % path)
         if old == text:
             raise Refusal(422, 'Nothing changed.')
         history = read_file(name, head, 'HISTORY.md') or ''
         if history and not history.endswith('\n'):
             history += '\n'
         stamp = datetime.now(TZ).strftime('%Y-%m-%d %H:%M')
-        history += '- %s | main (backlog editor) | BACKLOG: %s (%s)\n' % (stamp, summary, user['username'])
+        history += '- %s | main (%s) | %s: %s (%s)\n' % (stamp, tool, label, summary, user['username'])
 
         fd, index = tempfile.mkstemp(prefix='backlog-index-')
         os.close(fd)
@@ -572,13 +675,13 @@ def save(name, base, text, summary, user):
         try:
             ienv = {'GIT_INDEX_FILE': index}
             git(name, 'read-tree', head, env=ienv)
-            for path, content in (('BACKLOG.md', text), ('HISTORY.md', history)):
+            for fpath, content in ((path, text), ('HISTORY.md', history)):
                 blob = git(name, 'hash-object', '-w', '--stdin', data=content.encode('utf-8')).decode().strip()
                 mode = '100644'
-                ls = git(name, 'ls-tree', head, '--', path).decode().split()
+                ls = git(name, 'ls-tree', head, '--', fpath).decode().split()
                 if ls:
                     mode = ls[0]
-                git(name, 'update-index', '--add', '--cacheinfo', '%s,%s,%s' % (mode, blob, path), env=ienv)
+                git(name, 'update-index', '--add', '--cacheinfo', '%s,%s,%s' % (mode, blob, fpath), env=ienv)
             tree = git(name, 'write-tree', env=ienv).decode().strip()
         finally:
             if os.path.exists(index):
@@ -587,7 +690,7 @@ def save(name, base, text, summary, user):
         cenv = {'GIT_AUTHOR_NAME': who, 'GIT_AUTHOR_EMAIL': 'backlog-editor@tavern.local',
                 'GIT_COMMITTER_NAME': 'Tavern backlog editor',
                 'GIT_COMMITTER_EMAIL': 'backlog-editor@tavern.local'}
-        message = 'BACKLOG: %s\n\nSaved by %s with the Tavern backlog editor.\n' % (summary, who)
+        message = '%s: %s\n\nSaved by %s with the Tavern %s.\n' % (label, summary, who, tool)
         commit = git(name, 'commit-tree', tree, '-p', head, data=message.encode('utf-8'),
                      env=cenv).decode().strip()
         # Push the commit into the repo itself, so receive-pack runs the usual hooks
@@ -598,11 +701,45 @@ def save(name, base, text, summary, user):
         except RuntimeError as e:
             now = main_commit(name)
             if now != head:
-                raise Refusal(409, 'BACKLOG.md changed on main while saving.',
-                              {'commit': now, 'text': read_file(name, now, 'BACKLOG.md') or ''})
+                raise Refusal(409, '%s changed on main while saving.' % path,
+                              {'commit': now, 'text': read_file(name, now, path) or ''})
             raise
         log('saved %s %s by %s' % (name, commit[:7], who))
         return {'commit': commit}
+
+
+def run_publish(name, user, dry, body):
+    with _repo_locks_lock:
+        lock = _publish_locks.setdefault(name, threading.Lock())
+    if not lock.acquire(blocking=False):
+        raise Refusal(409, 'A publish of this repo is already running.')
+    try:
+        expect, changelog = None, None
+        if not dry:
+            expect, changelog = body.get('state'), body.get('changelog')
+            if not isinstance(expect, dict) or not all(isinstance(k, str) and isinstance(v, str) and SHA_RE.match(v)
+                                                       for k, v in expect.items()) or 'main' not in expect:
+                raise Refusal(400, 'Preview first: the publish needs the branches the preview saw.')
+            if changelog is not None and not isinstance(changelog, str):
+                raise Refusal(400, 'The changelog must be text.')
+        try:
+            if dry:
+                out = publish.run(name, repo_path(name), user['username'], datetime.now(TZ), tmp_root=PUBLISH_TMP)
+            else:
+                with repo_lock(name):   # no backlog-editor save in between
+                    out = publish.run(name, repo_path(name), user['username'], datetime.now(TZ), expect=expect,
+                                      changelog=changelog, push=True, tmp_root=PUBLISH_TMP)
+        except publish.PublishError as e:
+            raise Refusal(e.status, e.message, e.extra)
+        if not dry and out.get('nothing'):
+            raise Refusal(422, 'Nothing to publish.')
+        out['sweep_running'] = sweep_lock_held()
+        if not dry:
+            log('published %s %s by %s (%s)' % (name, out['commit'][:7], user['username'],
+                                                 (out['version'] or {}).get('to')))
+        return out
+    finally:
+        lock.release()
 
 
 # ---------- sign-in ----------
@@ -695,6 +832,12 @@ class Handler(BaseHTTPRequestHandler):
             return 'sweeps', None
         if path == PREFIX + '/trends':
             return 'trends', None
+        m = re.match(r'^' + re.escape(PREFIX) + r'/publish/([a-z0-9][a-z0-9-]*)$', path)
+        if m:
+            return 'publish', m.group(1)
+        m = re.match(r'^' + re.escape(PREFIX) + r'/dials/([a-z0-9][a-z0-9-]*)$', path)
+        if m:
+            return 'dials', m.group(1)
         m = re.match(r'^' + re.escape(PREFIX) + r'/sql/([a-z0-9][a-z0-9-]*)$', path)
         if m:
             return 'sqlfile', m.group(1)
@@ -723,7 +866,7 @@ class Handler(BaseHTTPRequestHandler):
             kind, name = self.route()
             if kind is None:
                 raise Refusal(404, 'Not found.')
-            if kind in ('repos', 'docs', 'docfile', 'sql', 'sqlfile', 'logs', 'logfile', 'running', 'sweeps', 'trends') and method != 'GET' or kind == 'repo' and method not in ('GET', 'PUT'):
+            if kind in ('repos', 'docs', 'docfile', 'sql', 'sqlfile', 'logs', 'logfile', 'running', 'sweeps', 'trends') and method != 'GET' or kind in ('repo', 'dials') and method not in ('GET', 'PUT') or kind == 'publish' and method != 'POST':
                 raise Refusal(405, 'Method not allowed.')
             if not SUPABASE_URL or not SUPABASE_KEY:
                 raise Refusal(503, 'The backlog service has no Tavern sign-in settings.')
@@ -752,6 +895,17 @@ class Handler(BaseHTTPRequestHandler):
             if kind == 'docfile':
                 q = urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '')
                 return self.send_json(200, doc_file(name, (q.get('branch') or [''])[0], (q.get('path') or [''])[0]))
+            if kind == 'dials':
+                if method == 'GET':
+                    return self.send_json(200, dials_view(name))
+                body = self.read_body()
+                base = body.get('base')
+                if not isinstance(base, str) or not SHA_RE.match(base):
+                    raise Refusal(400, 'Missing the commit the dials were loaded from.')
+                return self.send_json(200, save_dials(name, base, body.get('values'), user))
+            if kind == 'publish':
+                q = urllib.parse.parse_qs(self.path.split('?', 1)[1] if '?' in self.path else '')
+                return self.send_json(200, run_publish(name, user, (q.get('dry') or [''])[0] == '1', self.read_body()))
             if method == 'GET':
                 head = main_commit(name)
                 text = read_file(name, head, 'BACKLOG.md')

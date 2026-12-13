@@ -11,6 +11,8 @@ ingress:
     service: http://localhost:80
   - hostname: lifebrained.theunassumingtavern.dev
     service: http://localhost:80
+  - hostname: portent-companion.theunassumingtavern.dev
+    service: http://localhost:80
   - hostname: test.theunassumingtavern.dev
     service: http://localhost:80
     originRequest:
