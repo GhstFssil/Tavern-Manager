@@ -93,6 +93,35 @@ One row per repo per finished night, appended by the docs benchmark (`tools/swee
 | 2026-12-12 | poly-runner | 13 | 71 | 13 | 7 | 2 | 11 |
 | 2026-12-12 | tavern-manager | 8 | 14 | 8 | 0 | 0 | 6 |
 
+## Progress trends
+The work the sweeps do each night, per repo: items completed in the run, Ricky's answers since the night before, and the contributions from the sweeps' own `Counts:` lines (built + added + asked + resolved + own; own = changes on their own, never on the backlog); each its average a night (with the trend once there are 8 nights) and last night's. From `tools/sweep-stats.py progress-trends` over "Progress by nights"; rebuilt each night. The Docs page's Trends tab shows it as the readout, with the efficiency health HUD.
+
+| Repo | Nights | Completed | Completed last | Answered | Answered last | Contributions | Contributions last | Own | Own last |
+|---|---|---|---|---|---|---|---|---|---|
+| bsh-companion | 3 | 0.7 | 2 | 1.7 | 5 | - | - | - | - |
+| lifebrained | 3 | 0.7 | 2 | 2.0 | 6 | - | - | - | - |
+| poly-runner | 3 | 5.7 | 5 | 10.3 | 11 | - | - | - | - |
+| tavern-manager | 3 | 2.7 | 2 | 3.7 | 11 | - | - | - | - |
+| All (night totals) | 3 | 9.7 | 11 | 17.7 | 33 | - | - | - | - |
+
+### Progress by nights
+One row per repo per finished night, appended by the docs benchmark (`tools/sweep-stats.py progress`); never edited. Completed and Answered from git (Completed: newly parked under "Built on ..." or gone from the open items, whichever is more; Answered: `- A (Ricky...` lines added on `main` since the previous night's run); Built to Own from the sweeps' Counts lines ("-" before 2026-12-13, when the sweeps first write them). Seeded 2026-12-12 from git.
+
+| Night | Repo | Completed | Answered | Built | Added | Asked | Resolved | Own |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-11 | bsh-companion | 0 | 0 | - | - | - | - | - |
+| 2026-12-11 | lifebrained | 0 | 0 | - | - | - | - | - |
+| 2026-12-11 | poly-runner | 0 | 0 | - | - | - | - | - |
+| 2026-12-11 | tavern-manager | 0 | 0 | - | - | - | - | - |
+| 2026-12-12 | bsh-companion | 0 | 0 | - | - | - | - | - |
+| 2026-12-12 | lifebrained | 0 | 0 | - | - | - | - | - |
+| 2026-12-12 | poly-runner | 12 | 20 | - | - | - | - | - |
+| 2026-12-12 | tavern-manager | 6 | 0 | - | - | - | - | - |
+| 2026-12-12 run 2 | bsh-companion | 2 | 5 | - | - | - | - | - |
+| 2026-12-12 run 2 | lifebrained | 2 | 6 | - | - | - | - | - |
+| 2026-12-12 run 2 | poly-runner | 5 | 11 | - | - | - | - | - |
+| 2026-12-12 run 2 | tavern-manager | 2 | 11 | - | - | - | - | - |
+
 ## Usage trends
 The weekly usage limit (seven-day percent) per night: what the sweeps themselves used (each from its own session's first and last reading), what other use took before and between them (interactive sessions, chat), and the week's percent at the end of the night; then the averages and trends. Goal: sweeps about 12% a night, 85% a week (Ricky, 2026-12-12). From `tools/sweep-stats.py usage-trends` over "Usage by nights"; rebuilt each night.
 
