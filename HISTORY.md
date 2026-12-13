@@ -197,3 +197,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 07:13 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 6 answers (Gh_stF_ssil)
 - 2026-12-13 07:25 | main | Usage per day and per cycle: SWEEP-DOCS.md step 5 (usage-cycles, finished days only), scorecard "Usage by cycles" seeded, a usage line in the benchmark message (Ricky)
 - 2026-12-13 07:24 | main (docs) | the docs benchmark applies Ricky's answers to its own docs: questions (SWEEP-DOCS.md, Ricky's answers; SWEEPS.md, Answers from Ricky) (Ricky)
+- 2026-12-13 07:33 | main (docs) | Portent's backlog and performance & etc. sweeps join the cycle (SWEEPS.md Order); answers no sweep can carry out get a Needs a session line (SWEEPS.md, Answers from Ricky; SWEEP-BACKLOG.md) (Ricky)
