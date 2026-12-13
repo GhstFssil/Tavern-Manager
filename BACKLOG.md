@@ -16,21 +16,22 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 ## Bugs
 
 ## Ideas
-- [ ] (R261213) Move the sweeps, sweep logs, trends, and dials pages from the Docs section to their own section, called Sweeps/Trends
-- [ ] (R261213) Review the nightly sweeps for any regular tasks they perform that could be run by a non-agentic watchdog function instead. Draft a plan to narrow the scope of the sweeps and have their automateable tasks served up to them by helper/watchdog functions that run alongside them. Goal: reduce the compute load on sweeps without changing the results.
-- [ ] (R261213) Add a 5 hour limit usage tracker for each sweep. If it uses less than 2% of the weekly usage, it should record its usage as a decimal percent by dividing its 5 hour usage by 12 and rounding up to the nearest tenth. If the 5-hour-based estimates and the actual weekly % demonstrably deviate, we can adjust the value to divide by.
 
 ## Built on Nightly-backlog (not yet published)
+- [x] (C261213) backlog: Sweep logs, Sweeps, Trends and Dials moved to their own Sweeps/Trends page (R261213); tests/docs-page-smoke.js
+- [x] (C261213) backlog: 5-hour usage tracker: a sweep under 2% of the week counts its five-hour rise / 12, rounded up to a tenth (R261213); tests/sweep-stats-smoke.py
+- [x] (C261213) backlog: tools/measure-landing.js, the landing measurement kept for perf-etc nights (C261212); run by hand, no test
+- [x] (C261213) backlog: tools/docs-checks.sh, the docs benchmark's mechanical checks for all repos at once (C261212); run by hand, no test
 
 ## Nightly Sweep Questions
+- [ ] (C261213) backlog: Watchdog plan: review the sweeps for regular tasks a plain script could serve them (R261213); Q: a sweep may read only its own sweep file, so it can't review them all: draft the plan in a session you start?; Rec: yes, a session that reads every sweep file and the server's nightly and cycle scripts and writes the plan to BACKLOG.md (80%); SWEEP-*.md, tools/server/nightly, tools/server/cycle; asked 2026-12-13
+- [ ] (C261213) backlog: Efficiency: have the docs benchmark run `sh tools/docs-checks.sh` first and judge only from its output plus the docs (built tonight on Nightly-backlog); Q: make it?; Rec: yes (80%); SWEEP-DOCS.md, The checks; asked 2026-12-13
 - [ ] (C261212) backlog: Email sign-in fails, username works (R261208); Q: which app did it fail in? The landing and Poly Runner send an email with a period as typed, but Bloodsoup Hell's sign-in box looks every entry up as a username, so an email can never work there; Rec: Bloodsoup Hell; a BSH session gives its sign-in the landing's email path (70%); bsh-companion backend.js signIn(); asked 2026-12-12 run 2
   - A (Ricky, 2026-12-12): Bloodsoup Hell
+  - Needs a session (2026-12-13): the fix is in Bloodsoup Hell's repo, not this one
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
   - A (Ricky, 2026-12-12): Read-only weekly sweep.
-- [ ] (C261212) perf-etc: Efficiency: keep the landing measurement script (requests, bytes, sign-in time on the mock) in tools/ so slice 1 nights reuse it; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, slices 1 to 3
-  - A (Ricky, 2026-12-12): yes
-- [ ] (C261212) docs: Efficiency: a script `tools/docs-checks.sh` that prints the mechanical checks for all four repos at once (CLAUDE.md rule count and named files, HANDOFF lines, sections and Last updated, BACKLOG entry form and duplicates, non-merge commits without a HISTORY.md line, perf-etc slice counts), so each night reads only its output plus the docs to judge; Q: make it?; Rec: yes (80%); SWEEP-DOCS.md, The checks
-  - A (Ricky, 2026-12-12): yes
+  - Needs a session (2026-12-13): a new sweep goes in the nightly run's list and the cycle on the server
 - [ ] (C261212) docs: Efficiency: say in SWEEP-DOCS.md, The checks, HISTORY.md, that Ricky's own web edits ("Update BACKLOG.md", "Update SWEEPS.md") need no line and aren't listed, so each night stops re-checking and re-listing them; Q: make it?; Rec: yes (75%); SWEEP-DOCS.md, The checks
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) perf-etc: Editor redraws the whole list on every edit (151 ms a move on Poly Runner's backlog, 6.5 s at 10x its length); Q: redraw only the sections an edit touches?; Rec: yes, guarded by the backlog page test (60%); backlog.js render()
