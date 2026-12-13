@@ -21,7 +21,7 @@
 - `SERVER.md`: how the home server runs (box, access, services, repos, web and tunnel, releases, nightly sweeps, the GitHub mirror until B5).
 - `tools/server/`: copies of the server's scripts and unit files (its README says where each lives).
 - `tools/make_floor.py`: needs Pillow and numpy.
-- `tools/sweep-stats.py`: the docs benchmark's sweep stats (`new`: rows from `/srv/sweeps/logs` and the repos' commits; `trends`: averages, trends and the stat score; `backlog`, `backlog-trends`: each backlog's open questions and items per night, from git). A copy sits beside the backlog service, which uses it for `/trends`. Test: `tests/sweep-stats-smoke.py`.
+- `tools/sweep-stats.py`: the docs benchmark's sweep stats (`new`: rows from `/srv/sweeps/logs` and the repos' commits; `trends`: averages, trends and the stat score; `backlog`, `backlog-trends`: each backlog's open questions and items per night, from git; `usage`, `usage-trends`: each sweep's own rise in weekly usage from its session's readings, with other use between sweeps kept apart). A copy sits beside the backlog service, which uses it for `/trends`. Test: `tests/sweep-stats-smoke.py`.
 - `CNAME`: the custom domain, one line, nothing else.
 
 ## Links

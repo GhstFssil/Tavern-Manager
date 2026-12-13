@@ -162,3 +162,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 19:53 | main | docs: HANDOFF.md next steps carry Ricky's approved Ideas plan
 - 2026-12-12 20:05 | main | docs: CLAUDE.md Shipping: before each commit, check for another session working in the repo and warn Ricky (Ricky approved; rule count unchanged)
 - 2026-12-12 19:56 | next | tools: sweep-stats.py usage and usage-trends (each sweep's own weekly-usage rise from its session's readings, other use between sweeps kept apart, resets followed; test 33/33); nightly script copy writes a Usage line in each summary (Ricky's Ideas plan, step 2)
+- 2026-12-12 19:56 | main | docs: SWEEP-DOCS.md step 5, Usage (skipped until sweep-stats usage is published); DOCS-SCORECARD.md Usage trends and Usage by nights, seeded from the logs; ARCHITECTURE, SERVER, HANDOFF (Ideas plan, step 2)
