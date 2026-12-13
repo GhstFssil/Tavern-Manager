@@ -165,3 +165,6 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 19:56 | main | docs: SWEEP-DOCS.md step 5, Usage (skipped until sweep-stats usage is published); DOCS-SCORECARD.md Usage trends and Usage by nights, seeded from the logs; ARCHITECTURE, SERVER, HANDOFF (Ideas plan, step 2)
 - 2026-12-12 19:59 | main | published next (tools and tests only: sweep-stats usage, nightly copy's Usage line, server file copies; no release, no bump) (Ricky)
 - 2026-12-12 19:59 | main | docs: nightly script installed with the Usage line; SWEEP-DOCS.md usage step no longer skipped; HANDOFF
+- 2026-12-12 14:28 | Nightly-backlog | backlog (2026-12-12 run 2): the sign-in library (220 KB) now loads only with a saved session or when the sign-in panel opens (Ricky's yes to perf-etc); account-smoke guards the session key
+- 2026-12-12 14:28 | Nightly-backlog | backlog (2026-12-12 run 2): tests/overflow-check.js, a reusable overflow check at 390/1280px with optional long text (Ricky's yes to the Efficiency question); named in SWEEP-BACKLOG.md and ARCHITECTURE.md
+- 2026-12-12 14:29 | Nightly-backlog | backlog: built lazy sign-in library load and tests/overflow-check.js; report sweep-reports/2026-12-12-run2-backlog.md; 2 min, efficiency 85
