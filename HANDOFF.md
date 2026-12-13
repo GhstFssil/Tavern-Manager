@@ -1,10 +1,11 @@
 # Handoff
-Last updated 2026-12-12 22:00 (Ideas plan step 7, the sweep cycle: installed, starts 23:59:30; code on `next`, rules on `main`; plan done).
+Last updated 2026-12-13 07:10 (sweep cycle: steady pace all day, docs benchmark in the day's last slot; code on `next`, rules on `main`).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: four doors to Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
 
 ## Done
+- 2026-12-13 07:10: sweep cycle changed (Ricky): no daytime limits (`DAY_START`/`DAY_END`/`NO_BROWSER` gone), every sweep at the same pace around the clock; the docs benchmark takes the day's last slot (`last_slot()`: 23:15 at 45 min) instead of the first from 6:00; an overrun past midnight is followed right away by the day's docs run (`docs_day()`: it counts for the day before, so the next night's slot still runs). `tools/server/cycle` on `next`, installed at `/srv/sweeps/cycle`, service restarted 07:02; SWEEPS.md, SERVER.md on `main`.
 - 2026-12-12 22:00: Ideas plan step 7, the sweep cycle (Ricky: build it now). `tools/server/cycle` at `/srv/sweeps/cycle`, user service `sweep-cycle.service` (enabled; first start 23:59:30 by a one-off timer so tonight's 2026-12-12 rows stay as they are): one sweep a slot on a grid from midnight every `interval` min (new dial in this repo's SWEEP-DIALS.md, 45), overrun starts the next right after, the 13:30 reboot slot skipped, docs benchmark daily at the first slot from 6:00, the rest once a round, daytime 8:00-23:00 only the no-browser sweeps. `nightly-sweeps.timer` retired; `nightly` takes `SWEEP_SLOT` (logs `<date>-<HHMM>-<repo>-<tag>`, run label `<date> HH:MM`), `SWEEP_RUN` gone. `sweep-stats.py`: a row per run, totals per day once it has passed. Service `/sweeps` gives the cycle state; Sweeps tab shows it. SWEEPS.md (all five repos, `main`): the run label; Tavern's "The sweep cycle". SWEEP-DOCS.md uses the installed `sweep-stats.py` until v13. Installed: nightly, cycle, service, stats tool. Tests: sweep stats 50/50, service 118/118, docs page 156/156.
 - 2026-12-12 21:51: Ideas plan step 6 on `next` (v13): fourth door "Portent Companion" to `portent-companion.theunassumingtavern.dev` (`config.js`; label font sized for 17 characters; under 820px tall the gaps shrink so 1280x800 still fits); CLAUDE.md three doors and button names made four (Ricky approved; same rule count), README, ARCHITECTURE. Tests: account 32/32, overflow none.
 - 2026-12-12 21:47: Ideas plan step 5, sweep dials. On `main` in all five repos: `SWEEP-DIALS.md` (backlog items, efficiency improvements, questions a night as a guide not a limit (Ricky), `edits:<tag>` per non-backlog sweep; started at today's values, edits `any` where there was no cap); SWEEPS.md "Dials" and the backlog, tests and docs sweep files point at it. On `next` (v13 with Trends): Docs page "Dials" tab and service `GET`/`PUT /api/backlog/dials/<repo>` (one commit a save); service installed and restarted (additive). Tests: service 115/115, docs page 154/154.
@@ -23,12 +24,11 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Ricky (2026-12-10): Debian goes on the added 512 GB SSD, not the 64 GB eMMC (eMMC left alone for now). The box is set up at the TV (far from the router) via phone USB tethering or Wi-Fi, then moved to Ethernet.
 - Ricky (2026-12-09): no hardware benchmark of the mini PC (it works; B4 backs up). The live-stick Claude Code check stays (no AVX).
 - Ricky (2026-12-08): Part B starts without waiting out A6's week. The old Lifebrained project stays as the rollback until Ricky retires it.
-- Ricky (2026-12-08): no scheduled phase sessions (they can't get the repos attached); server work runs in sessions Ricky starts.
-- Never guess an address in `config.js`. Version bumps only with a push that makes a release.
+- Ricky (2026-12-08): no scheduled phase sessions (they can't get the repos attached); server work runs in sessions Ricky starts. Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
 1. The Ideas plan (Ricky approved 2026-12-12; BACKLOG.md Ideas): 2 usage per sweep done (published 2026-12-12, nightly installed: each summary's `Usage:` line, `sweep-stats.py usage` in the benchmark), 3 Publish button done (v12), 4 Trends and 5 dials, 6 fourth door and 7 the sweep cycle's page and stats parts are on `next` (publish them: v13; then delete SWEEP-DOCS.md's "below 13" sentence); the cycle itself runs from 2026-12-13 0:00.
-2. On 2026-12-13, check the cycle's first day: `journalctl --user -u sweep-cycle`, each `/srv/sweeps/logs/2026-12-13-HHMM-*.md` finished with no pushes refused, and the 6:00 docs benchmark used the installed `sweep-stats.py` (rows `2026-12-13 HH:MM`, day totals for 2026-12-12 only from the old logs).
+2. On 2026-12-14, check the cycle: `journalctl --user -u sweep-cycle`, each `/srv/sweeps/logs/2026-12-13-HHMM-*.md` finished with no pushes refused, sweeps ran at a steady pace through the day, and the docs benchmark ran at 23:15 (its first last-slot run) using the installed `sweep-stats.py`.
 3. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section). Also, when Ricky chooses: retire the old Lifebrained project.
 
 ## Gotchas
