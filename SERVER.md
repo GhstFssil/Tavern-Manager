@@ -38,7 +38,7 @@ If Remote Control keeps exiting, run it by hand in tmux (`tmux new -s claude`, t
 
 ## Releases
 - `/srv/git/hooks/release <repo>` runs after a pushed `main`. Landing, BSH, Lifebrained and Portent Companion release when a change touches anything but `.md` files, `tests/`, `tools/`, `.gitignore`, `.gitattributes`; Poly Runner when `poly-runner.html`, `desktop/`, `tools/build_release.py` or the release hook change.
-- Results in `/srv/releases/<repo>/<tag>/`: the zip (Poly Runner: game and desktop zips, from its `tools/build_release.py`; Portent Companion's leaves out `design/`), the SQL file (BSH `campaigns.sql`, Lifebrained `supabase-setup.sql`; Portent Companion none until it has `supabase/portent.sql`), `notes.md`, `release.json`. The tag `vN` goes into the server repo on the released commit and is never moved. Poly Runner's three.js and fonts come from the npm registry, cached in `/srv/releases/.deps`; after a build its downloads page is refreshed and redeployed.
+- Results in `/srv/releases/<repo>/<tag>/`: the zip (Poly Runner: game and desktop zips, from its `tools/build_release.py`; Portent Companion's leaves out `design/`), the SQL file (BSH `campaigns.sql`, Lifebrained `supabase-setup.sql`, Portent Companion `portent.sql`), `notes.md`, `release.json`. The tag `vN` goes into the server repo on the released commit and is never moved. Poly Runner's three.js and fonts come from the npm registry, cached in `/srv/releases/.deps`; after a build its downloads page is refreshed and redeployed.
 - By hand: `/srv/git/hooks/release <repo> --force`. Every run is one line in `/srv/releases/release.log`.
 
 ## Nightly sweeps

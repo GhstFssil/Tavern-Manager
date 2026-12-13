@@ -2,7 +2,7 @@
    branch (the sweep reports are there), through the backlog service (/api/backlog/docs/...), which checks the
    sign-in again on every request. Loads after backlog.js for BACKLOG_API, REPO_LABELS and REPO_ORDER. The address
    keeps the open doc (#repo|branch|path), so a doc can be bookmarked or reloaded. Above the docs, "SQL files": the
-   SQL file of BSH's and Lifebrained's newest server release (/api/backlog/sql), to download or copy for Supabase.
+   SQL file of BSH's, Lifebrained's and Portent Companion's newest server release (/api/backlog/sql), to download or copy for Supabase.
    After the repo tabs, "Sweep logs": each nightly sweep's summary (/api/backlog/logs), newest first, with how it ended,
    and a "Running now" button: the sweep going now, if any (/api/backlog/logs/running), refreshed every 30 s while open.
    Then "Sweeps", the read-only sweeps manager (/api/backlog/sweeps): each sweep's last run, its message, its recent
