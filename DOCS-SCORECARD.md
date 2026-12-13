@@ -93,6 +93,49 @@ One row per repo per finished night, appended by the docs benchmark (`tools/swee
 | 2026-12-12 | poly-runner | 13 | 71 | 13 | 7 | 2 | 11 |
 | 2026-12-12 | tavern-manager | 8 | 14 | 8 | 0 | 0 | 6 |
 
+## Usage trends
+The weekly usage limit (seven-day percent) per night: what the sweeps themselves used (each from its own session's first and last reading), what other use took before and between them (interactive sessions, chat), and the week's percent at the end of the night; then the averages and trends. Goal: sweeps about 12% a night, 85% a week (Ricky, 2026-12-12). From `tools/sweep-stats.py usage-trends` over "Usage by nights"; rebuilt each night.
+
+| Night | Sweeps | Sweeps % | Other use % | Week at end % |
+|---|---|---|---|---|
+| 2026-12-11 | 1 | 1 | - | 5 |
+| 2026-12-12 | 13 | 12 | 13 | 30 |
+| 2026-12-12 run 2 | 13 | 10 | 5 | 45 |
+| Average (trend) | 3 | 8 | 9 | 27 |
+
+### Usage by nights
+Appended each night from `tools/sweep-stats.py usage`; never edited. Percent are whole numbers (the readings are), so a short sweep can show 0. Seeded 2026-12-12 from the logs.
+
+| Night | Sweep | Start % | End % | Sweep % | Other use before % |
+|---|---|---|---|---|---|
+| 2026-12-11 | tavern-manager docs | 4 | 5 | 1 | - |
+| 2026-12-12 | bsh-companion backlog | 17 | 19 | 2 | 12 |
+| 2026-12-12 | bsh-companion perf-etc | 19 | 19 | 0 | 0 |
+| 2026-12-12 | lifebrained backlog | 19 | 20 | 1 | 0 |
+| 2026-12-12 | lifebrained perf-etc | 20 | 21 | 1 | 0 |
+| 2026-12-12 | poly-runner backlog | 21 | 21 | 0 | 0 |
+| 2026-12-12 | poly-runner bugs | 21 | 23 | 2 | 0 |
+| 2026-12-12 | poly-runner perf | 23 | 24 | 1 | 0 |
+| 2026-12-12 | poly-runner gameplay-edges | 24 | 25 | 1 | 0 |
+| 2026-12-12 | poly-runner path-editor-edges | 26 | 27 | 1 | 1 |
+| 2026-12-12 | poly-runner tests | 27 | 28 | 1 | 0 |
+| 2026-12-12 | tavern-manager backlog | 28 | 28 | 0 | 0 |
+| 2026-12-12 | tavern-manager perf-etc | 28 | 29 | 1 | 0 |
+| 2026-12-12 | tavern-manager docs | 29 | 30 | 1 | 0 |
+| 2026-12-12 run 2 | bsh-companion backlog | 35 | 35 | 0 | 5 |
+| 2026-12-12 run 2 | bsh-companion perf-etc | 35 | 35 | 0 | 0 |
+| 2026-12-12 run 2 | lifebrained backlog | 35 | 36 | 1 | 0 |
+| 2026-12-12 run 2 | lifebrained perf-etc | 36 | 36 | 0 | 0 |
+| 2026-12-12 run 2 | poly-runner backlog | 36 | 37 | 1 | 0 |
+| 2026-12-12 run 2 | poly-runner bugs | 37 | 38 | 1 | 0 |
+| 2026-12-12 run 2 | poly-runner perf | 38 | 38 | 0 | 0 |
+| 2026-12-12 run 2 | poly-runner gameplay-edges | 38 | 39 | 1 | 0 |
+| 2026-12-12 run 2 | poly-runner path-editor-edges | 39 | 40 | 1 | 0 |
+| 2026-12-12 run 2 | poly-runner tests | 40 | 41 | 1 | 0 |
+| 2026-12-12 run 2 | tavern-manager backlog | 41 | 41 | 0 | 0 |
+| 2026-12-12 run 2 | tavern-manager perf-etc | 41 | 42 | 1 | 0 |
+| 2026-12-12 run 2 | tavern-manager docs | 42 | 45 | 3 | 0 |
+
 ### Old efficiency by nights
 The blended efficiency used until 2026-12-12 (0.4 x own + 0.6 x the benchmark's Result, less time points), kept for the record.
 - 2026-12-12: bsh-companion backlog 69 (33 min, own 60), bsh-companion perf-etc 68 (21 min, own 72), lifebrained backlog 82 (5 min, own 85), lifebrained perf-etc 82 (16 min, own 78), poly-runner backlog 76 (180 min, own 55), poly-runner bugs 76 (37 min, own 78), poly-runner perf 67 (46 min, own 62), poly-runner gameplay-edges 65 (13 min, own 70), poly-runner path-editor-edges 77 (2 min, own 88), poly-runner tests 80 (32 min, own 80), tavern-manager backlog 59 (1 min, own 80), tavern-manager tests 79 (4 min, own 85), tavern-manager perf-etc 79 (2 min, own 85), tavern-manager docs 76 (8 min, own 78)
