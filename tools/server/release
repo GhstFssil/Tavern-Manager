@@ -23,8 +23,9 @@ APPS = {  # repo: (zip name, title, extra paths excluded from the zip, SQL file,
     'lifebrained': ('lifebrained', 'Lifebrained', 'supabase|', 'supabase-setup.sql',
                     'the app files (archive copy; the server publishes main by itself).',
                     'the database script. Re-run it in the Supabase SQL editor only if the changes below touch the database.'),
-    'portent-companion': ('portent-companion', 'Portent Companion', 'supabase|design|', None,   # SQL file: supabase/portent.sql once Phase 1 adds it
-                          'the app, ready to upload to any static host.', ''),
+    'portent-companion': ('portent-companion', 'Portent Companion', 'supabase|design|', 'supabase/portent.sql',
+                          'the app, ready to upload to any static host.',
+                          'the database script. Re-run it in the Supabase SQL editor only if the changes below touch the database.'),
 }
 IGNORE = ['*.md', 'tests/*', 'tools/*', '.gitignore', '.gitattributes']          # release.yml paths-ignore
 POLY_PATHS = ['poly-runner.html', 'desktop/*', 'tools/build_release.py', '.github/workflows/release.yml']

@@ -156,7 +156,7 @@ function acctOpen() {
          '<label>Password<input name="pw" type="password" autocomplete="current-password" required></label>' +
          '<p class="acct-msg" role="alert"></p><div class="acct-row"><button type="submit" class="acct-btn">Sign in</button>' +
          '<button type="button" class="acct-btn alt" data-act="close">Close</button></div>' +
-         '<p class="acct-note">Same account as Bloodsoup Hell and Lifebrained.</p></form>';
+         '<p class="acct-note">Same account as Bloodsoup Hell, Lifebrained and Portent Companion.</p></form>';
   }
   panel.innerHTML = h;
   if (!acct.user) acctClient().catch(function () {});  // start the library while the visitor types

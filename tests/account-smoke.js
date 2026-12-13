@@ -20,7 +20,7 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
     await p.route('**/config.js', async rt => { const r = await rt.fetch(); let s = await r.text();
       s = s.replace(/tavernUrl: '[^']*'/, "tavernUrl: ''").replace(/tavernKey: '[^']*'/, "tavernKey: ''"); rt.fulfill({ response: r, body: s }); });
     await p.goto(base); await p.waitForSelector('#doors a, #doors button'); await p.waitForLoadState('networkidle');
-    ok(await p.locator('#doors li').count() === 3, w + 'px blank: three doors');
+    ok(await p.locator('#doors li').count() === 4, w + 'px blank: four doors');
     ok(errs.length === 0, w + 'px blank: no console errors ' + errs.join('|'));
     ok(await p.locator('#acct').isHidden() && !lib, w + 'px blank: no sign-in, library not loaded');
     await p.close();
@@ -59,7 +59,7 @@ let n = 0, fails = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FA
       if (u.includes('/auth/v1/logout')) return rt.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } });
       return json(rt, {}, 404); });
     await p.goto(base); await p.waitForSelector('.acct-chip');
-    ok(await p.locator('#doors li').count() === 3, w + 'px mock: three doors');
+    ok(await p.locator('#doors li').count() === 4, w + 'px mock: four doors');
     ok((await p.textContent('.acct-chip')).trim() === 'Sign in', w + 'px mock: Sign in chip');
     await p.waitForLoadState('networkidle');
     ok(!lib, w + 'px mock: no saved session, library not loaded before Sign in');

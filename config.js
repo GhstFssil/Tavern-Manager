@@ -1,5 +1,5 @@
 /*
-  The Unassuming Tavern: where the three doors lead.
+  The Unassuming Tavern: where the four doors lead.
   This is the only file you edit to wire up your domain. Leave a value '' to keep that door locked
   (the button still shows; pressing it just says the door is barred).
 
@@ -38,6 +38,12 @@ window.TAVERN_CONFIG = {
       label: 'Lifebrained',
       subdomain: 'lifebrained',
       githubPage: 'https://ghstfssil.github.io/Lifebrained/',
+    },
+    {
+      id: 'portent-companion',
+      label: 'Portent Companion',
+      subdomain: 'portent-companion',
+      githubPage: '',
     },
   ],
 };
