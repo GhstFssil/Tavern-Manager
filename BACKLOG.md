@@ -35,8 +35,6 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
   Edit: Replace duration between sweeps with intervals. The next sweep should begin when the current sweep's interval ends: e.g. if the interval is set to an hour and a sweep starts running at 5:00, the next sweep will start at 6:00 whether the first takes 5 minutes or 59 minutes. If a session overflows into the next interval, the next session just starts immediately after it and the intervals don't offset.
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261212) backlog: the sign-in library loads only with a saved session or when the sign-in panel opens (perf-etc question, answered); tests/account-smoke.js
-- [x] (C261212) backlog: tests/overflow-check.js, a reusable overflow check at 390/1280px with optional long text (Efficiency question, answered); tests/overflow-check.js
 
 ## Nightly Sweep Questions
 - [ ] (C261212) backlog: Email sign-in fails, username works (R261208); Q: which app did it fail in? The landing and Poly Runner send an email with a period as typed, but Bloodsoup Hell's sign-in box looks every entry up as a username, so an email can never work there; Rec: Bloodsoup Hell; a BSH session gives its sign-in the landing's email path (70%); bsh-companion backend.js signIn(); asked 2026-12-12 run 2

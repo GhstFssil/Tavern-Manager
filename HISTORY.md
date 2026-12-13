@@ -177,3 +177,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 14:29 | Nightly-backlog | backlog: built lazy sign-in library load and tests/overflow-check.js; report sweep-reports/2026-12-12-run2-backlog.md; 2 min, efficiency 85
 - 2026-12-12 14:35 | Nightly-perf-etc | perf-etc: questions page keeps each backlog parsed once instead of 9 times per keystroke (2.9 to 2.4 ms a keystroke; flat with backlog length)
 - 2026-12-12 14:35 | Nightly-perf-etc | perf-etc: slice 2 (backlog editor, questions page) measured; questions page parses once per load, not per keystroke; report sweep-reports/2026-12-12-run2-perf-etc.md; 5 min, efficiency 80
+- 2026-12-12 20:14 | v12 | Published with the Docs page's Publish button (ricky): next, Nightly-backlog, Nightly-perf-etc; version 11 to 12; 2 parked BACKLOG entries deleted; no SQL change
