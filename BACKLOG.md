@@ -21,7 +21,9 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 
 ## Nightly Sweep Questions
 - [ ] (C261213) backlog: Watchdog plan: review the sweeps for regular tasks a plain script could serve them (R261213); Q: a sweep may read only its own sweep file, so it can't review them all: draft the plan in a session you start?; Rec: yes, a session that reads every sweep file and the server's nightly and cycle scripts and writes the plan to BACKLOG.md (80%); SWEEP-*.md, tools/server/nightly, tools/server/cycle; asked 2026-12-13
+  - A (Ricky, 2026-12-13): yes, a session that reads every sweep file and the server's nightly and cycle scripts and writes the plan to BACKLOG.md
 - [ ] (C261213) backlog: Efficiency: have the docs benchmark run `sh tools/docs-checks.sh` first and judge only from its output plus the docs (built tonight on Nightly-backlog); Q: make it?; Rec: yes (80%); SWEEP-DOCS.md, The checks; asked 2026-12-13
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261212) backlog: Email sign-in fails, username works (R261208); Q: which app did it fail in? The landing and Poly Runner send an email with a period as typed, but Bloodsoup Hell's sign-in box looks every entry up as a username, so an email can never work there; Rec: Bloodsoup Hell; a BSH session gives its sign-in the landing's email path (70%); bsh-companion backend.js signIn(); asked 2026-12-12 run 2
   - A (Ricky, 2026-12-12): Bloodsoup Hell
   - Needs a session (2026-12-13): the fix is in Bloodsoup Hell's repo, not this one
@@ -51,7 +53,9 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 - [ ] (C261213) docs: Efficiency: in tools/sweep-stats.py, read the own score from "NN min, efficiency NN" first: OWN_RE took last run's "efficiency questions ... 12" as an own score of 12, so the benchmark had to find and correct the row by hand; Q: make it?; Rec: yes (85%); tools/sweep-stats.py, OWN_RE and own_score()
   - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) perf-etc: A compiled Python file is committed by mistake (tools/backlog-service/__pycache__/, already in .gitignore; every test run rewrites it); Q: delete it from the repo?; Rec: yes (90%); tools/backlog-service/__pycache__/backlog_service.cpython-313.pyc
+  - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) perf-etc: Efficiency: keep the backlog service measuring script (git calls and time per request on a sandbox repo) as tools/measure-service.py, like tools/measure-landing.js, so slice 3 nights reuse it; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, The work: slices 1 to 3
+  - A (Ricky, 2026-12-13): yes
 
 ## Watch (untested)
 
