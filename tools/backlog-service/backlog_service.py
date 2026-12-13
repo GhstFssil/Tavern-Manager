@@ -675,13 +675,16 @@ def save(name, base, text, summary, user, path='BACKLOG.md', label='BACKLOG', to
         try:
             ienv = {'GIT_INDEX_FILE': index}
             git(name, 'read-tree', head, env=ienv)
+            modes = {}                # each file's mode on main (one ls-tree for both)
+            for entry in git(name, 'ls-tree', '-z', head, '--', path, 'HISTORY.md').decode('utf-8').split('\0'):
+                if '\t' in entry:
+                    meta, fpath = entry.split('\t', 1)
+                    modes[fpath] = meta.split()[0]
+            info = []
             for fpath, content in ((path, text), ('HISTORY.md', history)):
                 blob = git(name, 'hash-object', '-w', '--stdin', data=content.encode('utf-8')).decode().strip()
-                mode = '100644'
-                ls = git(name, 'ls-tree', head, '--', fpath).decode().split()
-                if ls:
-                    mode = ls[0]
-                git(name, 'update-index', '--add', '--cacheinfo', '%s,%s,%s' % (mode, blob, fpath), env=ienv)
+                info += ['--cacheinfo', '%s,%s,%s' % (modes.get(fpath, '100644'), blob, fpath)]
+            git(name, 'update-index', '--add', *info, env=ienv)
             tree = git(name, 'write-tree', env=ienv).decode().strip()
         finally:
             if os.path.exists(index):
