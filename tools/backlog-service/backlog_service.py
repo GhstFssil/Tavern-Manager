@@ -30,7 +30,8 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
                                     its latest message, last steps (each tool call's own description, never commands
                                     or thinking) and task list; {"running": {"name": null, ...}} between two sweeps
   GET  /api/backlog/sweeps         -> {"running", "sweeps": [{"key", "repo", "tag", "name", "file", "running", "last",
-                                    "message", "runs", "avg_minutes", "branch"}]}  the sweeps manager (read-only): each
+                                    "message", "runs", "avg_minutes", "branch"}], "cycle": {"next", "interval", "last",
+                                    "done", "docs"} or null}  the sweeps manager (read-only): the sweep cycle's state; each
                                     sweep in SWEEP_SCRIPT's table, its last run and message, its recent run minutes,
                                     and what its Nightly-<tag> branch holds over next (commits, unmerged reports)
   GET  /api/backlog/trends         -> {"commit", "docs": {"columns", "rows"}, "sweeps": {"columns", "rows", "summary", "nights"},
@@ -59,7 +60,7 @@ Settings (environment): GIT_ROOT (default /srv/git), SUPABASE_URL, SUPABASE_KEY
 (the publishable key from the landing's config.js), HOST (127.0.0.1), PORT (8090),
 TZ_NAME (America/Chicago, for HISTORY.md times), RELEASES_ROOT (/srv/releases),
 SWEEP_LOGS (/srv/sweeps/logs), SWEEP_LOCK (/srv/sweeps/.lock, the nightly run's lock; only looked up in
-/proc/locks, never taken), SWEEP_SCRIPT (/srv/sweeps/nightly, read for its table of sweeps), SCORECARD_REPO
+/proc/locks, never taken), SWEEP_SCRIPT (/srv/sweeps/nightly, read for its table of sweeps), SWEEP_CYCLE (/srv/sweeps/cycle-state.json), SCORECARD_REPO
 (tavern-manager), SWEEP_STATS (sweep-stats.py beside this file).
 """
 import json
@@ -90,6 +91,7 @@ SQL_FILES = {'bsh-companion': 'campaigns.sql', 'lifebrained': 'supabase-setup.sq
 SWEEP_LOGS = os.environ.get('SWEEP_LOGS', '/srv/sweeps/logs')
 SWEEP_LOCK = os.environ.get('SWEEP_LOCK', '/srv/sweeps/.lock')
 SWEEP_SCRIPT = os.environ.get('SWEEP_SCRIPT', '/srv/sweeps/nightly')
+SWEEP_CYCLE = os.environ.get('SWEEP_CYCLE', '/srv/sweeps/cycle-state.json')
 SCORECARD_REPO = os.environ.get('SCORECARD_REPO', 'tavern-manager')
 SWEEP_STATS = os.environ.get('SWEEP_STATS', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sweep-stats.py'))
 TZ = ZoneInfo(os.environ.get('TZ_NAME', 'America/Chicago'))
@@ -106,6 +108,7 @@ MAX_DOC = 4 * 1024 * 1024       # one doc the reader sends, bytes
 LOG_RE = re.compile(r'^(\d{4}-\d{2}-\d{2})-([a-z0-9][a-z0-9-]*)\.md$')   # a sweep summary's file name
 LOG_HEAD_RE = re.compile(r'^Sweep: (.+) \(([a-z0-9-]+)\)\. Started (\S+ \S+), ended ([^,]+), (.+?)\. Whole session', re.M)
 MAX_LOGS = 300                  # newest summaries listed
+RUN_PREFIX_RE = re.compile(r'^(?:run[2-9]|[0-2]\d[0-5]\d)-')
 SESSION_RE = re.compile(r'^(\d{4}-\d{2}-\d{2})-([a-z0-9][a-z0-9-]*)\.log$')   # a sweep's whole session
 SWEEP_ROW_RE = re.compile(r"^(?:SWEEPS=')?([a-z0-9-]+)\|([a-z0-9-]+)\|([a-z0-9-]+)\|(SWEEP-[A-Z0-9-]+\.md)\|([^|]+)\|", re.M)
 MAX_SESSION = 64 * 1024 * 1024  # a live .log read for the running view, bytes
@@ -398,6 +401,7 @@ def sweep_running():
         return out   # between two sweeps (the next one's clones)
     path = os.path.join(SWEEP_LOGS, name)
     date, rest = SESSION_RE.match(name).groups()
+    rest = RUN_PREFIX_RE.sub('', rest)   # <date>-HHMM-<repo>-<tag> (the cycle) or the old -run2-
     for (r, t), n in names.items():
         if rest == '%s-%s' % (r, t):
             out.update(repo=r, tag=t, sweep=n)
@@ -498,7 +502,7 @@ def sweeps_view():
     logs = sweep_logs()
     out = []
     for key, repo, tag, file, name in sweep_table():
-        mine = [e for e in logs if e['name'] == '%s-%s-%s.md' % (e['date'], repo, tag)]
+        mine = [e for e in logs if RUN_PREFIX_RE.sub('', e['name'][11:]) == '%s-%s.md' % (repo, tag)]
         last = mine[0] if mine else None
         runs = [{'date': e['date'], 'minutes': run_minutes(e['started'], e['ended']), 'ok': e['ok']} for e in mine[:RECENT_RUNS]]
         mins = [r['minutes'] for r in runs if r['minutes'] is not None]
@@ -511,7 +515,21 @@ def sweeps_view():
                     'running': bool(running and running['repo'] == repo and running['tag'] == tag),
                     'last': last, 'message': message, 'runs': runs,
                     'avg_minutes': round(sum(mins) / len(mins)) if mins else None, 'branch': branch})
-    return {'running': running, 'sweeps': out}
+    return {'running': running, 'sweeps': out, 'cycle': cycle_state()}
+
+
+def cycle_state():
+    """The sweep cycle's next slot, interval, last run and round so far (/srv/sweeps/cycle-state.json), or None."""
+    try:
+        with open(SWEEP_CYCLE) as f:
+            s = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if not isinstance(s, dict):
+        return None
+    nxt = s.get('next') if isinstance(s.get('next'), dict) else {}
+    return {'next': nxt.get('at'), 'interval': nxt.get('interval'), 'last': s.get('last') if isinstance(s.get('last'), dict) else None,
+            'done': [k for k in s.get('done') or [] if isinstance(k, str)], 'docs': s.get('docs')}
 
 
 # ---------- trends ----------

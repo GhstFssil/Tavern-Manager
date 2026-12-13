@@ -63,7 +63,8 @@ async function setup(b, w, who) {
       { key: 'tavern-backlog', repo: 'tavern-manager', tag: 'backlog', name: 'backlog', file: 'SWEEP-BACKLOG.md', running: false,
         last: { name: '2026-12-12-tavern-manager-backlog.md', date: '2026-12-12', started: '2026-12-12 03:40', ended: '03:40 (0 min)', status: 'exited with code 1', ok: false },
         message: 'Stopped.', runs: [{ date: '2026-12-12', minutes: 0, ok: false }], avg_minutes: 0, branch: null },
-      { key: 'tavern-docs', repo: 'tavern-manager', tag: 'docs', name: 'docs benchmark', file: 'SWEEP-DOCS.md', running: false, last: null, message: null, runs: [], avg_minutes: null, branch: null }] });
+      { key: 'tavern-docs', repo: 'tavern-manager', tag: 'docs', name: 'docs benchmark', file: 'SWEEP-DOCS.md', running: false, last: null, message: null, runs: [], avg_minutes: null, branch: null }],
+      cycle: { next: '2026-12-13 06:45', interval: 45, done: ['poly-bugs'], docs: '2026-12-13', last: null } });
     const dm = u.pathname.match(/\/dials\/([a-z-]+)$/);
     if (dm) { const r = dm[1]; if (!dials[r]) return json(rt, { error: 'This repo has no SWEEP-DIALS.md on main.' }, 404);
       if (q.method() === 'PUT') { const body = JSON.parse(q.postData()); dialPuts.push([r, body]);
@@ -183,6 +184,7 @@ async function setup(b, w, who) {
     ok(await p.locator('#dc-live').isHidden() && await p.locator('#dc-pick').isHidden(), w + 'px dev: sweeps: running panel closed, no menus');
     ok((await p.locator('.dc-sweeps h2').allTextContents()).join('|') === 'Poly Runner|Tavern' && await p.locator('.dc-sweep').count() === 3
       && (await p.textContent('.dc-sweeps-live .dc-live-what')) === 'Poly Runner: bugs in the code sweep', w + 'px dev: sweeps: by repo, running one on top');
+    ok((await p.textContent('#bl-msg')) === 'Read-only, in run order. The sweep cycle: a slot every 45 min (the interval dial, Dials tab); next slot 06:45. This round so far: 1 sweep.', w + 'px dev: sweeps: the cycle\'s next slot ' + await p.textContent('#bl-msg'));
     const bug = p.locator('.dc-sweep[data-key=poly-bugs]');
     ok(await bug.locator('.dc-badge').count() === 1 && (await bug.locator('.dc-sweep-last').textContent()) === 'Last run 2026-12-12, 01:29 to 02:08 (39 min), finished.'
       && (await bug.locator('.dc-sweep-runs').textContent()) === 'About 39 min a run over the last 1 run.'

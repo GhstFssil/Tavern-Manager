@@ -173,6 +173,25 @@ def main():
     mod_spec = importlib.util.spec_from_file_location('sweep_stats', TOOL)
     m = importlib.util.module_from_spec(mod_spec)
     mod_spec.loader.exec_module(m)
+
+    # the sweep cycle: logs <date>-<HHMM>-<repo>-<tag>; a row per run, labelled "<date> HH:MM"; totals per day
+    md('2026-11-20-0300-demo-backlog.md', 'Sweep: backlog (demo). Started 2026-11-20 03:00, ended 03:20 (20 min), finished. Whole session: x.log', 'efficiency 60')
+    md('2026-11-20-1500-demo-backlog.md', 'Sweep: backlog (demo). Started 2026-11-20 15:00, ended 15:10 (10 min), finished. Whole session: x.log', 'efficiency 70')
+    p = run('new', '--table', table, '--logs', logs, '--git', git)
+    cy = [[c.strip() for c in l.strip('|').split('|')][:5] for l in p.stdout.strip().split('\n') if '2026-11-20' in l]
+    check('cycle: a row per run of the day, labelled by its start', cy == [['2026-11-20 03:00', 'demo backlog', 'ok', '60', '20'], ['2026-11-20 15:00', 'demo backlog', 'ok', '70', '10']], p.stdout)
+    p = run('backlog', '--table', table, '--logs', logs, '--git', git)
+    check('cycle: one backlog row for the day, once it has passed', p.returncode == 0 and p.stdout.count('| 2026-11-20 | demo |') == 1 and '03:00' not in p.stdout, p.stdout + p.stderr)
+    d = {k: m.night_of(m.LOG_RE.match(k)) for k in ('2026-11-20-0300-demo-backlog.md', '2026-12-12-run2-demo-backlog.md', '2026-12-12-demo-backlog.md')}
+    check('cycle: night_of is the day; the old labels stand', list(d.values()) == ['2026-11-20', '2026-12-12 run 2', '2026-12-12'], d)
+    tot = m.night_totals([({'Night': '2026-11-20 03:00', 'Own': '60', 'Min': '20', 'Turns': '-', 'Tokens k': '-', 'Cost $': '1', 'Commits': '1', 'Lines': '1', 'Impact': '?'}, None),
+                          ({'Night': '2026-11-20 15:00', 'Own': '70', 'Min': '10', 'Turns': '-', 'Tokens k': '-', 'Cost $': '2', 'Commits': '1', 'Lines': '1', 'Impact': '?'}, None)])
+    check('cycle: night totals sum the day\'s runs', len(tot) == 1 and tot[0]['Night'] == '2026-11-20' and tot[0]['Sweeps'] == 2 and tot[0]['Min'] == 30, tot)
+    tday = m.today()
+    md(tday + '-0100-demo-backlog.md', 'Sweep: backlog (demo). Started %s 01:00, ended 01:05 (5 min), finished. Whole session: x.log' % tday, 'efficiency 60')
+    check('cycle: today is not over yet', m.suite_nights(logs)[tday][3] is False, m.suite_nights(logs).get(tday))
+    os.remove(os.path.join(logs, tday + '-0100-demo-backlog.md'))
+
     for text, want in (('efficiency 60', 60), ('Efficiency:** backlog 80, tests 85', 80), ('efficiency of 62', 62),
                        ('efficiency:** about 2 minutes by the clock. Efficiency 85; waste', 85), ('Efficiency: the change; Rec: yes (70%)', 70),
                        ('nothing', None), ('efficiency 250', None)):

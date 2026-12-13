@@ -165,7 +165,7 @@ def main():
     port = free_port()
     env = dict(os.environ, GIT_ROOT=git_root, SUPABASE_URL='http://127.0.0.1:%d' % sb.server_port,
                SUPABASE_KEY='pub-key', PORT=str(port), RELEASES_ROOT=rel, SWEEP_LOGS=logs,
-               SWEEP_LOCK=os.path.join(tmp, 'sweep.lock'), SWEEP_SCRIPT=os.path.join(tmp, 'nightly'),
+               SWEEP_LOCK=os.path.join(tmp, 'sweep.lock'), SWEEP_SCRIPT=os.path.join(tmp, 'nightly'), SWEEP_CYCLE=os.path.join(tmp, 'cycle-state.json'),
                SCORECARD_REPO='demo', SWEEP_STATS=os.path.join(ROOT, 'tools', 'sweep-stats.py'))
     logf = open(os.path.join(tmp, 'service.log'), 'w')
     svc = subprocess.Popen([sys.executable, '-I', SERVICE], env=env, stderr=logf)
@@ -397,6 +397,20 @@ def main():
                   and br.get('reports') == ['sweep-reports/2026-12-11-backlog.md', 'sweep-reports/2026-12-12-backlog.md'], br)
             check('sweeps: no branch, docs has none', w['demo-tests']['branch'] is None and w['demo-docs']['branch'] is None, w)
             check('sweeps: last message without its header', w['demo-docs']['message'] == 'all good' and w['demo-backlog']['message'] == '', w)
+            check('sweeps: no cycle state, cycle null', b.get('cycle') is None, b.get('cycle'))
+            cyc_md = os.path.join(logs, '2026-12-13-0600-demo-docs.md')
+            with open(cyc_md, 'w') as f:
+                f.write('# x\nSweep: docs benchmark (demo). Started 2026-12-13 06:00, ended 06:05 (5 min), finished. Whole session: x.log\n\ncycle run\n')
+            with open(os.path.join(tmp, 'cycle-state.json'), 'w') as f:
+                json.dump({'next': {'at': '2026-12-13 06:45', 'interval': 45}, 'done': ['demo-backlog', 7], 'docs': '2026-12-13',
+                           'last': {'key': 'demo-docs', 'at': '2026-12-13 06:00', 'ended': '06:05', 'rc': 0}}, f)
+            s, b = call(port, 'GET', A + '/sweeps', 'dev-token')
+            w = {x['key']: x for x in b.get('sweeps', [])}
+            check('sweeps: a cycle run (<date>-HHMM-) is the sweep\'s last', s == 200 and w['demo-docs']['last']['name'] == '2026-12-13-0600-demo-docs.md'
+                  and w['demo-docs']['message'] == 'cycle run' and [r['minutes'] for r in w['demo-docs']['runs']] == [5, 4], w.get('demo-docs'))
+            check('sweeps: the cycle\'s next slot, interval and round', b.get('cycle') == {'next': '2026-12-13 06:45', 'interval': 45, 'done': ['demo-backlog'],
+                  'docs': '2026-12-13', 'last': {'key': 'demo-docs', 'at': '2026-12-13 06:00', 'ended': '06:05', 'rc': 0}}, b.get('cycle'))
+            os.remove(cyc_md)
             s, _ = call(port, 'PUT', A + '/sweeps', 'dev-token', {})
             check('sweeps: PUT 405', s == 405)
 

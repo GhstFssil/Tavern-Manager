@@ -17,6 +17,7 @@ Two kinds of sweep. A **no-branch sweep** (Branch "none") changes no code and ke
 - `efficiency` (2): efficiency improvements each sweep proposes a night, at most (Time and efficiency).
 - `questions` (5): about how many questions for Ricky each sweep writes a night. A guide, not a limit (Ricky, 2026-12-12): under it, turn into questions more of the items you would otherwise skip or leave unclear, where his answer would move them on; over it is fine when each one is needed. Never invent one to reach the number.
 - `edits:<tag>` (the sweep file's own cap; `any` if it has none): changes a non-backlog sweep makes a night, at most. Each fix, speed-up, test or doc change counts as one; `any` means no cap. Work past it goes in the report only, and comes round again.
+- `interval` (45; this repo's SWEEP-DIALS.md only): minutes between the sweep cycle's slots (The sweep cycle). No sweep reads it; the cycle does, at every slot.
 
 ## Unattended rules
 - Nobody is watching: never ask. Decide, or leave the thing alone and write the question for Ricky (no-branch: in the message; branch: in BACKLOG.md, "For Ricky", never in the message).
@@ -28,7 +29,7 @@ Two kinds of sweep. A **no-branch sweep** (Branch "none") changes no code and ke
 - Never build from a `## Task:` section of BACKLOG.md.
 
 ## Names
-- Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-12-backlog`. A BACKLOG.md entry starts `(CYYMMDD) <tag>: `, tonight's date as YYMMDD, for example `(C261212) backlog: `.
+- Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-12-backlog`. Under the sweep cycle a sweep can run more than once a day, so the prompt gives each run its label, `YYYY-MM-DD HH:MM`: "tonight" and "the night" then mean that run, and `<night>` is `YYYY-MM-DD-HHMM-<tag>` (BACKLOG.md entry codes keep the date). A BACKLOG.md entry starts `(CYYMMDD) <tag>: `, tonight's date as YYMMDD, for example `(C261212) backlog: `.
 - Branch sweeps: state `sweep-reports/STATE-<tag>.md`, report `sweep-reports/<night>.md`, screenshots and other files `sweep-reports/<night>/`, all on the branch.
 
 ## State (branch sweeps)
@@ -127,10 +128,19 @@ Every sweep's questions, the docs benchmark's recommendations included (`docs:` 
 - The version: one decimal per merge to `main` that makes a release (ARCHITECTURE.md, Deploy). When a sweep's work reaches `main`, delete the BACKLOG.md entries its sweep file parked for that moment.
 
 ## The nightly run
-The sweeps run on the home server, one after another, so the small box never runs two at once and their pushes to `main` never meet: `/srv/sweeps/nightly`, started by the user timer `nightly-sweeps.timer` at 0:00 America/Chicago (`SERVER.md`, Nightly sweeps). Order: BSH backlog, performance & etc.; Lifebrained backlog, performance & etc.; Poly Runner backlog, bugs, perf, gameplay edges, Editor edges & etc., tests; Tavern backlog, performance & etc.; then the Tavern docs benchmark last, so it sees the others' docs. Each sweep starts in a fresh clone, `/srv/sweeps/work/<repo>`, of the server repo `/srv/git/<repo>.git` (its `origin`), runs headless with no approval prompts and at most 90 minutes, and writes its final message to `/srv/sweeps/logs/<date>-<repo>-<tag>.md` (the whole session: the `.log` beside it, kept 60 days). For the Tavern sweeps the run also makes fresh clones of the other three repos beside this one (and links `BSH-Companion` and `Lifebrained` to them for the SQL tests). Each sweep's prompt is the one below, with the sweep's name and file filled in (`<when>` is "before doing anything else" for the docs benchmark, "before switching branches" for the backlog):
+The sweeps run on the home server, one after another, so the small box never runs two at once and their pushes to `main` never meet: `/srv/sweeps/nightly`, started one sweep a slot, around the clock, by the sweep cycle (`/srv/sweeps/cycle`; The sweep cycle, below; `SERVER.md`, Sweeps). Order: BSH backlog, performance & etc.; Lifebrained backlog, performance & etc.; Poly Runner backlog, bugs, perf, gameplay edges, Editor edges & etc., tests; Tavern backlog, performance & etc.; the Tavern docs benchmark has its own daily slot, so it sees the others' docs. Each sweep starts in a fresh clone, `/srv/sweeps/work/<repo>`, of the server repo `/srv/git/<repo>.git` (its `origin`), runs headless with no approval prompts and at most 90 minutes, and writes its final message to `/srv/sweeps/logs/<date>-<HHMM>-<repo>-<tag>.md` (HHMM: its start) (the whole session: the `.log` beside it, kept 60 days). For the Tavern sweeps the run also makes fresh clones of the other three repos beside this one (and links `BSH-Companion` and `Lifebrained` to them for the SQL tests). Each sweep's prompt is the one below, with the sweep's name and file filled in (`<when>` is "before doing anything else" for the docs benchmark, "before switching branches" for the backlog):
 ```
 You are the nightly <sweep name> sweep for Ricky's Unassuming Tavern landing page. Nobody is watching this session: never ask questions.
 
 1. The working directory is a fresh clone of the home server's repo `/srv/git/tavern-manager.git` (its `origin`), with push access. Use it; clone or add no other repository unless the sweep file says so.
 2. Run `git fetch --depth=1 origin main:refs/remotes/origin/main`, then read SWEEPS.md and <sweep file> as they are on main (`git show origin/main:SWEEPS.md`, `git show origin/main:<sweep file>`), completely, <when>, and do exactly what they say. Read no other SWEEP-*.md file unless the sweep file says so. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them.
 ```
+
+## The sweep cycle
+Since 2026-12-12 (Ricky) the sweeps run on a fixed cycle, not once a night: `/srv/sweeps/cycle` (`tools/server/cycle`; service `sweep-cycle.service`) starts one sweep a slot through the nightly script, around the clock.
+- Slots sit on a fixed grid from midnight, America/Chicago, one every `interval` minutes (the dial above; at least 15, read at every slot). A sweep that runs past its slot makes the next one start right after it; the slots after that keep the grid.
+- A slot whose window touches the 13:30 reboot (13:30 to 13:40) is skipped.
+- The docs benchmark has a fixed daily slot, the first at or after 6:00, so it scores the day before once it is over.
+- Every other sweep runs once a round, in the order above; then a new round starts. Daytime slots (8:00 to 23:00, when Ricky uses the box) run only the sweeps that never start a browser (BSH backlog, BSH performance & etc., docs benchmark; `NO_BROWSER` in the script); the rest keep their place for the night. A slot with nothing it may run stays idle.
+- Each run gets the label `<date> HH:MM` (its start) in its prompt and its logs (`<date>-<HHMM>-<repo>-<tag>`); "tonight" in these rules means that run. `tools/sweep-stats.py` keeps a row per run and counts every total "a night" per day: the runs that started that date, once the day has passed.
+- The Docs page's Sweeps tab shows the next slot, the interval and the round so far; `/srv/sweeps/cycle --plan` prints the next 24 hours' slots and runs nothing.

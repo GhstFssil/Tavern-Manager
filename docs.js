@@ -373,8 +373,16 @@
         sec.appendChild(ul); body.appendChild(sec);
       });
       history.replaceState(null, '', '#' + SWEEPS);
-      show('Read-only, in run order. The nightly run starts at 0:00.');
+      show(cycleNote(d.cycle));
     } catch (e) { failed(e); } finally { busy = false; }
+  }
+
+  // The sweep cycle's state (SWEEPS.md, The sweep cycle): its next slot and interval, the round so far.
+  function cycleNote(c) {
+    if (!c || !c.next) return 'Read-only, in run order. The sweep cycle has not started yet.';
+    var t = 'Read-only, in run order. The sweep cycle: a slot every ' + c.interval + ' min (the interval dial, Dials tab); next slot ' + c.next.slice(11) + '.';
+    if (c.done && c.done.length) t += ' This round so far: ' + c.done.length + ' sweep' + (c.done.length === 1 ? '' : 's') + '.';
+    return t;
   }
 
   function logLabel(e) { return e.repo ? (REPO_LABELS[e.repo] || e.repo) + ': ' + e.sweep : e.sweep; }
