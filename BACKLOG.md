@@ -26,10 +26,6 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 ## Ideas
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261214) backlog: interval map on the Sweeps tab: today's runs so far, the one going and the slots to come (the backlog service needs reinstalling); tests/docs-page-smoke.js, tests/backlog-service-smoke.py
-- [x] (C261214) backlog: the backlog editor redraws only the sections an edit touches; tests/backlog-page-smoke.js
-- [x] (C261214) backlog: the dev pages share one sign-in and service helper; tests/backlog-page-smoke.js, tests/questions-page-smoke.js, tests/docs-page-smoke.js
-- [x] (C261214) backlog: the page tests share their mocked sign-in and service setup (tests/page-mock.js); tests/*-page-smoke.js
 
 ## Nightly Sweep Questions
 - [ ] (C261213) backlog: Watchdog plan: review the sweeps for regular tasks a plain script could serve them (R261213); Q: a sweep may read only its own sweep file, so it can't review them all: draft the plan in a session you start?; Rec: yes, a session that reads every sweep file and the server's nightly and cycle scripts and writes the plan to BACKLOG.md (80%); SWEEP-*.md, tools/server/nightly, tools/server/cycle; asked 2026-12-13
