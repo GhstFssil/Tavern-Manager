@@ -65,6 +65,8 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
   - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
 - [ ] (C261214) backlog: Offload testing from the non-test sweeps (R261213): each session logs the sections (or tests) it touched in a per-repo doc, one watcher runs them on each new non-main commit, queues overruns, logs failures to a doc on main for the test sweep, warns on a big overrun or cut-off tests and pauses near the reboot; Q: plan it together with the watchdog plan instead of a sweep building it?; Rec: yes, in that planning session, with sessions listing the tests to run (70%); SWEEPS.md, Testing rules; tools/server/; asked 2026-12-14
 - [ ] (C261214) backlog: Efficiency: split ARCHITECTURE.md's docs.html bullet (one paragraph of several thousand characters) into a short bullet per tab, so a sweep reads and edits only the tab it touches; Q: make it?; Rec: yes (65%); ARCHITECTURE.md, the docs.html bullet; asked 2026-12-14
+- [ ] (C261214) perf-etc: The Lifebrained move is done, so its one-off tools (inventory, export, check queries and the move test) are spent; Q: delete them (git history keeps them; rolling back to the old project doesn't need them)?; Rec: yes (65%); tools/supabase-inventory.sql, tools/lifebrained-export.sql, tools/lifebrained-check.sql, tests/tavern-migrate.sh, and their mentions in ARCHITECTURE.md, SWEEPS.md, SWEEP-PERF-ETC.md
+- [ ] (C261214) perf-etc: Efficiency: in the SQL slice, skip the tests and timing when no SQL file (here or the two it loads) changed since the last SQL night, noting that commit in the state file; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, The work: slices 4 to 7, item 4
 
 ## Watch (untested)
 
