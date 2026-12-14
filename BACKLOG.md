@@ -24,15 +24,12 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 ## Bugs
 
 ## Ideas
-- [ ] (R261213) Add an "interval map" to the sweeps page, that shows each interval for the current day and what's scheduled to run in them; should include the ability to skip or move an individual run on the list, or change it to a different sweep, if any of that would be easy to set up. If not, that function could be worked out in a session as a separate item.
-- [ ] (R261213) Offload testing from the non-test agents entirely. Create a doc for each repo, where sessions simply report what sections of the code they touched, if any (overwriting the previous entry). Whenever there's a new commit to a branch other than main, a function reads that log and runs the tests for the listed sections automatically; then it logs what it ran and any failures in another doc on main (and merges it), which the next test sweep reviews.
-  One function watches and runs everything so there's no overlap, and overruns get added to the queue. It warns if there's a substantial overrun into the next day or tests get cut off, and pauses within an hour of the reboot window.
-  Risks: Less oversight, slower feedback, possible overflow.
-  Benefits: Higher session efficiency, greater session focus.
-  Alternate workflow: Instead of logging what it touched, a session could log the specific tests it recommends running.
-  (this can be added to the parked idea about watchdog and helper functions)
 
 ## Built on Nightly-backlog (not yet published)
+- [x] (C261214) backlog: interval map on the Sweeps tab: today's runs so far, the one going and the slots to come (the backlog service needs reinstalling); tests/docs-page-smoke.js, tests/backlog-service-smoke.py
+- [x] (C261214) backlog: the backlog editor redraws only the sections an edit touches; tests/backlog-page-smoke.js
+- [x] (C261214) backlog: the dev pages share one sign-in and service helper; tests/backlog-page-smoke.js, tests/questions-page-smoke.js, tests/docs-page-smoke.js
+- [x] (C261214) backlog: the page tests share their mocked sign-in and service setup (tests/page-mock.js); tests/*-page-smoke.js
 
 ## Nightly Sweep Questions
 - [ ] (C261213) backlog: Watchdog plan: review the sweeps for regular tasks a plain script could serve them (R261213); Q: a sweep may read only its own sweep file, so it can't review them all: draft the plan in a session you start?; Rec: yes, a session that reads every sweep file and the server's nightly and cycle scripts and writes the plan to BACKLOG.md (80%); SWEEP-*.md, tools/server/nightly, tools/server/cycle; asked 2026-12-13
@@ -45,12 +42,6 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
   - A (Ricky, 2026-12-12): Read-only weekly sweep.
   - Needs a session (2026-12-13): a new sweep goes in the nightly run's list and the cycle on the server
   - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
-- [ ] (C261212) perf-etc: Editor redraws the whole list on every edit (151 ms a move on Poly Runner's backlog, 6.5 s at 10x its length); Q: redraw only the sections an edit touches?; Rec: yes, guarded by the backlog page test (60%); backlog.js render()
-  - A (Ricky, 2026-12-12): yes, guarded by the backlog page test
-- [ ] (C261212) perf-etc: Sign-in and service helpers (token, api, stop, dev check, repo order) are copied in three page scripts; Q: share them from backlog.js instead?; Rec: yes (65%); backlog.js, questions.js, docs.js page parts
-  - A (Ricky, 2026-12-12): yes
-- [ ] (C261212) perf-etc: Efficiency: move the mocked Supabase and backlog service setup the page tests copy into one tests/ helper, so measurement nights reuse it; Q: make it?; Rec: yes (70%); tests/questions-page-smoke.js, tests/backlog-page-smoke.js setup()
-  - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) docs: Efficiency: in SWEEPS.md, The nightly run, have the prompt show SWEEPS.md and the sweep file in two commands, so the pair (about 30 KB) isn't cut off, saved to a file and read a second time; Q: make it?; Rec: yes (70%); SWEEPS.md, The nightly run (and `tools/server/nightly`)
   - A (Ricky, 2026-12-12): yes
   - Needs a session (2026-12-13): it changes the nightly run's prompt
@@ -65,11 +56,15 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
   - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) perf-etc: Efficiency: keep the backlog service measuring script (git calls and time per request on a sandbox repo) as tools/measure-service.py, like tools/measure-landing.js, so slice 3 nights reuse it; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, The work: slices 1 to 3
   - A (Ricky, 2026-12-13): yes
-- [ ] (C261213) docs: [fact] HANDOFF.md misses v14.1: Done, add "2026-12-13 16:24: v14.1 published with the Publish button: the Sweeps/Trends page (`sweeps.html`), `tools/docs-checks.sh`, `tools/measure-landing.js`."; In progress "Live (landing v14)" -> "Live (landing v14.1)"; Next step 1 "ran at 23:15" -> "ran in the day's last slot"; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done, In progress, Next steps
-- [ ] (C261213) docs: [fact] README.md says the only backend is the Tavern sign-in: "Its only backend is the Tavern account sign-in" -> "Its backends are the Tavern account sign-in and, for dev accounts, the backlog service behind the Backlog, Nightly Sweep Questions, Docs and Sweeps/Trends pages"; Q: make it?; Rec: yes (85%); README.md, intro
-- [ ] (C261213) docs: [fact] The sweep tabs moved from the Docs page to Sweeps/Trends (v14.1): "Docs page, Dials tab" -> "Sweeps/Trends page, Dials tab" (SWEEPS.md, Dials; SWEEP-DIALS.md, intro), "The Docs page's Sweeps tab" -> "The Sweeps/Trends page's Sweeps tab" (SWEEPS.md, The sweep cycle), "Docs page, Trends tab" -> "Sweeps/Trends page, Trends tab" (SWEEP-DOCS.md, Backlogs); Q: make it?; Rec: yes (90%); SWEEPS.md, SWEEP-DIALS.md, SWEEP-DOCS.md
-- [ ] (C261213) docs: [fact] SWEEP-DOCS.md still treats Portent Companion as having no code and no sweeps (both changed 2026-12-13): delete "**Portent Companion before its code** ..." under The checks and the "first night that scores Portent Companion adds a column" exception under DOCS-SCORECARD.md; Q: make it?; Rec: yes (85%); SWEEP-DOCS.md, The checks and DOCS-SCORECARD.md
-- [ ] (C261213) docs: Efficiency: name `tools/docs-checks.sh` in SWEEP-DOCS.md, The checks, and have it read each repo's `origin/main` instead of the clone's working files (tonight they were behind after the answers commits), so the benchmark runs it instead of checking by hand; Q: make it?; Rec: yes (80%); SWEEP-DOCS.md, The checks; tools/docs-checks.sh
+- [ ] (C261213) docs: [fact] HANDOFF.md misses v14.1: Done, add "2026-12-13 16:24: v14.1 published with the Publish button: the Sweeps/Trends page (`sweeps.html`), `tools/docs-checks.sh`, `tools/measure-landing.js`."; In progress "Live (landing v14)" -> "Live (landing v14.1)"; Next step 1 "ran at 23:15" -> "ran in the day's last slot"; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done, In progress, Next steps; asked 2026-12-14
+- [ ] (C261213) docs: [fact] README.md says the only backend is the Tavern sign-in: "Its only backend is the Tavern account sign-in" -> "Its backends are the Tavern account sign-in and, for dev accounts, the backlog service behind the Backlog, Nightly Sweep Questions, Docs and Sweeps/Trends pages"; Q: make it?; Rec: yes (85%); README.md, intro; asked 2026-12-14
+- [ ] (C261213) docs: [fact] The sweep tabs moved from the Docs page to Sweeps/Trends (v14.1): "Docs page, Dials tab" -> "Sweeps/Trends page, Dials tab" (SWEEPS.md, Dials; SWEEP-DIALS.md, intro), "The Docs page's Sweeps tab" -> "The Sweeps/Trends page's Sweeps tab" (SWEEPS.md, The sweep cycle), "Docs page, Trends tab" -> "Sweeps/Trends page, Trends tab" (SWEEP-DOCS.md, Backlogs); Q: make it?; Rec: yes (90%); SWEEPS.md, SWEEP-DIALS.md, SWEEP-DOCS.md; asked 2026-12-14
+- [ ] (C261213) docs: [fact] SWEEP-DOCS.md still treats Portent Companion as having no code and no sweeps (both changed 2026-12-13): delete "**Portent Companion before its code** ..." under The checks and the "first night that scores Portent Companion adds a column" exception under DOCS-SCORECARD.md; Q: make it?; Rec: yes (85%); SWEEP-DOCS.md, The checks and DOCS-SCORECARD.md; asked 2026-12-14
+- [ ] (C261213) docs: Efficiency: name `tools/docs-checks.sh` in SWEEP-DOCS.md, The checks, and have it read each repo's `origin/main` instead of the clone's working files (tonight they were behind after the answers commits), so the benchmark runs it instead of checking by hand; Q: make it?; Rec: yes (80%); SWEEP-DOCS.md, The checks; tools/docs-checks.sh; asked 2026-12-14
+- [ ] (C261214) backlog: Interval map controls (R261213): skip, move or swap one of today's runs from the map (the map itself is built); Q: add them, as a small overrides file the server's cycle script reads and the service writes?; Rec: yes, skip and change-sweep only, in a session you start (60%); tools/server/cycle, tools/backlog-service, docs.js dayMap(); asked 2026-12-14
+  - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
+- [ ] (C261214) backlog: Offload testing from the non-test sweeps (R261213): each session logs the sections (or tests) it touched in a per-repo doc, one watcher runs them on each new non-main commit, queues overruns, logs failures to a doc on main for the test sweep, warns on a big overrun or cut-off tests and pauses near the reboot; Q: plan it together with the watchdog plan instead of a sweep building it?; Rec: yes, in that planning session, with sessions listing the tests to run (70%); SWEEPS.md, Testing rules; tools/server/; asked 2026-12-14
+- [ ] (C261214) backlog: Efficiency: split ARCHITECTURE.md's docs.html bullet (one paragraph of several thousand characters) into a short bullet per tab, so a sweep reads and edits only the tab it touches; Q: make it?; Rec: yes (65%); ARCHITECTURE.md, the docs.html bullet; asked 2026-12-14
 
 ## Watch (untested)
 
