@@ -12,32 +12,15 @@
 // them, blocks a bad value, sends only the changes (no upper limit, any on edits), reloads on a 409 and after a save. Mocked Supabase and docs service; 390px and 1280px.
 // Run from the repo root: node tests/docs-page-smoke.js .
 const { chromium } = require('playwright');
-const http = require('http'), fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path');
+const { serve, ok, done, json, openPage } = require('./page-mock.js');
 const root = process.argv[2] || '.';
-const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.svg':'image/svg+xml', '.woff2':'font/woff2' };
-const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
-  fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); r.end(b); }); });
-let n = 0, fails = 0; const ok = (c, m) => { n++; console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
-
-const user = id => ({ id, aud: 'authenticated', role: 'authenticated', email: id + '@x.test', user_metadata: {}, app_metadata: {}, created_at: '2026-01-01T00:00:00Z' });
-const session = id => JSON.stringify({ access_token: 'tok-' + id, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user: user(id) });
 
 async function setup(b, w, who) {
-  const p = await b.newPage({ viewport: { width: w, height: 844 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] }); const errs = [], puts = [], api = [], pubs = [], dialPuts = [];
+  const { p, errs } = await openPage(b, w, who, { acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  const puts = [], api = [], pubs = [], dialPuts = [];
   const dials = { 'bsh-companion': [{ name: 'backlog', value: 2, what: 'BACKLOG.md items a backlog night builds, at most' }, { name: 'questions', value: 5, what: 'questions for <b>Ricky</b>, about (a guide, not a limit)' }, { name: 'edits:tests', value: 3, what: 'tests the test sweep changes a night, at most' }],
     'tavern-manager': [{ name: 'backlog', value: 2, what: 'items, at most' }, { name: 'edits:perf-etc', value: 'any', what: 'changes, at most' }], 'poly-runner': [{ name: 'backlog', value: 4, what: 'items, at most' }] };
-  p.on('console', m => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', e => errs.push(e.message));
-  p.on('dialog', d => d.accept());
-  await p.route('**/config.js', async rt => { const r = await rt.fetch(); let s = await r.text();
-    s = s.replace(/tavernUrl: '[^']*'/, "tavernUrl: 'https://mock.supabase.co'").replace(/tavernKey: '[^']*'/, "tavernKey: 'sb_publishable_test'"); rt.fulfill({ response: r, body: s }); });
-  if (who) await p.addInitScript(s => localStorage.setItem('sb-mock-auth-token', s), session(who));
-  const json = (rt, o, st) => rt.fulfill({ status: st || 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(o) });
-  await p.route('https://mock.supabase.co/**', rt => { const u = rt.request().url(), tok = (rt.request().headers().authorization || '').slice(7);
-    if (rt.request().method() === 'OPTIONS') return rt.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
-    if (u.includes('/rest/v1/profiles')) return json(rt, { username: tok.slice(4), name: '' });
-    if (u.includes('/rpc/is_dev')) return json(rt, tok === 'tok-dev');
-    if (u.includes('/auth/v1/user')) return json(rt, user(tok.slice(4)));
-    return json(rt, {}, 404); });
   const files = { main: ['BACKLOG.md', 'HANDOFF.md', 'docs/notes.md'], next: ['BACKLOG.md', 'HANDOFF.md'], 'Nightly-backlog': ['HANDOFF.md', 'sweep-reports/2026-12-11-backlog.md'] };
   await p.route('**/api/backlog/**', rt => { const q = rt.request(), u = new URL(q.url());
     api.push(q.method() + ' ' + u.pathname + u.search);
@@ -64,7 +47,11 @@ async function setup(b, w, who) {
         last: { name: '2026-12-12-tavern-manager-backlog.md', date: '2026-12-12', started: '2026-12-12 03:40', ended: '03:40 (0 min)', status: 'exited with code 1', ok: false },
         message: 'Stopped.', runs: [{ date: '2026-12-12', minutes: 0, ok: false }], avg_minutes: 0, branch: null },
       { key: 'tavern-docs', repo: 'tavern-manager', tag: 'docs', name: 'docs benchmark', file: 'SWEEP-DOCS.md', running: false, last: null, message: null, runs: [], avg_minutes: null, branch: null }],
-      cycle: { next: '2026-12-13 06:45', interval: 45, done: ['poly-bugs'], docs: '2026-12-13', last: null } });
+      cycle: { next: '2026-12-13 06:45', interval: 45, done: ['poly-bugs'], docs: '2026-12-13', last: null },
+      day: { date: '2026-12-13', rows: [{ at: '00:00', state: 'failed', repo: 'tavern-manager', name: 'backlog', why: null },
+        { at: '01:29', state: 'running', repo: 'poly-runner', name: 'bugs in the code', why: null },
+        { at: '13:30', state: 'idle', repo: null, name: null, why: 'the 13:30 <b>reboot</b>' },
+        { at: '23:15', state: 'planned', repo: 'tavern-manager', name: 'docs benchmark', why: null }] } });
     const dm = u.pathname.match(/\/dials\/([a-z-]+)$/);
     if (dm) { const r = dm[1]; if (!dials[r]) return json(rt, { error: 'This repo has no SWEEP-DIALS.md on main.' }, 404);
       if (q.method() === 'PUT') { const body = JSON.parse(q.postData()); dialPuts.push([r, body]);
@@ -119,7 +106,7 @@ async function setup(b, w, who) {
 }
 
 (async () => {
-  await new Promise(r => srv.listen(0, r)); const base = 'http://localhost:' + srv.address().port + '/';
+  const srv = await serve(root), base = srv.base;
   const b = await chromium.launch();
   for (const w of [390, 1280]) {
     let t = await setup(b, w, null);
@@ -192,6 +179,8 @@ async function setup(b, w, who) {
     ok(await p.locator('#dc-live').isHidden() && await p.locator('#dc-pick').isHidden(), w + 'px dev: sweeps: running panel closed, no menus');
     ok((await p.locator('.dc-sweeps h2').allTextContents()).join('|') === 'Poly Runner|Tavern' && await p.locator('.dc-sweep').count() === 3
       && (await p.textContent('.dc-sweeps-live .dc-live-what')) === 'Poly Runner: bugs in the code sweep', w + 'px dev: sweeps: by repo, running one on top');
+    ok((await p.textContent('.dc-day h2')) === 'Today, 2026-12-13' && (await p.locator('.dc-day-row').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim()).join('|')
+      === '00:00 Tavern: backlog did not finish|01:29 Poly Runner: bugs in the code running now|13:30 the 13:30 <b>reboot</b> no sweep|23:15 Tavern: docs benchmark planned', w + 'px dev: sweeps: today\'s interval map');
     ok((await p.textContent('#bl-msg')) === 'Read-only, in run order. The sweep cycle: a slot every 45 min (the interval dial, Dials tab); next slot 06:45. This round so far: 1 sweep.', w + 'px dev: sweeps: the cycle\'s next slot ' + await p.textContent('#bl-msg'));
     const bug = p.locator('.dc-sweep[data-key=poly-bugs]');
     ok(await bug.locator('.dc-badge').count() === 1 && (await bug.locator('.dc-sweep-last').textContent()) === 'Last run 2026-12-12, 01:29 to 02:08 (39 min), finished.'
@@ -300,5 +289,5 @@ async function setup(b, w, who) {
     await p.close();
   }
   await b.close(); srv.close();
-  console.log(n - fails + '/' + n + ' passed'); process.exit(fails ? 1 : 0);
+  done();
 })().catch(e => { console.log('FAIL ' + e.message); process.exit(1); });

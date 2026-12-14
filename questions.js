@@ -70,7 +70,8 @@ if (typeof module !== 'undefined') {
 
 /* ---------- page ---------- */
 if (typeof document !== 'undefined') (function () {
-  var sb = null, repos = [], cur = '', state = {}, busy = false;
+  var repos = [], cur = '', state = {}, busy = false;
+  var page = QM.devPage('Nightly Sweep Questions are for dev accounts only.'), api = page.api, stop = page.stop;
   var $ = function (id) { return document.getElementById(id); };
 
   function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
@@ -88,32 +89,6 @@ if (typeof document !== 'undefined') (function () {
     return out;
   }
   function dirty(repo) { return edits(repo).length > 0; }
-
-  async function token() {
-    var s = await sb.auth.getSession();
-    return s.data && s.data.session ? s.data.session.access_token : '';
-  }
-
-  async function api(method, path, body) {
-    var t = await token();
-    if (!t) throw { status: 401, error: 'Sign in again on the front page.' };
-    var r = await fetch(BACKLOG_API + path, {
-      method: method, cache: 'no-store',
-      headers: Object.assign({ Authorization: 'Bearer ' + t }, body ? { 'Content-Type': 'application/json' } : {}),
-      body: body ? JSON.stringify(body) : undefined
-    });
-    var j = {};
-    try { j = await r.json(); } catch (e) { j = { error: 'The backlog service did not answer (' + r.status + ').' }; }
-    if (!r.ok) { j.status = r.status; throw j; }
-    return j;
-  }
-
-  function stop(msg) {
-    $('bl-tabs').innerHTML = ''; $('bl-body').innerHTML = ''; $('bl-bar').hidden = true;
-    var p = document.createElement('p'); p.className = 'bl-stop'; p.textContent = msg;
-    var a = document.createElement('a'); a.href = './'; a.className = 'acct-btn'; a.textContent = 'Back to the Tavern';
-    $('bl-body').appendChild(p); $('bl-body').appendChild(a);
-  }
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -234,27 +209,8 @@ if (typeof document !== 'undefined') (function () {
   }
 
   async function boot() {
-    var cfg = window.TAVERN_CONFIG || {};
-    var url = (cfg.tavernUrl || '').trim(), key = (cfg.tavernKey || '').trim();
-    if (!url || !key) return stop('The Tavern sign-in is not set up on this site.');
-    await new Promise(function (done) {
-      var s = document.createElement('script'); s.src = 'vendor/supabase.js';
-      s.onload = done; s.onerror = done; document.head.appendChild(s);
-    });
-    if (!window.supabase) return stop('The sign-in library did not load. Try again.');
-    sb = window.supabase.createClient(url, key);
-    var s = await sb.auth.getSession();
-    if (!s.data || !s.data.session) return stop('Sign in with a dev account on the front page first.');
-    var d = await sb.rpc('is_dev');
-    if (d.error || d.data !== true) return stop('Nightly Sweep Questions are for dev accounts only.');
-    try {
-      var j = await api('GET', '/repos');
-      repos = j.repos.slice().sort(function (a, b) {
-        var x = REPO_ORDER.indexOf(a), y = REPO_ORDER.indexOf(b);
-        return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || (a < b ? -1 : 1);
-      });
-    } catch (e) { return e && (e.status === 401 || e.status === 403) ? stop(e.error) : stop((e && e.error) || 'The backlog service is not reachable.'); }
-    if (!repos.length) return stop('No repos found.');
+    repos = await page.signIn();
+    if (!repos) { repos = []; return; }
     if (!(await loadAll())) return;
     var want = decodeURIComponent((location.hash || '').slice(1));
     openRepo(repos.indexOf(want) > -1 ? want : repos[0]);
