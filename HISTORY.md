@@ -229,4 +229,8 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 22:01 | main (backlog editor) | BACKLOG: added 1, edited 7 entries (Gh_stF_ssil)
 - 2026-12-13 23:46 | main (docs) | (correction) lines missing for 22e4611, e599fbd, 2af8bd8 (2026-12-11, HANDOFF trims, part count) and e232d08 (2026-12-11, claude-remote.service runs without approval prompts)
 - 2026-12-13 23:49 | main (docs) | docs: applied 5 of Ricky's answers here (6 elsewhere), five repos scored (Lifebrained 9/9, Poly 8/9, BSH 9/9, Tavern 5/9, Portent 5/9), 14 sweep rows, 9 docs questions; 4 min, efficiency 76
+- 2026-12-14 07:32 | Nightly-backlog | Sweeps tab: today's interval map (runs so far, running, planned slots); needs the backlog service reinstalled
+- 2026-12-14 07:33 | Nightly-backlog | backlog editor redraws only the sections an edit touches (long backlogs stay quick)
+- 2026-12-14 07:34 | Nightly-backlog | dev pages share one sign-in and service helper (devPage in backlog.js)
+- 2026-12-14 07:36 | Nightly-backlog | tests: the page tests share their mocked sign-in and backlog service (tests/page-mock.js)
 - 2026-12-14 07:37 | Nightly-backlog | backlog: interval map, lighter backlog redraw, shared page helpers and test mock; report sweep-reports/2026-12-14-0730-backlog.md; 7 min, efficiency 82

@@ -137,6 +137,33 @@ def call(port, method, path, token=None, body=None):
         return e.code, json.loads(e.read() or b'{}')
 
 
+def day_check(tmp, env):
+    """The interval map's rows at a fixed time of day, from day_plan() itself (the service picks "now")."""
+    code = '''
+import json, sys, datetime
+sys.path.insert(0, sys.argv[1])
+import backlog_service as s
+now = datetime.datetime(2026, 12, 13, 12, 50, tzinfo=s.TZ)
+table = [t if t[1:3] != ('demo', 'docs') else ('tavern-docs',) + t[1:] for t in s.sweep_table()]   # the cycle's docs key
+print(json.dumps(s.day_plan(s.sweep_logs(), table, now)))
+'''
+    state = os.path.join(tmp, 'cycle-state.json')
+    with open(state) as f:
+        was = f.read()
+    with open(state, 'w') as f:
+        json.dump({'next': {'at': '2026-12-13 12:45', 'interval': 45}, 'done': [], 'docs': '2026-12-12',
+                   'running': {'key': 'demo-backlog', 'at': '2026-12-13 12:45'}}, f)
+    out = subprocess.run([sys.executable, '-I', '-B', '-c', code, os.path.dirname(os.path.abspath(SERVICE))], env=env, capture_output=True, text=True, timeout=30)
+    with open(state, 'w') as f:
+        f.write(was)
+    rows = [(r['at'], r['state'], r['name'], r['why']) for r in json.loads(out.stdout or '{"rows": []}')['rows']]
+    check('day map: the run done, the one going, then the slots left (the reboot idle, docs last)',
+          rows[:4] == [('06:00', 'ran', 'docs benchmark', None), ('12:45', 'running', 'backlog', None),
+                       ('13:30', 'idle', None, 'the 13:30 reboot'), ('14:15', 'planned', 'test suite', None)]
+          and rows[4][2] == 'backlog' and rows[-1] == ('23:15', 'planned', 'docs benchmark', None)
+          and [r[2] for r in rows[3:]].count('docs benchmark') == 1, (rows, out.stderr))
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix='backlog-smoke-')
     git_root, bare, work, marker = make_repos(tmp)
@@ -166,6 +193,7 @@ def main():
     env = dict(os.environ, GIT_ROOT=git_root, SUPABASE_URL='http://127.0.0.1:%d' % sb.server_port,
                SUPABASE_KEY='pub-key', PORT=str(port), RELEASES_ROOT=rel, SWEEP_LOGS=logs,
                SWEEP_LOCK=os.path.join(tmp, 'sweep.lock'), SWEEP_SCRIPT=os.path.join(tmp, 'nightly'), SWEEP_CYCLE=os.path.join(tmp, 'cycle-state.json'),
+               SWEEP_CYCLE_SCRIPT=os.path.join(ROOT, 'tools', 'server', 'cycle'),
                SCORECARD_REPO='demo', SWEEP_STATS=os.path.join(ROOT, 'tools', 'sweep-stats.py'))
     logf = open(os.path.join(tmp, 'service.log'), 'w')
     svc = subprocess.Popen([sys.executable, '-I', SERVICE], env=env, stderr=logf)
@@ -410,6 +438,9 @@ def main():
                   and w['demo-docs']['message'] == 'cycle run' and [r['minutes'] for r in w['demo-docs']['runs']] == [5, 4], w.get('demo-docs'))
             check('sweeps: the cycle\'s next slot, interval and round', b.get('cycle') == {'next': '2026-12-13 06:45', 'interval': 45, 'done': ['demo-backlog'],
                   'docs': '2026-12-13', 'last': {'key': 'demo-docs', 'at': '2026-12-13 06:00', 'ended': '06:05', 'rc': 0}}, b.get('cycle'))
+            check('sweeps: today\'s map is there, nothing from other days', (b.get('day') or {}).get('rows') is not None
+                  and not [r for r in b['day']['rows'] if r['state'] in ('ran', 'failed')], b.get('day'))
+            day_check(tmp, env)
             os.remove(cyc_md)
             s, _ = call(port, 'PUT', A + '/sweeps', 'dev-token', {})
             check('sweeps: PUT 405', s == 405)
