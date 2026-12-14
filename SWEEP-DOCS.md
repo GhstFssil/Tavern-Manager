@@ -24,7 +24,7 @@ Score each pass / warn / fail, with one line of evidence:
 - CLAUDE.md: 25 +/- 3 rules (22 to 28); every file, path, script and command it names exists.
 - HANDOFF.md: under 40 lines; has Goal, Done, In progress, Decisions, Next steps, Gotchas; "Last updated" no more than a day older than the newest commit on `next`; "Next steps" not already done.
 - BACKLOG.md: entries match `- [ ] (XYYMMDD) text`, X = C (Claude) or R (Ricky) (sweeps: `(CYYMMDD) <tag>: text`; every repo's "Built on Nightly-backlog" entries and declined `Efficiency:` entries in "Nightly Sweep Questions" use `- [x]`); none already done in the code; no duplicates.
-- HISTORY.md: every non-merge commit on `main` and `next` in the last 7 days has a matching line in the right format; `git log -p` on HISTORY.md shows only additions.
+- HISTORY.md: every non-merge commit on `main` and `next` in the last 7 days has a matching line in the right format; `git log -p` on HISTORY.md shows only additions. Ricky's own web edits ("Update BACKLOG.md", "Update SWEEPS.md") need no line and aren't listed.
 - ARCHITECTURE.md: every path and file it names exists; versions and cache names match `APP_VERSION` / `CACHE` (Poly-Runner: the `<div class="ver">` label); the structure it describes matches the code.
 - README.md (and USER_GUIDE.md): current features (no version check; Poly-Runner: no features check, Ricky 2026-12-07); no instructions that no longer work.
 - Sweep docs (every repo with a SWEEPS.md): its table, times and prompt match its SWEEP-*.md files. Poly-Runner: GLOSSARY terms used as spelled.
