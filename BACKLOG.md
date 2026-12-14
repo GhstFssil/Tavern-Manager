@@ -25,6 +25,12 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 
 ## Ideas
 - [ ] (R261213) Add an "interval map" to the sweeps page, that shows each interval for the current day and what's scheduled to run in them; should include the ability to skip or move an individual run on the list, or change it to a different sweep, if any of that would be easy to set up. If not, that function could be worked out in a session as a separate item.
+- [ ] (R261213) Offload testing from the non-test agents entirely. Create a doc for each repo, where sessions simply report what sections of the code they touched, if any (overwriting the previous entry). Whenever there's a new commit to a branch other than main, a function reads that log and runs the tests for the listed sections automatically; then it logs what it ran and any failures in another doc on main (and merges it), which the next test sweep reviews.
+  One function watches and runs everything so there's no overlap, and overruns get added to the queue. It warns if there's a substantial overrun into the next day or tests get cut off, and pauses within an hour of the reboot window.
+  Risks: Less oversight, slower feedback, possible overflow.
+  Benefits: Higher session efficiency, greater session focus.
+  Alternate workflow: Instead of logging what it touched, a session could log the specific tests it recommends running.
+  (this can be added to the parked idea about watchdog and helper functions)
 
 ## Built on Nightly-backlog (not yet published)
 
