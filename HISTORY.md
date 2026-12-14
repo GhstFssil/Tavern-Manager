@@ -246,3 +246,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 14:21 | next | Trends: a finished day the scorecard lacks gets its backlog and progress rows from the sweep logs and git (the docs benchmark, last slot of the day, recorded it a day late, so contributions showed "-") (Ricky)
 - 2026-12-14 15:06 | next | installed the Trends catch-up (sweep-stats.py, backlog_service.py) in /srv/backlog-service and restarted the service (Ricky)
 - 2026-12-14 15:06 | main (docs) | HANDOFF.md: the Trends catch-up, installed, its code waiting on next
+- 2026-12-14 15:18 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next; no release (version stays 14.2); no SQL change
