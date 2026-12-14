@@ -238,3 +238,5 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 07:37 | Nightly-backlog | backlog: interval map, lighter backlog redraw, shared page helpers and test mock; report sweep-reports/2026-12-14-0730-backlog.md; 7 min, efficiency 82
 - 2026-12-14 08:46 | Nightly-perf-etc | perf-etc: reviewed slice 4 (SQL), nothing built; report sweep-reports/2026-12-14-0845-perf-etc.md; 1 min, efficiency 80
 - 2026-12-14 09:19 | v14.2 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 14.1 to 14.2; 4 parked BACKLOG entries deleted; no SQL change
+- 2026-12-14 11:36 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 10 answers (Gh_stF_ssil)
+- 2026-12-14 12:00 | main (docs) | SWEEPS.md: every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones before its own work (Ricky)

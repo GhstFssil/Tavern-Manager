@@ -53,16 +53,26 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 - [ ] (C261213) perf-etc: Efficiency: keep the backlog service measuring script (git calls and time per request on a sandbox repo) as tools/measure-service.py, like tools/measure-landing.js, so slice 3 nights reuse it; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, The work: slices 1 to 3
   - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) docs: [fact] HANDOFF.md misses v14.1: Done, add "2026-12-13 16:24: v14.1 published with the Publish button: the Sweeps/Trends page (`sweeps.html`), `tools/docs-checks.sh`, `tools/measure-landing.js`."; In progress "Live (landing v14)" -> "Live (landing v14.1)"; Next step 1 "ran at 23:15" -> "ran in the day's last slot"; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done, In progress, Next steps; asked 2026-12-14
+  - A (Ricky, 2026-12-14): yes
 - [ ] (C261213) docs: [fact] README.md says the only backend is the Tavern sign-in: "Its only backend is the Tavern account sign-in" -> "Its backends are the Tavern account sign-in and, for dev accounts, the backlog service behind the Backlog, Nightly Sweep Questions, Docs and Sweeps/Trends pages"; Q: make it?; Rec: yes (85%); README.md, intro; asked 2026-12-14
+  - A (Ricky, 2026-12-14): yes
 - [ ] (C261213) docs: [fact] The sweep tabs moved from the Docs page to Sweeps/Trends (v14.1): "Docs page, Dials tab" -> "Sweeps/Trends page, Dials tab" (SWEEPS.md, Dials; SWEEP-DIALS.md, intro), "The Docs page's Sweeps tab" -> "The Sweeps/Trends page's Sweeps tab" (SWEEPS.md, The sweep cycle), "Docs page, Trends tab" -> "Sweeps/Trends page, Trends tab" (SWEEP-DOCS.md, Backlogs); Q: make it?; Rec: yes (90%); SWEEPS.md, SWEEP-DIALS.md, SWEEP-DOCS.md; asked 2026-12-14
+  - A (Ricky, 2026-12-14): yes
 - [ ] (C261213) docs: [fact] SWEEP-DOCS.md still treats Portent Companion as having no code and no sweeps (both changed 2026-12-13): delete "**Portent Companion before its code** ..." under The checks and the "first night that scores Portent Companion adds a column" exception under DOCS-SCORECARD.md; Q: make it?; Rec: yes (85%); SWEEP-DOCS.md, The checks and DOCS-SCORECARD.md; asked 2026-12-14
+  - A (Ricky, 2026-12-14): yes
 - [ ] (C261213) docs: Efficiency: name `tools/docs-checks.sh` in SWEEP-DOCS.md, The checks, and have it read each repo's `origin/main` instead of the clone's working files (tonight they were behind after the answers commits), so the benchmark runs it instead of checking by hand; Q: make it?; Rec: yes (80%); SWEEP-DOCS.md, The checks; tools/docs-checks.sh; asked 2026-12-14
+  - A (Ricky, 2026-12-14): yes
 - [ ] (C261214) backlog: Interval map controls (R261213): skip, move or swap one of today's runs from the map (the map itself is built); Q: add them, as a small overrides file the server's cycle script reads and the service writes?; Rec: yes, skip and change-sweep only, in a session you start (60%); tools/server/cycle, tools/backlog-service, docs.js dayMap(); asked 2026-12-14
   - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
+  - A (Ricky, 2026-12-14): yes, skip and change-sweep only, in a session you start
 - [ ] (C261214) backlog: Offload testing from the non-test sweeps (R261213): each session logs the sections (or tests) it touched in a per-repo doc, one watcher runs them on each new non-main commit, queues overruns, logs failures to a doc on main for the test sweep, warns on a big overrun or cut-off tests and pauses near the reboot; Q: plan it together with the watchdog plan instead of a sweep building it?; Rec: yes, in that planning session, with sessions listing the tests to run (70%); SWEEPS.md, Testing rules; tools/server/; asked 2026-12-14
+  - A (Ricky, 2026-12-14): yes, in that planning session, with sessions listing the tests to run
 - [ ] (C261214) backlog: Efficiency: split ARCHITECTURE.md's docs.html bullet (one paragraph of several thousand characters) into a short bullet per tab, so a sweep reads and edits only the tab it touches; Q: make it?; Rec: yes (65%); ARCHITECTURE.md, the docs.html bullet; asked 2026-12-14
+  - A (Ricky, 2026-12-14): yes
 - [ ] (C261214) perf-etc: The Lifebrained move is done, so its one-off tools (inventory, export, check queries and the move test) are spent; Q: delete them (git history keeps them; rolling back to the old project doesn't need them)?; Rec: yes (65%); tools/supabase-inventory.sql, tools/lifebrained-export.sql, tools/lifebrained-check.sql, tests/tavern-migrate.sh, and their mentions in ARCHITECTURE.md, SWEEPS.md, SWEEP-PERF-ETC.md
+  - A (Ricky, 2026-12-14): yes
 - [ ] (C261214) perf-etc: Efficiency: in the SQL slice, skip the tests and timing when no SQL file (here or the two it loads) changed since the last SQL night, noting that commit in the state file; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, The work: slices 4 to 7, item 4
+  - A (Ricky, 2026-12-14): yes
 
 ## Watch (untested)
 
