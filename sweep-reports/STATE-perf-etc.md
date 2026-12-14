@@ -1,4 +1,4 @@
-Next slice: 4
+Next slice: 5
 
 ## Tests added by nights
 
@@ -6,3 +6,4 @@ Next slice: 4
 - 2026-12-12-perf-etc: 2 min, efficiency 85
 - 2026-12-12-run2-perf-etc: 5 min, efficiency 80
 - 2026-12-13-1500-perf-etc: 2 min, efficiency 85
+- 2026-12-14-0845-perf-etc: 1 min, efficiency 80
