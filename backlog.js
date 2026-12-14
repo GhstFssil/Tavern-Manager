@@ -223,29 +223,17 @@ if (typeof document !== 'undefined' && document.getElementById('bl-undo')) (func
     return f;
   }
 
-  function render() {
-    renderTabs(); renderBar();
-    var body = $('bl-body'); body.innerHTML = '';
-    var m = view(cur);
-    if (!m) return;
-    var heads = [];
-    m.blocks.forEach(function (b) { if (b.t === 'head' && b.level >= 2) heads.push(b.raw[0]); });
-    var sec = null, list = null;
-    function openSection(b) {
-      sec = document.createElement('section'); sec.className = 'bl-sec lv' + b.level;
-      var h = document.createElement('h2'); h.textContent = b.title; sec.appendChild(h);
-      list = document.createElement('ul'); list.className = 'bl-list'; sec.appendChild(list);
-      var key = b.raw[0];
-      if (editing && editing.add === key) {
-        sec.appendChild(editor(chicagoStamp() + ' ', function (v) { addEdit({ op: 'add', section: key, raw: entryRaw(false, v) }); }));
-      } else {
-        sec.appendChild(btn('+ Add', 'Add an entry to ' + b.title, function () { editing = { add: key }; render(); }, 'bl-add'));
-      }
-      body.appendChild(sec);
+  function drawSection(head, blocks, heads) {
+    var sec = document.createElement('section'); sec.className = 'bl-sec lv' + head.level;
+    var h = document.createElement('h2'); h.textContent = head.title; sec.appendChild(h);
+    var list = document.createElement('ul'); list.className = 'bl-list'; sec.appendChild(list);
+    var add = head.raw[0];
+    if (editing && editing.add === add) {
+      sec.appendChild(editor(chicagoStamp() + ' ', function (v) { addEdit({ op: 'add', section: add, raw: entryRaw(false, v) }); }));
+    } else {
+      sec.appendChild(btn('+ Add', 'Add an entry to ' + head.title, function () { editing = { add: add }; render(); }, 'bl-add'));
     }
-    m.blocks.forEach(function (b) {
-      if (b.t === 'head') { if (b.level >= 2) openSection(b); else sec = list = null; return; }
-      if (!list) return;  // the file's title and lines above the first section are left alone
+    blocks.forEach(function (b) {
       if (b.t === 'text') {
         if (!b.raw[0].trim()) return;
         var li0 = document.createElement('li'); li0.className = 'bl-note'; li0.textContent = b.raw[0]; list.appendChild(li0);
@@ -272,12 +260,39 @@ if (typeof document !== 'undefined' && document.getElementById('bl-undo')) (func
       var sel = document.createElement('select'); sel.className = 'bl-to'; sel.setAttribute('aria-label', 'Move to section');
       sel.innerHTML = '<option value="">Move to...</option>';
       heads.forEach(function (hk) { var o = document.createElement('option'); o.value = hk; o.textContent = hk.replace(/^#+\s*/, ''); sel.appendChild(o); });
-      sel.addEventListener('change', function () { if (sel.value) addEdit({ op: 'moveTo', key: key, section: sel.value }); });
+      sel.addEventListener('change', function () {
+        var to = sel.value; sel.value = '';  // this section may be kept as drawn
+        if (to) addEdit({ op: 'moveTo', key: key, section: to });
+      });
       tools.appendChild(sel);
       tools.appendChild(btn('✕', 'Delete', function () { addEdit({ op: 'del', key: key }); }, 'bl-del'));
       li.appendChild(cb); li.appendChild(tx); li.appendChild(tools);
       list.appendChild(li);
     });
+    return sec;
+  }
+
+  // Redraws only the sections that changed (their lines, the Move to choices or an open editor): the rest stay
+  // as they are, so an edit in a long backlog doesn't rebuild all of it.
+  function render() {
+    renderTabs(); renderBar();
+    var body = $('bl-body'), m = view(cur), heads = [], secs = [], sec = null;
+    if (!m) { body.innerHTML = ''; return; }
+    m.blocks.forEach(function (b) {  // the file's title and lines above the first section are left alone
+      if (b.t !== 'head') { if (sec) sec.blocks.push(b); return; }
+      if (b.level < 2) { sec = null; return; }
+      heads.push(b.raw[0]); sec = { head: b, blocks: [] }; secs.push(sec);
+    });
+    secs.forEach(function (x, i) {
+      var open = editing && (editing.add === x.head.raw[0] || x.blocks.some(function (b) { return b.t === 'entry' && blockKey(b) === editing.key; }));
+      var sig = JSON.stringify([heads, x.head.raw[0], x.blocks.map(function (b) { return b.raw; }), open ? editing : 0]);
+      var old = body.children[i];
+      if (old && old.blSig === sig) return;
+      var node = drawSection(x.head, x.blocks, heads);
+      node.blSig = sig;
+      if (old) body.replaceChild(node, old); else body.appendChild(node);
+    });
+    while (body.children.length > secs.length) body.removeChild(body.lastChild);
   }
 
   async function load(repo) {

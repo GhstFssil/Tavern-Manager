@@ -75,6 +75,12 @@ async function setup(b, w, who) {
     ok((await p.inputValue('.bl-edit textarea')) === '(R' + today + ') ', w + 'px dev: new entry starts with (R' + today + ')');
     await p.fill('.bl-edit textarea', '(R' + today + ') watch this');
     await p.click('.bl-edit button[type=submit]');
+    // only the section an edit touches is drawn again
+    await p.evaluate(() => document.querySelectorAll('#bl-body .bl-sec').forEach(x => { x.dataset.kept = '1'; }));
+    await p.locator('.bl-entry').first().locator('[aria-label="Move down"]').click();
+    ok((await p.evaluate(() => [...document.querySelectorAll('#bl-body .bl-sec')].map(x => x.dataset.kept || '0').join(''))) === '011'
+       && (await p.locator('.bl-entry .bl-text').first().textContent()).startsWith('(R261202)'), w + 'px dev: an edit redraws only its section');
+    await p.click('#bl-undo');
     // edit the first bug
     await p.locator('.bl-entry .bl-text').first().click();
     await p.fill('.bl-edit textarea', '(R261201) first bug, reworded');
