@@ -60,7 +60,8 @@ Settings (environment): GIT_ROOT (default /srv/git), SUPABASE_URL, SUPABASE_KEY
 (the publishable key from the landing's config.js), HOST (127.0.0.1), PORT (8090),
 TZ_NAME (America/Chicago, for HISTORY.md times), RELEASES_ROOT (/srv/releases),
 SWEEP_LOGS (/srv/sweeps/logs), SWEEP_LOCK (/srv/sweeps/.lock, the nightly run's lock; only looked up in
-/proc/locks, never taken), SWEEP_SCRIPT (/srv/sweeps/nightly, read for its table of sweeps), SWEEP_CYCLE (/srv/sweeps/cycle-state.json), SCORECARD_REPO
+/proc/locks, never taken), SWEEP_SCRIPT (/srv/sweeps/nightly, read for its table of sweeps), SWEEP_CYCLE (/srv/sweeps/cycle-state.json), SWEEP_CYCLE_SCRIPT
+(/srv/sweeps/cycle, loaded for its slot rules, never run as the cycle), SCORECARD_REPO
 (tavern-manager), SWEEP_STATS (sweep-stats.py beside this file).
 """
 import json
@@ -71,6 +72,7 @@ import sys
 import tempfile
 import threading
 import time
+import types
 import urllib.parse
 import urllib.error
 import urllib.request
@@ -92,6 +94,7 @@ SWEEP_LOGS = os.environ.get('SWEEP_LOGS', '/srv/sweeps/logs')
 SWEEP_LOCK = os.environ.get('SWEEP_LOCK', '/srv/sweeps/.lock')
 SWEEP_SCRIPT = os.environ.get('SWEEP_SCRIPT', '/srv/sweeps/nightly')
 SWEEP_CYCLE = os.environ.get('SWEEP_CYCLE', '/srv/sweeps/cycle-state.json')
+SWEEP_CYCLE_SCRIPT = os.environ.get('SWEEP_CYCLE_SCRIPT', '/srv/sweeps/cycle')
 SCORECARD_REPO = os.environ.get('SCORECARD_REPO', 'tavern-manager')
 SWEEP_STATS = os.environ.get('SWEEP_STATS', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sweep-stats.py'))
 TZ = ZoneInfo(os.environ.get('TZ_NAME', 'America/Chicago'))
@@ -515,7 +518,81 @@ def sweeps_view():
                     'running': bool(running and running['repo'] == repo and running['tag'] == tag),
                     'last': last, 'message': message, 'runs': runs,
                     'avg_minutes': round(sum(mins) / len(mins)) if mins else None, 'branch': branch})
-    return {'running': running, 'sweeps': out, 'cycle': cycle_state()}
+    try:
+        day = day_plan(logs, sweep_table())
+    except Exception as e:  # the map is an extra: whatever the cycle's script does, the sweeps still show
+        log('sweeps: no day plan: %r' % e)
+        day = None
+    return {'running': running, 'sweeps': out, 'cycle': cycle_state(), 'day': day}
+
+
+def cycle_tool():
+    """The sweep cycle's own script, loaded for its slot rules (never run as the cycle: its main is not
+    called), or None if it isn't there."""
+    try:
+        with open(SWEEP_CYCLE_SCRIPT) as f:
+            code = f.read(256 * 1024)
+    except OSError:
+        return None
+    mod = types.ModuleType('sweep_cycle')
+    exec(compile(code, SWEEP_CYCLE_SCRIPT, 'exec'), mod.__dict__)
+    return mod
+
+
+def day_plan(logs, table, now=None):
+    """Today, for the Sweeps tab's interval map: {"date", "rows": [{"at", "state", "repo", "name", "why"}]}.
+    First the runs that started today (state "ran" or "failed", from their summaries), then the one the cycle is
+    running ("running"), then each slot still to come with what the cycle's rules put in it ("planned", or "idle"
+    with why). No slots to come without the cycle's state and script."""
+    now = now or datetime.now(TZ)
+    today = now.strftime('%Y-%m-%d')
+    by_key = {key: (repo, name) for key, repo, _, _, name in table}
+    by_file = {'%s-%s.md' % (repo, tag): (repo, name) for _, repo, tag, _, name in table}
+    rows = []
+
+    def row(at, state, repo=None, name=None, why=None):
+        rows.append({'at': at, 'state': state, 'repo': repo, 'name': name, 'why': why})
+
+    for e in logs:
+        if e['date'] != today:
+            continue
+        rest = e['name'][11:]
+        repo, name = by_file.get(RUN_PREFIX_RE.sub('', rest), (e['repo'], e['sweep']))
+        hhmm = re.match(r'(\d\d)(\d\d)-', rest)
+        at = e['started'][-5:] if e['started'] else '%s:%s' % hhmm.groups() if hhmm else ''
+        row(at, 'failed' if e['ok'] is False else 'ran', repo, name)
+    rows.sort(key=lambda r: r['at'])
+
+    cyc = cycle_tool()
+    try:
+        with open(SWEEP_CYCLE) as f:
+            state = json.load(f)
+        iv = int(state['next']['interval'])
+    except (OSError, ValueError, KeyError, TypeError):
+        cyc = None
+    if cyc and by_key and iv >= cyc.MIN_INTERVAL:
+        sim = {'done': list(state.get('done') or []), 'docs': state.get('docs') or ''}
+        going = state.get('running')
+        if isinstance(going, dict) and going.get('key') in by_key:
+            key, at = going['key'], str(going.get('at'))
+            row(at[-5:], 'running', *by_key[key])
+            if key == cyc.DOCS:     # the state gets this only when the run ends
+                sim['docs'] = cyc.docs_day(datetime.strptime(at, '%Y-%m-%d %H:%M'), iv)
+            else:
+                sim['done'].append(key)
+        t = cyc.next_slot(now, iv)
+        while t.strftime('%Y-%m-%d') == today:
+            key, why = cyc.choose(sim, t, iv, list(by_key))
+            if key:
+                row(t.strftime('%H:%M'), 'planned', *by_key[key])
+                if key == cyc.DOCS:
+                    sim['docs'] = cyc.docs_day(t, iv)
+                else:
+                    sim['done'] = sim.get('done', []) + [key]
+            else:
+                row(t.strftime('%H:%M'), 'idle', why=why)
+            t = cyc.next_slot(t, iv)
+    return {'date': today, 'rows': rows}
 
 
 def cycle_state():

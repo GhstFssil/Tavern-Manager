@@ -352,6 +352,7 @@
       var d = await api('/sweeps'), body = $('bl-body');
       body.innerHTML = '';
       var live = el('section', 'bl-sec dc-live dc-sweeps-live'); liveRender(live, d.running, true); body.appendChild(live);
+      if (d.day && d.day.rows.length) body.appendChild(dayMap(d.day));  // no day: an older service
       if (!d.sweeps.length) { body.appendChild(el('p', 'bl-note', 'The nightly script lists no sweeps.')); }
       var byRepo = {}, order = [];
       d.sweeps.forEach(function (w) { if (!byRepo[w.repo]) { byRepo[w.repo] = []; order.push(w.repo); } byRepo[w.repo].push(w); });
@@ -364,6 +365,23 @@
       history.replaceState(null, '', '#' + SWEEPS);
       show(cycleNote(d.cycle));
     } catch (e) { failed(e); } finally { busy = false; }
+  }
+
+  // Today's interval map: the runs so far, the one going, then each slot to come (/sweeps "day").
+  var DAY_STATE = { ran: 'ran', failed: 'did not finish', running: 'running now', planned: 'planned', idle: 'no sweep' };
+  function dayMap(day) {
+    var sec = el('section', 'bl-sec dc-day'); sec.appendChild(el('h2', '', 'Today, ' + day.date));
+    var ol = el('ol', 'dc-day-list');
+    day.rows.forEach(function (x) {
+      var li = el('li', 'dc-day-row dc-day-' + x.state);
+      li.appendChild(el('span', 'dc-day-at', x.at));
+      li.appendChild(el('span', 'dc-day-what', x.name ? (REPO_LABELS[x.repo] || x.repo || '') + (x.repo ? ': ' : '') + x.name : x.why || ''));
+      li.appendChild(el('span', 'dc-day-state', DAY_STATE[x.state] || x.state));
+      ol.appendChild(li);
+    });
+    sec.appendChild(ol);
+    sec.appendChild(el('p', 'bl-note', 'Planned slots follow the cycle\'s rules as things stand: a run that overruns its slot starts the next one right after it.'));
+    return sec;
   }
 
   // The sweep cycle's state (SWEEPS.md, The sweep cycle): its next slot and interval, the round so far.
