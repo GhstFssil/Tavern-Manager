@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-14 12:00 (docs: new sweep rule, own entries first).
+Last updated 2026-12-14 12:02 (docs: sweep types on backlog entries).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: four doors to Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
