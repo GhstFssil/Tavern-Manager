@@ -41,7 +41,8 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
                                     DOCS-SCORECARD.md on SCORECARD_REPO's main: the docs scores, the sweep stats (each
                                     row with its stat score; summary and night totals), the backlog counts, the work done
                                     per night (readout), usage per day and per cycle and the health HUD, summed up by SWEEP_STATS
-                                    (tools/sweep-stats.py, installed beside this file)
+                                    (tools/sweep-stats.py, installed beside this file). A finished day the scorecard
+                                    doesn't have yet gets its backlog counts and progress from SWEEP_LOGS and git
   POST /api/backlog/publish/<repo>?dry=1  body {}  -> {"repo", "state", "branches": [{"name", "commits", "release"}],
                                     "version": {"from", "to", "kind"}, "backlog", "sql", "changelog", "nothing",
                                     "commit", "sweep_running"}  the Publish button's preview: next and every Nightly-*
@@ -649,8 +650,8 @@ def trends_view():
     t = stats_tool()
     stats = t.table_rows(text, t.HEADING, len(t.COLUMNS))
     scored = t.stat_scores(stats)
-    bl = t.table_rows(text, t.BL_HEADING, len(t.BL_COLUMNS))
-    pr = t.table_rows(text, t.PR_HEADING, len(t.PR_COLUMNS))
+    bl = t.catch_up(t.table_rows(text, t.BL_HEADING, len(t.BL_COLUMNS)), t.backlog_rows, SWEEP_LOGS, GIT_ROOT)
+    pr = t.catch_up(t.table_rows(text, t.PR_HEADING, len(t.PR_COLUMNS)), t.progress_rows, SWEEP_LOGS, GIT_ROOT)
     us = t.table_rows(text, t.US_HEADING, len(t.US_COLUMNS))
     cols, rows = scores_table(text)
     return {'commit': head,
