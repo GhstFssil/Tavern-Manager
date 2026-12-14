@@ -231,3 +231,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 23:49 | main (docs) | docs: applied 5 of Ricky's answers here (6 elsewhere), five repos scored (Lifebrained 9/9, Poly 8/9, BSH 9/9, Tavern 5/9, Portent 5/9), 14 sweep rows, 9 docs questions; 4 min, efficiency 76
 - 2026-12-14 07:32 | Nightly-backlog | Sweeps tab: today's interval map (runs so far, running, planned slots); needs the backlog service reinstalled
 - 2026-12-14 07:33 | Nightly-backlog | backlog editor redraws only the sections an edit touches (long backlogs stay quick)
+- 2026-12-14 07:34 | Nightly-backlog | dev pages share one sign-in and service helper (devPage in backlog.js)

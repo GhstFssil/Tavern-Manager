@@ -138,14 +138,13 @@ if (typeof module !== 'undefined') {
     findHead: findHead, sectionEnd: sectionEnd, blockKey: blockKey, entryDone: entryDone };
 }
 
-/* ---------- page (backlog.html only; questions.html loads this file for the model) ---------- */
-if (typeof document !== 'undefined' && document.getElementById('bl-undo')) (function () {
-  var sb = null, repos = [], cur = '', state = {}, busy = false, editing = null;
+/* ---------- the dev pages' shared parts (backlog.html, questions.html, docs.html, sweeps.html) ---------- */
+// The sign-in and service helpers those pages share: api(method, path, body) asks the backlog service as the
+// signed-in account, stop(msg) replaces the page with a message, and signIn() resolves to the repos in the
+// Tavern's order, or to nothing after stopping the page (notDev: what a user account is told).
+function devPage(notDev) {
+  var sb = null;
   var $ = function (id) { return document.getElementById(id); };
-
-  function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
-  function view(repo) { var s = state[repo]; return s ? replayEdits(s.text, s.edits).model : null; }
-  function dirty(repo) { return !!(state[repo] && state[repo].edits.length); }
 
   async function token() {
     var s = await sb.auth.getSession();
@@ -167,11 +166,50 @@ if (typeof document !== 'undefined' && document.getElementById('bl-undo')) (func
   }
 
   function stop(msg) {
-    $('bl-tabs').innerHTML = ''; $('bl-body').innerHTML = ''; $('bl-bar').hidden = true;
+    $('bl-tabs').innerHTML = ''; $('bl-body').innerHTML = '';
+    ['bl-bar', 'dc-pick'].forEach(function (id) { if ($(id)) $(id).hidden = true; });
     var p = document.createElement('p'); p.className = 'bl-stop'; p.textContent = msg;
     var a = document.createElement('a'); a.href = './'; a.className = 'acct-btn'; a.textContent = 'Back to the Tavern';
     $('bl-body').appendChild(p); $('bl-body').appendChild(a);
   }
+
+  async function signIn() {
+    var cfg = window.TAVERN_CONFIG || {};
+    var url = (cfg.tavernUrl || '').trim(), key = (cfg.tavernKey || '').trim();
+    if (!url || !key) return stop('The Tavern sign-in is not set up on this site.');
+    await new Promise(function (done) {
+      var s = document.createElement('script'); s.src = 'vendor/supabase.js';
+      s.onload = done; s.onerror = done; document.head.appendChild(s);
+    });
+    if (!window.supabase) return stop('The sign-in library did not load. Try again.');
+    sb = window.supabase.createClient(url, key);
+    var s = await sb.auth.getSession();
+    if (!s.data || !s.data.session) return stop('Sign in with a dev account on the front page first.');
+    var d = await sb.rpc('is_dev');
+    if (d.error || d.data !== true) return stop(notDev);
+    var repos;
+    try {
+      repos = (await api('GET', '/repos')).repos.slice().sort(function (a, b) {
+        var x = REPO_ORDER.indexOf(a), y = REPO_ORDER.indexOf(b);
+        return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || (a < b ? -1 : 1);
+      });
+    } catch (e) { return e && (e.status === 401 || e.status === 403) ? stop(e.error) : stop((e && e.error) || 'The backlog service is not reachable.'); }
+    if (!repos.length) return stop('No repos found.');
+    return repos;
+  }
+
+  return { api: api, stop: stop, signIn: signIn };
+}
+
+/* ---------- page (backlog.html only; questions.html loads this file for the model) ---------- */
+if (typeof document !== 'undefined' && document.getElementById('bl-undo')) (function () {
+  var repos = [], cur = '', state = {}, busy = false, editing = null;
+  var page = devPage('The backlog editor is for dev accounts only.'), api = page.api, stop = page.stop;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
+  function view(repo) { var s = state[repo]; return s ? replayEdits(s.text, s.edits).model : null; }
+  function dirty(repo) { return !!(state[repo] && state[repo].edits.length); }
 
   function renderTabs() {
     var box = $('bl-tabs'); box.innerHTML = '';
@@ -340,27 +378,8 @@ if (typeof document !== 'undefined' && document.getElementById('bl-undo')) (func
   }
 
   async function boot() {
-    var cfg = window.TAVERN_CONFIG || {};
-    var url = (cfg.tavernUrl || '').trim(), key = (cfg.tavernKey || '').trim();
-    if (!url || !key) return stop('The Tavern sign-in is not set up on this site.');
-    await new Promise(function (done) {
-      var s = document.createElement('script'); s.src = 'vendor/supabase.js';
-      s.onload = done; s.onerror = done; document.head.appendChild(s);
-    });
-    if (!window.supabase) return stop('The sign-in library did not load. Try again.');
-    sb = window.supabase.createClient(url, key);
-    var s = await sb.auth.getSession();
-    if (!s.data || !s.data.session) return stop('Sign in with a dev account on the front page first.');
-    var d = await sb.rpc('is_dev');
-    if (d.error || d.data !== true) return stop('The backlog editor is for dev accounts only.');
-    try {
-      var j = await api('GET', '/repos');
-      repos = j.repos.slice().sort(function (a, b) {
-        var x = REPO_ORDER.indexOf(a), y = REPO_ORDER.indexOf(b);
-        return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || (a < b ? -1 : 1);
-      });
-    } catch (e) { return e && (e.status === 401 || e.status === 403) ? stop(e.error) : stop((e && e.error) || 'The backlog service is not reachable.'); }
-    if (!repos.length) return stop('No repos found.');
+    repos = await page.signIn();
+    if (!repos) { repos = []; return; }
     var want = decodeURIComponent((location.hash || '').slice(1));
     openRepo(repos.indexOf(want) > -1 ? want : repos[0]);
   }

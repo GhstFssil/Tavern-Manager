@@ -14,36 +14,15 @@
    before and after, the parked BACKLOG entries it deletes, changed SQL files, Poly Runner's CHANGELOG entry to
    edit), then "Publish to main" sends the branches the preview saw; a 409 (something moved) shows a fresh preview. */
 (function () {
-  var sb = null, repos = [], cur = '', lists = {}, busy = false, LOGS = '~logs', logList = null;
+  var repos = [], cur = '', lists = {}, busy = false, LOGS = '~logs', logList = null;
+  var page = devPage('The docs are for dev accounts only.'), stop = page.stop;
   var TRENDS = '~trends', SWEEPS = '~sweeps', DIALS = '~dials', liveTimer = null, LIVE_EVERY = 30000;
   var $ = function (id) { return document.getElementById(id); };
   var ON_SWEEPS = document.body.getAttribute('data-page') === 'sweeps', SWEEP_TABS = [LOGS, SWEEPS, TRENDS, DIALS];
 
   function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
 
-  async function token() {
-    var s = await sb.auth.getSession();
-    return s.data && s.data.session ? s.data.session.access_token : '';
-  }
-
-  async function api(path, body, method) {
-    var t = await token();
-    if (!t) throw { status: 401, error: 'Sign in again on the front page.' };
-    var opt = { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } };
-    if (body) { opt.method = method || 'POST'; opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(body); }
-    var r = await fetch(BACKLOG_API + path, opt);
-    var j = {};
-    try { j = await r.json(); } catch (e) { j = { error: 'The backlog service did not answer (' + r.status + ').' }; }
-    if (!r.ok) { j.status = r.status; throw j; }
-    return j;
-  }
-
-  function stop(msg) {
-    $('bl-tabs').innerHTML = ''; $('bl-body').innerHTML = ''; $('dc-pick').hidden = true;
-    var p = document.createElement('p'); p.className = 'bl-stop'; p.textContent = msg;
-    var a = document.createElement('a'); a.href = './'; a.className = 'acct-btn'; a.textContent = 'Back to the Tavern';
-    $('bl-body').appendChild(p); $('bl-body').appendChild(a);
-  }
+  function api(path, body, method) { return page.api(method || (body ? 'POST' : 'GET'), path, body); }
 
   function failed(e) { show((e && e.error) || 'The backlog service is not reachable.', true); }
 
@@ -568,27 +547,8 @@
     var want = (location.hash || '').slice(1).split('|').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return ''; } });
     if (!ON_SWEEPS && SWEEP_TABS.indexOf(want[0]) > -1)
       return location.replace('sweeps.html' + location.hash);  // an old bookmark of a sweeps tab
-    var cfg = window.TAVERN_CONFIG || {};
-    var url = (cfg.tavernUrl || '').trim(), key = (cfg.tavernKey || '').trim();
-    if (!url || !key) return stop('The Tavern sign-in is not set up on this site.');
-    await new Promise(function (done) {
-      var s = document.createElement('script'); s.src = 'vendor/supabase.js';
-      s.onload = done; s.onerror = done; document.head.appendChild(s);
-    });
-    if (!window.supabase) return stop('The sign-in library did not load. Try again.');
-    sb = window.supabase.createClient(url, key);
-    var s = await sb.auth.getSession();
-    if (!s.data || !s.data.session) return stop('Sign in with a dev account on the front page first.');
-    var d = await sb.rpc('is_dev');
-    if (d.error || d.data !== true) return stop('The docs are for dev accounts only.');
-    try {
-      var j = await api('/repos');
-      repos = j.repos.slice().sort(function (a, b) {
-        var x = REPO_ORDER.indexOf(a), y = REPO_ORDER.indexOf(b);
-        return (x < 0 ? 99 : x) - (y < 0 ? 99 : y) || (a < b ? -1 : 1);
-      });
-    } catch (e) { return e && (e.status === 401 || e.status === 403) ? stop(e.error) : stop((e && e.error) || 'The backlog service is not reachable.'); }
-    if (!repos.length) return stop('No repos found.');
+    repos = await page.signIn();
+    if (!repos) { repos = []; return; }
     if (ON_SWEEPS) return openRepo(SWEEP_TABS.indexOf(want[0]) > -1 ? want[0] : LOGS, want[1], want[2]);
     loadSql();
     openRepo(repos.indexOf(want[0]) > -1 ? want[0] : repos[0], want[1], want[2]);
