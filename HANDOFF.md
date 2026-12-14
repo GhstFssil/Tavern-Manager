@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-13 08:58 (v13 and v14 published; the Ideas plan is finished and its BACKLOG entries deleted).
+Last updated 2026-12-13 19:02 (docs: session-only BACKLOG items parked until 2026-12-18).
 
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: four doors to Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
@@ -15,6 +15,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Live (landing v14): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `/srv/sweeps/nightly` and `/srv/sweeps/cycle` match `tools/server/` (installed 2026-12-12 with the sweep cycle).
 
 ## Decisions
+- Ricky (2026-12-13): items that need a session are parked until Friday 2026-12-18 (Tavern-Manager's BACKLOG.md, Parked). The Bloodsoup Hell email sign-in entry is removed.
 - Ricky (2026-12-11): a backlog night with nothing left to build becomes a test sweep night (`SWEEP-TESTS.md`). Every question for Ricky in BACKLOG.md gives `Rec: <answer> (NN%)`; the backlog sweep notes each date it asks one, and after two asks a Rec of 80%+ is taken as the answer and built. A nightly performance & etc. sweep (`SWEEP-PERF-ETC.md`, `Nightly-perf-etc`) measures the code and reads the files no other sweep reads; test sweeps read for economy (combine tests, stale files, simpler wording). Ricky (2026-12-11): every sweep reports its run time and a 1-100 efficiency score and proposes one or two efficiency changes as BACKLOG questions; sweeps ask nothing in the session: questions go to BACKLOG.md "## Nightly Sweep Questions", answered on the Tavern landing's Nightly Sweep Questions page (SWEEPS.md, Time and efficiency; Answers from Ricky). Ricky (2026-12-11): branch sweeps' HISTORY.md lines give their minutes and efficiency too; the docs benchmark scores every sweep's efficiency (minutes, own score, what it did) in DOCS-SCORECARD.md, Sweep efficiency, with each sweep's average and trend.
 - Ricky (2026-12-11): docs describe the home server, not GitHub/Pages; the GitHub mirror is written up only in `SERVER.md` ("Mirror until B5"). Sweep messages go to log files, read on the Docs page (Sweep logs, Sweeps).
 - Ricky (2026-12-11): Claude on the server gets full passwordless sudo and no approval prompts (bypassPermissions); risk accepted, nothing on the box he can't afford to lose; a security sweep comes later (Ricky, 2026-12-12: a read-only weekly sweep; BACKLOG.md, Nightly Sweep Questions).

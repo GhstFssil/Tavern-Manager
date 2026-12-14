@@ -13,6 +13,14 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 - [ ] (R261211) B5 GitHub sunset, step 4: update every repo's docs for a GitHub-free setup (ARCHITECTURE.md, SWEEPS.md, CLAUDE.md with Ricky's approval).
 - [ ] (R261211) B5 GitHub sunset, step 5: decide whether `/srv/releases` gets a public page (GitHub's Releases page is the only list today).
 
+## Parked: bring up on or after Friday 2026-12-18
+Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads this section brings them up with Ricky first thing. Before listing them, amend this list with any newer BACKLOG.md entries, in any repo, that follow from them.
+- Here: the watchdog plan, the weekly security sweep, the two-command sweep prompt, the Publish button writing HANDOFF.md (each marked in its entry).
+- Here: the Server section, B4 and B5. Parking does not move its date: none starts before 2026-12-20.
+- Here: the interval map's skip, move and change controls, if they need a session. The map itself is not parked.
+- Bloodsoup Hell: install Node 22 and the Python `markdown` module on the server.
+- Poly Runner: the One Surface phases and questions (with the auto-slab, 360-degree slopes and the two Surface Run items) and Level progression with its questions.
+
 ## Bugs
 
 ## Ideas
@@ -23,14 +31,14 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 ## Nightly Sweep Questions
 - [ ] (C261213) backlog: Watchdog plan: review the sweeps for regular tasks a plain script could serve them (R261213); Q: a sweep may read only its own sweep file, so it can't review them all: draft the plan in a session you start?; Rec: yes, a session that reads every sweep file and the server's nightly and cycle scripts and writes the plan to BACKLOG.md (80%); SWEEP-*.md, tools/server/nightly, tools/server/cycle; asked 2026-12-13
   - A (Ricky, 2026-12-13): yes, a session that reads every sweep file and the server's nightly and cycle scripts and writes the plan to BACKLOG.md
+  - Needs a session (2026-12-13): the plan needs every sweep file and the server scripts
+  - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
 - [ ] (C261213) backlog: Efficiency: have the docs benchmark run `sh tools/docs-checks.sh` first and judge only from its output plus the docs (built tonight on Nightly-backlog); Q: make it?; Rec: yes (80%); SWEEP-DOCS.md, The checks; asked 2026-12-13
   - A (Ricky, 2026-12-13): yes
-- [ ] (C261212) backlog: Email sign-in fails, username works (R261208); Q: which app did it fail in? The landing and Poly Runner send an email with a period as typed, but Bloodsoup Hell's sign-in box looks every entry up as a username, so an email can never work there; Rec: Bloodsoup Hell; a BSH session gives its sign-in the landing's email path (70%); bsh-companion backend.js signIn(); asked 2026-12-12 run 2
-  - A (Ricky, 2026-12-12): Bloodsoup Hell
-  - Needs a session (2026-12-13): the fix is in Bloodsoup Hell's repo, not this one
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
   - A (Ricky, 2026-12-12): Read-only weekly sweep.
   - Needs a session (2026-12-13): a new sweep goes in the nightly run's list and the cycle on the server
+  - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
 - [ ] (C261212) docs: Efficiency: say in SWEEP-DOCS.md, The checks, HISTORY.md, that Ricky's own web edits ("Update BACKLOG.md", "Update SWEEPS.md") need no line and aren't listed, so each night stops re-checking and re-listing them; Q: make it?; Rec: yes (75%); SWEEP-DOCS.md, The checks
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) perf-etc: Editor redraws the whole list on every edit (151 ms a move on Poly Runner's backlog, 6.5 s at 10x its length); Q: redraw only the sections an edit touches?; Rec: yes, guarded by the backlog page test (60%); backlog.js render()
@@ -45,12 +53,16 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) docs: Efficiency: in SWEEPS.md, The nightly run, have the prompt show SWEEPS.md and the sweep file in two commands, so the pair (about 30 KB) isn't cut off, saved to a file and read a second time; Q: make it?; Rec: yes (70%); SWEEPS.md, The nightly run (and `tools/server/nightly`)
   - A (Ricky, 2026-12-12): yes
+  - Needs a session (2026-12-13): it changes the nightly run's prompt
+  - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
 - [ ] (C261213) docs: [fact] ARCHITECTURE.md still says three apps: "The home server hosts this page and the three apps" -> "The home server hosts this page and the four apps"; Q: make it?; Rec: yes (90%); ARCHITECTURE.md, Deploy
   - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) docs: [fact] SWEEPS.md still checks three doors: "all three doors present" -> "all four doors present" (CLAUDE.md, Testing says four); Q: make it?; Rec: yes (90%); SWEEPS.md, Testing rules
   - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) docs: [decision] The Docs page's Publish button writes no HANDOFF.md, so after its 2026-12-12 22:04 publishes three HANDOFFs fell over a day behind: have it also add a Done line ("YYYY-MM-DD HH:MM: version N published with the Publish button: <branches merged>") and set "Last updated" in the repo's HANDOFF.md; Q: make it?; Rec: yes (65%); tools/backlog-service (Publish), each repo's CLAUDE.md, Shipping
   - A (Ricky, 2026-12-13): yes
+  - Needs a session (2026-12-13): the CLAUDE.md change spans every repo
+  - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
 - [ ] (C261213) docs: Efficiency: in tools/sweep-stats.py, read the own score from "NN min, efficiency NN" first: OWN_RE took last run's "efficiency questions ... 12" as an own score of 12, so the benchmark had to find and correct the row by hand; Q: make it?; Rec: yes (85%); tools/sweep-stats.py, OWN_RE and own_score()
   - A (Ricky, 2026-12-13): yes
 - [ ] (C261213) perf-etc: A compiled Python file is committed by mistake (tools/backlog-service/__pycache__/, already in .gitignore; every test run rewrites it); Q: delete it from the repo?; Rec: yes (90%); tools/backlog-service/__pycache__/backlog_service.cpython-313.pyc

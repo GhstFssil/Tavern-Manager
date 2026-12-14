@@ -225,3 +225,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 16:24 | v14.1 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 14 to 14.1; 4 parked BACKLOG entries deleted; no SQL change
 - 2026-12-13 17:57 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
 - 2026-12-13 18:45 | main (backlog editor) | BACKLOG: added 1, edited 1 entries (Gh_stF_ssil)
+- 2026-12-13 19:02 | main (docs) | BACKLOG: session-only items parked until 2026-12-18 (Ricky); Bloodsoup Hell email sign-in entry removed (Ricky)
