@@ -16,6 +16,7 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 ## Bugs
 
 ## Ideas
+- [ ] (R261213) Add an "interval map" to the sweeps page, that shows each interval for the current day and what's scheduled to run in them; should include the ability to skip or move an individual run on the list, or change it to a different sweep, if any of that would be easy to set up. If not, that function could be worked out in a session as a separate item.
 
 ## Built on Nightly-backlog (not yet published)
 
