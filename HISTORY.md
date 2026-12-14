@@ -213,8 +213,19 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 11:33 | main (backlog editor) | BACKLOG: added "(R261213) Add a 5 hour limit usage tracker for each sweep..." (Gh_stF_ssil)
 - 2026-12-13 11:36 | main (backlog editor) | BACKLOG: edited "(R261213) Add a 5 hour limit usage tracker for each sweep..." (Gh_stF_ssil)
 - 2026-12-13 11:37 | main (Docs page) | Dials: interval 150 to 75 (Gh_stF_ssil)
+- 2026-12-13 13:52 | Nightly-backlog | backlog: Sweeps/Trends page, five-hour usage estimate, tools/measure-landing.js, tools/docs-checks.sh; report sweep-reports/2026-12-13-1345-backlog.md; 7 min, efficiency 85
+- 2026-12-13 15:02 | Nightly-perf-etc | perf-etc: slice 3, backlog service save 2 git calls lighter; report sweep-reports/2026-12-13-1500-perf-etc.md; 2 min, efficiency 85
 - 2026-12-13 13:48 | Nightly-backlog | backlog: Sweep logs, Sweeps, Trends and Dials moved off the Docs page to their own Sweeps/Trends page (sweeps.html, account menu button; old docs.html#~ addresses redirect) (R261213)
 - 2026-12-13 13:49 | Nightly-backlog | backlog: sweep-stats usage: a sweep under 2% of the weekly limit is measured on its five-hour window / 12, rounded up to a tenth (FIVE_HOUR_PER_WEEK to retune) (R261213)
 - 2026-12-13 13:50 | Nightly-backlog | backlog: tools/measure-landing.js, the landing measurement (requests, bytes, sign-in times on the mock) kept for the perf-etc sweep's landing slices (C261212, answered yes)
 - 2026-12-13 13:51 | Nightly-backlog | backlog: tools/docs-checks.sh prints the docs benchmark's mechanical checks for all five repos at once (C261212, answered yes)
 - 2026-12-13 13:52 | Nightly-backlog | backlog: Sweeps/Trends page, five-hour usage estimate, tools/measure-landing.js, tools/docs-checks.sh; report sweep-reports/2026-12-13-1345-backlog.md; 7 min, efficiency 85
+- 2026-12-13 15:02 | Nightly-perf-etc | backlog service save: one ls-tree and one update-index for both files, not one each (13 to 11 git calls a save, same commit tree)
+- 2026-12-13 15:02 | Nightly-perf-etc | perf-etc: slice 3, backlog service save 2 git calls lighter; report sweep-reports/2026-12-13-1500-perf-etc.md; 2 min, efficiency 85
+- 2026-12-13 16:24 | v14.1 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 14 to 14.1; 4 parked BACKLOG entries deleted; no SQL change
+- 2026-12-13 17:57 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
+- 2026-12-13 18:45 | main (backlog editor) | BACKLOG: added 1, edited 1 entries (Gh_stF_ssil)
+- 2026-12-13 19:02 | main (docs) | BACKLOG: session-only items parked until 2026-12-18 (Ricky); Bloodsoup Hell email sign-in entry removed (Ricky)
+- 2026-12-13 22:01 | main (backlog editor) | BACKLOG: added 1, edited 7 entries (Gh_stF_ssil)
+- 2026-12-13 23:46 | main (docs) | (correction) lines missing for 22e4611, e599fbd, 2af8bd8 (2026-12-11, HANDOFF trims, part count) and e232d08 (2026-12-11, claude-remote.service runs without approval prompts)
+- 2026-12-13 23:49 | main (docs) | docs: applied 5 of Ricky's answers here (6 elsewhere), five repos scored (Lifebrained 9/9, Poly 8/9, BSH 9/9, Tavern 5/9, Portent 5/9), 14 sweep rows, 9 docs questions; 4 min, efficiency 76
