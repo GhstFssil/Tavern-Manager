@@ -232,3 +232,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 07:32 | Nightly-backlog | Sweeps tab: today's interval map (runs so far, running, planned slots); needs the backlog service reinstalled
 - 2026-12-14 07:33 | Nightly-backlog | backlog editor redraws only the sections an edit touches (long backlogs stay quick)
 - 2026-12-14 07:34 | Nightly-backlog | dev pages share one sign-in and service helper (devPage in backlog.js)
+- 2026-12-14 07:36 | Nightly-backlog | tests: the page tests share their mocked sign-in and backlog service (tests/page-mock.js)
