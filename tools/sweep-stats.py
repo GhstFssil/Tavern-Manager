@@ -107,7 +107,13 @@ HEAD_RE = re.compile(r'^Sweep: (.+) \(([a-z0-9-]+)\)\. Started (\d{4}-\d{2}-\d{2
 OWN_RE = re.compile(r'efficiency\D{0,25}?(\d{1,3})(?!\d|\s*min)', re.I)
 
 
+LINE_RE = re.compile(r'\d+\s*min(?:utes?)?,\s*efficiency\s*(\d{1,3})\b', re.I)  # "NN min, efficiency NN": the sweeps' own line, tried first
+
+
 def own_score(text):
+    for m in LINE_RE.finditer(text):
+        if 1 <= int(m.group(1)) <= 100:
+            return int(m.group(1))
     for m in OWN_RE.finditer(text.replace('*', '')):
         n = int(m.group(1))
         if 1 <= n <= 100:

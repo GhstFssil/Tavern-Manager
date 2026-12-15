@@ -20,7 +20,7 @@ Ricky answers this sweep's questions on the Tavern landing's Nightly Sweep Quest
 Each repo's applied answers are one commit, worked as in "Writing them" (The recommendations): `Nightly <night>: Ricky's answers`, with one HISTORY.md line naming what was applied; in this repo it goes in the same commit as the scorecard. Then score every repo as it is after these commits. Never touch an `A (recommended, ...)` answer or an entry parked under "Built on Nightly-backlog".
 
 ## The checks
-Score each pass / warn / fail, with one line of evidence:
+Run `sh tools/docs-checks.sh` first (it reads each repo's `origin/main`, not the clone's working files) and judge the mechanical lines below from its output; read a doc only for the judged checks (economy, cross-doc, sweep docs, features). Score each pass / warn / fail, with one line of evidence:
 - CLAUDE.md: 25 +/- 3 rules (22 to 28); every file, path, script and command it names exists.
 - HANDOFF.md: under 40 lines; has Goal, Done, In progress, Decisions, Next steps, Gotchas; "Last updated" no more than a day older than the newest commit on `next`; "Next steps" not already done.
 - BACKLOG.md: entries match `- [ ] (XYYMMDD) text`, X = C (Claude) or R (Ricky) (sweeps: `(CYYMMDD) <tag>: text`; every repo's "Built on Nightly-backlog" entries and declined `Efficiency:` entries in "Nightly Sweep Questions" use `- [x]`); none already done in the code; no duplicates.
