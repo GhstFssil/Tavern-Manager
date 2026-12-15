@@ -26,12 +26,6 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 ## Ideas
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261215) backlog: Efficiency: the docs benchmark runs tools/docs-checks.sh first; on Nightly-backlog
-- [x] (C261215) backlog: Efficiency: sweep-stats reads the own score from "NN min, efficiency NN" first; tests/sweep-stats-smoke.py; on Nightly-backlog
-- [x] (C261215) backlog: Efficiency: SWEEP-DOCS.md names docs-checks.sh, which reads origin/main; on Nightly-backlog
-- [x] (C261215) backlog: Efficiency: ARCHITECTURE.md docs.html bullet split per tab; on Nightly-backlog
-- [x] (C261213) perf-etc: remove the committed .pyc; on Nightly-perf-etc
-- [x] (C261213) perf-etc: Efficiency: tools/measure-service.py; on Nightly-perf-etc
 
 ## Nightly Sweep Questions
 - [ ] (C261213) backlog: Watchdog plan: review the sweeps for regular tasks a plain script could serve them (R261213); Q: a sweep may read only its own sweep file, so it can't review them all: draft the plan in a session you start?; Rec: yes, a session that reads every sweep file and the server's nightly and cycle scripts and writes the plan to BACKLOG.md (80%); SWEEP-*.md, tools/server/nightly, tools/server/cycle; asked 2026-12-13
