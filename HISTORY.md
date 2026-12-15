@@ -229,8 +229,25 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-13 22:01 | main (backlog editor) | BACKLOG: added 1, edited 7 entries (Gh_stF_ssil)
 - 2026-12-13 23:46 | main (docs) | (correction) lines missing for 22e4611, e599fbd, 2af8bd8 (2026-12-11, HANDOFF trims, part count) and e232d08 (2026-12-11, claude-remote.service runs without approval prompts)
 - 2026-12-13 23:49 | main (docs) | docs: applied 5 of Ricky's answers here (6 elsewhere), five repos scored (Lifebrained 9/9, Poly 8/9, BSH 9/9, Tavern 5/9, Portent 5/9), 14 sweep rows, 9 docs questions; 4 min, efficiency 76
+- 2026-12-14 07:37 | Nightly-backlog | backlog: interval map, lighter backlog redraw, shared page helpers and test mock; report sweep-reports/2026-12-14-0730-backlog.md; 7 min, efficiency 82
+- 2026-12-14 08:46 | Nightly-perf-etc | perf-etc: reviewed slice 4 (SQL), nothing built; report sweep-reports/2026-12-14-0845-perf-etc.md; 1 min, efficiency 80
 - 2026-12-14 07:32 | Nightly-backlog | Sweeps tab: today's interval map (runs so far, running, planned slots); needs the backlog service reinstalled
 - 2026-12-14 07:33 | Nightly-backlog | backlog editor redraws only the sections an edit touches (long backlogs stay quick)
 - 2026-12-14 07:34 | Nightly-backlog | dev pages share one sign-in and service helper (devPage in backlog.js)
 - 2026-12-14 07:36 | Nightly-backlog | tests: the page tests share their mocked sign-in and backlog service (tests/page-mock.js)
 - 2026-12-14 07:37 | Nightly-backlog | backlog: interval map, lighter backlog redraw, shared page helpers and test mock; report sweep-reports/2026-12-14-0730-backlog.md; 7 min, efficiency 82
+- 2026-12-14 08:46 | Nightly-perf-etc | perf-etc: reviewed slice 4 (SQL), nothing built; report sweep-reports/2026-12-14-0845-perf-etc.md; 1 min, efficiency 80
+- 2026-12-14 09:19 | v14.2 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 14.1 to 14.2; 4 parked BACKLOG entries deleted; no SQL change
+- 2026-12-14 11:36 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 10 answers (Gh_stF_ssil)
+- 2026-12-14 12:00 | main (docs) | SWEEPS.md: every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones before its own work (Ricky)
+- 2026-12-14 12:00 | main (docs) | HANDOFF.md: the sweeps' new own-entries-first rule
+- 2026-12-14 12:02 | main (docs) | sweep types on untagged BACKLOG.md entries (Ricky); SWEEPS.md, own entries first: the search finds split entries, Watch sections left alone
+- 2026-12-14 12:06 | main (docs) | backlog sweep: unassigned entries first, then its own oldest first; other sweeps' entries left to them (Ricky)
+- 2026-12-14 14:21 | next | Trends: a finished day the scorecard lacks gets its backlog and progress rows from the sweep logs and git (the docs benchmark, last slot of the day, recorded it a day late, so contributions showed "-") (Ricky)
+- 2026-12-14 15:06 | next | installed the Trends catch-up (sweep-stats.py, backlog_service.py) in /srv/backlog-service and restarted the service (Ricky)
+- 2026-12-14 15:06 | main (docs) | HANDOFF.md: the Trends catch-up, installed, its code waiting on next
+- 2026-12-14 15:18 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next; no release (version stays 14.2); no SQL change
+- 2026-12-14 19:56 | main | docs: SERVER.md and HANDOFF.md cover the session watchdog (session-watchdog.timer)
+- 2026-12-14 19:56 | main | docs: HANDOFF.md back under 40 lines (oldest Done entry dropped)
+- 2026-12-14 20:05 | main (Docs page) | Dials: edits:perf-etc any to 2, edits:tests 3 to 2, questions 3 to 2 (Gh_stF_ssil)
+- 2026-12-14 23:49 | main (docs) | docs: applied 4 of Ricky's answers here (4 elsewhere), five repos scored 8/9 each, 19 sweep rows, 7 docs questions; 4 min, efficiency 80

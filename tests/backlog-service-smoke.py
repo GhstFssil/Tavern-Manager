@@ -498,6 +498,17 @@ def main():
         hk = {h['key']: h for h in b['health']}
         check('trends: health HUD', list(hk) == ['usage', 'items', 'questions', 'contributions'] and hk['usage']['status'] == 'on'
               and hk['items']['status'] == 'on' and hk['items']['target'] == 0.5 and hk['questions']['status'] == 'on' and hk['contributions']['status'] == 'new', b['health'])
+        late = os.path.join(logs, '2026-12-13-0600-demo-backlog.md')   # a finished day the scorecard doesn't have yet
+        with open(late, 'w') as f:
+            f.write('# x\nSweep: backlog (demo). Started 2026-12-13 06:00, ended 06:10 (10 min), finished. Whole session: x.log\n\n'
+                    'Counts: built 2, added 0, asked 1, resolved 0, own 4\n')
+        s, b = call(port, 'GET', A + '/trends', 'dev-token')
+        os.remove(late)
+        check('trends: a finished day the scorecard lacks is worked out from the logs',
+              s == 200 and [r[0] for r in b['progress']['rows']] == ['2026-12-11', '2026-12-12', '2026-12-13']
+              and b['progress']['rows'][-1][4:] == ['2', '0', '1', '0', '4'] and b['progress']['summary']['rows'][-1][7] == '7'
+              and [r[0] for r in b['backlog']['rows']][-1] == '2026-12-13'
+              and [h for h in b['health'] if h['key'] == 'contributions'][0]['now'] == 7, (s, b.get('progress'), b.get('backlog')))
         s, _ = call(port, 'PUT', A + '/trends', 'dev-token', {})
         check('trends: PUT 405', s == 405)
 

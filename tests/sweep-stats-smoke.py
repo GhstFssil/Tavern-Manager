@@ -147,6 +147,16 @@ def main():
         f.write('\n### Progress by nights\n| Night | Repo |\n|---|---|\n' + p.stdout)
     p = run('progress', '--table', table, '--logs', logs, '--git', git)
     check('progress: rows in the table are not printed again', p.returncode == 0 and p.stdout.strip() == '', p.stdout)
+    spec = importlib.util.spec_from_file_location('sweep_stats_catch_up', TOOL)
+    cu = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cu)
+    for name, build in (('backlog', cu.backlog_rows), ('progress', cu.progress_rows)):
+        every = build(logs, git)
+        old, new = every[('2026-12-11', 'demo')], every[('2026-12-12', 'demo')]
+        got = cu.catch_up([old], build, logs, git)
+        check('catch up %s: the finished night after the table\'s last is added, as the script would write it' % name, got == [old, new], got)
+        check('catch up %s: nothing twice, an empty table stays empty' % name,
+              cu.catch_up([old, new], build, logs, git) == [old, new] and cu.catch_up([], build, logs, git) == [], got)
     p = run('progress-trends', '--table', table)
     pl = [l for l in p.stdout.split('\n') if l.startswith('| ')]
     check('progress trends: the readout per repo and All', len(pl) == 3 and pl[1] == '| demo | 2 | 0.0 | 0 | 0.5 | 1 | 6.0 | 6 | 3.0 | 3 |'
