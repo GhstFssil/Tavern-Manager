@@ -30,6 +30,8 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 - [x] (C261215) backlog: Efficiency: sweep-stats reads the own score from "NN min, efficiency NN" first; tests/sweep-stats-smoke.py; on Nightly-backlog
 - [x] (C261215) backlog: Efficiency: SWEEP-DOCS.md names docs-checks.sh, which reads origin/main; on Nightly-backlog
 - [x] (C261215) backlog: Efficiency: ARCHITECTURE.md docs.html bullet split per tab; on Nightly-backlog
+- [x] (C261213) perf-etc: remove the committed .pyc; on Nightly-perf-etc
+- [x] (C261213) perf-etc: Efficiency: tools/measure-service.py; on Nightly-perf-etc
 
 ## Nightly Sweep Questions
 - [ ] (C261213) backlog: Watchdog plan: review the sweeps for regular tasks a plain script could serve them (R261213); Q: a sweep may read only its own sweep file, so it can't review them all: draft the plan in a session you start?; Rec: yes, a session that reads every sweep file and the server's nightly and cycle scripts and writes the plan to BACKLOG.md (80%); SWEEP-*.md, tools/server/nightly, tools/server/cycle; asked 2026-12-13
@@ -48,10 +50,6 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
   - A (Ricky, 2026-12-13): yes
   - Needs a session (2026-12-13): the CLAUDE.md change spans every repo
   - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
-- [ ] (C261213) perf-etc: A compiled Python file is committed by mistake (tools/backlog-service/__pycache__/, already in .gitignore; every test run rewrites it); Q: delete it from the repo?; Rec: yes (90%); tools/backlog-service/__pycache__/backlog_service.cpython-313.pyc
-  - A (Ricky, 2026-12-13): yes
-- [ ] (C261213) perf-etc: Efficiency: keep the backlog service measuring script (git calls and time per request on a sandbox repo) as tools/measure-service.py, like tools/measure-landing.js, so slice 3 nights reuse it; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, The work: slices 1 to 3
-  - A (Ricky, 2026-12-13): yes
 - [ ] (C261214) backlog: Interval map controls (R261213): skip, move or swap one of today's runs from the map (the map itself is built); Q: add them, as a small overrides file the server's cycle script reads and the service writes?; Rec: yes, skip and change-sweep only, in a session you start (60%); tools/server/cycle, tools/backlog-service, docs.js dayMap(); asked 2026-12-14
   - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
   - A (Ricky, 2026-12-14): yes, skip and change-sweep only, in a session you start

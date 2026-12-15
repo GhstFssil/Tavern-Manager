@@ -253,3 +253,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 20:05 | main (Docs page) | Dials: edits:perf-etc any to 2, edits:tests 3 to 2, questions 3 to 2 (Gh_stF_ssil)
 - 2026-12-14 23:49 | main (docs) | docs: applied 4 of Ricky's answers here (4 elsewhere), five repos scored 8/9 each, 19 sweep rows, 7 docs questions; 4 min, efficiency 80
 - 2026-12-15 02:31 | main (docs) | backlog: built 4 on Nightly-backlog, parked in BACKLOG.md; 2 min, efficiency 90
+- 2026-12-15 03:45 | Nightly-perf-etc | perf-etc: removed committed .pyc, added tools/measure-service.py; report sweep-reports/2026-12-15-0345-perf-etc.md; 0 min, efficiency 80
