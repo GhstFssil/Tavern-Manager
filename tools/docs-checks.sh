@@ -2,7 +2,7 @@
 # The docs benchmark's mechanical checks for every project at once (SWEEP-DOCS.md, The checks), so a night reads
 # this output and only the docs it has to judge. Read-only. Run from this repo's root:
 #   sh tools/docs-checks.sh [DIR]      DIR holds the clones (default: this repo's parent folder)
-# Per repo: CLAUDE.md's rule count (top-level "- " bullets; 22 to 28) and the files it names in backticks that are
+# Per repo (files read from origin/main, not the clone's working files, when it has one): CLAUDE.md's rule count (top-level "- " bullets; 22 to 28) and the files it names in backticks that are
 # missing; HANDOFF.md's line count (under 40), missing sections and its "Last updated" line; BACKLOG.md entries not in
 # the `- [ ] (XYYMMDD) text` form (a split's `(XYYMMDD, split ...)` too) and duplicate entries; non-merge commits on
 # main (as deep as the clone goes) that add no HISTORY.md line, leaving out Ricky's own web edits ("Update <file>.md"); the perf-etc sweep's next slice (its
@@ -15,17 +15,22 @@ for repo in tavern-manager poly-runner bsh-companion lifebrained portent-compani
   python3 -I - "$R" <<'EOF'
 import os, re, subprocess, sys
 R = sys.argv[1]
-def read(n):
-    try: return open(os.path.join(R, n), encoding='utf-8', errors='replace').read()
-    except OSError: return None
 def git(*a):
     return subprocess.run(['git', '-C', R] + list(a), capture_output=True, text=True).stdout
+MAIN = bool(git('rev-parse', '-q', '--verify', 'origin/main').strip())
+def read(n):
+    if MAIN:
+        r = subprocess.run(['git', '-C', R, 'show', 'origin/main:' + n], capture_output=True, text=True, errors='replace')
+        return r.stdout if r.returncode == 0 else None
+    try: return open(os.path.join(R, n), encoding='utf-8', errors='replace').read()
+    except OSError: return None
 c = read('CLAUDE.md')
 if c is None: print('  CLAUDE.md: missing')
 else:
     rules = [l for l in c.split('\n') if l.startswith('- ')]
     names = sorted(set(m for m in re.findall(r'`([\w./-]+\.(?:md|js|html|css|py|sh|sql|json|png|svg|yml))`', c) if '<' not in m and '*' not in m))
-    gone = [n for n in names if not os.path.exists(os.path.join(R, n)) and not git('ls-files', '--', '*' + n).strip()]
+    tree = git('ls-tree', '-r', '--name-only', 'origin/main' if MAIN else 'HEAD').split('\n')
+    gone = [n for n in names if not any(f == n or f.endswith('/' + n) for f in tree)]
     print('  CLAUDE.md: %d rules%s; named files missing: %s' % (len(rules), '' if 22 <= len(rules) <= 28 else ' (OUT OF 22-28)', ', '.join(gone) or 'none'))
 h = read('HANDOFF.md')
 if h is None: print('  HANDOFF.md: missing')

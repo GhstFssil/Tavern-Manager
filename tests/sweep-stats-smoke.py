@@ -204,7 +204,7 @@ def main():
 
     for text, want in (('efficiency 60', 60), ('Efficiency:** backlog 80, tests 85', 80), ('efficiency of 62', 62),
                        ('efficiency:** about 2 minutes by the clock. Efficiency 85; waste', 85), ('Efficiency: the change; Rec: yes (70%)', 70),
-                       ('nothing', None), ('efficiency 250', None)):
+                       ('efficiency questions asked 12 and\n7 min, efficiency 88; waste', 88), ('nothing', None), ('efficiency 250', None)):
         check('own score %r -> %r' % (text, want), m.own_score(text) == want, m.own_score(text))
     q, i = m.backlog_entries('## Bugs\n- [ ] (R1) open\n## Built on Nightly-backlog (not yet published)\n- [ ] (R2) parked\n## Nightly Sweep Questions\n- [ ] (C3) q\n')
     check('built entries: only the parked ones', m.built_entries('## Bugs\n- [ ] (R1) open\n## Built on Nightly-backlog\n- [ ] (R2) parked; x\n- [x] (C3) ticked\n') == {'(R2) parked', '(C3) ticked'})
