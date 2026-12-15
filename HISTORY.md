@@ -252,3 +252,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 20:05 | main (Docs page) | Dials: edits:perf-etc any to 2, edits:tests 3 to 2, questions 3 to 2 (Gh_stF_ssil)
 - 2026-12-14 23:49 | main (docs) | docs: applied 4 of Ricky's answers here (4 elsewhere), five repos scored 8/9 each, 19 sweep rows, 7 docs questions; 4 min, efficiency 80
 - 2026-12-15 02:31 | Nightly-backlog | backlog: docs benchmark runs tools/docs-checks.sh first; the script reads each repo's origin/main (SWEEP-DOCS.md, The checks)
+- 2026-12-15 02:31 | Nightly-backlog | backlog: sweep-stats reads the own score from 'NN min, efficiency NN' first (test added)
