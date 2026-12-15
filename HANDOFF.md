@@ -1,9 +1,10 @@
 # Handoff
-Last updated 2026-12-14 15:06 (Trends readout and health HUD no longer a day behind; installed, code on `next`).
+Last updated 2026-12-14 19:56 (session watchdog installed on the server).
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: four doors to Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
 
 ## Done
+- 2026-12-14: session watchdog (Ricky: a plain program, not a Claude session) installed and run once: `session-watchdog.timer` archives sessions idle 6 hours (`SERVER.md`, Services); copies in `tools/server/` on `next`.
 - 2026-12-14 14:21 (`next`): the Trends page's readout, backlog counts and health HUD work out any finished day the scorecard lacks from the sweep logs and git (`sweep-stats.py` `catch_up`); the 23:45 docs run records a day only a day later. Installed and `backlog-service` restarted 15:05; the code is on `next`, not yet on `main`. Tests: sweep stats 58/58, service 122/122.
 - 2026-12-13 08:50: v14 published with the Publish button (`next`): Trends tab "Usage" section (per day and per cycle), the Questions page's `Needs a session` marks, `tools/server/cycle` as installed. v13 (2026-12-12 22:04, Publish button) shipped the Ideas plan's page parts: Trends tab (readouts, efficiency health HUD, contributions), Dials tab, the fourth door, the Sweeps tab's cycle state and the new `sweep-stats.py`. The Ideas plan (Ricky, 2026-12-12) is finished; its BACKLOG.md entries are deleted. 2026-12-14 (Ricky): every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones first (SWEEPS.md, Your own entries first).
 - 2026-12-13 07:33: Ricky: Portent's backlog and performance & etc. sweeps in the cycle (`tools/server/nightly`, installed; fifteen sweeps; SWEEPS.md Order in all five repos, Portent's The nightly run). Answers no sweep can carry out (another repo, the server, the nightly prompt) get `  - Needs a session (date): why` under the answer (SWEEPS.md, Answers from Ricky; SWEEP-BACKLOG.md, Efficiency answers; SWEEP-DOCS.md); the Questions page marks and counts them (v14; tests: questions 36/36).
