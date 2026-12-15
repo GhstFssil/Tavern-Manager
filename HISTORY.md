@@ -247,6 +247,7 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 15:06 | next | installed the Trends catch-up (sweep-stats.py, backlog_service.py) in /srv/backlog-service and restarted the service (Ricky)
 - 2026-12-14 15:06 | main (docs) | HANDOFF.md: the Trends catch-up, installed, its code waiting on next
 - 2026-12-14 15:18 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next; no release (version stays 14.2); no SQL change
+- 2026-12-14 19:56 | next | tools/server: copies of the session watchdog and its units (Ricky: archive idle sessions with a plain program, no Claude usage)
 - 2026-12-14 19:56 | main | docs: SERVER.md and HANDOFF.md cover the session watchdog (session-watchdog.timer)
 - 2026-12-14 19:56 | main | docs: HANDOFF.md back under 40 lines (oldest Done entry dropped)
 - 2026-12-14 20:05 | main (Docs page) | Dials: edits:perf-etc any to 2, edits:tests 3 to 2, questions 3 to 2 (Gh_stF_ssil)
