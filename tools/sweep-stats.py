@@ -438,15 +438,15 @@ def cycle_day(logs, night):
         return False
 
 
-def backlog_rows(logs, git_root, repos=None):
+def backlog_rows(logs, git_root, repos=None, after=''):
     """{(night, repo): row} for every finished night: each repo's open questions and items at the end of the run,
-    and how many of each the run added and removed (start of the run against its end)."""
+    and how many of each the run added and removed (start of the run against its end). `after`: only later nights."""
     out = {}
     nights = suite_nights(logs)
     every = sorted(set(r for v in nights.values() for r in v[2])) if repos is None else repos
     for night in sorted(nights):
         start, end, _, done = nights[night]
-        if not done:
+        if not done or night <= after:
             continue
         for repo in every:
             if not os.path.isdir(os.path.join(git_root, repo + '.git')):
@@ -456,6 +456,16 @@ def backlog_rows(logs, git_root, repos=None):
             out[(night, repo)] = [night, repo, str(len(q1)), str(len(i1)), str(len(q1 - q0)), str(len(q0 - q1)),
                                   str(len(i1 - i0)), str(len(i0 - i1))]
     return out
+
+
+def catch_up(rows, build, logs, git_root):
+    """A table's rows plus those of every finished night after its last one, worked out now with `build` (backlog_rows
+    or progress_rows). The docs benchmark runs in a day's last slot, before that day is over, so it records a day
+    only a day later. An empty table stays empty."""
+    if not rows:
+        return rows
+    new = build(logs, git_root, after=max(r[0] for r in rows))
+    return rows + [new[k] for k in sorted(new)]
 
 
 def backlog_summary(rows):
@@ -529,12 +539,12 @@ def night_counts(logs):
     return out
 
 
-def progress_rows(logs, git_root, repos=None):
+def progress_rows(logs, git_root, repos=None, after=''):
     """{(night, repo): row} for every finished night. Completed: entries newly parked under "## Built on ..."
     (an item or an answered question built) or the open items at the run's start that are gone at its end, whichever
     is more (a parked entry is rewritten, so it can't be matched to the item it was; the larger count covers both). Answered: Ricky's answers since the previous night's
     run ended (the first night: since its own start). An item whose text is now in a question was moved, not
-    completed. Built to Own: the sweeps' Counts lines ("-" if none)."""
+    completed. Built to Own: the sweeps' Counts lines ("-" if none). `after`: only later nights."""
     out = {}
     nights = suite_nights(logs)
     counts = night_counts(logs)
@@ -544,6 +554,9 @@ def progress_rows(logs, git_root, repos=None):
         start, end, _, done = nights[night]
         if not done:
             break
+        if night <= after:
+            prev_end = end
+            continue
         for repo in every:
             if not os.path.isdir(os.path.join(git_root, repo + '.git')):
                 continue
