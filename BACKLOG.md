@@ -24,6 +24,7 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 ## Bugs
 
 ## Ideas
+- [ ] (R261215) A Forecast tab in Sweeps/Trends that shows an approximation of how the trends will look over the next week with current settings, as well as how much weekly usage will be consumed total. Gives suggested numbers for the dials to help reach key goals.
 
 ## Built on Nightly-backlog (not yet published)
 

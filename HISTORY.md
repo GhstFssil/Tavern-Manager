@@ -262,3 +262,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 02:31 | Nightly-backlog | backlog: built 4 efficiency items (docs-checks first and from origin/main, sweep-stats own score, ARCHITECTURE docs.html split); report sweep-reports/2026-12-15-0230-backlog.md; 2 min, efficiency 90
 - 2026-12-15 03:45 | Nightly-perf-etc | perf-etc: removed committed .pyc, added tools/measure-service.py; report sweep-reports/2026-12-15-0345-perf-etc.md; 0 min, efficiency 80
 - 2026-12-15 11:35 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; no release (version stays 14.2); 6 parked BACKLOG entries deleted; no SQL change
+- 2026-12-15 11:44 | main (backlog editor) | BACKLOG: added "(R261215) A Forecast tab in Sweeps/Trends that shows an a..." (Gh_stF_ssil)
