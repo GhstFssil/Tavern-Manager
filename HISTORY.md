@@ -249,3 +249,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 15:18 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next; no release (version stays 14.2); no SQL change
 - 2026-12-14 19:56 | main | docs: SERVER.md and HANDOFF.md cover the session watchdog (session-watchdog.timer)
 - 2026-12-14 19:56 | main | docs: HANDOFF.md back under 40 lines (oldest Done entry dropped)
+- 2026-12-14 20:05 | main (Docs page) | Dials: edits:perf-etc any to 2, edits:tests 3 to 2, questions 3 to 2 (Gh_stF_ssil)

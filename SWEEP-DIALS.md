@@ -4,8 +4,8 @@ The numbers the sweeps work to (SWEEPS.md, Dials). Ricky sets them on the Tavern
 
 - `backlog`: 4: BACKLOG.md items a backlog night builds, at most
 - `efficiency`: 1: efficiency improvements each sweep proposes a night, at most
-- `questions`: 3: questions for Ricky each sweep writes a night, about (a guide, not a limit)
-- `edits:perf-etc`: any: changes the performance & etc. sweep makes a night, at most
-- `edits:tests`: 3: tests the test sweep changes a night, at most
+- `questions`: 2: questions for Ricky each sweep writes a night, about (a guide, not a limit)
+- `edits:perf-etc`: 2: changes the performance & etc. sweep makes a night, at most
+- `edits:tests`: 2: tests the test sweep changes a night, at most
 - `edits:docs`: 10: recommendations the docs benchmark writes a night, at most
 - `interval`: 75: minutes between the sweep cycle's slots, at least 15 (SWEEPS.md, The sweep cycle)
