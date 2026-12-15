@@ -256,3 +256,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 02:31 | Nightly-backlog | backlog: sweep-stats reads the own score from 'NN min, efficiency NN' first (test added)
 - 2026-12-15 02:31 | Nightly-backlog | backlog: ARCHITECTURE.md's docs.html bullet split into a sub-bullet per sweep tab
 - 2026-12-15 02:31 | Nightly-backlog | backlog: built 4 efficiency items (docs-checks first and from origin/main, sweep-stats own score, ARCHITECTURE docs.html split); report sweep-reports/2026-12-15-0230-backlog.md; 2 min, efficiency 90
+- 2026-12-15 03:45 | Nightly-perf-etc | perf-etc: removed committed .pyc, added tools/measure-service.py; report sweep-reports/2026-12-15-0345-perf-etc.md; 0 min, efficiency 80
