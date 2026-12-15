@@ -1,9 +1,10 @@
 # Handoff
-Last updated 2026-12-14 19:56 (session watchdog installed on the server).
+Last updated 2026-12-14 23:45 (docs: v14.1 listed).
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: four doors to Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
 
 ## Done
+- 2026-12-13 16:24: v14.1 published with the Publish button: the Sweeps/Trends page (`sweeps.html`), `tools/docs-checks.sh`, `tools/measure-landing.js`.
 - 2026-12-14: session watchdog (Ricky: a plain program, not a Claude session) installed and run once: `session-watchdog.timer` archives sessions idle 6 hours (`SERVER.md`, Services); copies in `tools/server/` on `next`.
 - 2026-12-14 14:21 (`next`): the Trends page's readout, backlog counts and health HUD work out any finished day the scorecard lacks from the sweep logs and git (`sweep-stats.py` `catch_up`); the 23:45 docs run records a day only a day later. Installed and `backlog-service` restarted 15:05; the code is on `next`, not yet on `main`. Tests: sweep stats 58/58, service 122/122.
 - 2026-12-13 08:50: v14 published with the Publish button (`next`): Trends tab "Usage" section (per day and per cycle), the Questions page's `Needs a session` marks, `tools/server/cycle` as installed. v13 (2026-12-12 22:04, Publish button) shipped the Ideas plan's page parts: Trends tab (readouts, efficiency health HUD, contributions), Dials tab, the fourth door, the Sweeps tab's cycle state and the new `sweep-stats.py`. The Ideas plan (Ricky, 2026-12-12) is finished; its BACKLOG.md entries are deleted. 2026-12-14 (Ricky): every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones first (SWEEPS.md, Your own entries first).
@@ -28,12 +29,11 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Ricky (2026-12-08): no scheduled phase sessions (they can't get the repos attached); server work runs in sessions Ricky starts. Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. On 2026-12-14, check the cycle: `journalctl --user -u sweep-cycle`, each `/srv/sweeps/logs/2026-12-13-HHMM-*.md` finished with no pushes refused, sweeps ran at a steady pace through the day, and the docs benchmark ran at 23:15 (its first last-slot run) using the installed `sweep-stats.py`.
+1. On 2026-12-14, check the cycle: `journalctl --user -u sweep-cycle`, each `/srv/sweeps/logs/2026-12-13-HHMM-*.md` finished with no pushes refused, sweeps ran at a steady pace through the day, and the docs benchmark ran in the day's last slot (its first last-slot run) using the installed `sweep-stats.py`.
 2. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section). Also, when Ricky chooses: retire the old Lifebrained project.
 
 ## Gotchas
 - Pushes go to `origin` (`/srv/git`); until B5 refused forwards show in `/srv/git/forward.log` (`SERVER.md`, Mirror until B5).
 - Restarting `claude-remote` ends every session on the box: do it over SSH (`SERVER.md`, Services).
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
-- Tests: `node tests/account-smoke.js .`, `node tests/backlog-page-smoke.js .`, `questions-page-smoke.js`, `docs-page-smoke.js` (Playwright; `NODE_PATH=$(npm root -g)` on the box), `python3 tests/backlog-service-smoke.py .`; `sh tests/tavern-sql.sh`, `sh tests/tavern-migrate.sh` (need `service postgresql start` and the sibling repos beside this one).
-- Locked buttons use `aria-disabled`, not `disabled`, so they stay tappable and show the toast.
+- Tests: `node tests/account-smoke.js .`, `node tests/backlog-page-smoke.js .`, `questions-page-smoke.js`, `docs-page-smoke.js` (Playwright; `NODE_PATH=$(npm root -g)` on the box), `python3 tests/backlog-service-smoke.py .`; `sh tests/tavern-sql.sh`, `sh tests/tavern-migrate.sh` (need `service postgresql start` and the sibling repos beside this one). Locked buttons use `aria-disabled`, not `disabled`, so they stay tappable and show the toast.

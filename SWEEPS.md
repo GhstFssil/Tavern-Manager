@@ -12,7 +12,7 @@ Each sweep takes a small, fixed share of the work every night, unattended. Each 
 Two kinds of sweep. A **no-branch sweep** (Branch "none") changes no code and keeps no branch: it writes only the files its sweep file names, straight to `main` ("Writing to main"). A **branch sweep** works on its own long-lived `Nightly-<tag>` branch (CLAUDE.md, Shipping) and writes to `main` only its BACKLOG.md changes and appended `.md` notes ("Writing to main"). Sections below marked with one kind apply only to it.
 
 ## Dials
-`SWEEP-DIALS.md` holds the night's numbers (Ricky sets them on the Tavern landing's Docs page, Dials tab): read it from `main` with this file. Where these rules or a sweep file say "the `<name>` dial", use its value there. If the file or a value is missing, say so in the report and use the starting value in brackets.
+`SWEEP-DIALS.md` holds the night's numbers (Ricky sets them on the Tavern landing's Sweeps/Trends page, Dials tab): read it from `main` with this file. Where these rules or a sweep file say "the `<name>` dial", use its value there. If the file or a value is missing, say so in the report and use the starting value in brackets.
 - `backlog` (2): BACKLOG.md items a backlog night builds, at most.
 - `efficiency` (2): efficiency improvements each sweep proposes a night, at most (Time and efficiency).
 - `questions` (5): about how many questions for Ricky each sweep writes a night. A guide, not a limit (Ricky, 2026-12-12): under it, turn into questions more of the items you would otherwise skip or leave unclear, where his answer would move them on; over it is fine when each one is needed. Never invent one to reach the number.
@@ -150,4 +150,4 @@ Since 2026-12-12 (Ricky) the sweeps run on a fixed cycle, not once a night: `/sr
 - The docs benchmark has a fixed daily slot, the day's last (23:15 at 45 minutes; Ricky, 2026-12-13), so it sees the whole day's runs. A sweep that runs into the next slot makes the next one start right after it, the docs benchmark too; if that pushes it past midnight, it runs right after the overrun and counts for the day before.
 - Every other sweep runs once a round, in the order above, at the same pace all day and night (Ricky, 2026-12-13: no daytime limits); then a new round starts.
 - Each run gets the label `<date> HH:MM` (its start) in its prompt and its logs (`<date>-<HHMM>-<repo>-<tag>`); "tonight" in these rules means that run. `tools/sweep-stats.py` keeps a row per run and counts every total "a night" per day: the runs that started that date, once the day has passed.
-- The Docs page's Sweeps tab shows the next slot, the interval and the round so far; `/srv/sweeps/cycle --plan` prints the next 24 hours' slots and runs nothing.
+- The Sweeps/Trends page's Sweeps tab shows the next slot, the interval and the round so far; `/srv/sweeps/cycle --plan` prints the next 24 hours' slots and runs nothing.
