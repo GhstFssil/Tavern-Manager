@@ -292,3 +292,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 09:40 | main (Docs page) | Dials: interval 75 to 80 (Gh_stF_ssil)
 - 2026-12-16 12:03 | main (docs) | backlog sweep: with no unassigned or own entry to build, it takes other sweeps' open tasks, oldest first, before the test sweep (Ricky)
 - 2026-12-16 12:29 | main (docs) | usage credits: `credits` dial (default $0), rules; sweep cycle paused until Fri 09:10 (Ricky)
+- 2026-12-16 12:30 | main (docs) | HANDOFF: deleted a stale decision to stay under 40 lines
