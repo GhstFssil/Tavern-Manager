@@ -272,3 +272,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 21:33 | main (docs) | Server: Node 20 -> 22 (NodeSource, auto-updated) and python3-markdown installed for BSH; SERVER.md updated.
 - 2026-12-15 21:33 | main (docs) | HANDOFF back under 40 lines.
 - 2026-12-15 21:49 | main | docs: BACKLOG.md watchdog plan (with test offload) replaces its two planning questions; HANDOFF updated
+- 2026-12-15 22:00 | main (docs) | sweep rules: the backlog sweep turns each answered question into an open task and moves it from the questions section to Planned (Ricky)
