@@ -18,28 +18,29 @@ One row per night, appended (never edit earlier rows). A score is checks passed 
 | 2026-12-13 06:00 | 7/9 | 7/9 | 7/9 | 4/9 | 8/9 | Publish-button releases left three HANDOFFs stale: Poly Runner (v218.5), BSH Companion (8.1) and Lifebrained (8.2) still read 2026-12-11 21:52 |
 | 2026-12-13 23:45 | 9/9 | 8/9 | 9/9 | 5/9 | 5/9 | Portent: HANDOFF, ARCHITECTURE and README still call published work unpublished or not begun |
 | 2026-12-14 23:45 | 8/9 | 8/9 | 8/9 | 8/9 | 8/9 | Portent's performance sweep is told to run a test file that doesn't exist (`tests/guideui.js`) |
+| 2026-12-15 20:00 | 7/9 | 7/9 | 7/9 | 7/9 | 7/9 | Portent HANDOFF.md still calls version 6's work unpublished and is 40 lines |
 
 ## Sweep efficiency
 Each nightly sweep's stats, from `tools/sweep-stats.py trends` over "Stats by nights" (SWEEP-DOCS.md, Sweep efficiency): each cell is the average over all its nights, then the trend (the mean of the last 7 nights less the 7 before; none under 8 nights). Own: the sweep's own score; Stat: the stat score (the script's header has the formula); Gap: own less stat. Rebuilt each night.
 
 | Sweep | Nights | Own | Stat | Gap | Min | Turns | Tokens k | Cost $ | Commits | Lines | Impact |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| bsh-companion backlog | 5 | 74 | 94 | -16 | 13 | 53 | 4408 | 2.02 | 4 | 136 | 2.8 |
-| bsh-companion perf-etc | 5 | 84 | 84 | 2 | 7 | 30 | 1765 | 1.03 | 3 | 58 | 2.2 |
-| lifebrained backlog | 5 | 87 | 87 | 0 | 4 | 29 | 1754 | 1.19 | 4 | 165 | 2.5 |
-| lifebrained perf-etc | 5 | 81 | 75 | 7 | 8 | 28 | 1539 | 0.98 | 3 | 154 | 1.8 |
-| poly-runner backlog | 5 | 80 | 97 | -17 | 14 | 55 | 5250 | 2.11 | 6 | 254 | 3.0 |
+| bsh-companion backlog | 6 | 73 | 95 | -19 | 12 | 54 | 4318 | 1.84 | 4 | 129 | 2.8 |
+| bsh-companion perf-etc | 6 | 85 | 80 | 8 | 6 | 27 | 1566 | 0.91 | 3 | 52 | 2.0 |
+| lifebrained backlog | 6 | 87 | 85 | 2 | 4 | 26 | 1567 | 1.04 | 4 | 147 | 2.4 |
+| lifebrained perf-etc | 6 | 83 | 72 | 12 | 6 | 25 | 1351 | 0.85 | 3 | 131 | 1.6 |
+| poly-runner backlog | 6 | 80 | 98 | -17 | 15 | 54 | 5292 | 2.02 | 6 | 253 | 3.0 |
 | poly-runner bugs | 5 | 78 | 79 | 0 | 14 | 36 | 2876 | 1.42 | 3 | 109 | 2.0 |
 | poly-runner gameplay-edges | 5 | 69 | 80 | -11 | 20 | 46 | 4026 | 1.68 | 2 | 105 | 2.2 |
-| poly-runner path-editor-edges | 4 | 77 | 79 | -6 | 9 | 38 | 2896 | 1.53 | 2 | 76 | 2.3 |
+| poly-runner path-editor-edges | 5 | 77 | 84 | -9 | 9 | 37 | 2894 | 1.45 | 3 | 93 | 2.5 |
 | poly-runner perf | 5 | 73 | 83 | -8 | 18 | 32 | 2207 | 1.16 | 3 | 77 | 2.2 |
-| poly-runner tests | 4 | 77 | 86 | -10 | 22 | 43 | 2618 | 1.40 | 3 | 126 | 2.3 |
-| portent-companion backlog | 3 | 88 | 87 | 1 | 2 | 17 | 950 | 0.63 | 5 | 99 | 2.3 |
-| portent-companion perf-etc | 3 | 84 | 69 | 15 | 2 | 19 | 998 | 0.58 | 4 | 80 | 1.7 |
-| tavern-manager backlog | 4 | 83 | 88 | -4 | 6 | 34 | 2335 | 1.45 | 6 | 311 | 2.7 |
-| tavern-manager docs | 5 | 78 | 80 | -1 | 5 | 41 | 3302 | 1.96 | 2 | 133 | 2.0 |
-| tavern-manager perf-etc | 4 | 82 | 71 | 11 | 3 | 18 | 903 | 0.76 | 4 | 74 | 1.7 |
-| All (night totals; scores and impact: means) | 5 | 79 | 83 | -3 | 138 | 469 | 34249 | 17.98 | 48 | 1767 | 2.3 |
+| poly-runner tests | 5 | 78 | 84 | -6 | 21 | 39 | 2303 | 1.19 | 3 | 107 | 2.2 |
+| portent-companion backlog | 4 | 89 | 85 | 4 | 2 | 17 | 909 | 0.56 | 4 | 82 | 2.2 |
+| portent-companion perf-etc | 4 | 84 | 75 | 10 | 3 | 19 | 980 | 0.56 | 4 | 77 | 2.0 |
+| tavern-manager backlog | 5 | 84 | 91 | -6 | 5 | 31 | 2041 | 1.24 | 5 | 261 | 2.8 |
+| tavern-manager docs | 6 | 78 | 80 | -1 | 5 | 40 | 3344 | 1.83 | 2 | 141 | 2.0 |
+| tavern-manager perf-etc | 5 | 82 | 73 | 8 | 3 | 18 | 852 | 0.67 | 3 | 85 | 1.8 |
+| All (night totals; scores and impact: means) | 6 | 80 | 83 | -2 | 125 | 440 | 32147 | 16.25 | 46 | 1657 | 2.3 |
 
 ### Stats by nights
 One row per sweep per night, appended by the docs benchmark (`tools/sweep-stats.py new`, Impact judged by the benchmark); never edited, except that a "?" Impact can be filled in later. Before 2026-12-13 the Impact wasn't judged ("?").
@@ -113,18 +114,30 @@ One row per sweep per night, appended by the docs benchmark (`tools/sweep-stats.
 | 2026-12-14 20:00 | poly-runner bugs | ok | 80 | 9 | 38 | 3591 | 33 | 1.38 | 3 | 20 | 255 | 3 |
 | 2026-12-14 21:15 | poly-runner perf | ok | 82 | 6 | 24 | 1462 | 16 | 0.68 | 3 | 6 | 54 | 2 |
 | 2026-12-14 22:30 | poly-runner gameplay-edges | ok | 65 | 28 | 75 | 7661 | 65 | 2.18 | 2 | 20 | 286 | 3 |
+| 2026-12-14 23:45 | tavern-manager docs | ok | 80 | 4 | 37 | 3553 | 33 | 1.19 | 1 | 7 | 180 | 2 |
+| 2026-12-15 00:00 | poly-runner path-editor-edges | ok | 78 | 10 | 32 | 2887 | 30 | 1.11 | 4 | 10 | 164 | 3 |
+| 2026-12-15 01:15 | poly-runner tests | ok | 85 | 16 | 21 | 1040 | 7 | 0.37 | 2 | 5 | 28 | 2 |
+| 2026-12-15 02:30 | tavern-manager backlog | ok | 90 | 1 | 17 | 868 | 10 | 0.40 | 5 | 8 | 61 | 3 |
+| 2026-12-15 03:45 | tavern-manager perf-etc | ok | 80 | 1 | 15 | 647 | 7 | 0.32 | 2 | 5 | 128 | 2 |
+| 2026-12-15 05:00 | bsh-companion backlog | ok | 70 | 5 | 54 | 3866 | 21 | 0.94 | 5 | 12 | 97 | 3 |
+| 2026-12-15 06:15 | bsh-companion perf-etc | ok | 90 | 0 | 12 | 567 | 5 | 0.30 | 2 | 2 | 24 | 1 |
+| 2026-12-15 07:30 | lifebrained backlog | ok | 90 | 3 | 15 | 630 | 7 | 0.30 | 4 | 6 | 58 | 2 |
+| 2026-12-15 08:45 | lifebrained perf-etc | ok | 92 | 0 | 10 | 411 | 4 | 0.23 | 2 | 2 | 16 | 1 |
+| 2026-12-15 10:00 | portent-companion backlog | ok | 93 | 1 | 17 | 787 | 7 | 0.33 | 4 | 7 | 33 | 2 |
+| 2026-12-15 15:00 | portent-companion perf-etc | ok | 85 | 4 | 19 | 926 | 14 | 0.50 | 4 | 6 | 70 | 3 |
+| 2026-12-15 17:30 | poly-runner backlog | ok | 82 | 17 | 50 | 5456 | 46 | 1.63 | 6 | 28 | 250 | 3 |
 
 ## Backlog trends
 Each repo's open questions ("Nightly Sweep Questions") and open items in BACKLOG.md at the end of each night's run, and how many of each the run added and removed: the average over all nights, then the trend (the last 7 nights less the 7 before). From `tools/sweep-stats.py backlog-trends` over "Backlog by nights"; rebuilt each night.
 
 | Repo | Nights | Questions | Items | Q added | Q removed | Items added | Items removed |
 |---|---|---|---|---|---|---|---|
-| bsh-companion | 4 | 4 | 17 | 3 | 1 | 1 | 2 |
-| lifebrained | 4 | 3 | 3 | 3 | 2 | 0 | 2 |
-| poly-runner | 4 | 9 | 76 | 9 | 8 | 5 | 5 |
-| portent-companion | 4 | 2 | 0 | 2 | 0 | 0 | 0 |
-| tavern-manager | 4 | 9 | 18 | 7 | 2 | 3 | 3 |
-| All (night totals) | 4 | 28 | 115 | 24 | 14 | 10 | 12 |
+| bsh-companion | 5 | 6 | 16 | 4 | 1 | 3 | 4 |
+| lifebrained | 5 | 4 | 2 | 4 | 2 | 0 | 1 |
+| poly-runner | 5 | 9 | 74 | 9 | 9 | 11 | 14 |
+| portent-companion | 5 | 2 | 0 | 2 | 1 | 0 | 1 |
+| tavern-manager | 5 | 11 | 18 | 7 | 3 | 5 | 6 |
+| All (night totals) | 5 | 32 | 110 | 25 | 17 | 20 | 26 |
 
 ### Backlog by nights
 One row per repo per finished night, appended by the docs benchmark (`tools/sweep-stats.py backlog`: BACKLOG.md on `main` at the start and end of the night's run, from git); never edited. A night is added the night after (the benchmark is the run's last sweep).
@@ -151,18 +164,23 @@ One row per repo per finished night, appended by the docs benchmark (`tools/swee
 | 2026-12-13 | poly-runner | 9 | 81 | 9 | 14 | 10 | 4 |
 | 2026-12-13 | portent-companion | 7 | 1 | 7 | 0 | 0 | 2 |
 | 2026-12-13 | tavern-manager | 16 | 16 | 11 | 8 | 2 | 7 |
+| 2026-12-14 | bsh-companion | 14 | 12 | 5 | 0 | 12 | 13 |
+| 2026-12-14 | lifebrained | 6 | 0 | 6 | 5 | 0 | 0 |
+| 2026-12-14 | poly-runner | 11 | 63 | 11 | 9 | 33 | 51 |
+| 2026-12-14 | portent-companion | 3 | 1 | 3 | 7 | 1 | 1 |
+| 2026-12-14 | tavern-manager | 16 | 14 | 7 | 7 | 14 | 16 |
 
 ## Progress trends
 The work the sweeps do each night, per repo: items completed in the run, Ricky's answers since the night before, and the contributions from the sweeps' own `Counts:` lines (built + added + asked + resolved + own; own = changes on their own, never on the backlog); each its average a night (with the trend once there are 8 nights) and last night's. From `tools/sweep-stats.py progress-trends` over "Progress by nights"; rebuilt each night. The Docs page's Trends tab shows it as the readout, with the efficiency health HUD.
 
 | Repo | Nights | Completed | Completed last | Answered | Answered last | Contributions | Contributions last | Own | Own last |
 |---|---|---|---|---|---|---|---|---|---|
-| bsh-companion | 4 | 2.0 | 6 | 3.8 | 10 | 19.0 | 19 | 3.0 | 3 |
-| lifebrained | 4 | 1.2 | 3 | 2.8 | 5 | 12.0 | 12 | 1.0 | 1 |
-| poly-runner | 4 | 5.2 | 4 | 10.8 | 12 | 20.0 | 20 | 8.0 | 8 |
-| portent-companion | 4 | 0.5 | 2 | 1.8 | 7 | 11.0 | 11 | 3.0 | 3 |
-| tavern-manager | 4 | 3.8 | 7 | 6.5 | 15 | 38.0 | 38 | 2.0 | 2 |
-| All (night totals) | 4 | 12.8 | 22 | 25.5 | 49 | 100.0 | 100 | 17.0 | 17 |
+| bsh-companion | 5 | 4.2 | 13 | 3.8 | 4 | 15.5 | 12 | 2.5 | 2 |
+| lifebrained | 5 | 1.8 | 4 | 2.6 | 2 | 10.5 | 9 | 0.5 | 0 |
+| poly-runner | 5 | 11.8 | 38 | 11.2 | 13 | 41.0 | 62 | 8.5 | 9 |
+| portent-companion | 5 | 1.2 | 4 | 2.4 | 5 | 8.5 | 6 | 2.0 | 1 |
+| tavern-manager | 5 | 6.2 | 16 | 7.2 | 10 | 27.5 | 17 | 1.5 | 1 |
+| All (night totals) | 5 | 25.2 | 75 | 27.2 | 34 | 103.0 | 106 | 15.0 | 13 |
 
 ### Progress by nights
 One row per repo per finished night, appended by the docs benchmark (`tools/sweep-stats.py progress`); never edited. Completed and Answered from git (Completed: newly parked under "Built on ..." or gone from the open items, whichever is more; Answered: `- A (Ricky...` lines added on `main` since the previous night's run); Built to Own from the sweeps' Counts lines ("-" before 2026-12-13, when the sweeps first write them). Seeded 2026-12-12 from git.
@@ -189,6 +207,11 @@ One row per repo per finished night, appended by the docs benchmark (`tools/swee
 | 2026-12-13 | poly-runner | 4 | 12 | 4 | 0 | 8 | 0 | 8 |
 | 2026-12-13 | portent-companion | 2 | 7 | 3 | 0 | 5 | 0 | 3 |
 | 2026-12-13 | tavern-manager | 7 | 15 | 15 | 0 | 21 | 0 | 2 |
+| 2026-12-14 | bsh-companion | 13 | 4 | 3 | 3 | 4 | 0 | 2 |
+| 2026-12-14 | lifebrained | 4 | 2 | 4 | 0 | 5 | 0 | 0 |
+| 2026-12-14 | poly-runner | 38 | 13 | 32 | 5 | 16 | 0 | 9 |
+| 2026-12-14 | portent-companion | 4 | 5 | 4 | 0 | 1 | 0 | 1 |
+| 2026-12-14 | tavern-manager | 16 | 10 | 4 | 0 | 12 | 0 | 1 |
 
 ## Usage trends
 The weekly usage limit (seven-day percent) per day, midnight to midnight (Chicago): what the sweeps themselves used (each from its own session's first and last reading), what other use took before and between them (interactive sessions, chat), and the week's percent at the end of the day; then the averages and trends over the days that are over (today is "(so far)"). Goal: sweeps about 12% a day, 85% a week (Ricky, 2026-12-12); the health HUD judges it per day. From `tools/sweep-stats.py usage-trends` over "Usage by nights"; rebuilt each run.
@@ -199,8 +222,9 @@ The weekly usage limit (seven-day percent) per day, midnight to midnight (Chicag
 | 2026-12-12 | 13 | 12 | 13 | 30 |
 | 2026-12-12 run 2 | 13 | 10 | 5 | 45 |
 | 2026-12-13 | 22 | 15.1 | 20 | 77 |
-| 2026-12-14 (so far) | 18 | 12 | 1 | 90 |
-| Average (trend) | 4 | 10 | 13 | 39 |
+| 2026-12-14 | 19 | 12.7 | 1 | 90 |
+| 2026-12-15 (so far) | 11 | 4.2 | 0 | 94 |
+| Average (trend) | 5 | 10 | 10 | 49 |
 
 ### Usage by cycles
 The same per round of the sweep cycle (every sweep but the docs benchmark once; before the cycle, each night was one): its first and last run, hours to the next round's start, the sweeps' total, other use and the week at its end. The docs benchmark runs once a day, so its own use counts per day only. The round still going is "(so far)" and out of the averages. From `tools/sweep-stats.py usage-cycles`; rebuilt each run (Ricky, 2026-12-13).
@@ -211,8 +235,9 @@ The same per round of the sweep cycle (every sweep but the docs benchmark once; 
 | 2026-12-12 run 2 | 2026-12-12 run 2 | 12 | - | 7 | 5 | 45 |
 | 2026-12-13 00:45 | 2026-12-13 15:00 | 14 | 15.5 | 9.7 | 17 | 71 |
 | 2026-12-13 16:15 | 2026-12-14 08:45 | 14 | 17.8 | 8.5 | 3 | 81 |
-| 2026-12-14 10:00 (so far) | 2026-12-14 22:30 | 10 | - | 7.2 | 1 | 90 |
-| Average (trend) |  | 4 | 16.6 | 9 | 10 | 57 |
+| 2026-12-14 10:00 | 2026-12-15 03:45 | 14 | 19.0 | 8.7 | 1 | 92 |
+| 2026-12-15 05:00 (so far) | 2026-12-15 17:30 | 7 | - | 2.7 | 0 | 94 |
+| Average (trend) |  | 5 | 17.4 | 9 | 8 | 64 |
 
 ### Usage by nights
 Appended each night from `tools/sweep-stats.py usage`; never edited. Percent are whole numbers (the readings are), so a short sweep can show 0. Seeded 2026-12-12 from the logs.
@@ -286,6 +311,18 @@ Appended each night from `tools/sweep-stats.py usage`; never edited. Percent are
 | 2026-12-14 20:00 | poly-runner bugs | 87 | 88 | 0.8 | 0 |
 | 2026-12-14 21:15 | poly-runner perf | 88 | 88 | 0.5 | 0 |
 | 2026-12-14 22:30 | poly-runner gameplay-edges | 88 | 90 | 2 | 0 |
+| 2026-12-14 23:45 | tavern-manager docs | 90 | 90 | 0.7 | 0 |
+| 2026-12-15 00:00 | poly-runner path-editor-edges | 90 | 91 | 0.7 | 0 |
+| 2026-12-15 01:15 | poly-runner tests | 91 | 91 | 0.3 | 0 |
+| 2026-12-15 02:30 | tavern-manager backlog | 91 | 91 | 0.2 | 0 |
+| 2026-12-15 03:45 | tavern-manager perf-etc | 91 | 92 | 0.3 | 0 |
+| 2026-12-15 05:00 | bsh-companion backlog | 92 | 92 | 0.5 | 0 |
+| 2026-12-15 06:15 | bsh-companion perf-etc | 92 | 92 | 0.1 | 0 |
+| 2026-12-15 07:30 | lifebrained backlog | 92 | 92 | 0.3 | 0 |
+| 2026-12-15 08:45 | lifebrained perf-etc | 92 | 93 | 0.2 | 0 |
+| 2026-12-15 10:00 | portent-companion backlog | 93 | 93 | 0.3 | 0 |
+| 2026-12-15 15:00 | portent-companion perf-etc | 93 | 93 | 0.3 | 0 |
+| 2026-12-15 17:30 | poly-runner backlog | 93 | 94 | 1 | 0 |
 
 ### Old efficiency by nights
 The blended efficiency used until 2026-12-12 (0.4 x own + 0.6 x the benchmark's Result, less time points), kept for the record.
@@ -298,22 +335,33 @@ Recommendations Ricky said no to; the benchmark never raises them again (SWEEP-D
 ## Latest night
 Overwritten each night: every failing and warning check, by project, with its evidence, then the cross-project comparison.
 
-**2026-12-14 23:45.** Checks scored: 9 per project. Change since 2026-12-13 23:45: Lifebrained 9/9 -> 8/9, Poly Runner 8/9 -> 8/9, BSH Companion 9/9 -> 8/9, Tavern 5/9 -> 8/9, Portent Companion 5/9 -> 8/9. Rule counts: Lifebrained 27, Poly 27, BSH 26, Tavern 25, Portent 27. Ricky's answers: 8 applied (Tavern 4, Portent 3, Poly 1); 2 left for the Tavern backlog sweep (`sweep-stats.py` own score, `tools/docs-checks.sh`); 2 docs ones stay marked Needs a session and parked. Portent's pushes to `main` and `next` were not copied to GitHub.
+**2026-12-15 20:00.** Checks scored: 9 per project. Change since 2026-12-14 23:45: all five 8/9 -> 7/9 (Tavern 8/9 -> 7/9). Rule counts: Lifebrained 27, Poly 27, BSH 26, Tavern 25, Portent 27. Ricky's answers: 6 applied (Lifebrained 1, Poly 1, BSH 1, Portent 2, Tavern 1); 1 left for the Tavern backlog sweep (`sweep-stats.py new` printing HISTORY lines); 6 answers in all repos stay marked Needs a session. Portent's pushes to `main` and `next` were not copied to GitHub.
 
 ### Failing and warning checks
-**Lifebrained (8/9)**, **Poly Runner (8/9)**, **BSH Companion (8/9)**
-- Sweep docs, warn: SWEEPS.md and SWEEP-DIALS.md still say "Docs page, Dials tab"; the tab is on Sweeps/Trends since landing v14.1.
+**Lifebrained (7/9)**
+- HANDOFF.md, warn: says version 8.4 (`lifebrained-v12`); 8.5 (`lifebrained-v13`) was published 11:37.
+- HISTORY.md, warn: `a2842bb` (handoff trim, 18:49) adds no line.
 
-**Tavern (8/9)**
-- HANDOFF.md, warn: "Live (landing v14)" against `APP_VERSION` 14.2, published 2026-12-14 09:19, which Done doesn't list; Next step 1 is a check dated 2026-12-14.
+**Poly Runner (7/9)**
+- HANDOFF.md, warn: the newest publish it lists is v218.8; v218.12 and v218.13 are live.
+- HISTORY.md, warn: `8e93f7e` (handoff trim, 18:49) adds no line.
 
-**Portent Companion (8/9)**
-- Sweep docs, warn: the same "Docs page, Dials tab" lines, and SWEEP-PERF-ETC.md says to run `tests/guideui.js`, which doesn't exist.
+**BSH Companion (7/9)**
+- HANDOFF.md, warn: misses 8.4; Next steps still give `bloodsoup-v71` to the next release, and it is live.
+- HISTORY.md, warn: `5d01af6` (handoff trim, 18:49) adds no line.
 
-All passed elsewhere: every CLAUDE.md within 22 to 28 rules and naming only files that exist; BACKLOG.md entries in form with no duplicates; no HISTORY.md lost a line, and no commit since the last run is missing one; every SWEEPS.md table matches its SWEEP-*.md files.
+**Tavern (7/9)**
+- HANDOFF.md, warn: says the 2026-12-14 readout work is not on `main`; the 2026-12-15 11:35 publish put it there.
+- HISTORY.md, warn: `6dc4822` (handoff trim, 18:49) adds no line.
+
+**Portent Companion (7/9)**
+- HANDOFF.md, fail: work published as version 6 (18:50) still "unpublished", Next step 1 still says to publish it; 40 lines.
+- HISTORY.md, warn: `bc891d7` and three HANDOFF-only commits (18:35 to 18:43) add no line of their own.
+
+All passed elsewhere: every CLAUDE.md within 22 to 28 rules and naming only files that exist; BACKLOG.md entries in form with no duplicates; no HISTORY.md lost a line; SWEEPS.md tables match their sweep files; the Dials-tab wording and Portent's `tests/guideui.js` are fixed.
 
 ### Comparison of the shared rules
-No shared rule changed since the last run (the one CLAUDE.md change, Poly Runner dropping `poly-runner.html`'s size, is its own line).
+No CLAUDE.md changed since the last run.
 - Session economy, "Unattended: write the question in the report...": BSH, Poly and Portent have the sentence, Lifebrained and Tavern don't: drift.
 - Docs: Poly Runner adds GLOSSARY and `audit-notes.md`: intended. HISTORY start dates differ: intended. Lifebrained "The nightly sweep adds its own line" (singular): drift.
 - Testing: each project's own checks: intended.
@@ -322,11 +370,11 @@ No shared rule changed since the last run (the one CLAUDE.md change, Poly Runner
 
 ### Best example of each doc
 - CLAUDE.md: Portent Companion. 27 rules in the shared set, adapted cleanly.
-- HANDOFF.md: BSH Companion. Every publish listed and next steps current.
+- HANDOFF.md: Lifebrained. Short, readable entries; only the version is behind.
 - BACKLOG.md: Lifebrained. Few entries, answers under each question.
-- HISTORY.md: Poly Runner. Every commit of a busy day has its line.
-- ARCHITECTURE.md: BSH Companion. Each file named once, matching the code.
+- HISTORY.md: Poly Runner. Every change of a busy day has its line.
+- ARCHITECTURE.md: Lifebrained. Took in the new fonts and offline behaviour the same day.
 - README.md: BSH Companion. A section per feature, with the SQL re-runs said.
 - Sweep docs: Poly Runner. Six sweeps, table and files agreeing.
 
-Recommendation questions tonight: Portent Companion 2, Lifebrained 1, Poly Runner 1, BSH Companion 1, Tavern 1 (plus 1 efficiency).
+Recommendation questions tonight: Lifebrained 1, Poly Runner 1, BSH Companion 1, Portent Companion 1, Tavern 1 (plus 1 efficiency).
