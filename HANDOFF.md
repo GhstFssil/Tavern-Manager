@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-16 12:03 (backlog sweep takes other sweeps' tasks when its own run out).
+Last updated 2026-12-16 12:29 (usage credits tracked and capped; sweep cycle paused until Fri 2026-12-18 09:10).
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: four doors to Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
 
@@ -14,6 +14,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - 2026-12-13 07:10 (cycle), 07:25 (usage): sweep cycle changed (Ricky): no daytime limits (`DAY_START`/`DAY_END`/`NO_BROWSER` gone), every sweep at the same pace around the clock; the docs benchmark takes the day's last slot (`last_slot()`: 23:15 at 45 min) instead of the first from 6:00; an overrun past midnight is followed right away by the day's docs run (`docs_day()`: it counts for the day before, so the next night's slot still runs). `tools/server/cycle` (v14), installed at `/srv/sweeps/cycle`, service restarted 07:02; SWEEPS.md, SERVER.md on `main`. Usage (Ricky): per day (midnight to midnight; the 12% goal and the health HUD, finished days only, today "(so far)") and per cycle (`sweep-stats.py usage-cycles`: a round of every sweep but docs; hours, sweeps %, other use); scorecard "Usage by cycles", SWEEP-DOCS.md step 5 and a usage line in its message (`main`); service `/trends` `usage.cycles`, Trends tab "Usage" section (v14). Stats tool and service installed. Tests: sweep stats 54/54, service 119/119, docs page 158/158, account 32/32.
 
 ## In progress
+- Sweeps paused 2026-12-16 (on usage credits); `sweep-resume.timer` restarts `sweep-cycle.service` Fri 2026-12-18 09:10. Credit tracking and the `credits` dial ($0) are installed; the Sweeps tab's credit line is on `next` until a publish.
 - Live (landing v14.2): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `/srv/sweeps/nightly` and `/srv/sweeps/cycle` match `tools/server/` (installed 2026-12-12 with the sweep cycle).
 
 ## Decisions

@@ -18,6 +18,7 @@ Two kinds of sweep. A **no-branch sweep** (Branch "none") changes no code and ke
 - `questions` (5): about how many questions for Ricky each sweep writes a night. A guide, not a limit (Ricky, 2026-12-12): under it, turn into questions more of the items you would otherwise skip or leave unclear, where his answer would move them on; over it is fine when each one is needed. Never invent one to reach the number.
 - `edits:<tag>` (the sweep file's own cap; `any` if it has none): changes a non-backlog sweep makes a night, at most. Each fix, speed-up, test or doc change counts as one; `any` means no cap. Work past it goes in the report only, and comes round again.
 - `interval` (45; this repo's SWEEP-DIALS.md only): minutes between the sweep cycle's slots (The sweep cycle). No sweep reads it; the cycle does, at every slot.
+- `credits` (0; this repo's SWEEP-DIALS.md only): dollars of usage credits the sweeps may spend a week (The sweep cycle). No sweep reads it.
 
 ## Unattended rules
 - Nobody is watching: never ask. Decide, or leave the thing alone and write the question for Ricky (in BACKLOG.md, never in the message: branch sweeps, "For Ricky"; the docs benchmark, SWEEP-DOCS.md, The recommendations).
@@ -133,7 +134,9 @@ Every sweep's questions, the docs benchmark's recommendations included (`docs:` 
   import importlib.util, math, sys
   s = importlib.util.spec_from_file_location('s', '/srv/www/tavern-manager/tools/sweep-stats.py'); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
   w, f = m.week_readings(sys.argv[1]), m.week_readings(sys.argv[1], 'five_hour')
-  if w and f: print('Usage: weekly +%d%%, five-hour +%d%% (/12 = %.1f%% of the week)' % (m.rise(w), m.rise(f), math.ceil(m.rise(f) * 10 / m.FIVE_HOUR_PER_WEEK - 1e-9) / 10))
+  c = getattr(m, 'run_credits', None) and m.run_credits(sys.argv[1])
+  if c: print("Usage: on credits; the cost is added at the top of this run's log message when it ends")
+  elif w and f: print('Usage: weekly +%d%%, five-hour +%d%% (/12 = %.1f%% of the week)' % (m.rise(w), m.rise(f), math.ceil(m.rise(f) * 10 / m.FIVE_HOUR_PER_WEEK - 1e-9) / 10))
   else: print('Usage: no reading in the session')
   EOF
   ```
@@ -160,4 +163,5 @@ Since 2026-12-12 (Ricky) the sweeps run on a fixed cycle, not once a night: `/sr
 - The docs benchmark has a fixed daily slot, the day's last (23:15 at 45 minutes; Ricky, 2026-12-13), so it sees the whole day's runs. A sweep that runs into the next slot makes the next one start right after it, the docs benchmark too; if that pushes it past midnight, it runs right after the overrun and counts for the day before.
 - Every other sweep runs once a round, in the order above, at the same pace all day and night (Ricky, 2026-12-13: no daytime limits); then a new round starts.
 - Each run gets the label `<date> HH:MM` (its start) in its prompt and its logs (`<date>-<HHMM>-<repo>-<tag>`); "tonight" in these rules means that run. `tools/sweep-stats.py` keeps a row per run and counts every total "a night" per day: the runs that started that date, once the day has passed.
+- Usage credits (Ricky, 2026-12-16): while the latest run was on credits and that limit has not reset, the cycle starts a sweep only if this week's sweep spend is under the `credits` dial ($0: never). `tools/server/nightly` stops a cycle run that starts on credits over the cap (it stays in the round) and puts a run's cost at the top of its log message. Spend is each session's own estimate, sweeps only (`sweep-stats.py`, `credits`); it can pass the cap by one run.
 - The Sweeps/Trends page's Sweeps tab shows the next slot, the interval and the round so far; `/srv/sweeps/cycle --plan` prints the next 24 hours' slots and runs nothing.
