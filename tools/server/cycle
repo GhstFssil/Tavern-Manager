@@ -26,6 +26,7 @@ TZ = ZoneInfo('America/Chicago')
 ROOT = os.environ.get('SWEEP_ROOT', '/srv/sweeps')
 NIGHTLY = os.path.join(ROOT, 'nightly')
 STATE = os.path.join(ROOT, 'cycle-state.json')
+PAUSE = os.environ.get('SWEEP_PAUSE', os.path.join(ROOT, 'paused'))   # the Sweeps tab's button writes it
 DIALS_REPO = os.environ.get('SWEEP_DIALS_REPO', '/srv/git/tavern-manager.git')
 INTERVAL = 45             # minutes, when the dial is missing
 STATS = os.environ.get('SWEEP_STATS', '/srv/backlog-service/sweep-stats.py')   # its credits() counts the spend
@@ -145,8 +146,28 @@ def choose(s, t, iv, keys):
     return (left[0], 'round') if left else (None, 'nothing to run')
 
 
+def paused(now):
+    """The pause in force at `now` ({at, until}), or None. An unreadable file still pauses."""
+    try:
+        with open(PAUSE) as f:
+            p = json.load(f)
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        p = None
+    if not isinstance(p, dict):
+        return {'at': None, 'until': None}
+    until = p.get('until')
+    if until and now.strftime('%Y-%m-%d %H:%M') >= str(until):
+        return None
+    return {'at': p.get('at'), 'until': until}
+
+
 def run(s, t, iv):
     """Run the slot starting at t (now). True if a sweep ran."""
+    if paused(t):
+        say('%s: idle (paused)' % t.strftime('%Y-%m-%d %H:%M'))
+        return False
     keys = order()
     cap = credit_cap()
     stop = credit_stop(t, cap)

@@ -20,6 +20,7 @@ const root = process.argv[2] || '.';
 async function setup(b, w, who) {
   const { p, errs } = await openPage(b, w, who, { acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
   const puts = [], api = [], pubs = [], dialPuts = [];
+  let paused = null;
   const dials = { 'bsh-companion': [{ name: 'backlog', value: 2, what: 'BACKLOG.md items a backlog night builds, at most' }, { name: 'questions', value: 5, what: 'questions for <b>Ricky</b>, about (a guide, not a limit)' }, { name: 'edits:tests', value: 3, what: 'tests the test sweep changes a night, at most' }],
     'tavern-manager': [{ name: 'backlog', value: 2, what: 'items, at most' }, { name: 'edits:perf-etc', value: 'any', what: 'changes, at most' }, { name: 'interval', value: 75, what: 'minutes between slots' }], 'poly-runner': [{ name: 'backlog', value: 4, what: 'items, at most' }] };
   const files = { main: ['BACKLOG.md', 'HANDOFF.md', 'docs/notes.md'], next: ['BACKLOG.md', 'HANDOFF.md'], 'Nightly-backlog': ['HANDOFF.md', 'sweep-reports/2026-12-11-backlog.md'] };
@@ -50,10 +51,12 @@ async function setup(b, w, who) {
       { key: 'tavern-docs', repo: 'tavern-manager', tag: 'docs', name: 'docs benchmark', file: 'SWEEP-DOCS.md', running: false, last: null, message: null, runs: [], avg_minutes: null, branch: null }],
       cycle: { next: '2026-12-13 06:45', interval: 45, done: ['poly-bugs'], docs: '2026-12-13', last: null },
       credits: { on: true, until: 1797606000, week_reset: 1797606000, week_usd: 3.5, today_usd: 1, runs: 5, cap: 0 },
+      pause: paused,
       day: { date: '2026-12-13', rows: [{ at: '00:00', state: 'failed', repo: 'tavern-manager', name: 'backlog', why: null },
         { at: '01:29', state: 'running', repo: 'poly-runner', name: 'bugs in the code', why: null },
         { at: '13:30', state: 'idle', repo: null, name: null, why: 'the 13:30 <b>reboot</b>' },
         { at: '23:15', state: 'planned', repo: 'tavern-manager', name: 'docs benchmark', why: null }] } });
+    if (u.pathname.endsWith('/pause')) { paused = JSON.parse(q.postData()).paused ? { at: '2026-12-16 12:00', until: null } : null; return json(rt, { pause: paused }); }
     const dm = u.pathname.match(/\/dials\/([a-z-]+)$/);
     if (dm) { const r = dm[1]; if (!dials[r]) return json(rt, { error: 'This repo has no SWEEP-DIALS.md on main.' }, 404);
       if (q.method() === 'PUT') { const body = JSON.parse(q.postData()); dialPuts.push([r, body]);
@@ -185,6 +188,10 @@ async function setup(b, w, who) {
       === '00:00 Tavern: backlog did not finish|01:29 Poly Runner: bugs in the code running now|13:30 the 13:30 <b>reboot</b> no sweep|23:15 Tavern: docs benchmark planned', w + 'px dev: sweeps: today\'s interval map');
     ok((await p.textContent('#bl-msg')) === 'Read-only, in run order. The sweep cycle: a slot every 45 min (the interval dial, Dials tab); next slot 06:45. This round so far: 1 sweep.', w + 'px dev: sweeps: the cycle\'s next slot ' + await p.textContent('#bl-msg'));
     ok((await p.textContent('.dc-credits')) === 'Usage credits (sweeps only, estimated): $3.50 this week, $1.00 today; cap $0 a week (the credits dial). On credits until Fri 9:00 AM: the sweeps wait until then.', w + 'px dev: sweeps: usage credits ' + await p.textContent('.dc-credits'));
+    await p.click('.dc-pause-btn'); await p.waitForSelector('text=Resume sweeps');
+    ok((await p.textContent('.dc-pause p')) === 'Sweeps are paused. A sweep already running finishes.' && (await p.textContent('#bl-msg')).endsWith('paused.'), w + 'px dev: sweeps: pause button pauses');
+    await p.click('.dc-pause-btn'); await p.waitForSelector('text=Pause sweeps');
+    ok((await p.textContent('.dc-pause p')) === 'Sweeps are on: the cycle starts one each slot.', w + 'px dev: sweeps: resume button resumes');
     const bug = p.locator('.dc-sweep[data-key=poly-bugs]');
     ok(await bug.locator('.dc-badge').count() === 1 && (await bug.locator('.dc-sweep-last').textContent()) === 'Last run 2026-12-12, 01:29 to 02:08 (39 min), finished.'
       && (await bug.locator('.dc-sweep-runs').textContent()) === 'About 39 min a run over the last 1 run.'
@@ -296,7 +303,7 @@ async function setup(b, w, who) {
     await p.click('.bl-tab[data-repo=tavern-manager]'); await p.waitForSelector('.dc-text:has-text("tavern-manager main")');
     await p.click('#dc-pub-btn'); await p.waitForSelector('.dc-pub-nothing');
     ok(await p.locator('.dc-pub-do').count() === 0, w + 'px dev: publish: nothing to publish');
-    ok(!t.api.some(a => !a.startsWith('GET ') && !a.startsWith('POST /api/backlog/publish/') && !a.startsWith('PUT /api/backlog/dials/')), w + 'px dev: only GET, except Publish and Dials');
+    ok(!t.api.some(a => !a.startsWith('GET ') && !a.startsWith('POST /api/backlog/publish/') && !a.startsWith('PUT /api/backlog/dials/') && a !== 'PUT /api/backlog/pause'), w + 'px dev: only GET, except Publish, Dials and Pause');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: no sideways scroll');
     ok(t.errs.filter(e => !/40[0349]|Failed to load resource/.test(e)).length === 0, w + 'px dev: no console errors ' + t.errs.join('|'));
     await p.close();
