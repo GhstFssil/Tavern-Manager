@@ -277,3 +277,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 22:12 | main | Publish button notes each publish in HANDOFF.md (date line, first Done bullet); CLAUDE.md: delete stale information when updating HANDOFF.md; 3 BACKLOG entries done (Ricky)
 - 2026-12-15 22:16 | main (Docs page) | Dials: edits:docs 10 to any, edits:perf-etc 2 to 3, edits:tests 2 to 3 (Gh_stF_ssil)
 - 2026-12-15 22:45 | main (backlog editor) | BACKLOG: added "(R261215) Sweeps Weekly Digest: A sweep that runs once a ..." (Gh_stF_ssil)
+- 2026-12-16 06:20 | Nightly-backlog | backlog: Forecast tab and suggested interval, HISTORY lines in sweep-stats new, tighter docs-checks; report sweep-reports/2026-12-16-0615-backlog.md; 6 min, efficiency 82
