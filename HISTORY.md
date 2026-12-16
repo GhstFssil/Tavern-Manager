@@ -288,3 +288,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 07:31 | Nightly-perf-etc | deleted the spent Lifebrained move tools (inventory, export, check, move test) and their mentions (Ricky's answer, 2026-12-14)
 - 2026-12-16 07:31 | Nightly-perf-etc | SQL slice skips tests and timing when the SQL it loads is unchanged (Ricky's answer, 2026-12-14)
 - 2026-12-16 07:31 | Nightly-perf-etc | perf-etc: deleted the Lifebrained move tools, SQL-slice skip rule, reviewed slice 5 (art); report sweep-reports/2026-12-16-0730-perf-etc.md; 1 min, efficiency 80
+- 2026-12-16 09:13 | v14.3 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 14.2 to 14.3; 6 parked BACKLOG entries deleted; no SQL change
