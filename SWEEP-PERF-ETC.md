@@ -11,7 +11,7 @@ Never change features, sign-in or dev-only rules, addresses in `config.js`, the 
 - 1. The landing: `index.html`, `app.js`, `style.css`, `config.js` (read only).
 - 2. The backlog editor and the Nightly Sweep Questions page: `backlog.html`, `backlog.js`, `backlog.css`, `questions.html`, `questions.js`.
 - 3. The backlog service: `tools/backlog-service/`.
-- 4. etc., SQL: `supabase/tavern-account.sql`, `tools/lifebrained-export.sql`, `tools/lifebrained-check.sql`, `tools/supabase-inventory.sql`.
+- 4. etc., SQL: `supabase/tavern-account.sql`.
 - 5. etc., art: `tools/make_floor.py`, `assets/` (floor, fonts and their licenses), `favicon.svg`.
 - 6. etc., the server copies: `tools/server/` and what `SERVER.md` says about them.
 - 7. etc., the rest: `docs/`, `vendor/` (read only: note versions), `.github/workflows/` (until B5 retires them: read only).

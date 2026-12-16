@@ -5,7 +5,7 @@ Tag `tests`, branch `Nightly-tests` (a branch sweep), one test area per night, a
 Never change features, looks, sign-in rules or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
 
 ## State
-`sweep-reports/STATE-tests.md` holds `Next area: landing` (the starting value) and "Tests added by nights". Areas, in order, and their tests (SWEEPS.md, Testing rules): landing (`tests/account-smoke.js`), backlog pages (`tests/backlog-page-smoke.js`, `tests/questions-page-smoke.js`), backlog service (`tests/backlog-service-smoke.py`), SQL (`tests/tavern-sql.sh`, `tests/tavern-migrate.sh`, `tests/supabase-stub.sql`); after SQL comes landing.
+`sweep-reports/STATE-tests.md` holds `Next area: landing` (the starting value) and "Tests added by nights". Areas, in order, and their tests (SWEEPS.md, Testing rules): landing (`tests/account-smoke.js`), backlog pages (`tests/backlog-page-smoke.js`, `tests/questions-page-smoke.js`), backlog service (`tests/backlog-service-smoke.py`), SQL (`tests/tavern-sql.sh`, `tests/supabase-stub.sql`); after SQL comes landing.
 
 **Nightly cap: the `edits:tests` dial (SWEEPS.md, Dials).** Each test added, edited (a fix, an update, a rename, a speed-up) or deleted counts as one (a check added to an existing file counts as one), in this order: stale updates and flaky fixes, then missing tests, then unclear and slow ones. Work past the cap goes in the report only; the area comes round again in four test nights. A regression is never touched, so it never counts.
 
