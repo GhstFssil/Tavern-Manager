@@ -25,6 +25,8 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 
 ## Ideas
 - [ ] (R261215) A Forecast tab in Sweeps/Trends that shows an approximation of how the trends will look over the next week with current settings, as well as how much weekly usage will be consumed total. Gives suggested numbers for the dials to help reach key goals.
+- [ ] (R261215) Publishing from the tavern should update the handoff to reflect the new version so it doesn't have to be caught by the docs benchmark anymore.
+- [ ] (R261215) Sessions should delete stale information from the handoffs when they update them, to keep them short and relevant.
 
 ## Built on Nightly-backlog (not yet published)
 
