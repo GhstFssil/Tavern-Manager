@@ -57,7 +57,9 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 - [ ] (C261214) docs: Efficiency: have `tools/sweep-stats.py new` print each row's HISTORY.md line under the table, so Impact is judged without separate searches in five repos; Q: make it?; Rec: yes (70%); tools/sweep-stats.py, new; SWEEP-DOCS.md, Sweep efficiency step 2; asked 2026-12-15
   - A (Ricky, 2026-12-15): yes
 - [ ] (C261215) docs: [fact] HANDOFF.md misses the 2026-12-15 publish: in the 2026-12-14 14:21 Done bullet "the code is on `next`, not yet on `main`" -> "on `main` since the 2026-12-15 11:35 Publish (`next`, `Nightly-backlog`, `Nightly-perf-etc`; no release, still 14.2)"; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done
+  - A (Ricky, 2026-12-15): yes
 - [ ] (C261215) docs: Efficiency: have `tools/docs-checks.sh` list only the last 7 days' commits without a HISTORY.md line (main and next, with times; tonight it listed 13 or 14 old ones for two repos) and print each repo's live version beside the newest one HANDOFF.md names; Q: make it?; Rec: yes (75%); tools/docs-checks.sh; SWEEP-DOCS.md, The checks
+  - A (Ricky, 2026-12-15): yes
 
 ## Watch (untested)
 
