@@ -15,3 +15,5 @@ Copies of what runs on the home server (`SERVER.md` says how they fit together).
 | `backlog-service.service` | `~/.config/systemd/user/`: the backlog service (C1), running `/srv/backlog-service/backlog_service.py` (a copy of `tools/backlog-service/backlog_service.py`) |
 | `cycle`, `sweep-cycle.service` | `/srv/sweeps/cycle` and `~/.config/systemd/user/` (enabled): the sweep cycle, one sweep a slot (`SERVER.md`, Sweeps) |
 | `nightly-sweeps.service` | `~/.config/systemd/user/`: every sweep once, by hand (its timer was retired for the cycle) |
+| `session-watchdog` | `~/.local/bin/`: archives Remote Control sessions idle for 6 hours (`SERVER.md`, Services) |
+| `session-watchdog.service`, `session-watchdog.timer` | `~/.config/systemd/user/` (timer enabled) |
