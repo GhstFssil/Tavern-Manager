@@ -297,3 +297,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 12:35 | next | Sweeps tab: Pause/Resume sweeps button (/srv/sweeps/paused, PUT /api/backlog/pause) (Ricky)
 - 2026-12-16 12:35 | main (docs) | SWEEPS.md: pausing the cycle (Ricky)
 - 2026-12-16 13:06 | next | tools: sweep helper (git setup, close, asked dates) with its test; nightly runs it and has SWEEPS.md and the sweep file read by separate commands (watchdog plan step 1)
+- 2026-12-16 13:06 | main | docs: sweeps use the helper /srv/sweeps/sweep for setup, close and asked dates (SWEEPS.md, The sweep helper; SWEEP-BACKLOG.md)

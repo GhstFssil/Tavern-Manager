@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-16 12:35 (Sweeps tab pause button; sweeps paused until Fri 2026-12-18 09:10).
+Last updated 2026-12-16 13:06 (sweep helper installed; sweeps paused until Fri 2026-12-18 09:10).
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: four doors to Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
 
@@ -14,6 +14,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - 2026-12-13 07:10 (cycle), 07:25 (usage): sweep cycle changed (Ricky): no daytime limits (`DAY_START`/`DAY_END`/`NO_BROWSER` gone), every sweep at the same pace around the clock; the docs benchmark takes the day's last slot (`last_slot()`: 23:15 at 45 min) instead of the first from 6:00; an overrun past midnight is followed right away by the day's docs run (`docs_day()`: it counts for the day before, so the next night's slot still runs). `tools/server/cycle` (v14), installed at `/srv/sweeps/cycle`, service restarted 07:02; SWEEPS.md, SERVER.md on `main`. Usage (Ricky): per day (midnight to midnight; the 12% goal and the health HUD, finished days only, today "(so far)") and per cycle (`sweep-stats.py usage-cycles`: a round of every sweep but docs; hours, sweeps %, other use); scorecard "Usage by cycles", SWEEP-DOCS.md step 5 and a usage line in its message (`main`); service `/trends` `usage.cycles`, Trends tab "Usage" section (v14). Stats tool and service installed. Tests: sweep stats 54/54, service 119/119, docs page 158/158, account 32/32.
 
 ## In progress
+- Watchdog plan step 1 (sweep helper, `/srv/sweeps/sweep`, SWEEPS.md, The sweep helper) and the two-command prompt: installed with the new `nightly` and in all five repos' rules; tested on throwaway repos only (`tests/sweep-helper-smoke.py`), no real sweep yet. Code on `next`. A second backlog run on the same day no longer counts as a second ask.
 - Sweeps paused 2026-12-16 (on usage credits) by `/srv/sweeps/paused`, until Fri 2026-12-18 09:10; `sweep-cycle.service` keeps running. Credit tracking, the `credits` dial ($0) and the pause are installed; the Sweeps tab's credit line and Pause/Resume button are on `next` until a publish.
 - Live (landing v14.2): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `/srv/sweeps/nightly` and `/srv/sweeps/cycle` match `tools/server/` (installed 2026-12-12 with the sweep cycle).
 
@@ -30,7 +31,8 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Ricky (2026-12-08): no scheduled phase sessions (they can't get the repos attached); server work runs in sessions Ricky starts. Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section). Also, when Ricky chooses: retire the old Lifebrained project. Watchdog plan: build in order from BACKLOG.md "Watchdog plan" (helpers first; parked until 2026-12-18).
+1. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section). Also, when Ricky chooses: retire the old Lifebrained project. Watchdog plan: step 2 (test watcher) is next (BACKLOG.md "Watchdog plan").
+2. Friday 2026-12-18, after the 09:00 weekly reset: run one sweep by hand (`/srv/sweeps/nightly <key>`) and check its report, pushes and merge before the cycle resumes (extend the pause if needed).
 
 ## Gotchas
 - Server: Node 22 from NodeSource and `python3-markdown` installed 2026-12-15 (SERVER.md, Sweeps). Pushes go to `origin` (`/srv/git`); until B5 refused forwards show in `/srv/git/forward.log` (`SERVER.md`, Mirror until B5).
