@@ -16,9 +16,9 @@
 (function () {
   var repos = [], cur = '', lists = {}, busy = false, LOGS = '~logs', logList = null;
   var page = devPage('The docs are for dev accounts only.'), stop = page.stop;
-  var TRENDS = '~trends', SWEEPS = '~sweeps', DIALS = '~dials', liveTimer = null, LIVE_EVERY = 30000;
+  var TRENDS = '~trends', SWEEPS = '~sweeps', DIALS = '~dials', FORECAST = '~forecast', liveTimer = null, LIVE_EVERY = 30000;
   var $ = function (id) { return document.getElementById(id); };
-  var ON_SWEEPS = document.body.getAttribute('data-page') === 'sweeps', SWEEP_TABS = [LOGS, SWEEPS, TRENDS, DIALS];
+  var ON_SWEEPS = document.body.getAttribute('data-page') === 'sweeps', SWEEP_TABS = [LOGS, SWEEPS, TRENDS, FORECAST, DIALS];
 
   function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
 
@@ -42,6 +42,7 @@
       tab(box, LOGS, 'Sweep logs', function () { openLogs(); }, ' dc-logs-tab');
       tab(box, SWEEPS, 'Sweeps', openSweeps, ' dc-logs-tab');
       tab(box, TRENDS, 'Trends', openTrends, ' dc-logs-tab');
+      tab(box, FORECAST, 'Forecast', openForecast, ' dc-logs-tab');
       tab(box, DIALS, 'Dials', openDials, ' dc-logs-tab');
     }
     if (cur !== LOGS) liveClose();
@@ -307,6 +308,20 @@
     sec.appendChild(save); sec.appendChild(msg);
   }
 
+  async function openForecast() {
+    cur = FORECAST; renderTabs(); busy = true; show('Loading...');
+    $('dc-pick').hidden = true;
+    try {
+      var got = await Promise.all([api('/trends'),   // the interval dial is this repo's; without it the past pace stands
+        api('/dials/tavern-manager').catch(function (e) { if (e && e.status === 404) return null; throw e; })]);
+      var dial = got[1] && got[1].dials.filter(function (x) { return x.name === 'interval'; })[0];
+      var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+      window.TavernTrends.forecast($('bl-body'), got[0], dial ? Number(dial.value) || null : null, today);
+      history.replaceState(null, '', '#' + FORECAST);
+      show('A projection, not a promise: it assumes the next week runs like the last.');
+    } catch (e) { failed(e); } finally { busy = false; }
+  }
+
   async function openDials() {
     cur = DIALS; renderTabs(); busy = true; show('Loading...');
     $('dc-pick').hidden = true;
@@ -454,6 +469,7 @@
     if (repo === SWEEPS) return openSweeps();
     if (repo === TRENDS) return openTrends();
     if (repo === DIALS) return openDials();
+    if (repo === FORECAST) return openForecast();
     cur = repo; renderTabs(); busy = true; show('Loading...');
     $('dc-branch-lab').hidden = false; $('dc-file-name').textContent = 'Doc';
     try {
@@ -569,6 +585,7 @@
     if (cur === SWEEPS) return openSweeps();
     if (cur === TRENDS) return openTrends();
     if (cur === DIALS) return openDials();
+    if (cur === FORECAST) return openForecast();
     delete lists[cur]; openRepo(cur, b, p);
   });
   boot().catch(function () { stop('Something went wrong. Reload the page.'); });

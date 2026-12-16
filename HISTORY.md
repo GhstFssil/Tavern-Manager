@@ -280,3 +280,8 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 06:20 | Nightly-backlog | backlog: Forecast tab and suggested interval, HISTORY lines in sweep-stats new, tighter docs-checks; report sweep-reports/2026-12-16-0615-backlog.md; 6 min, efficiency 82
 - 2026-12-16 07:31 | Nightly-perf-etc | perf-etc: deleted the Lifebrained move tools, SQL-slice skip rule, reviewed slice 5 (art); report sweep-reports/2026-12-16-0730-perf-etc.md; 1 min, efficiency 80
 - 2026-12-16 07:56 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
+- 2026-12-16 06:18 | Nightly-backlog | backlog: Sweeps/Trends Forecast tab: the next week's usage and backlog at the interval dial (Ricky's idea, part 1)
+- 2026-12-16 06:18 | Nightly-backlog | backlog: Forecast tab suggests the interval dial that keeps usage within the 12% a day goal (part 2)
+- 2026-12-16 06:20 | Nightly-backlog | backlog: sweep-stats.py new prints each sweep's HISTORY.md lines for judging Impact (approved efficiency idea)
+- 2026-12-16 06:20 | Nightly-backlog | backlog: docs-checks.sh lists only the last 7 days' commits without a HISTORY.md line (main and next) and each live version (approved efficiency idea)
+- 2026-12-16 06:20 | Nightly-backlog | backlog: Forecast tab and suggested interval, HISTORY lines in sweep-stats new, tighter docs-checks; report sweep-reports/2026-12-16-0615-backlog.md; 6 min, efficiency 82
