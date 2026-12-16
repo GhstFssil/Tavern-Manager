@@ -346,6 +346,7 @@
       var d = await api('/sweeps'), body = $('bl-body');
       body.innerHTML = '';
       var live = el('section', 'bl-sec dc-live dc-sweeps-live'); liveRender(live, d.running, true); body.appendChild(live);
+      if (d.credits) body.appendChild(el('p', 'bl-note dc-credits', creditNote(d.credits)));
       if (d.day && d.day.rows.length) body.appendChild(dayMap(d.day));  // no day: an older service
       if (!d.sweeps.length) { body.appendChild(el('p', 'bl-note', 'The nightly script lists no sweeps.')); }
       var byRepo = {}, order = [];
@@ -359,6 +360,15 @@
       history.replaceState(null, '', '#' + SWEEPS);
       show(cycleNote(d.cycle));
     } catch (e) { failed(e); } finally { busy = false; }
+  }
+
+  // What the sweeps have spent in usage credits (SWEEPS.md, The sweep cycle): the sessions' own estimates.
+  function creditNote(c) {
+    var usd = function (v) { return '$' + Number(v).toFixed(2); };
+    var t = 'Usage credits (sweeps only, estimated): ' + usd(c.week_usd) + ' this week, ' + usd(c.today_usd) + ' today; cap $' + c.cap + ' a week (the credits dial).';
+    if (!c.on) return t;
+    var until = new Date(c.until * 1000).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    return t + ' On credits until ' + until + (c.week_usd >= c.cap ? ': the sweeps wait until then.' : ': the sweeps run until the cap is spent.');
   }
 
   // Today's interval map: the runs so far, the one going, then each slot to come (/sweeps "day").

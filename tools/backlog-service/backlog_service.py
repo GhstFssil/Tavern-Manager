@@ -31,7 +31,7 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
                                     or thinking) and task list; {"running": {"name": null, ...}} between two sweeps
   GET  /api/backlog/sweeps         -> {"running", "sweeps": [{"key", "repo", "tag", "name", "file", "running", "last",
                                     "message", "runs", "avg_minutes", "branch"}], "cycle": {"next", "interval", "last",
-                                    "done", "docs"} or null}  the sweeps manager (read-only): the sweep cycle's state; each
+                                    "done", "docs"} or null, "credits": {"on", "until", "week_reset", "week_usd", "today_usd", "runs", "cap"}}  the sweeps manager (read-only): the sweep cycle's state; each
                                     sweep in SWEEP_SCRIPT's table, its last run and message, its recent run minutes,
                                     and what its Nightly-<tag> branch holds over next (commits, unmerged reports)
   GET  /api/backlog/trends         -> {"commit", "docs": {"columns", "rows"}, "sweeps": {"columns", "rows", "summary", "nights"},
@@ -524,7 +524,21 @@ def sweeps_view():
     except Exception as e:  # the map is an extra: whatever the cycle's script does, the sweeps still show
         log('sweeps: no day plan: %r' % e)
         day = None
-    return {'running': running, 'sweeps': out, 'cycle': cycle_state(), 'day': day}
+    return {'running': running, 'sweeps': out, 'cycle': cycle_state(), 'day': day, 'credits': credits_view()}
+
+
+def credits_view():
+    """The sweeps' usage-credit spend (sweep-stats.py credits) and the `credits` dial (cap), or None."""
+    try:
+        c = stats_tool().credits(SWEEP_LOGS)
+    except Exception as e:  # an extra: the sweeps still show
+        log('sweeps: no credit figures: %r' % e)
+        return None
+    try:
+        cap = next((d['value'] for d in dials_view(SCORECARD_REPO)['dials'] if d['name'] == 'credits'), 0)
+    except (Refusal, RuntimeError, ValueError):
+        cap = 0
+    return dict(c, cap=cap)
 
 
 def cycle_tool():

@@ -13,6 +13,7 @@ State (round so far, the docs benchmark's last day, the next slot) is in /srv/sw
 Docs page's Sweeps tab shows. Its messages go to the journal: journalctl --user -u sweep-cycle.
 """
 import datetime
+import importlib.util
 import json
 import os
 import re
@@ -27,11 +28,13 @@ NIGHTLY = os.path.join(ROOT, 'nightly')
 STATE = os.path.join(ROOT, 'cycle-state.json')
 DIALS_REPO = os.environ.get('SWEEP_DIALS_REPO', '/srv/git/tavern-manager.git')
 INTERVAL = 45             # minutes, when the dial is missing
+STATS = os.environ.get('SWEEP_STATS', '/srv/backlog-service/sweep-stats.py')   # its credits() counts the spend
 MIN_INTERVAL = 15
 REBOOT = (13 * 60 + 30, 13 * 60 + 40)    # the daily reboot window
 DOCS = 'tavern-docs'
 ROW_RE = re.compile(r"^(?:SWEEPS=')?([a-z0-9-]+)\|[a-z0-9-]+\|[a-z0-9-]+\|SWEEP-[A-Z0-9-]+\.md\|", re.M)
 DIAL_RE = re.compile(r'^- `interval`: (\d+):', re.M)
+CAP_RE = re.compile(r'^- `credits`: (\d+):', re.M)
 
 
 def say(msg):
@@ -44,14 +47,39 @@ def order():
         return ROW_RE.findall(f.read())
 
 
-def interval():
+def dials():
     try:
         text = subprocess.run(['git', '--git-dir', DIALS_REPO, 'show', 'main:SWEEP-DIALS.md'],
                               capture_output=True, text=True, timeout=30).stdout
     except (OSError, subprocess.SubprocessError):
         text = ''
-    m = DIAL_RE.search(text)
+    return text
+
+
+def interval():
+    m = DIAL_RE.search(dials())
     return max(MIN_INTERVAL, int(m.group(1))) if m else INTERVAL
+
+
+def credit_cap():
+    """Dollars of usage credits the sweeps may spend a week: the `credits` dial, 0 if it is missing."""
+    m = CAP_RE.search(dials())
+    return int(m.group(1)) if m else 0
+
+
+def credit_stop(now, cap):
+    """Why no sweep may start at `now` because of usage credits, or None. A check that fails stops the sweeps."""
+    try:
+        spec = importlib.util.spec_from_file_location('sweep_stats', STATS)
+        stats = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(stats)
+        c = stats.credits(os.path.join(ROOT, 'logs'), now.timestamp())
+    except Exception as e:
+        return 'usage credits could not be checked: %r' % e
+    if not c['on'] or c['week_usd'] < cap:
+        return None
+    return 'usage credits: $%.2f spent this week, cap $%d; waiting until %s' % (
+        c['week_usd'], cap, datetime.datetime.fromtimestamp(c['until'], TZ).strftime('%m-%d %H:%M'))
 
 
 def load():
@@ -120,6 +148,11 @@ def choose(s, t, iv, keys):
 def run(s, t, iv):
     """Run the slot starting at t (now). True if a sweep ran."""
     keys = order()
+    cap = credit_cap()
+    stop = credit_stop(t, cap)
+    if stop:
+        say('%s: idle (%s)' % (t.strftime('%Y-%m-%d %H:%M'), stop))
+        return False
     key, why = choose(s, t, iv, keys)
     if not key:
         say('%s: idle (%s)' % (t.strftime('%Y-%m-%d %H:%M'), why))
@@ -127,11 +160,14 @@ def run(s, t, iv):
     say('%s: %s (%s, every %d min)' % (t.strftime('%Y-%m-%d %H:%M'), key, why, iv))
     s['running'] = {'key': key, 'at': t.strftime('%Y-%m-%d %H:%M')}
     save(s)
-    env = dict(os.environ, SWEEP_SLOT=t.strftime('%H%M'))
+    env = dict(os.environ, SWEEP_SLOT=t.strftime('%H%M'), SWEEP_CREDIT_CAP=str(cap))
     rc = subprocess.run([NIGHTLY, key], env=env, stdin=subprocess.DEVNULL).returncode
     s.pop('running', None)
     if rc == 75:
         say('  another run holds the lock; %s tries again next slot' % key)
+        return True
+    if rc == 76:
+        say('  %s stopped as it started: on usage credits, over the cap; it stays in the round' % key)
         return True
     if key == DOCS:
         s['docs'] = docs_day(t, iv)

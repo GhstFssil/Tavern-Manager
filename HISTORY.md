@@ -291,3 +291,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 09:13 | v14.3 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 14.2 to 14.3; 6 parked BACKLOG entries deleted; no SQL change
 - 2026-12-16 09:40 | main (Docs page) | Dials: interval 75 to 80 (Gh_stF_ssil)
 - 2026-12-16 12:03 | main (docs) | backlog sweep: with no unassigned or own entry to build, it takes other sweeps' open tasks, oldest first, before the test sweep (Ricky)
+- 2026-12-16 12:29 | next | usage credits tracked in dollars: sweep-stats credits(), the `credits` dial caps the sweep cycle (default $0), per-run line, Sweeps tab (Ricky)

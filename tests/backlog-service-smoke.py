@@ -440,6 +440,8 @@ def main():
                   'docs': '2026-12-13', 'last': {'key': 'demo-docs', 'at': '2026-12-13 06:00', 'ended': '06:05', 'rc': 0}}, b.get('cycle'))
             check('sweeps: today\'s map is there, nothing from other days', (b.get('day') or {}).get('rows') is not None
                   and not [r for r in b['day']['rows'] if r['state'] in ('ran', 'failed')], b.get('day'))
+            check('sweeps: no credit use, cap 0 without the dial', (b.get('credits') or {}).get('week_usd') == 0 and b['credits']['on'] is False
+                  and b['credits']['cap'] == 0, b.get('credits'))
             day_check(tmp, env)
             os.remove(cyc_md)
             s, _ = call(port, 'PUT', A + '/sweeps', 'dev-token', {})

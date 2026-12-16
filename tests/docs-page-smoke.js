@@ -49,6 +49,7 @@ async function setup(b, w, who) {
         message: 'Stopped.', runs: [{ date: '2026-12-12', minutes: 0, ok: false }], avg_minutes: 0, branch: null },
       { key: 'tavern-docs', repo: 'tavern-manager', tag: 'docs', name: 'docs benchmark', file: 'SWEEP-DOCS.md', running: false, last: null, message: null, runs: [], avg_minutes: null, branch: null }],
       cycle: { next: '2026-12-13 06:45', interval: 45, done: ['poly-bugs'], docs: '2026-12-13', last: null },
+      credits: { on: true, until: 1797606000, week_reset: 1797606000, week_usd: 3.5, today_usd: 1, runs: 5, cap: 0 },
       day: { date: '2026-12-13', rows: [{ at: '00:00', state: 'failed', repo: 'tavern-manager', name: 'backlog', why: null },
         { at: '01:29', state: 'running', repo: 'poly-runner', name: 'bugs in the code', why: null },
         { at: '13:30', state: 'idle', repo: null, name: null, why: 'the 13:30 <b>reboot</b>' },
@@ -183,6 +184,7 @@ async function setup(b, w, who) {
     ok((await p.textContent('.dc-day h2')) === 'Today, 2026-12-13' && (await p.locator('.dc-day-row').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim()).join('|')
       === '00:00 Tavern: backlog did not finish|01:29 Poly Runner: bugs in the code running now|13:30 the 13:30 <b>reboot</b> no sweep|23:15 Tavern: docs benchmark planned', w + 'px dev: sweeps: today\'s interval map');
     ok((await p.textContent('#bl-msg')) === 'Read-only, in run order. The sweep cycle: a slot every 45 min (the interval dial, Dials tab); next slot 06:45. This round so far: 1 sweep.', w + 'px dev: sweeps: the cycle\'s next slot ' + await p.textContent('#bl-msg'));
+    ok((await p.textContent('.dc-credits')) === 'Usage credits (sweeps only, estimated): $3.50 this week, $1.00 today; cap $0 a week (the credits dial). On credits until Fri 9:00 AM: the sweeps wait until then.', w + 'px dev: sweeps: usage credits ' + await p.textContent('.dc-credits'));
     const bug = p.locator('.dc-sweep[data-key=poly-bugs]');
     ok(await bug.locator('.dc-badge').count() === 1 && (await bug.locator('.dc-sweep-last').textContent()) === 'Last run 2026-12-12, 01:29 to 02:08 (39 min), finished.'
       && (await bug.locator('.dc-sweep-runs').textContent()) === 'About 39 min a run over the last 1 run.'
