@@ -6,7 +6,8 @@
 // Running now button shows the sweep going now (task list, last message, steps, a quiet one warned) and closes again.
 // The Sweeps tab lists each sweep by repo with its last run, branch over next and message, and opens its log. The
 // Trends tab draws the health HUD, the readout, nightly totals (usage against its goal, contributions), docs scores, own vs
-// stat scores and backlog counts with goal lines, with hover values and tables. The
+// stat scores and backlog counts with goal lines, with hover values and tables. The Forecast tab projects the next week at
+// the interval dial. The
 // Publish button previews (version, branches, SQL, parked entries, Poly Runner's changelog), handles a 409 with a fresh
 // preview, a conflict and nothing to publish, and sends the edited changelog. The Dials tab shows each repo's dials, steps
 // them, blocks a bad value, sends only the changes (no upper limit, any on edits), reloads on a 409 and after a save. Mocked Supabase and docs service; 390px and 1280px.
@@ -20,7 +21,7 @@ async function setup(b, w, who) {
   const { p, errs } = await openPage(b, w, who, { acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
   const puts = [], api = [], pubs = [], dialPuts = [];
   const dials = { 'bsh-companion': [{ name: 'backlog', value: 2, what: 'BACKLOG.md items a backlog night builds, at most' }, { name: 'questions', value: 5, what: 'questions for <b>Ricky</b>, about (a guide, not a limit)' }, { name: 'edits:tests', value: 3, what: 'tests the test sweep changes a night, at most' }],
-    'tavern-manager': [{ name: 'backlog', value: 2, what: 'items, at most' }, { name: 'edits:perf-etc', value: 'any', what: 'changes, at most' }], 'poly-runner': [{ name: 'backlog', value: 4, what: 'items, at most' }] };
+    'tavern-manager': [{ name: 'backlog', value: 2, what: 'items, at most' }, { name: 'edits:perf-etc', value: 'any', what: 'changes, at most' }, { name: 'interval', value: 75, what: 'minutes between slots' }], 'poly-runner': [{ name: 'backlog', value: 4, what: 'items, at most' }] };
   const files = { main: ['BACKLOG.md', 'HANDOFF.md', 'docs/notes.md'], next: ['BACKLOG.md', 'HANDOFF.md'], 'Nightly-backlog': ['HANDOFF.md', 'sweep-reports/2026-12-11-backlog.md'] };
   await p.route('**/api/backlog/**', rt => { const q = rt.request(), u = new URL(q.url());
     api.push(q.method() + ' ' + u.pathname + u.search);
@@ -152,8 +153,8 @@ async function setup(b, w, who) {
     await p.goto(base); await p.waitForSelector('.acct-dev'); await p.click('.acct-chip');
     ok(await p.locator('a[href="sweeps.html"]').count() === 1, w + 'px dev: Sweeps/Trends button on the landing');
     await p.click('a[href="sweeps.html"]'); await p.waitForSelector('.dc-text:has-text("log 2026-12-12-tavern-manager-backlog.md")');
-    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Sweep logs|Sweeps|Trends|Dials' && (await p.textContent('h1')) === 'Sweeps/Trends'
-      && await p.locator('#dc-sql').count() === 0 && await p.locator('#dc-pub-btn').isHidden(), w + 'px dev: Sweeps/Trends page: its four tabs, Sweep logs first, no SQL box or Publish');
+    ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Sweep logs|Sweeps|Trends|Forecast|Dials' && (await p.textContent('h1')) === 'Sweeps/Trends'
+      && await p.locator('#dc-sql').count() === 0 && await p.locator('#dc-pub-btn').isHidden(), w + 'px dev: Sweeps/Trends page: its five tabs, Sweep logs first, no SQL box or Publish');
     ok(await p.locator('#dc-branch-lab').isHidden() && (await p.textContent('#dc-file-name')) === 'Log', w + 'px dev: logs: newest opens, no branch menu');
     ok((await p.locator('#dc-file optgroup').evaluateAll(g => g.map(x => x.label + ':' + x.children.length))).join('|') === '2026-12-12:2|2026-12-11:1'
       && (await p.textContent('#dc-file option')) === 'Tavern: backlog, exited with code 1', w + 'px dev: logs grouped by night, with how each ended');
@@ -232,6 +233,14 @@ async function setup(b, w, who) {
     ok(decodeURIComponent(new URL(p.url()).hash) === '#~trends', w + 'px dev: trends: kept in the address');
     await p.reload(); await p.waitForSelector('.tr-chart');
     ok((await p.textContent('.bl-tab.on')) === 'Trends', w + 'px dev: trends: opens from the address');
+    // Forecast: the week ahead at the interval dial (75 min here: 19 runs), from the finished days
+    await p.click('.bl-tab[data-repo="~forecast"]'); await p.waitForSelector('.tr-tile');
+    const tiles = (await p.locator('.tr-tile').allTextContents()).join('|');
+    // 21% over 14 runs = 1.5% a run, x 19 = 28.5% a day; items: +1 added, -3 removed x (19 runs / 7) a night, floor 0
+    ok(tiles.startsWith("199.5%Sweeps' usage, the week|28.5%Sweeps' usage a day (goal 12%)|290.5%All usage") && tiles.includes('0Open items in a week')
+      && (await p.textContent('.bl-sec .bl-note')).includes('75 min: about 19 runs a day'), w + 'px dev: forecast: week and day usage at the interval dial, backlog ahead');
+    ok(await p.locator('.tr-chart').count() === 3 && await p.locator('.tr-table tbody tr').count() === 7 && await p.locator('#dc-pick').isHidden()
+      && decodeURIComponent(new URL(p.url()).hash) === '#~forecast' && await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: forecast: three charts, seven days, kept in the address, no sideways scroll');
     // Dials: a card per repo, steppers, a guide note on questions, any on edits only, 409 reloads the card
     await p.click('.bl-tab[data-repo="~dials"]'); await p.waitForSelector('.dc-dials-sec');
     const card = p.locator('.dc-dials-sec[data-repo=bsh-companion]');
