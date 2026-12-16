@@ -270,3 +270,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 21:06 | main (backlog editor) | BACKLOG: added 2 entries (Gh_stF_ssil)
 - 2026-12-15 21:15 | main (Docs page) | Dials: interval 300 to 75 (Gh_stF_ssil)
 - 2026-12-15 21:33 | main (docs) | Server: Node 20 -> 22 (NodeSource, auto-updated) and python3-markdown installed for BSH; SERVER.md updated.
+- 2026-12-15 21:33 | main (docs) | HANDOFF back under 40 lines.
