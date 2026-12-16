@@ -81,7 +81,8 @@ def main():
     commit('2026-12-11 12:00:00', {'a.txt': 'x\n'}, 'before the night')
     commit('2026-12-11 12:30:00', {'BACKLOG.md': BL_START}, 'backlog before the nights')
     commit('2026-12-12 00:10:00', {'a.txt': 'x\ny\nz\n', 'HISTORY.md': 'h\nh\nh\nh\n'}, 'backlog: one')
-    commit('2026-12-12 00:20:00', {'b.txt': 'b\n'}, 'backlog: two')
+    commit('2026-12-12 00:20:00', {'b.txt': 'b\n', 'HISTORY.md': 'h\nh\nh\nh\n- 2026-12-12 00:20 | Nightly-backlog | backlog: built one\n'
+                                   '- 2026-12-12 00:20 | next | someone else\n'}, 'backlog: two')
     commit('2026-12-12 00:35:00', {'BACKLOG.md': BL_NIGHT}, 'backlog changed in the night, between sweeps')
     commit('2026-12-12 00:50:00', {'c.txt': 'c\n'}, 'after the backlog sweep')
     commit('2026-12-13 10:00:00', {'BACKLOG.md': BL_NIGHT + '- [ ] (R261213) a daytime idea\n'}, 'daytime edit')
@@ -107,7 +108,10 @@ def main():
         f.write('# x\n\n### Stats by nights\n| Night | Sweep |\n|---|---|\n| 2026-12-11 | demo docs | ok | - | 4 | 1 | 1 | 1 | 0.10 | 0 | 0 | 0 | 1 |\n\n## Other\n| 2026-12-01 | not | in | the | table | - | - | - | - | - | - | - | - |\n')
 
     p = run('new', '--table', table, '--logs', logs, '--git', git)
-    rows = [[c.strip() for c in l.strip('|').split('|')] for l in p.stdout.strip().split('\n') if l]
+    rows = [[c.strip() for c in l.strip('|').split('|')] for l in p.stdout.strip().split('\n') if l.startswith('| ')]
+    said = p.stdout.split('(not part of the table):\n')[-1].strip().split('\n')
+    check('new: the sweep\'s own HISTORY.md line under the table, each once', said == [
+        '2026-12-12, demo backlog: - 2026-12-12 00:20 | Nightly-backlog | backlog: built one'], p.stdout)
     check('new: runs', p.returncode == 0, p.stderr)
     check('new: only rows not in the table, no header, oldest first', [r[1] for r in rows] == ['demo backlog', 'demo tests'], rows)
     b = rows[0] if rows else []

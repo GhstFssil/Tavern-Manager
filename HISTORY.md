@@ -279,3 +279,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 22:45 | main (backlog editor) | BACKLOG: added "(R261215) Sweeps Weekly Digest: A sweep that runs once a ..." (Gh_stF_ssil)
 - 2026-12-16 06:18 | Nightly-backlog | backlog: Sweeps/Trends Forecast tab: the next week's usage and backlog at the interval dial (Ricky's idea, part 1)
 - 2026-12-16 06:18 | Nightly-backlog | backlog: Forecast tab suggests the interval dial that keeps usage within the 12% a day goal (part 2)
+- 2026-12-16 06:20 | Nightly-backlog | backlog: sweep-stats.py new prints each sweep's HISTORY.md lines for judging Impact (approved efficiency idea)

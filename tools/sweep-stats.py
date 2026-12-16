@@ -171,6 +171,18 @@ def contributions(git_root, repo, t0, t1):
     return len(commits), len(files), lines
 
 
+def history_lines(git_root, repo, tag, t0, t1):
+    """The HISTORY.md lines added in `repo` between t0 and t1, the sweep's own ("| <tag>: ...") if any say so."""
+    path = os.path.join(git_root, repo + '.git')
+    if not os.path.isdir(path):
+        return []
+    p = subprocess.run(['git', '-C', path, 'log', '--all', '--no-merges', '--reverse', '--since=@%d' % t0, '--until=@%d' % t1,
+                        '--format=', '-p', '-U0', '--', 'HISTORY.md'], capture_output=True, text=True, errors='replace')
+    added = list(dict.fromkeys(l[1:] for l in p.stdout.split('\n') if l.startswith('+- ')))
+    own = [l for l in added if (l.split(' | ') + ['', ''])[2].startswith(tag + ':')]
+    return [l[:300] for l in own or added]
+
+
 def ended_word(status):
     if status == 'finished':
         return 'ok'
@@ -186,8 +198,8 @@ def fmt(v, nd=0):
     return ('%.' + str(nd) + 'f') % v if nd else str(int(round(v)))
 
 
-def collect(logs, git_root):
-    """{(night, sweep): row} for every finished sweep in the logs."""
+def collect(logs, git_root, history=None):
+    """{(night, sweep): row} for every finished sweep in the logs; `history`, if given, gets each one's HISTORY.md lines."""
     rows = {}
     try:
         names = sorted(os.listdir(logs))
@@ -217,6 +229,8 @@ def collect(logs, git_root):
         commits, files, lines = contributions(git_root, repo, t0, t1)
         body = text[h.end():]
         night = run_of(m)
+        if history is not None:
+            history[(night, '%s %s' % (repo, tag))] = history_lines(git_root, repo, tag, t0, t1)
         rows[(night, '%s %s' % (repo, tag))] = [
             night, '%s %s' % (repo, tag), ended_word(h.group(8)), fmt(own_score(body)), str(minutes), fmt(turns),
             fmt(tok / 1000 if tok is not None else None), fmt(out / 1000 if out is not None else None),
@@ -876,10 +890,16 @@ def main():
     elif a.cmd in ('new', 'backlog'):
         have_rows = table_rows(text, HEADING, len(COLUMNS)) if a.cmd == 'new' else table_rows(text, BL_HEADING, len(BL_COLUMNS))
         have = {(r[0], r[1]) for r in have_rows}
-        rows = collect(a.logs, a.git) if a.cmd == 'new' else backlog_rows(a.logs, a.git)
-        for k in sorted(rows):
-            if k not in have:
-                print('| ' + ' | '.join(rows[k]) + ' |')
+        said = {}
+        rows = collect(a.logs, a.git, said) if a.cmd == 'new' else backlog_rows(a.logs, a.git)
+        new = [k for k in sorted(rows) if k not in have]
+        for k in new:
+            print('| ' + ' | '.join(rows[k]) + ' |')
+        if any(said.get(k) for k in new):   # for judging Impact; not rows of the table
+            print('\nHISTORY.md lines of these rows (not part of the table):')
+            for k in new:
+                for line in said.get(k, []):
+                    print('%s, %s: %s' % (k[0], k[1], line))
     elif a.cmd == 'trends':
         print(trends(table_rows(text, HEADING, len(COLUMNS))))
     else:
