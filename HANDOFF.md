@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-15 20:00 (docs benchmark: v14.2 recorded).
+Last updated 2026-12-15 21:33 (server: Node 22 and Python markdown installed).
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: four doors to Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
 
@@ -33,6 +33,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 1. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section). Also, when Ricky chooses: retire the old Lifebrained project.
 
 ## Gotchas
+- Server: Node 22 from NodeSource and `python3-markdown` installed 2026-12-15 (SERVER.md, Sweeps).
 - Pushes go to `origin` (`/srv/git`); until B5 refused forwards show in `/srv/git/forward.log` (`SERVER.md`, Mirror until B5).
 - Restarting `claude-remote` ends every session on the box: do it over SSH (`SERVER.md`, Services).
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.

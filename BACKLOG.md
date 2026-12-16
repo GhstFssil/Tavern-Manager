@@ -18,7 +18,6 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 - Here: the watchdog plan, the weekly security sweep, the two-command sweep prompt, the Publish button writing HANDOFF.md (each marked in its entry).
 - Here: the Server section, B4 and B5. Parking does not move its date: none starts before 2026-12-20.
 - Here: the interval map's skip, move and change controls, if they need a session. The map itself is not parked.
-- Bloodsoup Hell: install Node 22 and the Python `markdown` module on the server.
 - Poly Runner: the One Surface phases and questions (with the auto-slab, 360-degree slopes and the two Surface Run items) and Level progression with its questions.
 
 ## Bugs
