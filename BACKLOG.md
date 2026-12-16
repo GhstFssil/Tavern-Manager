@@ -31,8 +31,6 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 
 ## Ideas
 - [ ] (R261215) A Forecast tab in Sweeps/Trends that shows an approximation of how the trends will look over the next week with current settings, as well as how much weekly usage will be consumed total. Gives suggested numbers for the dials to help reach key goals.
-- [ ] (R261215) Publishing from the tavern should update the handoff to reflect the new version so it doesn't have to be caught by the docs benchmark anymore.
-- [ ] (R261215) Sessions should delete stale information from the handoffs when they update them, to keep them short and relevant.
 
 ## Built on Nightly-backlog (not yet published)
 
@@ -44,10 +42,6 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 - [ ] (C261212) docs: Efficiency: in SWEEPS.md, The nightly run, have the prompt show SWEEPS.md and the sweep file in two commands, so the pair (about 30 KB) isn't cut off, saved to a file and read a second time; Q: make it?; Rec: yes (70%); SWEEPS.md, The nightly run (and `tools/server/nightly`)
   - A (Ricky, 2026-12-12): yes
   - Needs a session (2026-12-13): it changes the nightly run's prompt
-  - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
-- [ ] (C261213) docs: [decision] The Docs page's Publish button writes no HANDOFF.md, so after its 2026-12-12 22:04 publishes three HANDOFFs fell over a day behind: have it also add a Done line ("YYYY-MM-DD HH:MM: version N published with the Publish button: <branches merged>") and set "Last updated" in the repo's HANDOFF.md; Q: make it?; Rec: yes (65%); tools/backlog-service (Publish), each repo's CLAUDE.md, Shipping
-  - A (Ricky, 2026-12-13): yes
-  - Needs a session (2026-12-13): the CLAUDE.md change spans every repo
   - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
 - [ ] (C261214) backlog: Interval map controls (R261213): skip, move or swap one of today's runs from the map (the map itself is built); Q: add them, as a small overrides file the server's cycle script reads and the service writes?; Rec: yes, skip and change-sweep only, in a session you start (60%); tools/server/cycle, tools/backlog-service, docs.js dayMap(); asked 2026-12-14
   - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.

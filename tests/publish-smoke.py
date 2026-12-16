@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Test for tools/backlog-service/publish.py (the Docs page's Publish button), on sandbox bare repos in a temp
 folder: only next, only nightlies, both, docs-only, tests-only, a conflict, a moved branch (409), BSH's and
-Portent's sw.js CACHE, Poly Runner's label and CHANGELOG, parked BACKLOG entries, SQL flagged. Touches nothing in /srv.
+Portent's sw.js CACHE, Poly Runner's label and CHANGELOG, parked BACKLOG entries, SQL flagged, HANDOFF noted. Touches nothing in /srv.
 Usage: python3 tests/publish-smoke.py [repo root]
 """
 import json
@@ -107,6 +107,15 @@ def main():
         check('changelog: parse and continue lines', publish.parse_changelog('Title\n## Fixed\n- a\n  more\n- b\n## Faster\n- c\n')
               == ('Title', [['Fixed', ['a more', 'b']], ['Faster', ['c']]]))
         check('changelog: no items refused', err(lambda: publish.parse_changelog('Title only\n')) is not None)
+        hand = '# Handoff\nLast updated 2026-12-01 10:00 (old).\n## Done\n- first\n- second\n## Next steps\n'
+        one = publish.note_publish(hand, NOW, 'version 2', 'next; cache x-v2')
+        two = publish.note_publish(one, NOW, 'version 3', 'next, Nightly-backlog')
+        check('handoff: date line and first Done bullet, no new line', 'Last updated 2026-12-13 10:05 (version 2 published' in one
+              and '- first Latest publish (Publish button): 2026-12-13 10:05, version 2 (next; cache x-v2).\n- second' in one
+              and one.count('\n') == hand.count('\n'), one)
+        check('handoff: the next publish replaces the note', two.count('Latest publish') == 1 and 'version 3 (next, Nightly-backlog).' in two
+              and 'x-v2' not in two, two)
+        check('handoff: a Done with no bullet gets one', '## Done\n- Latest publish' in publish.note_publish('## Done\n## Next\n', NOW, 'version 2', 'next'))
 
         # landing: only next makes a release -> whole number; nightlies untouched
         r = Repo(tmp, 'tavern-manager', {'app.js': "const APP_VERSION = '11';\n"})
@@ -176,12 +185,15 @@ def main():
 
         # BSH: CACHE counts up, SQL flagged
         b = Repo(tmp, 'bsh-companion', {'app.js': "  const APP_VERSION = '8';\n", 'sw.js': "const CACHE = 'bloodsoup-v68';\n",
-                                         'supabase/campaigns.sql': 'a;\n'})
+                                         'supabase/campaigns.sql': 'a;\n',
+                                         'HANDOFF.md': '# Handoff\nLast updated 2026-12-01 (x).\n## Done\n- did\n'})
         b.commit('Rules', {'rules.js': '1\n', 'supabase/campaigns.sql': 'b;\n'}, 'Nightly-backlog')
         p = preview(b)
         check('bsh: SQL flagged', p['sql'] == ['supabase/campaigns.sql'], p['sql'])
         go(b, p)
         check('bsh: 8.1, cache bloodsoup-v69', "'8.1'" in b.show('main', 'app.js') and "'bloodsoup-v69'" in b.show('main', 'sw.js'))
+        check('bsh: HANDOFF gives the new version and cache', 'version 8.1 (Nightly-backlog; cache bloodsoup-v69).' in b.show('main', 'HANDOFF.md')
+              and b.show('next', 'HANDOFF.md') == b.show('main', 'HANDOFF.md'), b.show('main', 'HANDOFF.md'))
         check('bsh: HISTORY says re-run', 'SQL changed, re-run: supabase/campaigns.sql' in b.show('main', 'HISTORY.md'))
 
         # Lifebrained's spacing; Portent: CACHE follows the version
