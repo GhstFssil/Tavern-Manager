@@ -106,7 +106,7 @@ window.TavernTrends = (function () {
   function legend(series) {
     var box = el('div', 'tr-legend');
     series.forEach(function (s) {
-      var item = el('span', 'tr-legend-item'), key = el('span', 'tr-key'); key.style.background = s.color;
+      var item = el('span', 'tr-legend-item'), key = el('span', 'tr-key'); key.style.background = key.style.color = s.color;
       if (s.dash) key.className += ' tr-key-dash';
       item.appendChild(key); item.appendChild(document.createTextNode(s.name)); box.appendChild(item);
     });
@@ -322,5 +322,102 @@ window.TavernTrends = (function () {
     box.appendChild(s4);
   }
 
-  return { render: render, lineChart: lineChart };
+  // ---------- forecast (the Forecast tab): the next week, from the last 7 finished days and the interval dial ----------
+  var DAYS = 7, REBOOT_SKIP = 1;   // the cycle skips the slot that touches the 13:30 reboot
+
+  function addDays(day, k) { return new Date(Date.parse(day + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10); }
+  function mean(v) { v = v.filter(function (x) { return x != null; }); return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null; }
+  function total(v) { return v.reduce(function (a, b) { return a + (b || 0); }, 0); }
+  function runsAt(interval) { return Math.ceil(1440 / Math.max(15, interval)) - REBOOT_SKIP; }
+  function nights(rows) { return rows.map(function (r) { return r[0]; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).sort().slice(-DAYS); }
+  function perNight(rows, ns, get) {   // a total per night over the repos' rows
+    return ns.map(function (n) { return total(rows.filter(function (r) { return r[0] === n; }).map(get)); });
+  }
+
+  // the shortest interval (in 5 min steps) whose runs a day stay within the daily usage goal; null if even one is over
+  function intervalFor(goal, perRun) {
+    if (!perRun) return null;
+    for (var i = 15; i <= 1440; i += 5) if (runsAt(i) >= 1 && runsAt(i) * perRun <= goal) return i;
+    return null;
+  }
+
+  // d: /trends; interval: the interval dial in minutes, or null (the past pace then stands); today: YYYY-MM-DD
+  function project(d, interval, today) {
+    var use = ((d.usage && d.usage.rows) || []).filter(function (r) { return r[0].indexOf('(so far)') < 0 && r[0] < today; }).slice(-DAYS);
+    var read = use.filter(function (r) { return num(r[2]) != null && num(r[1]) > 0; });
+    var perRun = read.length ? total(read.map(function (r) { return num(r[2]); })) / total(read.map(function (r) { return num(r[1]); })) : null;
+    var pastRuns = mean(use.map(function (r) { return num(r[1]); }));
+    var runs = interval ? runsAt(interval) : pastRuns;
+    var factor = runs && pastRuns ? runs / pastRuns : 1;   // the sweeps' output scales with the runs a day
+    var perDay = perRun != null && runs != null ? perRun * runs : null;
+    var other = mean(use.map(function (r) { return num(r[3]); }));
+
+    var bl = (d.backlog && d.backlog.rows) || [], bn = nights(bl), latest = {};
+    bl.forEach(function (r) { if (!latest[r[1]] || r[0] >= latest[r[1]][0]) latest[r[1]] = r; });
+    var level = function (c) { return total(Object.keys(latest).map(function (k) { return num(latest[k][c]); })); };
+    var rate = function (c) { return mean(perNight(bl, bn, function (r) { return num(r[c]); })) || 0; };
+    // Questions: the sweeps add them (scales), Ricky answers them. Items: removing them is the sweeps' work (scales).
+    var dq = rate(4) * factor - rate(5), di = rate(6) - rate(7) * factor;
+
+    var pr = (d.progress && d.progress.rows) || [], pn = nights(pr);
+    var done = mean(perNight(pr, pn, function (r) { return num(r[2]); }));
+    var con = mean(perNight(pr.filter(function (r) { return CONTRIB(r) != null; }), pn, CONTRIB).filter(function (v, i) {
+      return pr.some(function (r) { return r[0] === pn[i] && CONTRIB(r) != null; });
+    }));
+
+    var days = [], q = level(2), it = level(3);
+    for (var k = 1; k <= DAYS; k++) days.push({ day: addDays(today, k), usage: perDay,
+      questions: bl.length ? Math.max(0, q + dq * k) : null, items: bl.length ? Math.max(0, it + di * k) : null });
+    return { days: days, runs: runs, perRun: perRun, perDay: perDay, other: other, goal: (d.usage && d.usage.goal) || 12,
+      week: perDay == null ? null : perDay * DAYS, completed: done == null ? null : done * factor * DAYS,
+      contributions: con == null ? null : con * factor * DAYS,
+      past: { days: bn, questions: perNight(bl, bn, function (r) { return num(r[2]); }), items: perNight(bl, bn, function (r) { return num(r[3]); }),
+              use: use.map(function (r) { return [r[0], num(r[2])]; }) } };
+  }
+
+  function joined(title, color, past, ahead, goal, dp) {   // past (solid) running into the forecast (dashed)
+    var labels = past.map(function (p) { return p[0]; }).concat(ahead.map(function (p) { return p[0]; }));
+    var n = past.length;
+    var series = [{ name: 'so far', color: color, values: past.map(function (p) { return p[1]; }).concat(ahead.map(function () { return null; })) },
+      { name: 'forecast', color: color, dash: true, values: past.map(function (p, i) { return i === n - 1 ? p[1] : null; }).concat(ahead.map(function (p) { return p[1]; })) }];
+    if (goal != null) series.push({ name: 'goal ' + goal + '%', color: color === ORANGE ? TEAL : ORANGE, dash: true, values: labels.map(function () { return goal; }) });
+    var f = lineChart({ title: title, labels: labels, series: series, dp: dp });
+    f.insertBefore(legend(series), f.children[1]);
+    return f;
+  }
+
+  function forecast(box, d, interval, today) {
+    var p = project(d, interval, today), pct = function (v) { return v == null ? '-' : show(v, 1) + '%'; };
+    box.innerHTML = '';
+    var s = section('Next 7 days', (interval ? 'At the interval dial\'s ' + interval + ' min: about ' + p.runs + ' runs a day. ' : 'No interval dial, so the past pace stands. ')
+      + 'From the last 7 finished days; a rough guide. The other dials are taken to stay as they have been.');
+    var tiles = el('div', 'tr-tiles'), last = p.days[p.days.length - 1];
+    [['Sweeps\' usage, the week', pct(p.week)], ['Sweeps\' usage a day (goal ' + p.goal + '%)', pct(p.perDay)],
+     ['All usage, the week (other use as lately)', p.week == null || p.other == null ? '-' : pct(p.week + p.other * DAYS)],
+     ['Items completed, the week', show(p.completed)], ['Contributions, the week', show(p.contributions)],
+     ['Open items in a week', show(last.items)], ['Open questions in a week', show(last.questions)]].forEach(function (t) {
+      var b = el('div', 'tr-tile'); b.appendChild(el('div', 'tr-tile-num', t[1])); b.appendChild(el('div', 'tr-tile-label', t[0])); tiles.appendChild(b);
+    });
+    s.appendChild(tiles);
+    var want = intervalFor(p.goal, p.perRun);
+    if (p.perRun != null) s.appendChild(el('p', 'bl-note tr-suggest', want == null
+      ? 'Suggested dials: none fits. One run takes about ' + show(p.perRun, 1) + '%, over the ' + p.goal + '% a day goal at any interval.'
+      : 'Suggested dial for the ' + p.goal + '% a day goal: interval ' + want + ' min (about ' + runsAt(want) + ' runs, ' + show(runsAt(want) * p.perRun, 1) + '% a day)'
+        + (want === interval ? ', as it is set.' : '. Set it on the Dials tab.')));
+    var g = grid(), ahead = function (k) { return p.days.map(function (x) { return [x.day, x[k]]; }); };
+    if (p.perDay != null) g.appendChild(joined('Usage per day (% of the weekly limit)', TEAL, p.past.use, ahead('usage'), p.goal, 1));
+    if (p.past.days.length) {
+      var past = function (k) { return p.past.days.map(function (n, i) { return [n, p.past[k][i]]; }); };
+      g.appendChild(joined('Open items', TEAL, past('items'), ahead('items')));
+      g.appendChild(joined('Open questions', ORANGE, past('questions'), ahead('questions')));
+    }
+    s.appendChild(g);
+    s.appendChild(table(['Day', 'Usage %', 'Open items', 'Open questions'], p.days.map(function (x) {
+      return [x.day, show(x.usage, 1), show(x.items), show(x.questions)];
+    })));
+    box.appendChild(s);
+    return p;
+  }
+
+  return { render: render, lineChart: lineChart, forecast: forecast };
 })();
