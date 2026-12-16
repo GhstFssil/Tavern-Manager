@@ -5,8 +5,10 @@
 # Per repo (files read from origin/main, not the clone's working files, when it has one): CLAUDE.md's rule count (top-level "- " bullets; 22 to 28) and the files it names in backticks that are
 # missing; HANDOFF.md's line count (under 40), missing sections and its "Last updated" line; BACKLOG.md entries not in
 # the `- [ ] (XYYMMDD) text` form (a split's `(XYYMMDD, split ...)` too) and duplicate entries; non-merge commits on
-# main (as deep as the clone goes) that add no HISTORY.md line, leaving out Ricky's own web edits ("Update <file>.md"); the perf-etc sweep's next slice (its
-# state file on Nightly-perf-etc, if fetched).
+# main and next from the last 7 days (Chicago time) that add no HISTORY.md line, leaving out Ricky's own web edits ("Update <file>.md"); the perf-etc sweep's next slice (its
+# state file on Nightly-perf-etc, if fetched); and the live version (main's APP_VERSION or label, and sw.js CACHE) beside
+# the newest version HANDOFF.md names ("vN", "Version N" or "N published"; numbers above the live one, the next version
+# or a cache count, are left out).
 DIR=${1:-$(cd "$(dirname "$0")/../.." && pwd)}
 for repo in tavern-manager poly-runner bsh-companion lifebrained portent-companion; do
   R="$DIR/$repo"
@@ -52,15 +54,25 @@ else:
         seen[k] = 1
     print('  BACKLOG.md: %d entries; not in form: %d; duplicates: %d' % (len(ents), len(bad), len(dup)))
     for l in (bad + dup)[:10]: print('    ' + l[:120])
-ref = 'origin/main' if git('rev-parse', '-q', '--verify', 'origin/main').strip() else 'HEAD'
+refs = [r for r in ('origin/main', 'origin/next') if git('rev-parse', '-q', '--verify', r).strip()] or ['HEAD']
+os.environ['TZ'] = 'America/Chicago'
 miss = []
-for line in git('log', '--no-merges', '--since=2026-11-21', '--format=%h %s', ref).split('\n'):
+for line in git('log', '--no-merges', '--since=7 days ago', '--date=format-local:%Y-%m-%d %H:%M', '--format=%h%x09%cd%x09%s', *refs).split('\n'):
     if not line: continue
-    h_, s = line.split(' ', 1)
+    h_, when, s = line.split('\t', 2)
     if re.match(r'Update \S+\.md$', s): continue
-    if 'HISTORY.md' not in git('show', '--name-only', '--format=', h_).split('\n'): miss.append(line)
-print('  HISTORY.md: %d non-merge commits on %s without a line%s' % (len(miss), ref, ':' if miss else ''))
+    if 'HISTORY.md' not in git('show', '--name-only', '--format=', h_).split('\n'): miss.append('%s %s %s' % (h_, when, s))
+print('  HISTORY.md: %d non-merge commits of the last 7 days on %s without a line%s' % (len(miss), ' and '.join(refs), ':' if miss else ''))
 for l in miss[:10]: print('    ' + l[:120])
+def found(name, pattern):
+    m = re.search(pattern, read(name) or '')
+    return m.group(1) if m else None
+live = found('app.js', r"APP_VERSION\s*=\s*'([^']+)'") or found('src/ui/page-body.html', r'<div class="ver">v([0-9.]+)<')
+cache = found('sw.js', r"const CACHE\s*=\s*'([^']+)'")
+def vt(n): return [int(x) for x in n.split('.')]
+named = [n for m in re.findall(r'\b(?:v|[Vv]ersions? )(\d+(?:\.\d+)?)\b|\b(\d+(?:\.\d+)?) published\b', h or '') for n in m if n]
+if live: named = [n for n in named if vt(n) <= vt(live)]
+print('  version: live %s%s; newest HANDOFF.md names: %s' % (live or '(not found)', ', CACHE ' + cache if cache else '', max(named, key=vt) if named else 'none'))
 st = git('show', 'origin/Nightly-perf-etc:sweep-reports/STATE-perf-etc.md')
 ns = re.search(r'Next slice: *(\S+)', st)
 print('  perf-etc: next slice %s' % (ns.group(1) if ns else '(state not fetched)'))
