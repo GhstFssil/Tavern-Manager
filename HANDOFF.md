@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-15 21:33 (server: Node 22 and Python markdown installed).
+Last updated 2026-12-15 21:49 (watchdog plan written to BACKLOG.md).
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: four doors to Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
 
@@ -30,7 +30,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Ricky (2026-12-08): no scheduled phase sessions (they can't get the repos attached); server work runs in sessions Ricky starts. Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section). Also, when Ricky chooses: retire the old Lifebrained project.
+1. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section). Also, when Ricky chooses: retire the old Lifebrained project. Watchdog plan: build in order from BACKLOG.md "Watchdog plan" (helpers first; parked until 2026-12-18).
 
 ## Gotchas
 - Server: Node 22 from NodeSource and `python3-markdown` installed 2026-12-15 (SERVER.md, Sweeps). Pushes go to `origin` (`/srv/git`); until B5 refused forwards show in `/srv/git/forward.log` (`SERVER.md`, Mirror until B5).
