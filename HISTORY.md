@@ -264,3 +264,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 11:35 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; no release (version stays 14.2); 6 parked BACKLOG entries deleted; no SQL change
 - 2026-12-15 11:44 | main (backlog editor) | BACKLOG: added "(R261215) A Forecast tab in Sweeps/Trends that shows an a..." (Gh_stF_ssil)
 - 2026-12-15 16:37 | main (Docs page) | Dials: interval 150 to 300 (Gh_stF_ssil)
+- 2026-12-15 18:49 | main (docs) | SWEEPS.md: every sweep report and message gives both usage readings, weekly and five-hour / 12 (Ricky)
