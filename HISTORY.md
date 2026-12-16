@@ -247,11 +247,33 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-14 15:06 | next | installed the Trends catch-up (sweep-stats.py, backlog_service.py) in /srv/backlog-service and restarted the service (Ricky)
 - 2026-12-14 15:06 | main (docs) | HANDOFF.md: the Trends catch-up, installed, its code waiting on next
 - 2026-12-14 15:18 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next; no release (version stays 14.2); no SQL change
+- 2026-12-14 19:56 | next | tools/server: copies of the session watchdog and its units (Ricky: archive idle sessions with a plain program, no Claude usage)
 - 2026-12-14 19:56 | main | docs: SERVER.md and HANDOFF.md cover the session watchdog (session-watchdog.timer)
 - 2026-12-14 19:56 | main | docs: HANDOFF.md back under 40 lines (oldest Done entry dropped)
 - 2026-12-14 20:05 | main (Docs page) | Dials: edits:perf-etc any to 2, edits:tests 3 to 2, questions 3 to 2 (Gh_stF_ssil)
 - 2026-12-14 23:49 | main (docs) | docs: applied 4 of Ricky's answers here (4 elsewhere), five repos scored 8/9 each, 19 sweep rows, 7 docs questions; 4 min, efficiency 80
+- 2026-12-15 02:31 | main (docs) | backlog: built 4 on Nightly-backlog, parked in BACKLOG.md; 2 min, efficiency 90
+- 2026-12-15 03:45 | Nightly-perf-etc | perf-etc: removed committed .pyc, added tools/measure-service.py; report sweep-reports/2026-12-15-0345-perf-etc.md; 0 min, efficiency 80
+- 2026-12-15 08:10 | main (Docs page) | Dials: interval 75 to 150 (Gh_stF_ssil)
+- 2026-12-15 09:06 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
 - 2026-12-15 02:31 | Nightly-backlog | backlog: docs benchmark runs tools/docs-checks.sh first; the script reads each repo's origin/main (SWEEP-DOCS.md, The checks)
 - 2026-12-15 02:31 | Nightly-backlog | backlog: sweep-stats reads the own score from 'NN min, efficiency NN' first (test added)
 - 2026-12-15 02:31 | Nightly-backlog | backlog: ARCHITECTURE.md's docs.html bullet split into a sub-bullet per sweep tab
 - 2026-12-15 02:31 | Nightly-backlog | backlog: built 4 efficiency items (docs-checks first and from origin/main, sweep-stats own score, ARCHITECTURE docs.html split); report sweep-reports/2026-12-15-0230-backlog.md; 2 min, efficiency 90
+- 2026-12-15 03:45 | Nightly-perf-etc | perf-etc: removed committed .pyc, added tools/measure-service.py; report sweep-reports/2026-12-15-0345-perf-etc.md; 0 min, efficiency 80
+- 2026-12-15 11:35 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; no release (version stays 14.2); 6 parked BACKLOG entries deleted; no SQL change
+- 2026-12-15 11:44 | main (backlog editor) | BACKLOG: added "(R261215) A Forecast tab in Sweeps/Trends that shows an a..." (Gh_stF_ssil)
+- 2026-12-15 16:37 | main (Docs page) | Dials: interval 150 to 300 (Gh_stF_ssil)
+- 2026-12-15 18:49 | main (docs) | SWEEPS.md: every sweep report and message gives both usage readings, weekly and five-hour / 12 (Ricky)
+- 2026-12-15 20:04 | main (docs) | docs: applied Ricky's answer (HANDOFF.md records v14.2; 5 more applied elsewhere), five repos scored 7/9 each, 12 sweep rows, 6 docs questions; 4 min, efficiency 80
+- 2026-12-15 21:01 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
+- 2026-12-15 21:06 | main (backlog editor) | BACKLOG: added 2 entries (Gh_stF_ssil)
+- 2026-12-15 21:15 | main (Docs page) | Dials: interval 300 to 75 (Gh_stF_ssil)
+- 2026-12-15 21:33 | main (docs) | Server: Node 20 -> 22 (NodeSource, auto-updated) and python3-markdown installed for BSH; SERVER.md updated.
+- 2026-12-15 21:33 | main (docs) | HANDOFF back under 40 lines.
+- 2026-12-15 21:49 | main | docs: BACKLOG.md watchdog plan (with test offload) replaces its two planning questions; HANDOFF updated
+- 2026-12-15 22:00 | main (docs) | sweep rules: the backlog sweep turns each answered question into an open task and moves it from the questions section to Planned (Ricky)
+- 2026-12-15 22:07 | main (docs) | rules (Ricky): sweeps also check Planned and Built before asking; the other-session check no longer goes by file age; docs benchmark applies recommended answers and no-branch questions go to BACKLOG.md where those rules apply
+- 2026-12-15 22:12 | main | Publish button notes each publish in HANDOFF.md (date line, first Done bullet); CLAUDE.md: delete stale information when updating HANDOFF.md; 3 BACKLOG entries done (Ricky)
+- 2026-12-15 22:16 | main (Docs page) | Dials: edits:docs 10 to any, edits:perf-etc 2 to 3, edits:tests 2 to 3 (Gh_stF_ssil)
+- 2026-12-15 22:45 | main (backlog editor) | BACKLOG: added "(R261215) Sweeps Weekly Digest: A sweep that runs once a ..." (Gh_stF_ssil)

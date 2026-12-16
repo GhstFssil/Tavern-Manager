@@ -1,9 +1,10 @@
 # Handoff
-Last updated 2026-12-14 23:45 (docs: v14.1 listed).
+Last updated 2026-12-15 22:12 (Publish notes HANDOFF.md; stale-information rule).
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: four doors to Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
 
 ## Done
+- 2026-12-14 09:19: v14.2 published: `next`, `Nightly-backlog` (the Sweeps tab's interval map) and `Nightly-perf-etc` merged.
 - 2026-12-13 16:24: v14.1 published with the Publish button: the Sweeps/Trends page (`sweeps.html`), `tools/docs-checks.sh`, `tools/measure-landing.js`.
 - 2026-12-14: session watchdog (Ricky: a plain program, not a Claude session) installed and run once: `session-watchdog.timer` archives sessions idle 6 hours (`SERVER.md`, Services); copies in `tools/server/` on `next`.
 - 2026-12-14 14:21 (`next`): the Trends page's readout, backlog counts and health HUD work out any finished day the scorecard lacks from the sweep logs and git (`sweep-stats.py` `catch_up`); the 23:45 docs run records a day only a day later. Installed and `backlog-service` restarted 15:05; the code is on `next`, not yet on `main`. Tests: sweep stats 58/58, service 122/122.
@@ -13,7 +14,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - 2026-12-13 07:10 (cycle), 07:25 (usage): sweep cycle changed (Ricky): no daytime limits (`DAY_START`/`DAY_END`/`NO_BROWSER` gone), every sweep at the same pace around the clock; the docs benchmark takes the day's last slot (`last_slot()`: 23:15 at 45 min) instead of the first from 6:00; an overrun past midnight is followed right away by the day's docs run (`docs_day()`: it counts for the day before, so the next night's slot still runs). `tools/server/cycle` (v14), installed at `/srv/sweeps/cycle`, service restarted 07:02; SWEEPS.md, SERVER.md on `main`. Usage (Ricky): per day (midnight to midnight; the 12% goal and the health HUD, finished days only, today "(so far)") and per cycle (`sweep-stats.py usage-cycles`: a round of every sweep but docs; hours, sweeps %, other use); scorecard "Usage by cycles", SWEEP-DOCS.md step 5 and a usage line in its message (`main`); service `/trends` `usage.cycles`, Trends tab "Usage" section (v14). Stats tool and service installed. Tests: sweep stats 54/54, service 119/119, docs page 158/158, account 32/32.
 
 ## In progress
-- Live (landing v14): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `/srv/sweeps/nightly` and `/srv/sweeps/cycle` match `tools/server/` (installed 2026-12-12 with the sweep cycle).
+- Live (landing v14.2): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `/srv/sweeps/nightly` and `/srv/sweeps/cycle` match `tools/server/` (installed 2026-12-12 with the sweep cycle).
 
 ## Decisions
 - Ricky (2026-12-13): items that need a session are parked until Friday 2026-12-18 (Tavern-Manager's BACKLOG.md, Parked). The Bloodsoup Hell email sign-in entry is removed.
@@ -29,11 +30,10 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - Ricky (2026-12-08): no scheduled phase sessions (they can't get the repos attached); server work runs in sessions Ricky starts. Never guess an address in `config.js`. Version bumps only with a push that makes a release.
 
 ## Next steps
-1. On 2026-12-14, check the cycle: `journalctl --user -u sweep-cycle`, each `/srv/sweeps/logs/2026-12-13-HHMM-*.md` finished with no pushes refused, sweeps ran at a steady pace through the day, and the docs benchmark ran in the day's last slot (its first last-slot run) using the installed `sweep-stats.py`.
-2. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section). Also, when Ricky chooses: retire the old Lifebrained project.
+1. On or after 2026-12-20: tell Ricky the GitHub sunset (B5) is due; B4 backups when he chooses (BACKLOG.md, Server section). Also, when Ricky chooses: retire the old Lifebrained project. Watchdog plan: build in order from BACKLOG.md "Watchdog plan" (helpers first; parked until 2026-12-18).
 
 ## Gotchas
-- Pushes go to `origin` (`/srv/git`); until B5 refused forwards show in `/srv/git/forward.log` (`SERVER.md`, Mirror until B5).
+- Server: Node 22 from NodeSource and `python3-markdown` installed 2026-12-15 (SERVER.md, Sweeps). Pushes go to `origin` (`/srv/git`); until B5 refused forwards show in `/srv/git/forward.log` (`SERVER.md`, Mirror until B5).
 - Restarting `claude-remote` ends every session on the box: do it over SSH (`SERVER.md`, Services).
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
 - Tests: `node tests/account-smoke.js .`, `node tests/backlog-page-smoke.js .`, `questions-page-smoke.js`, `docs-page-smoke.js` (Playwright; `NODE_PATH=$(npm root -g)` on the box), `python3 tests/backlog-service-smoke.py .`; `sh tests/tavern-sql.sh`, `sh tests/tavern-migrate.sh` (need `service postgresql start` and the sibling repos beside this one). Locked buttons use `aria-disabled`, not `disabled`, so they stay tappable and show the toast.

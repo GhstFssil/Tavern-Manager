@@ -1,0 +1,108 @@
+#!/usr/bin/env -S python3 -I
+"""Archive this server's Remote Control sessions that have had no activity for 6 hours.
+Plain program, no model calls. Run by session-watchdog.timer.
+
+  --dry-run      list what would be archived, change nothing
+  --hours N      idle limit (default 6)
+  --only ID      consider only this session (for testing)
+
+Uses the same /v1/sessions endpoints and saved login as Claude Code. They are
+undocumented: if this starts failing, check `journalctl --user -u session-watchdog`.
+It never refreshes or writes the login; Claude Code does that."""
+import argparse, datetime as dt, glob, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+
+HOME = os.path.expanduser('~')
+API = 'https://api.anthropic.com/v1/sessions'
+ENV_CACHE = f'{HOME}/.local/state/session-watchdog.env'
+
+def stamp(text):
+    return dt.datetime.fromisoformat(text.replace('Z', '+00:00')).timestamp()
+
+def call(url, data=None):
+    login = json.load(open(f'{HOME}/.claude/.credentials.json'))['claudeAiOauth']
+    org = json.load(open(f'{HOME}/.claude.json'))['oauthAccount']['organizationUuid']
+    headers = {'Authorization': 'Bearer ' + login['accessToken'], 'anthropic-version': '2023-06-01',
+               'anthropic-beta': 'ccr-byoc-2025-07-29', 'x-organization-uuid': org,
+               'content-type': 'application/json'}
+    with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=30) as r:
+        return json.load(r)
+
+def environment_id():
+    """This server's Remote Control environment: from its log, else the last one seen."""
+    log = subprocess.run(['journalctl', '--user', '-u', 'claude-remote', '--no-pager', '-o', 'cat'],
+                         capture_output=True, text=True).stdout
+    found = re.findall(r'Environment ID: (env_\w+)', log)
+    if found:
+        os.makedirs(os.path.dirname(ENV_CACHE), exist_ok=True)
+        open(ENV_CACHE, 'w').write(found[-1])
+        return found[-1]
+    return open(ENV_CACHE).read().strip()
+
+def local_sessions():
+    """Sessions with a live process here: id -> (status, last activity)."""
+    out = {}
+    for path in glob.glob(f'{HOME}/.claude/sessions/*.json'):
+        try:
+            s = json.load(open(path))
+            os.kill(s['pid'], 0)
+        except (OSError, ValueError, KeyError):
+            continue
+        if not s.get('bridgeSessionId'):
+            continue
+        last = max(s.get('startedAt', 0), s.get('statusUpdatedAt', 0)) / 1000
+        for t in glob.glob(f"{HOME}/.claude/projects/*/{s.get('sessionId')}.jsonl"):
+            for line in open(t):
+                try:
+                    d = json.loads(line)
+                    if d.get('type') in ('user', 'assistant') and d.get('timestamp'):
+                        last = max(last, stamp(d['timestamp']))
+                except ValueError:
+                    pass  # a line still being written
+        out[s['bridgeSessionId']] = (s.get('status'), last)
+    return out
+
+def main():
+    args = argparse.ArgumentParser()
+    args.add_argument('--dry-run', action='store_true')
+    args.add_argument('--hours', type=float, default=6)
+    args.add_argument('--only')
+    args = args.parse_args()
+
+    env, local = environment_id(), local_sessions()
+    sessions, after = [], ''
+    while True:
+        page = call(f'{API}?limit=100' + after)
+        sessions += page['data']
+        if not page.get('has_more'):
+            break
+        after = '&after_id=' + page['last_id']
+
+    cutoff = time.time() - args.hours * 3600
+    archived = failed = 0
+    for s in sessions:
+        if s.get('environment_id') != env or s.get('session_status') != 'idle':
+            continue  # another machine or the cloud, running, waiting on a tool, or archived
+        if args.only and s['id'] != args.only:
+            continue
+        status, last = local.get(s['id'], ('idle', 0))
+        last = max(last, stamp(s['updated_at']))
+        if status != 'idle' or last > cutoff:
+            continue
+        line = f"{s['id']}  idle {(time.time() - last) / 3600:.1f}h  {s.get('title', '')}"
+        if args.dry_run:
+            print('would archive', line)
+            continue
+        try:
+            call(f"{API}/{s['id']}/archive", data=b'{}')
+            print('archived', line)
+            archived += 1
+        except urllib.error.HTTPError as e:
+            if e.code == 409:
+                continue  # already archived
+            print('FAILED', e.code, line, file=sys.stderr)
+            failed += 1
+    if not args.dry_run:
+        print(f'{archived} archived, {failed} failed')
+    return 1 if failed else 0
+
+sys.exit(main())

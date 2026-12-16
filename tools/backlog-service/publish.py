@@ -10,7 +10,7 @@ included), deleted afterwards. Steps:
   4. bump the version: the next whole number if next makes a release (even with nightlies: Ricky, 2026-12-12),
      else one decimal for each nightly branch that makes a release, else nothing (docs, tests, tools);
   5. delete the BACKLOG.md entries parked under "Built on Nightly-backlog" when Nightly-backlog was merged,
-     and add a HISTORY.md line;
+     add a HISTORY.md line, and note the publish in HANDOFF.md (its date line and first Done bullet);
   6. push main and next together (--atomic; main deploys and the release hook releases it). Nightly-* stay as they are.
 A preview (dry) does steps 1-5 and pushes nothing. The real run first checks that every branch is where the preview
 saw it (else 409). Any merge conflict stops it with nothing pushed. The README step of BSH and Portent is skipped
@@ -113,6 +113,32 @@ def drop_parked(text):
             continue
         out.append(line)
     return '\n'.join(out), gone
+
+
+NOTE_RE = re.compile(r' Latest publish \(Publish button\): [^()\n]*\([^()\n]*\)\.')
+
+
+def note_publish(text, now, version, detail):
+    """HANDOFF.md with this publish noted: the "Last updated" line, and one sentence at the end of the first "Done"
+    bullet, replacing the one an earlier publish left (so the file does not grow: it must stay under 40 lines)."""
+    when = now.strftime('%Y-%m-%d %H:%M')
+    lines = NOTE_RE.sub('', text).split('\n')
+    for i, line in enumerate(lines):
+        if line.startswith('Last updated '):
+            lines[i] = 'Last updated %s (%s published with the Publish button).' % (when, version)
+            break
+    note = 'Latest publish (Publish button): %s, %s (%s).' % (when, version, detail)
+    for i, line in enumerate(lines):
+        if line.strip() == '## Done':
+            j = i + 1
+            while j < len(lines) and not lines[j].strip():
+                j += 1
+            if j < len(lines) and lines[j].startswith('- '):
+                lines[j] = lines[j].rstrip() + ' ' + note
+            else:
+                lines.insert(i + 1, '- ' + note)
+            break
+    return '\n'.join(lines)
 
 
 class Clone:
@@ -308,6 +334,15 @@ def run(repo, bare, user, now, expect=None, changelog=None, push=False, tmp_root
         if hist is not None:
             c.write('HISTORY.md', hist + ('' if hist.endswith('\n') or not hist else '\n') + line)
             changed.append('HISTORY.md')
+        handoff = c.read('HANDOFF.md')
+        if handoff is not None:
+            version = 'version %s' % new if new != cur else 'no release, still version %s' % cur
+            detail = names
+            sw = CACHE_RE.search(c.read('sw.js') or '')
+            if sw:
+                detail += '; cache %s' % sw.group(0).split("'")[1]
+            c.write('HANDOFF.md', note_publish(handoff, now, version, detail))
+            changed.append('HANDOFF.md')
         if changed:
             c.git('add', '--', *changed)
             msg = ('v%s: publish %s' % (new, names)) if new != cur else 'Publish %s (no release)' % names
