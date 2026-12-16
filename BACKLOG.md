@@ -57,7 +57,9 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 - [ ] (C261215) docs: [fact] HANDOFF.md misses the 2026-12-15 publish: in the 2026-12-14 14:21 Done bullet "the code is on `next`, not yet on `main`" -> "on `main` since the 2026-12-15 11:35 Publish (`next`, `Nightly-backlog`, `Nightly-perf-etc`; no release, still 14.2)"; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done
   - A (Ricky, 2026-12-15): yes
 - [ ] (C261216) backlog: Sweeps Weekly Digest (R261215): a weekly sweep summarizing all sweeps' work, read in a Sweeps/Trends tab; Q: build the sweep and tab together in a session you start (the server's run list and cycle need a weekly slot)?; Rec: yes, weekly, no code changes, writing one report file on main that the tab shows (70%); tools/server/nightly, tools/server/cycle, docs.js; asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes, weekly, no code changes, writing one report file on main that the tab shows
 - [ ] (C261216) backlog: Forecast's dial suggestions (R261215): only the interval is suggested, for the 12% a day usage goal; Q: should it also suggest each repo's backlog and questions dials, from the health checks (open items about a night's work, open questions about the open items)?; Rec: yes, from those two checks (60%); trends.js forecast(); asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes, from those two checks
 - [ ] (C261216) perf-etc: The art slice can't check the floor picture: the server lacks the two Python libraries that draw it (numpy, Pillow); Q: install them there, in a session you start?; Rec: yes (65%); tools/make_floor.py, SWEEP-PERF-ETC.md slice 5
 
 ## Watch (untested)
