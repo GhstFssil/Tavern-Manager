@@ -32,14 +32,14 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 ## Ideas
 
 ## Planned
-- [ ] (C261214) perf-etc: delete the spent Lifebrained move tools (inventory, export, check queries, the move test) and their mentions; tools/supabase-inventory.sql, tools/lifebrained-export.sql, tools/lifebrained-check.sql, tests/tavern-migrate.sh, ARCHITECTURE.md, SWEEPS.md, SWEEP-PERF-ETC.md; answered 2026-12-14
-- [ ] (C261214) perf-etc: Efficiency: in the SQL slice, skip the tests and timing when no SQL file (here or the two it loads) changed since the last SQL night, noting that commit in the state file; SWEEP-PERF-ETC.md, The work: slices 4 to 7, item 4; answered 2026-12-14
 
 ## Built on Nightly-backlog (not yet published)
 - [x] (R261215) backlog: Forecast tab in Sweeps/Trends, the next week of trends and weekly usage (split 2026-12-16-0615, part 1); tests/docs-page-smoke.js
 - [x] (R261215) backlog: Forecast suggests the interval dial that meets the 12% a day usage goal (split 2026-12-16-0615, part 2); tests/docs-page-smoke.js
 - [x] (C261214) docs: Efficiency: `tools/sweep-stats.py new` prints each row's HISTORY.md lines under the table; tests/sweep-stats-smoke.py
 - [x] (C261215) docs: Efficiency: `tools/docs-checks.sh` lists only the last 7 days' commits without a HISTORY.md line and each live version; run on the five clones
+- [x] (C261214) perf-etc: delete the spent Lifebrained move tools (inventory, export, check queries, the move test) and their mentions; tools/supabase-inventory.sql, tools/lifebrained-export.sql, tools/lifebrained-check.sql, tests/tavern-migrate.sh, ARCHITECTURE.md, SWEEPS.md, SWEEP-PERF-ETC.md; on Nightly-perf-etc
+- [x] (C261214) perf-etc: Efficiency: in the SQL slice, skip the tests and timing when no SQL file (here or the two it loads) changed since the last SQL night, noting that commit in the state file; SWEEP-PERF-ETC.md, The work: slices 4 to 7, item 4; on Nightly-perf-etc
 
 ## Nightly Sweep Questions
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
@@ -58,6 +58,7 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
   - A (Ricky, 2026-12-15): yes
 - [ ] (C261216) backlog: Sweeps Weekly Digest (R261215): a weekly sweep summarizing all sweeps' work, read in a Sweeps/Trends tab; Q: build the sweep and tab together in a session you start (the server's run list and cycle need a weekly slot)?; Rec: yes, weekly, no code changes, writing one report file on main that the tab shows (70%); tools/server/nightly, tools/server/cycle, docs.js; asked 2026-12-16
 - [ ] (C261216) backlog: Forecast's dial suggestions (R261215): only the interval is suggested, for the 12% a day usage goal; Q: should it also suggest each repo's backlog and questions dials, from the health checks (open items about a night's work, open questions about the open items)?; Rec: yes, from those two checks (60%); trends.js forecast(); asked 2026-12-16
+- [ ] (C261216) perf-etc: The art slice can't check the floor picture: the server lacks the two Python libraries that draw it (numpy, Pillow); Q: install them there, in a session you start?; Rec: yes (65%); tools/make_floor.py, SWEEP-PERF-ETC.md slice 5
 
 ## Watch (untested)
 
