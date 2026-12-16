@@ -18,13 +18,14 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 - Here: the watchdog plan, the weekly security sweep, the two-command sweep prompt, the Publish button writing HANDOFF.md (each marked in its entry).
 - Here: the Server section, B4 and B5. Parking does not move its date: none starts before 2026-12-20.
 - Here: the interval map's skip, move and change controls, if they need a session. The map itself is not parked.
-- Bloodsoup Hell: install Node 22 and the Python `markdown` module on the server.
 - Poly Runner: the One Surface phases and questions (with the auto-slab, 360-degree slopes and the two Surface Run items) and Level progression with its questions.
 
 ## Bugs
 
 ## Ideas
 - [ ] (R261215) A Forecast tab in Sweeps/Trends that shows an approximation of how the trends will look over the next week with current settings, as well as how much weekly usage will be consumed total. Gives suggested numbers for the dials to help reach key goals.
+- [ ] (R261215) Publishing from the tavern should update the handoff to reflect the new version so it doesn't have to be caught by the docs benchmark anymore.
+- [ ] (R261215) Sessions should delete stale information from the handoffs when they update them, to keep them short and relevant.
 
 ## Built on Nightly-backlog (not yet published)
 
@@ -57,7 +58,9 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 - [ ] (C261214) docs: Efficiency: have `tools/sweep-stats.py new` print each row's HISTORY.md line under the table, so Impact is judged without separate searches in five repos; Q: make it?; Rec: yes (70%); tools/sweep-stats.py, new; SWEEP-DOCS.md, Sweep efficiency step 2; asked 2026-12-15
   - A (Ricky, 2026-12-15): yes
 - [ ] (C261215) docs: [fact] HANDOFF.md misses the 2026-12-15 publish: in the 2026-12-14 14:21 Done bullet "the code is on `next`, not yet on `main`" -> "on `main` since the 2026-12-15 11:35 Publish (`next`, `Nightly-backlog`, `Nightly-perf-etc`; no release, still 14.2)"; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done
+  - A (Ricky, 2026-12-15): yes
 - [ ] (C261215) docs: Efficiency: have `tools/docs-checks.sh` list only the last 7 days' commits without a HISTORY.md line (main and next, with times; tonight it listed 13 or 14 old ones for two repos) and print each repo's live version beside the newest one HANDOFF.md names; Q: make it?; Rec: yes (75%); tools/docs-checks.sh; SWEEP-DOCS.md, The checks
+  - A (Ricky, 2026-12-15): yes
 
 ## Watch (untested)
 
