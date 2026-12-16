@@ -239,6 +239,8 @@ async function setup(b, w, who) {
     // 21% over 14 runs = 1.5% a run, x 19 = 28.5% a day; items: +1 added, -3 removed x (19 runs / 7) a night, floor 0
     ok(tiles.startsWith("199.5%Sweeps' usage, the week|28.5%Sweeps' usage a day (goal 12%)|290.5%All usage") && tiles.includes('0Open items in a week')
       && (await p.textContent('.bl-sec .bl-note')).includes('75 min: about 19 runs a day'), w + 'px dev: forecast: week and day usage at the interval dial, backlog ahead');
+    // 12% a day holds 8 runs of 1.5%: the first 5-minute step with 8 runs or fewer is 160 min
+    ok((await p.textContent('.tr-suggest')) === 'Suggested dial for the 12% a day goal: interval 160 min (about 8 runs, 12.0% a day). Set it on the Dials tab.', w + 'px dev: forecast: the interval that meets the usage goal');
     ok(await p.locator('.tr-chart').count() === 3 && await p.locator('.tr-table tbody tr').count() === 7 && await p.locator('#dc-pick').isHidden()
       && decodeURIComponent(new URL(p.url()).hash) === '#~forecast' && await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: forecast: three charts, seven days, kept in the address, no sideways scroll');
     // Dials: a card per repo, steppers, a guide note on questions, any on edits only, 409 reloads the card

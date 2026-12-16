@@ -334,6 +334,13 @@ window.TavernTrends = (function () {
     return ns.map(function (n) { return total(rows.filter(function (r) { return r[0] === n; }).map(get)); });
   }
 
+  // the shortest interval (in 5 min steps) whose runs a day stay within the daily usage goal; null if even one is over
+  function intervalFor(goal, perRun) {
+    if (!perRun) return null;
+    for (var i = 15; i <= 1440; i += 5) if (runsAt(i) >= 1 && runsAt(i) * perRun <= goal) return i;
+    return null;
+  }
+
   // d: /trends; interval: the interval dial in minutes, or null (the past pace then stands); today: YYYY-MM-DD
   function project(d, interval, today) {
     var use = ((d.usage && d.usage.rows) || []).filter(function (r) { return r[0].indexOf('(so far)') < 0 && r[0] < today; }).slice(-DAYS);
@@ -392,6 +399,11 @@ window.TavernTrends = (function () {
       var b = el('div', 'tr-tile'); b.appendChild(el('div', 'tr-tile-num', t[1])); b.appendChild(el('div', 'tr-tile-label', t[0])); tiles.appendChild(b);
     });
     s.appendChild(tiles);
+    var want = intervalFor(p.goal, p.perRun);
+    if (p.perRun != null) s.appendChild(el('p', 'bl-note tr-suggest', want == null
+      ? 'Suggested dials: none fits. One run takes about ' + show(p.perRun, 1) + '%, over the ' + p.goal + '% a day goal at any interval.'
+      : 'Suggested dial for the ' + p.goal + '% a day goal: interval ' + want + ' min (about ' + runsAt(want) + ' runs, ' + show(runsAt(want) * p.perRun, 1) + '% a day)'
+        + (want === interval ? ', as it is set.' : '. Set it on the Dials tab.')));
     var g = grid(), ahead = function (k) { return p.days.map(function (x) { return [x.day, x[k]]; }); };
     if (p.perDay != null) g.appendChild(joined('Usage per day (% of the weekly limit)', TEAL, p.past.use, ahead('usage'), p.goal, 1));
     if (p.past.days.length) {
