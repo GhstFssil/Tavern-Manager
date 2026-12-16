@@ -31,6 +31,7 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 
 ## Ideas
 - [ ] (R261215) A Forecast tab in Sweeps/Trends that shows an approximation of how the trends will look over the next week with current settings, as well as how much weekly usage will be consumed total. Gives suggested numbers for the dials to help reach key goals.
+- [ ] (R261215) Sweeps Weekly Digest: A sweep that runs once a week and reviews all of the sweeps' contributions, summarizing them, with a tab in the sweeps/trends section where I can read the report.
 
 ## Built on Nightly-backlog (not yet published)
 

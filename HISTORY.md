@@ -276,3 +276,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 22:07 | main (docs) | rules (Ricky): sweeps also check Planned and Built before asking; the other-session check no longer goes by file age; docs benchmark applies recommended answers and no-branch questions go to BACKLOG.md where those rules apply
 - 2026-12-15 22:12 | main | Publish button notes each publish in HANDOFF.md (date line, first Done bullet); CLAUDE.md: delete stale information when updating HANDOFF.md; 3 BACKLOG entries done (Ricky)
 - 2026-12-15 22:16 | main (Docs page) | Dials: edits:docs 10 to any, edits:perf-etc 2 to 3, edits:tests 2 to 3 (Gh_stF_ssil)
+- 2026-12-15 22:45 | main (backlog editor) | BACKLOG: added "(R261215) Sweeps Weekly Digest: A sweep that runs once a ..." (Gh_stF_ssil)
