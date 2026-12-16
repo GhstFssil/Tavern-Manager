@@ -30,9 +30,16 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 ## Bugs
 
 ## Ideas
-- [ ] (R261215) A Forecast tab in Sweeps/Trends that shows an approximation of how the trends will look over the next week with current settings, as well as how much weekly usage will be consumed total. Gives suggested numbers for the dials to help reach key goals.
+
+## Planned
+- [ ] (C261214) perf-etc: delete the spent Lifebrained move tools (inventory, export, check queries, the move test) and their mentions; tools/supabase-inventory.sql, tools/lifebrained-export.sql, tools/lifebrained-check.sql, tests/tavern-migrate.sh, ARCHITECTURE.md, SWEEPS.md, SWEEP-PERF-ETC.md; answered 2026-12-14
+- [ ] (C261214) perf-etc: Efficiency: in the SQL slice, skip the tests and timing when no SQL file (here or the two it loads) changed since the last SQL night, noting that commit in the state file; SWEEP-PERF-ETC.md, The work: slices 4 to 7, item 4; answered 2026-12-14
 
 ## Built on Nightly-backlog (not yet published)
+- [x] (R261215) backlog: Forecast tab in Sweeps/Trends, the next week of trends and weekly usage (split 2026-12-16-0615, part 1); tests/docs-page-smoke.js
+- [x] (R261215) backlog: Forecast suggests the interval dial that meets the 12% a day usage goal (split 2026-12-16-0615, part 2); tests/docs-page-smoke.js
+- [x] (C261214) docs: Efficiency: `tools/sweep-stats.py new` prints each row's HISTORY.md lines under the table; tests/sweep-stats-smoke.py
+- [x] (C261215) docs: Efficiency: `tools/docs-checks.sh` lists only the last 7 days' commits without a HISTORY.md line and each live version; run on the five clones
 
 ## Nightly Sweep Questions
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
@@ -46,16 +53,11 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 - [ ] (C261214) backlog: Interval map controls (R261213): skip, move or swap one of today's runs from the map (the map itself is built); Q: add them, as a small overrides file the server's cycle script reads and the service writes?; Rec: yes, skip and change-sweep only, in a session you start (60%); tools/server/cycle, tools/backlog-service, docs.js dayMap(); asked 2026-12-14
   - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
   - A (Ricky, 2026-12-14): yes, skip and change-sweep only, in a session you start
-- [ ] (C261214) perf-etc: The Lifebrained move is done, so its one-off tools (inventory, export, check queries and the move test) are spent; Q: delete them (git history keeps them; rolling back to the old project doesn't need them)?; Rec: yes (65%); tools/supabase-inventory.sql, tools/lifebrained-export.sql, tools/lifebrained-check.sql, tests/tavern-migrate.sh, and their mentions in ARCHITECTURE.md, SWEEPS.md, SWEEP-PERF-ETC.md
-  - A (Ricky, 2026-12-14): yes
-- [ ] (C261214) perf-etc: Efficiency: in the SQL slice, skip the tests and timing when no SQL file (here or the two it loads) changed since the last SQL night, noting that commit in the state file; Q: make it?; Rec: yes (70%); SWEEP-PERF-ETC.md, The work: slices 4 to 7, item 4
-  - A (Ricky, 2026-12-14): yes
-- [ ] (C261214) docs: Efficiency: have `tools/sweep-stats.py new` print each row's HISTORY.md line under the table, so Impact is judged without separate searches in five repos; Q: make it?; Rec: yes (70%); tools/sweep-stats.py, new; SWEEP-DOCS.md, Sweep efficiency step 2; asked 2026-12-15
-  - A (Ricky, 2026-12-15): yes
+  - Needs a session (2026-12-16): your answer asks for it in a session you start; it changes the server's cycle script and the service
 - [ ] (C261215) docs: [fact] HANDOFF.md misses the 2026-12-15 publish: in the 2026-12-14 14:21 Done bullet "the code is on `next`, not yet on `main`" -> "on `main` since the 2026-12-15 11:35 Publish (`next`, `Nightly-backlog`, `Nightly-perf-etc`; no release, still 14.2)"; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done
   - A (Ricky, 2026-12-15): yes
-- [ ] (C261215) docs: Efficiency: have `tools/docs-checks.sh` list only the last 7 days' commits without a HISTORY.md line (main and next, with times; tonight it listed 13 or 14 old ones for two repos) and print each repo's live version beside the newest one HANDOFF.md names; Q: make it?; Rec: yes (75%); tools/docs-checks.sh; SWEEP-DOCS.md, The checks
-  - A (Ricky, 2026-12-15): yes
+- [ ] (C261216) backlog: Sweeps Weekly Digest (R261215): a weekly sweep summarizing all sweeps' work, read in a Sweeps/Trends tab; Q: build the sweep and tab together in a session you start (the server's run list and cycle need a weekly slot)?; Rec: yes, weekly, no code changes, writing one report file on main that the tab shows (70%); tools/server/nightly, tools/server/cycle, docs.js; asked 2026-12-16
+- [ ] (C261216) backlog: Forecast's dial suggestions (R261215): only the interval is suggested, for the 12% a day usage goal; Q: should it also suggest each repo's backlog and questions dials, from the health checks (open items about a night's work, open questions about the open items)?; Rec: yes, from those two checks (60%); trends.js forecast(); asked 2026-12-16
 
 ## Watch (untested)
 
