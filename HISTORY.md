@@ -291,13 +291,21 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 09:13 | v14.3 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 14.2 to 14.3; 6 parked BACKLOG entries deleted; no SQL change
 - 2026-12-16 09:40 | main (Docs page) | Dials: interval 75 to 80 (Gh_stF_ssil)
 - 2026-12-16 12:03 | main (docs) | backlog sweep: with no unassigned or own entry to build, it takes other sweeps' open tasks, oldest first, before the test sweep (Ricky)
+- 2026-12-16 12:29 | next | usage credits tracked in dollars: sweep-stats credits(), the `credits` dial caps the sweep cycle (default $0), per-run line, Sweeps tab (Ricky)
 - 2026-12-16 12:29 | main (docs) | usage credits: `credits` dial (default $0), rules; sweep cycle paused until Fri 09:10 (Ricky)
 - 2026-12-16 12:30 | main (docs) | HANDOFF: deleted a stale decision to stay under 40 lines
+- 2026-12-16 12:35 | next | Sweeps tab: Pause/Resume sweeps button (/srv/sweeps/paused, PUT /api/backlog/pause) (Ricky)
 - 2026-12-16 12:35 | main (docs) | SWEEPS.md: pausing the cycle (Ricky)
+- 2026-12-16 13:06 | next | tools: sweep helper (git setup, close, asked dates) with its test; nightly runs it and has SWEEPS.md and the sweep file read by separate commands (watchdog plan step 1)
 - 2026-12-16 13:06 | main | docs: sweeps use the helper /srv/sweeps/sweep for setup, close and asked dates (SWEEPS.md, The sweep helper; SWEEP-BACKLOG.md)
 - 2026-12-16 18:07 | Nightly-backlog | backlog: built the Forecast tab's per-repo dial suggestions; report sweep-reports/2026-12-16-backlog.md; 2 min, efficiency 83
+- 2026-12-16 18:07 | Nightly-backlog | Forecast tab suggests each repo's backlog and questions dials from the two backlog health checks (C261216, answered yes)
+- 2026-12-16 18:07 | Nightly-backlog | backlog: built the Forecast tab's per-repo dial suggestions; report sweep-reports/2026-12-16-backlog.md; 2 min, efficiency 83
+- 2026-12-16 18:07 | Nightly-backlog | sweep report and state: efficiency 83, matching the night's HISTORY line
 - 2026-12-16 18:31 | main | docs: sweeps run nothing after sweep close, and runs without a time label put no time in file names (the first real helper run did both)
+- 2026-12-16 18:31 | next | sweep helper: a branch sweep's close ends by telling the session to send its message and run nothing else; installed at /srv/sweeps/sweep
 - 2026-12-16 18:31 | main | docs: HANDOFF records the sweep helper's first real run and the open credits usage line
+- 2026-12-16 18:33 | next | sweep helper: the usage line reads the installed sweep-stats.py (/srv/backlog-service), so a run on credits says so; installed
 - 2026-12-16 18:33 | main | docs: HANDOFF, the credits usage line is fixed
 - 2026-12-16 18:07 | Nightly-backlog | Forecast tab suggests each repo's backlog and questions dials from the two backlog health checks (C261216, answered yes)
 - 2026-12-16 18:07 | Nightly-backlog | backlog: built the Forecast tab's per-repo dial suggestions; report sweep-reports/2026-12-16-backlog.md; 2 min, efficiency 83

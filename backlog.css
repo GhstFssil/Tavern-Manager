@@ -179,4 +179,5 @@
 .dc-dial-step { min-width: 40px; height: 40px; }
 .dc-dial-hint { flex-basis: 100%; color: rgba(255, 246, 224, .55); font-size: 16px; }
 .dc-dial-save { margin-top: 10px; }
+.dc-pause { margin: 10px 0; }
 .dc-dial-save:disabled { opacity: .5; cursor: default; }

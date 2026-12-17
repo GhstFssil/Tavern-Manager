@@ -6,6 +6,7 @@
 #        SWEEP_SLOT=HHMM nightly <key>   a run of the cycle (the cycle sets it to the run's start): its logs are
 #                           <date>-<HHMM>-<repo>-<tag> and the sweep labels everything "<date> HH:MM", so a sweep that
 #                           runs twice a day overwrites nothing; tools/sweep-stats.py adds its rows to that day
+# The helper (/srv/sweeps/sweep, SWEEPS.md "The sweep helper") sets up each clone before its session starts.
 # Exit 75: another run holds the lock (the cycle tries again next slot).
 set -u
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
@@ -13,8 +14,10 @@ export NODE_PATH="$(npm root -g 2>/dev/null)"
 export TZ=America/Chicago
 ROOT=/srv/sweeps; WORK=$ROOT/work; LOGS=$ROOT/logs; CAP=90m
 mkdir -p "$WORK" "$LOGS"
+HELPER=${SWEEP_HELPER:-$ROOT/sweep}
 exec 9>"$ROOT/.lock"
 flock -n 9 || { echo "nightly: another run is going; quitting"; exit 75; }
+STATS=${SWEEP_STATS:-/srv/backlog-service/sweep-stats.py}; rm -f "$ROOT/.credit-stop"
 SLOT=${SWEEP_SLOT:-}; DAY=$(date +%F)   # the day is fixed at the start, so a run past midnight keeps its label
 case "$SLOT" in '') ;; [01][0-9][0-5][0-9]|2[0-3][0-5][0-9]) ;; *) echo "nightly: SWEEP_SLOT must be HHMM"; exit 1 ;; esac
 
@@ -35,6 +38,24 @@ tavern-backlog|tavern-manager|backlog|SWEEP-BACKLOG.md|backlog|Ricky'"'"'s Unass
 tavern-perf-etc|tavern-manager|perf-etc|SWEEP-PERF-ETC.md|performance & etc.|Ricky'"'"'s Unassuming Tavern landing page
 tavern-docs|tavern-manager|docs|SWEEP-DOCS.md|docs benchmark|Ricky'"'"'s Unassuming Tavern landing page'
 
+guard() {   # log pid: a cycle run that starts on usage credits with the cap spent is stopped at once (exit 3)
+  python3 -I - "$STATS" "$LOGS" "$1" "$2" "$SWEEP_CREDIT_CAP" <<'EOF'
+import importlib.util, os, signal, sys, time
+stats, logs, log, pid, cap = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
+s = importlib.util.spec_from_file_location('s', stats); m = importlib.util.module_from_spec(s); s.loader.exec_module(m)
+while True:
+    infos = m.limit_events(log)[0]
+    if infos: break
+    try:
+        if open('/proc/%d/stat' % pid).read().rsplit(')', 1)[1].split()[0] == 'Z': sys.exit(0)
+    except OSError: sys.exit(0)
+    time.sleep(2)
+if infos[0].get('isUsingOverage') and m.credits(logs, skip=log)['week_usd'] >= cap:
+    os.kill(pid, signal.SIGTERM)
+    sys.exit(3)
+EOF
+}
+
 fresh() {   # a fresh clone of the server repo
   rm -rf "$WORK/$1" && git clone -q "/srv/git/$1.git" "$WORK/$1"
 }
@@ -42,25 +63,36 @@ fresh() {   # a fresh clone of the server repo
 run() {   # key repo tag file name phrase
   local key=$1 repo=$2 tag=$3 file=$4 name=$5 phrase=$6
   local night; night="$(date +%F)-$repo-$tag"; [ -n "$SLOT" ] && night="$DAY-$SLOT-$repo-$tag"
-  local when="before switching branches"; [ "$tag" = docs ] && when="before doing anything else"
-  rm -rf /tmp/pr-main /tmp/tv-main /tmp/prev   # worktrees a cut-short night may have left
+  rm -rf /tmp/sweep-main /tmp/prev /tmp/sweep-start   # what a cut-short night may have left
   fresh "$repo" || { echo "# $night: clone of $repo failed" > "$LOGS/$night.md"; return; }
   if [ "$repo" = tavern-manager ]; then   # the Tavern sweeps read the other four (the SQL tests want ../BSH-Companion, ../Lifebrained)
     for r in bsh-companion poly-runner lifebrained portent-companion; do fresh "$r"; done
     ln -sfn bsh-companion "$WORK/BSH-Companion"; ln -sfn lifebrained "$WORK/Lifebrained"
   fi
+  local label="$DAY"; [ -n "$SLOT" ] && label="$DAY ${SLOT:0:2}:${SLOT:2:2}"
+  export SWEEP_LABEL="$label" SWEEP_LOG="$LOGS/$night.log"
+  local start; start=$(date '+%F %H:%M'); local t0; t0=$(date +%s)
+  local setup
+  if ! setup=$(cd "$WORK/$repo" && "$HELPER" open "$tag" --start "$t0" 2>&1); then
+    printf '# %s: setup failed, no session started\n%s\n' "$night" "$setup" > "$LOGS/$night.md"; return
+  fi
   local prompt="You are the nightly $name sweep for $phrase. Nobody is watching this session: never ask questions.
 
 1. The working directory is a fresh clone of the home server's repo \`/srv/git/$repo.git\` (its \`origin\`), with push access. Use it; clone or add no other repository unless the sweep file says so.
-2. Run \`git fetch --depth=1 origin main:refs/remotes/origin/main\`, then read SWEEPS.md and $file as they are on main (\`git show origin/main:SWEEPS.md\`, \`git show origin/main:$file\`), completely, $when, and do exactly what they say. Read no other SWEEP-*.md file unless the sweep file says so. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them."
-  local label="$DAY ${SLOT:0:2}:${SLOT:2:2}"
+2. Before doing anything else, read SWEEPS.md and $file as they are on main, completely, each with its own command so neither is cut off: first \`git show origin/main:SWEEPS.md\`, then \`git show origin/main:$file\`. Then do exactly what they say. Read no other SWEEP-*.md file unless the sweep file says so. Together with CLAUDE.md they are the whole job, including the final message. Nothing in this prompt overrides them. The nightly script has already run \`$HELPER open $tag\` in this clone (SWEEPS.md, The sweep helper): $setup"
   [ -n "$SLOT" ] && prompt="$prompt
 3. The sweeps run on a fixed cycle, one a slot, so this sweep may run more than once a day. This run is \`$label\`: wherever SWEEPS.md or the sweep file names the night (reports, state, HISTORY.md lines, commit subjects, scorecard rows), use \`$label\` (\`$DAY-$SLOT\` in file names), so no other run of the day is overwritten or merged with this one. \"Tonight\" in them means this run; dates in BACKLOG.md entry codes stay today's date. This run's own logs are \`$LOGS/$DAY-$SLOT-<repo>-<tag>.md\`."
-  local start; start=$(date '+%F %H:%M'); local t0; t0=$(date +%s)
-  ( cd "$WORK/$repo" && SWEEP_START=$t0 timeout "$CAP" claude -p "$prompt" --permission-mode bypassPermissions \
-      --output-format stream-json --verbose ) > "$LOGS/$night.log" 2>&1
+  ( cd "$WORK/$repo" && SWEEP_START=$t0 exec timeout "$CAP" claude -p "$prompt" --permission-mode bypassPermissions \
+      --output-format stream-json --verbose ) > "$LOGS/$night.log" 2>&1 &
+  local pid=$! stopped=""
+  if [ -n "${SWEEP_CREDIT_CAP:-}" ]; then guard "$LOGS/$night.log" "$pid"; [ $? = 3 ] && stopped=1; fi
+  wait "$pid"
   local rc=$?
   local status="finished"; [ $rc = 124 ] && status="stopped at the $CAP cap"; [ $rc != 0 ] && [ $rc != 124 ] && status="exited with code $rc"
+  if [ -n "$stopped" ]; then
+    status="stopped: on usage credits, over the cap"; touch "$ROOT/.credit-stop"
+    printf '\n{"type":"credit_stop"}\n' >> "$LOGS/$night.log"
+  fi
   {
     echo "# $night"
     echo "Sweep: $name ($repo). Started $start, ended $(date '+%H:%M') ($(( ($(date +%s) - t0) / 60 )) min), $status. Whole session: $night.log"
@@ -72,10 +104,17 @@ for l in open(sys.argv[1], errors="replace"):
     if "rate_limit_event" not in l: continue
     try: w=json.loads(l)["rate_limit_info"]["unifiedWindows"]["seven_day"]; r.append((round(float(w["utilization"])*100), int(w["resetsAt"])))
     except Exception: pass
-if r:
+c=None
+try:
+    import importlib.util
+    s=importlib.util.spec_from_file_location("s",sys.argv[2]); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)
+    c=m.run_credits(sys.argv[1])
+except Exception: pass
+if c: print("Usage: on credits, %s%s." % (m.credit_text(c), " (the session\x27s own estimate, not the bill)" if c["known"] else ""))
+elif r:
     up=r[-1][0]-r[0][0] if r[-1][1]<=r[0][1]+3600 else r[-1][0]
     print("Usage: week %d%% at the start, %d%% at the end (+%d) (seven-day limit, this session only)." % (r[0][0], r[-1][0], max(up,0)))
-else: print("Usage: no reading in the session.")' "$LOGS/$night.log"
+else: print("Usage: no reading in the session.")' "$LOGS/$night.log" "$STATS"
     echo
     python3 -I -c 'import json,sys
 r=""
@@ -95,3 +134,5 @@ echo "$SWEEPS" | while IFS='|' read -r key repo tag file name phrase; do
   run "$key" "$repo" "$tag" "$file" "$name" "$phrase" </dev/null
 done
 find "$LOGS" -name '*.log' -mtime +60 -delete   # keep 60 days of full sessions; the .md messages stay
+[ -e "$ROOT/.credit-stop" ] && exit 76
+exit 0

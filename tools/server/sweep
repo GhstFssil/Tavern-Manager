@@ -1,0 +1,387 @@
+#!/usr/bin/python3 -I
+"""The routine work of a sweep night (SWEEPS.md, "The sweep helper"). Lives at /srv/sweeps/sweep, one copy for all
+five repos. Plain program, no model calls. Run from the sweep's clone:
+
+  sweep open <tag> [--start EPOCH]   git identity, the sweep's branch, the shared branches merged in (a conflict is
+                                     left out and named). /srv/sweeps/nightly runs it before the session starts.
+  sweep notes                        a fresh worktree of main in /tmp/sweep-main, for BACKLOG.md and notes
+  sweep recs                         backlog: in that worktree's BACKLOG.md, a question asked twice with a Rec of 80%
+                                     or more gets the Rec as its answer
+  sweep usage                        minutes so far and the usage line
+  sweep close <tag> --line "what; NN min, efficiency NN" [--subject TEXT] [--trailer LINE]...
+                                     the HISTORY.md line, the branch's last commit and push, the notes commit to main
+                                     (backlog: with the asked dates), main into next, the usage line
+
+It never resolves a conflict, forces a push or rebases a shared branch. Exit 1: it stopped and says why; fix that and
+run the same command again (lines already written are not written twice). Exit 2: main has everything but next was
+left alone.
+
+The nightly run sets SWEEP_LABEL ("YYYY-MM-DD HH:MM" on the cycle, else the date) and SWEEP_LOG (the run's .log).
+"""
+import argparse
+import datetime
+import importlib.util
+import math
+import os
+import re
+import subprocess
+import sys
+import time
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo('America/Chicago')
+TMP = os.environ.get('SWEEP_TMP', '/tmp')
+MAIN_TREE = os.path.join(TMP, 'sweep-main')
+START = os.path.join(TMP, 'sweep-start')
+STATS = os.environ.get('SWEEP_STATS', '/srv/backlog-service/sweep-stats.py')
+EMAIL = 'noreply@anthropic.com'
+NAMES = {'tavern-manager': 'Tavern', 'bsh-companion': 'BSH', 'lifebrained': 'Lifebrained',
+         'portent-companion': 'Portent', 'poly-runner': 'Poly Runner'}
+NO_BRANCH = ('docs',)
+TRAILER = 'Co-Authored-By: Claude <%s>' % EMAIL
+QUESTIONS = '## Nightly Sweep Questions'
+REC_RE = re.compile(r'Rec: (.+?) \((\d{1,3})%\)')
+DATE = r'\d{4}-\d\d-\d\d(?: run \d+)?'
+ASKED_RE = re.compile(r'; asked (%s(?:, %s)*)' % (DATE, DATE))
+
+
+class Stop(Exception):
+    pass
+
+
+def git(*args, cwd=None, ok=False):
+    r = subprocess.run(['git'] + list(args), cwd=cwd, capture_output=True, text=True, errors='replace')
+    if r.returncode and not ok:
+        raise Stop('git %s failed:\n%s' % (' '.join(args), (r.stderr or r.stdout).strip()[-1500:]))
+    return r if ok else r.stdout.strip()
+
+
+def has(ref, cwd=None):
+    return git('rev-parse', '-q', '--verify', ref, cwd=cwd, ok=True).returncode == 0
+
+
+def ancestor(a, b, cwd=None):
+    return git('merge-base', '--is-ancestor', a, b, cwd=cwd, ok=True).returncode == 0
+
+
+def message(subject, trailers):
+    return subject + '\n\n' + '\n'.join(trailers or [TRAILER])
+
+
+def label():
+    return os.environ.get('SWEEP_LABEL') or datetime.datetime.now(TZ).strftime('%Y-%m-%d')
+
+
+def night(tag):
+    """2026-12-16-0845-backlog, or 2026-12-16-backlog off the cycle."""
+    return label().replace(' ', '-').replace(':', '') + '-' + tag
+
+
+def identity():
+    url = git('remote', 'get-url', 'origin')
+    repo = os.path.basename(url.rstrip('/'))
+    repo = repo[:-4] if repo.endswith('.git') else repo
+    git('config', 'user.email', EMAIL)
+    git('config', 'user.name', '%s nightly sweep' % NAMES.get(repo, repo))
+
+
+def fetch():
+    git('fetch', '-q', '--prune', 'origin')
+
+
+# --- open ---
+
+def cmd_open(a):
+    identity()
+    if a.start:
+        with open(START, 'w') as f:
+            f.write(a.start)
+    fetch()
+    if a.tag in NO_BRANCH:
+        print('Setup done: git identity set, origin fetched; this sweep keeps no branch.')
+        return 0
+    if git('status', '--porcelain'):
+        raise Stop('the working copy has uncommitted changes; commit or undo them first')
+    branch = 'Nightly-' + a.tag
+    if has('refs/remotes/origin/' + branch):
+        git('switch', '-q', '-C', branch, 'origin/' + branch)
+        out = ['Setup done: on %s.' % branch]
+    else:
+        git('switch', '-q', '--no-track', '-C', branch, 'origin/main')
+        out = ['Setup done: on %s, new from main.' % branch]
+    others = [r for r in git('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/Nightly-*').split('\n')
+              if r and r != 'origin/' + branch]
+    merged, skipped = [], []
+    for ref in ['origin/main'] + others:
+        if ancestor(ref, 'HEAD'):
+            continue
+        r = git('merge', '--no-ff', '-m', message('Merge %s into %s' % (ref, branch), None), ref, ok=True)
+        if r.returncode:
+            git('merge', '--abort', ok=True)
+            skipped.append(ref)
+        else:
+            merged.append(ref)
+    out.append('Merged: %s.' % (', '.join(merged) or 'nothing new'))
+    if skipped:
+        out.append('NOT MERGED (conflict): %s. Carry on without it; say so at the top of the report and the message.'
+                   % ', '.join(skipped))
+    out.append('The git identity is set and the start time recorded.')
+    print(' '.join(out))
+    return 0
+
+
+# --- the notes worktree and BACKLOG.md ---
+
+def notes():
+    """The worktree of main, made once a night; kept until close pushes it."""
+    identity()
+    if os.path.isdir(MAIN_TREE):
+        if git('rev-parse', '--git-common-dir', cwd=MAIN_TREE, ok=True).returncode == 0:
+            own = os.path.realpath(git('rev-parse', '--path-format=absolute', '--git-common-dir'))
+            if os.path.realpath(git('rev-parse', '--path-format=absolute', '--git-common-dir', cwd=MAIN_TREE)) == own:
+                return MAIN_TREE
+        raise Stop('%s belongs to something else; remove it' % MAIN_TREE)
+    fetch()
+    git('worktree', 'prune')
+    git('worktree', 'add', '-q', '--detach', MAIN_TREE, 'origin/main')
+    return MAIN_TREE
+
+
+def cmd_notes(a):
+    print(notes())
+    return 0
+
+
+def questions(lines):
+    """[(first line, end)] of the open, unanswered, unparked entries in the questions section."""
+    found, inside, i = [], False, 0
+    while i < len(lines):
+        if lines[i].startswith('## '):
+            inside = lines[i].strip() == QUESTIONS
+        elif inside and lines[i].startswith('- [ ] '):
+            j = i + 1
+            while j < len(lines) and lines[j].startswith('  '):
+                j += 1
+            under = '\n'.join(lines[i:j])
+            if not re.search(r'^\s+- A \(', under, re.M) and 'Parked by Ricky' not in under:
+                found.append((i, j))
+            i = j
+            continue
+        i += 1
+    return found
+
+
+def take_recs(text, day):
+    lines, taken = text.split('\n'), []
+    for i, j in reversed(questions(lines)):
+        rec, asked = REC_RE.search(lines[i]), ASKED_RE.findall(lines[i])
+        if 'Efficiency:' in lines[i] or not rec or not asked or int(rec.group(2)) < 80:
+            continue
+        if len(asked[-1].split(', ')) >= 2:
+            lines.insert(j, '  - A (recommended, %s%%, unanswered after two asks, %s): %s'
+                         % (rec.group(2), day, rec.group(1)))
+            taken.insert(0, lines[i])
+    return '\n'.join(lines), taken
+
+
+def add_asked(text, day):
+    lines, n = text.split('\n'), 0
+    for i, _ in questions(lines):
+        found = list(ASKED_RE.finditer(lines[i]))
+        if not found:
+            lines[i] = lines[i].rstrip() + '; asked ' + day
+        elif day in [d[:10] for d in found[-1].group(1).split(', ')]:
+            continue   # a second run the same day is not a second ask
+        else:
+            end = found[-1].end()
+            lines[i] = lines[i][:end] + ', ' + day + lines[i][end:]
+        n += 1
+    return '\n'.join(lines), n
+
+
+def edit_backlog(tree, change):
+    path = os.path.join(tree, 'BACKLOG.md')
+    with open(path, encoding='utf-8') as f:
+        text = f.read()
+    new, result = change(text, label()[:10])
+    if new != text:
+        with open(path, 'w', encoding='utf-8') as f:
+            f.write(new)
+    return result
+
+
+def cmd_recs(a):
+    taken = edit_backlog(notes(), take_recs)
+    if not taken:
+        print('No question is due its recommended answer.')
+    for line in taken:
+        print('Answered by recommendation: ' + line[:200])
+    return 0
+
+
+# --- usage ---
+
+def usage():
+    out = []
+    try:
+        with open(START) as f:
+            out.append('Minutes so far: %d' % ((time.time() - int(f.read().strip())) // 60))
+    except (OSError, ValueError):
+        out.append('Minutes so far: no start recorded')
+    line = 'Usage: no reading in the session'
+    log = os.environ.get('SWEEP_LOG', '')
+    try:
+        spec = importlib.util.spec_from_file_location('sweep_stats', STATS)
+        m = importlib.util.module_from_spec(spec)
+        sys.dont_write_bytecode = True
+        spec.loader.exec_module(m)
+        w, five = m.week_readings(log), m.week_readings(log, 'five_hour')
+        run_credits = getattr(m, 'run_credits', None)
+        if run_credits and run_credits(log):
+            line = "Usage: on credits; the cost is added at the top of this run's log message when it ends"
+        elif w and five:
+            line = 'Usage: weekly +%d%%, five-hour +%d%% (/12 = %.1f%% of the week)' % (
+                m.rise(w), m.rise(five), math.ceil(m.rise(five) * 10 / m.FIVE_HOUR_PER_WEEK - 1e-9) / 10)
+    except Exception as e:
+        print('(usage could not be read: %r)' % e, file=sys.stderr)
+    return out + [line]
+
+
+def cmd_usage(a):
+    print('\n'.join(usage()))
+    return 0
+
+
+# --- close ---
+
+def append_history(tree, line):
+    path = os.path.join(tree, 'HISTORY.md')
+    try:
+        with open(path, encoding='utf-8') as f:
+            text = f.read()
+    except FileNotFoundError:
+        text = ''
+    # the same line but for its minute: a second try of the same close
+    rest = line.split(' | ', 1)[1]
+    if any(l.split(' | ', 1)[-1] == rest and l[:12] == line[:12] for l in text.split('\n')[-8:]):
+        return
+    with open(path, 'a', encoding='utf-8') as f:
+        f.write(('' if not text or text.endswith('\n') else '\n') + line + '\n')
+
+
+def push(refspec, cwd=None):
+    return git('-c', 'push.negotiate=true', 'push', '-q', 'origin', refspec, cwd=cwd, ok=True)
+
+
+def close_branch(tag, line, trailers):
+    branch = 'Nightly-' + tag
+    if git('branch', '--show-current') != branch:
+        raise Stop('this clone is not on %s' % branch)
+    report = 'sweep-reports/%s.md' % night(tag)
+    if not os.path.isfile(report):
+        raise Stop('write the report first: %s' % report)
+    status = git('status', '--porcelain', '--untracked-files=all', ok=True).stdout
+    stray = [l for l in status.splitlines() if not l[3:].startswith(('sweep-reports/', 'HISTORY.md'))]
+    if stray:
+        raise Stop('uncommitted changes outside the report; commit what passed its tests, undo the rest:\n'
+                   + '\n'.join(stray[:20]))
+    append_history('.', line)
+    git('add', '-A', '--', 'sweep-reports', 'HISTORY.md')
+    if git('diff', '--cached', '--quiet', ok=True).returncode:
+        git('commit', '-q', '-m', message('Nightly %s: report and state' % night(tag), trailers))
+    r = push('HEAD:refs/heads/' + branch)
+    if r.returncode:
+        raise Stop('the push of %s was refused:\n%s' % (branch, r.stderr.strip()[-800:]))
+
+
+def close_main(tag, line, subject, trailers):
+    """Commit the notes worktree and push it to main. Returns the commit."""
+    tree = notes()
+    for attempt in (1, 2):
+        append_history(tree, line)
+        if tag == 'backlog':
+            edit_backlog(tree, add_asked)
+        git('add', '-A', cwd=tree)
+        if git('diff', '--cached', '--quiet', cwd=tree, ok=True).returncode:
+            git('commit', '-q', '-m', message(subject, trailers), cwd=tree)
+        r = push('HEAD:refs/heads/main', cwd=tree)
+        if not r.returncode:
+            return git('rev-parse', 'HEAD', cwd=tree)
+        if attempt == 2:
+            break
+        git('fetch', '-q', 'origin', cwd=tree)   # main moved: put the unpushed commit on the new main
+        if git('rebase', '-q', 'origin/main', cwd=tree, ok=True).returncode:
+            git('rebase', '--abort', cwd=tree, ok=True)
+            raise Stop('main moved and the notes conflict with it. Redo them: copy what you need out of %s, then '
+                       '`git worktree remove --force %s`, `sweep notes`, edit, close again' % (tree, tree))
+    raise Stop('the push to main was refused twice:\n%s' % r.stderr.strip()[-800:])
+
+
+def close_next(commit, tag, trailers):
+    """Merge `commit` into next. True if next has it."""
+    tree = MAIN_TREE
+    for attempt in (1, 2):
+        git('fetch', '-q', 'origin', cwd=tree)
+        if not has('refs/remotes/origin/next', cwd=tree):
+            return True
+        git('checkout', '-q', '--detach', 'origin/next', cwd=tree)
+        if ancestor(commit, 'HEAD', cwd=tree):
+            return True
+        r = git('merge', '-q', '--no-ff', '-m', message('Merge main into next (nightly %s)' % night(tag), trailers),
+                commit, cwd=tree, ok=True)
+        if r.returncode:
+            git('merge', '--abort', cwd=tree, ok=True)
+            return False
+        if not push('HEAD:refs/heads/next', cwd=tree).returncode:
+            return True
+    return False
+
+
+def cmd_close(a):
+    identity()
+    now = datetime.datetime.now(TZ)
+    when = label() if ' ' in label() else label() + now.strftime(' %H:%M')
+    where = 'main (docs)' if a.tag in NO_BRANCH else 'Nightly-' + a.tag
+    line = '- %s | %s | %s: %s' % (when, where, a.tag, ' '.join(a.line.split()))
+    if a.tag not in NO_BRANCH:
+        close_branch(a.tag, line, a.trailer)
+    subject = a.subject or 'Nightly %s%s' % (night(a.tag), '' if a.tag in NO_BRANCH else ': notes for Ricky')
+    commit = close_main(a.tag, line, subject, a.trailer)
+    in_next = close_next(commit, a.tag, a.trailer)
+    git('worktree', 'remove', '--force', MAIN_TREE)
+    print('Closed: %sand main are pushed%s.' % (
+        '' if a.tag in NO_BRANCH else 'Nightly-%s ' % a.tag,
+        ', main is merged into next' if in_next else
+        '; main did NOT merge into next (left alone): say so in the message, never resolve it'))
+    print('\n'.join(usage()))
+    if a.tag not in NO_BRANCH:   # the docs benchmark closes once per repo
+        print('The night is closed: send your message and run nothing else.')
+    return 0 if in_next else 2
+
+
+def main():
+    p = argparse.ArgumentParser(prog='sweep')
+    sub = p.add_subparsers(dest='cmd', required=True)
+    o = sub.add_parser('open')
+    o.add_argument('tag')
+    o.add_argument('--start')
+    for name in ('notes', 'recs', 'usage'):
+        sub.add_parser(name)
+    c = sub.add_parser('close')
+    c.add_argument('tag')
+    c.add_argument('--line', required=True)
+    c.add_argument('--subject')
+    c.add_argument('--trailer', action='append')
+    a = p.parse_args()
+    if getattr(a, 'tag', None) and not re.fullmatch(r'[a-z0-9-]+', a.tag):
+        p.error('bad tag')
+    try:
+        return {'open': cmd_open, 'notes': cmd_notes, 'recs': cmd_recs, 'usage': cmd_usage,
+                'close': cmd_close}[a.cmd](a)
+    except Stop as e:
+        print('sweep: stopped: %s' % e, file=sys.stderr)
+        return 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())
