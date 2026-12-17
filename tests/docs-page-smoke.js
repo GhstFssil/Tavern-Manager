@@ -22,7 +22,7 @@ async function setup(b, w, who) {
   const puts = [], api = [], pubs = [], dialPuts = [];
   let paused = null;
   const dials = { 'bsh-companion': [{ name: 'backlog', value: 2, what: 'BACKLOG.md items a backlog night builds, at most' }, { name: 'questions', value: 5, what: 'questions for <b>Ricky</b>, about (a guide, not a limit)' }, { name: 'edits:tests', value: 3, what: 'tests the test sweep changes a night, at most' }],
-    'tavern-manager': [{ name: 'backlog', value: 2, what: 'items, at most' }, { name: 'edits:perf-etc', value: 'any', what: 'changes, at most' }, { name: 'interval', value: 75, what: 'minutes between slots' }], 'poly-runner': [{ name: 'backlog', value: 4, what: 'items, at most' }] };
+    'tavern-manager': [{ name: 'backlog', value: 2, what: 'items, at most' }, { name: 'edits:perf-etc', value: 'any', what: 'changes, at most' }, { name: 'interval', value: 75, what: 'minutes between slots' }, { name: 'questions', value: 5, what: 'questions, about' }], 'poly-runner': [{ name: 'backlog', value: 4, what: 'items, at most' }] };
   const files = { main: ['BACKLOG.md', 'HANDOFF.md', 'docs/notes.md'], next: ['BACKLOG.md', 'HANDOFF.md'], 'Nightly-backlog': ['HANDOFF.md', 'sweep-reports/2026-12-11-backlog.md'] };
   await p.route('**/api/backlog/**', rt => { const q = rt.request(), u = new URL(q.url());
     api.push(q.method() + ' ' + u.pathname + u.search);
@@ -250,6 +250,16 @@ async function setup(b, w, who) {
       && (await p.textContent('.bl-sec .bl-note')).includes('75 min: about 19 runs a day'), w + 'px dev: forecast: week and day usage at the interval dial, backlog ahead');
     // 12% a day holds 8 runs of 1.5%: the first 5-minute step with 8 runs or fewer is 160 min
     ok((await p.textContent('.tr-suggest')) === 'Suggested dial for the 12% a day goal: interval 160 min (about 8 runs, 12.0% a day). Set it on the Dials tab.', w + 'px dev: forecast: the interval that meets the usage goal');
+    // per repo: 14 open items against 4 completed a night (build more), 8 open questions against 14 items (ask more)
+    ok((await p.locator('.tr-repo-dial').allTextContents()).join('|') === 'Tavern: backlog 2 \u2192 3 (14 open items, about 4.0 completed a night); questions 5 \u2192 6 (8 open questions, 14 open items).', w + 'px dev: forecast: each repo\'s backlog and questions dials from the health checks');
+    // the other ways: stepped down, held at 1, held within the checks' tolerance
+    const other = await p.evaluate(() => {
+      const box = document.createElement('div'), rows = [['2026-12-12', 'a', '12', '1'], ['2026-12-12', 'b', '9', '8']];
+      window.TavernTrends.forecast(box, { backlog: { rows }, progress: { rows: [['2026-12-12', 'a', '6'], ['2026-12-12', 'b', '7']] } }, null, '2026-12-13',
+        { a: [{ name: 'backlog', value: 4 }, { name: 'questions', value: 1 }], b: [{ name: 'backlog', value: 2 }, { name: 'questions', value: 5 }], c: null });
+      return [...box.querySelectorAll('.tr-repo-dial')].map(e => e.textContent);
+    });
+    ok(other.join('|') === 'a: backlog 4 \u2192 3 (1 open items, about 6.0 completed a night); questions 1, hold (12 open questions, 1 open items).|b: backlog 2, hold (8 open items, about 7.0 completed a night); questions 5, hold (9 open questions, 8 open items).', w + 'px dev: forecast: dials stepped down, held at 1 and held on target');
     ok(await p.locator('.tr-chart').count() === 3 && await p.locator('.tr-table tbody tr').count() === 7 && await p.locator('#dc-pick').isHidden()
       && decodeURIComponent(new URL(p.url()).hash) === '#~forecast' && await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: forecast: three charts, seven days, kept in the address, no sideways scroll');
     // Dials: a card per repo, steppers, a guide note on questions, any on edits only, 409 reloads the card

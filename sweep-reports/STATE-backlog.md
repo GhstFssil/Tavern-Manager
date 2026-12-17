@@ -9,6 +9,7 @@
 - tests/backlog-page-smoke.js, an edit redraws only its section (2026-12-14-0730-backlog)
 - tests/docs-page-smoke.js, the Forecast tab: week usage and backlog at the interval dial, the suggested interval (2026-12-16-0615-backlog)
 - tests/sweep-stats-smoke.py, new prints each sweep's HISTORY.md lines under the table (2026-12-16-0615-backlog)
+- tests/docs-page-smoke.js, the Forecast tab's per-repo backlog and questions dials: up, down, held (2026-12-16-backlog)
 
 ## Time and efficiency by nights
 - 2026-12-12-backlog: 1 min, efficiency 80
@@ -17,3 +18,4 @@
 - 2026-12-14-0730-backlog: 7 min, efficiency 82
 - 2026-12-15-0230-backlog: 2 min, efficiency 90
 - 2026-12-16-0615-backlog: 6 min, efficiency 82
+- 2026-12-16-backlog: 2 min, efficiency 83

@@ -312,11 +312,15 @@
     cur = FORECAST; renderTabs(); busy = true; show('Loading...');
     $('dc-pick').hidden = true;
     try {
-      var got = await Promise.all([api('/trends'),   // the interval dial is this repo's; without it the past pace stands
-        api('/dials/tavern-manager').catch(function (e) { if (e && e.status === 404) return null; throw e; })]);
-      var dial = got[1] && got[1].dials.filter(function (x) { return x.name === 'interval'; })[0];
+      var got = await Promise.all([api('/trends')].concat(repos.map(function (r) {
+        return api('/dials/' + r).catch(function (e) { if (e && e.status === 404) return null; throw e; });
+      })));
+      var dials = {};
+      repos.forEach(function (r, i) { dials[r] = got[i + 1] && got[i + 1].dials; });
+      // the interval dial is this repo's; without it the past pace stands
+      var dial = (dials['tavern-manager'] || []).filter(function (x) { return x.name === 'interval'; })[0];
       var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
-      window.TavernTrends.forecast($('bl-body'), got[0], dial ? Number(dial.value) || null : null, today);
+      window.TavernTrends.forecast($('bl-body'), got[0], dial ? Number(dial.value) || null : null, today, dials, REPO_LABELS);
       history.replaceState(null, '', '#' + FORECAST);
       show('A projection, not a promise: it assumes the next week runs like the last.');
     } catch (e) { failed(e); } finally { busy = false; }
