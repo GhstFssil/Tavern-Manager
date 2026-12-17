@@ -303,3 +303,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 18:07 | Nightly-backlog | backlog: built the Forecast tab's per-repo dial suggestions; report sweep-reports/2026-12-16-backlog.md; 2 min, efficiency 83
 - 2026-12-16 18:07 | Nightly-backlog | sweep report and state: efficiency 83, matching the night's HISTORY line
 - 2026-12-16 18:31 | main | docs: sweeps run nothing after sweep close, and runs without a time label put no time in file names (the first real helper run did both)
+- 2026-12-16 18:31 | next | sweep helper: a branch sweep's close ends by telling the session to send its message and run nothing else; installed at /srv/sweeps/sweep

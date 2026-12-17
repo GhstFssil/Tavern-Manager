@@ -354,6 +354,8 @@ def cmd_close(a):
         ', main is merged into next' if in_next else
         '; main did NOT merge into next (left alone): say so in the message, never resolve it'))
     print('\n'.join(usage()))
+    if a.tag not in NO_BRANCH:   # the docs benchmark closes once per repo
+        print('The night is closed: send your message and run nothing else.')
     return 0 if in_next else 2
 
 

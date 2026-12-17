@@ -138,6 +138,7 @@ def main():
     check('close: trailer', 'Co-Authored-By: X <x@y>' in sh(bare, 'git', 'log', '-1', '--format=%B', 'main'))
     check('close: usage line', 'Usage: no reading in the session' in out, out)
     check('close: worktree removed', not os.path.exists(tree))
+    check('close: ends by saying the night is closed', out.strip().endswith('run nothing else.'), out)
 
     # the test sweep a backlog night turns into
     rc, out = sweep('open', 'tests')
@@ -169,6 +170,7 @@ def main():
     rc, out = sweep('close', 'docs', '--line', 'scored; 1 min, efficiency 90')
     check('close: docs writes main only', rc in (0, 2) and show('main', 'DOCS-SCORECARD.md') == 'scores'
           and '| main (docs) | docs: scored' in show('main', 'HISTORY.md'), out)
+    check('close: docs is not told to stop', 'run nothing else' not in out, out)
 
     shutil.rmtree(top, ignore_errors=True)
     print('FAILED %d' % len(FAILS) if FAILS else 'ALL PASS')
