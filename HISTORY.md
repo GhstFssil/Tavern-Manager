@@ -314,3 +314,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 19:55 | main | docs: sweeps run no tests; the test watcher (tools/server/test-watcher in tavern-manager) runs them: SWEEPS.md Testing rules and The test watcher (Tests:/Fixes-test: lines), sweep files' test mentions (Ricky: watchdog plan step 2)
 - 2026-12-16 20:33 | main (Docs page) | Dials: credits 0 to 10 (Gh_stF_ssil)
 - 2026-12-16 20:35 | main (Docs page) | Dials: credits 10 to 6 (Gh_stF_ssil)
+- 2026-12-16 20:50 | main | docs: the test watcher passed a real sweep (Poly Runner backlog, by hand 20:30: nightly started the watcher, 4 named tests passed); BACKLOG.md watchdog step 2 entry deleted, HANDOFF updated (Ricky: watchdog plan step 2 done)
