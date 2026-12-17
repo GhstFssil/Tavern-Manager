@@ -33,6 +33,7 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 ## Planned
 
 ## Built on Nightly-backlog (not yet published)
+- [x] (C261216) backlog: Forecast's dial suggestions (R261215): the Forecast tab also suggests each repo's backlog and questions dials, from the two backlog health checks; tests/docs-page-smoke.js
 
 ## Nightly Sweep Questions
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
@@ -47,9 +48,9 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
   - A (Ricky, 2026-12-15): yes
 - [ ] (C261216) backlog: Sweeps Weekly Digest (R261215): a weekly sweep summarizing all sweeps' work, read in a Sweeps/Trends tab; Q: build the sweep and tab together in a session you start (the server's run list and cycle need a weekly slot)?; Rec: yes, weekly, no code changes, writing one report file on main that the tab shows (70%); tools/server/nightly, tools/server/cycle, docs.js; asked 2026-12-16
   - A (Ricky, 2026-12-16): yes, weekly, no code changes, writing one report file on main that the tab shows
-- [ ] (C261216) backlog: Forecast's dial suggestions (R261215): only the interval is suggested, for the 12% a day usage goal; Q: should it also suggest each repo's backlog and questions dials, from the health checks (open items about a night's work, open questions about the open items)?; Rec: yes, from those two checks (60%); trends.js forecast(); asked 2026-12-16
-  - A (Ricky, 2026-12-16): yes, from those two checks
-- [ ] (C261216) perf-etc: The art slice can't check the floor picture: the server lacks the two Python libraries that draw it (numpy, Pillow); Q: install them there, in a session you start?; Rec: yes (65%); tools/make_floor.py, SWEEP-PERF-ETC.md slice 5
+  - Needs a session (2026-12-16): your answer asks for it in a session you start; it needs a weekly slot in the server's run list and cycle
+- [ ] (C261216) perf-etc: The art slice can't check the floor picture: the server lacks the two Python libraries that draw it (numpy, Pillow); Q: install them there, in a session you start?; Rec: yes (65%); tools/make_floor.py, SWEEP-PERF-ETC.md slice 5; asked 2026-12-16
+- [ ] (C261216) backlog: Efficiency: the page tests print only failures and the final count (all lines with VERBOSE=1); Q: make it?; Rec: yes (70%); tests/page-mock.js ok(); asked 2026-12-16
 
 ## Watch (untested)
 
