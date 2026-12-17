@@ -316,3 +316,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 20:33 | main (Docs page) | Dials: credits 0 to 10 (Gh_stF_ssil)
 - 2026-12-16 20:35 | main (Docs page) | Dials: credits 10 to 6 (Gh_stF_ssil)
 - 2026-12-16 20:50 | main | docs: the test watcher passed a real sweep (Poly Runner backlog, by hand 20:30: nightly started the watcher, 4 named tests passed); BACKLOG.md watchdog step 2 entry deleted, HANDOFF updated (Ricky: watchdog plan step 2 done)
+- 2026-12-16 21:15 | main | docs: SWEEP-BACKLOG.md, a backlog night that built fewer items than the backlog dial goes on to other sweeps' tasks, not only after a night that built nothing (Ricky)
