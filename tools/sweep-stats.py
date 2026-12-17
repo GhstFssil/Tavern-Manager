@@ -6,6 +6,10 @@
       first, with Impact "?" for the benchmark to judge. Read from each sweep's summary (.md: start, end, how it
       ended, its own efficiency score) and whole session (.log: turns, tokens, cost), and its repo's commits
       made between its start and end (every branch, no merges; files and lines leave out HISTORY.md).
+  python3 tools/sweep-stats.py update [--table ...] [--logs ...] [--git ...]
+      All the table work that needs no judgement, written into the table file in place: appends the new rows of
+      "Backlog by nights", "Usage by nights" and "Progress by nights", then replaces the efficiency, backlog, progress,
+      usage and usage-by-cycles trend tables. Run after `new`'s rows (Impact judged) are appended.
   python3 tools/sweep-stats.py backlog [--table ...] [--logs ...] [--git ...]
       "Backlog by nights" rows the table doesn't have yet, one per repo per finished night: its open questions
       (under "## Nightly Sweep Questions") and open items (every other `- [ ]` entry) in BACKLOG.md on `main` at the
@@ -964,13 +968,68 @@ def usage_cycles(rows):
     return out
 
 
+def table_span(lines, heading):
+    """(first, end) line indexes of the first table under `heading`, or None."""
+    for i, l in enumerate(lines):
+        if l.strip() == heading:
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith('|') and not lines[j].startswith('#'):
+                j += 1
+            if j >= len(lines) or not lines[j].startswith('|'):
+                return None
+            k = j
+            while k < len(lines) and lines[k].startswith('|'):
+                k += 1
+            return j, k
+    return None
+
+
+def update(path, logs, git):
+    """Everything of the docs benchmark's table work that needs no judgement, written into `path` in place: appends the
+    new Backlog, Usage and Progress rows, then replaces the five trend tables. Run it after the Impact rows of "Stats
+    by nights" are appended (the efficiency table reads them). Prints what it changed."""
+    lines = read_text(path).split('\n')
+    if lines == ['']:
+        sys.exit('update: cannot read ' + path)
+    def have(heading, ncols):
+        return {(r[0], r[1]) for r in table_rows('\n'.join(lines), heading, ncols)}
+    def append(heading, ncols, rows):
+        got = have(heading, ncols)
+        new = [rows[k] for k in sorted(rows) if k not in got] if heading != US_HEADING else [rows[k] for k in rows if k not in got]
+        span = table_span(lines, heading)
+        if span is None:
+            sys.exit('update: no table under ' + heading)
+        lines[span[1]:span[1]] = ['| ' + ' | '.join(r) + ' |' for r in new]
+        print('%s: %d new rows' % (heading, len(new)))
+    def replace(heading, table):
+        span = table_span(lines, heading)
+        if span is None:
+            sys.exit('update: no table under ' + heading)
+        lines[span[0]:span[1]] = table.split('\n')
+        print('%s: table replaced' % heading)
+    append(BL_HEADING, len(BL_COLUMNS), backlog_rows(logs, git))
+    append(US_HEADING, len(US_COLUMNS), usage_rows(logs))
+    append(PR_HEADING, len(PR_COLUMNS), progress_rows(logs, git))
+    def rows(heading, n):
+        return table_rows('\n'.join(lines), heading, n)
+    replace('## Sweep efficiency', trends(rows(HEADING, len(COLUMNS))))
+    replace('## Backlog trends', md_table(BL_SUMMARY, backlog_summary(rows(BL_HEADING, len(BL_COLUMNS)))))
+    replace('## Progress trends', md_table(PR_SUMMARY, progress_summary(rows(PR_HEADING, len(PR_COLUMNS)))))
+    replace('## Usage trends', md_table(US_SUMMARY, usage_summary(rows(US_HEADING, len(US_COLUMNS)))))
+    replace('### Usage by cycles', md_table(US_CYCLES, usage_cycles(rows(US_HEADING, len(US_COLUMNS)))))
+    with open(path, 'w') as f:
+        f.write('\n'.join(lines))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    ap.add_argument('cmd', choices=['new', 'trends', 'backlog', 'backlog-trends', 'progress', 'progress-trends', 'usage', 'usage-trends', 'usage-cycles'])
+    ap.add_argument('cmd', choices=['new', 'trends', 'backlog', 'backlog-trends', 'progress', 'progress-trends', 'usage', 'usage-trends', 'usage-cycles', 'update'])
     ap.add_argument('--table', default='DOCS-SCORECARD.md')
     ap.add_argument('--logs', default='/srv/sweeps/logs')
     ap.add_argument('--git', default='/srv/git')
     a = ap.parse_args()
+    if a.cmd == 'update':
+        return update(a.table, a.logs, a.git)
     text = read_text(a.table)
     if a.cmd == 'usage':
         have = {(r[0], r[1]) for r in table_rows(text, US_HEADING, len(US_COLUMNS))}
