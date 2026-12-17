@@ -22,7 +22,6 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 
 ## Watchdog plan: sessions Ricky starts (sweeps leave this section)
 Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-15). Build in this order. Every step changes the server's scripts or sweep rules.
-- [ ] (C261215) backlog: 2, test watcher: built and installed 2026-12-16 (Ricky: a trigger, not a timer): `tools/server/test-watcher` (SWEEPS.md, The test watcher; SERVER.md, Services), the sweep rules in all five repos changed, the Publish preview warns. Waiting for the whole package's test run with a real sweep (sweeps are paused until 2026-12-18 09:10). Delete this entry after that run went right.
 - [ ] (C261215) backlog: 3, scripted checks: one command for all the docs benchmark's table updates (it still judges Impact); the five repos' shared-rules comparison in `tools/docs-checks.sh`; a daily script for the slice checks that need no judgement (server copies match the live files, `floor.png` regenerates identically, Poly Runner's byte-identical builds).
 - [ ] (C261215) backlog: 4, optional health check (not in the original ask; confirm with Ricky before building): flag a failed sweep, a stopped cycle, a refused GitHub forward, low disk or the GitHub token nearing expiry (2027-03-11).
 
