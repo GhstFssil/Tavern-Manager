@@ -33,7 +33,6 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 ## Planned
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (C261216) backlog: Forecast's dial suggestions (R261215): the Forecast tab also suggests each repo's backlog and questions dials, from the two backlog health checks; tests/docs-page-smoke.js
 
 ## Nightly Sweep Questions
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
