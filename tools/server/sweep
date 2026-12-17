@@ -33,7 +33,7 @@ TZ = ZoneInfo('America/Chicago')
 TMP = os.environ.get('SWEEP_TMP', '/tmp')
 MAIN_TREE = os.path.join(TMP, 'sweep-main')
 START = os.path.join(TMP, 'sweep-start')
-STATS = os.environ.get('SWEEP_STATS', '/srv/www/tavern-manager/tools/sweep-stats.py')
+STATS = os.environ.get('SWEEP_STATS', '/srv/backlog-service/sweep-stats.py')
 EMAIL = 'noreply@anthropic.com'
 NAMES = {'tavern-manager': 'Tavern', 'bsh-companion': 'BSH', 'lifebrained': 'Lifebrained',
          'portent-companion': 'Portent', 'poly-runner': 'Poly Runner'}
