@@ -18,3 +18,5 @@ Copies of what runs on the home server (`SERVER.md` says how they fit together).
 | `nightly-sweeps.service` | `~/.config/systemd/user/`: every sweep once, by hand (its timer was retired for the cycle) |
 | `session-watchdog` | `~/.local/bin/`: archives Remote Control sessions idle for 6 hours (`SERVER.md`, Services) |
 | `session-watchdog.service`, `session-watchdog.timer` | `~/.config/systemd/user/` (timer enabled) |
+| `test-watcher`, `test-watcher-quick.js` | `/srv/sweeps/` (SWEEPS.md, The test watcher) |
+| `test-watcher.service` | `~/.config/systemd/user/` (enabled; started by `nightly`, not a timer) |
