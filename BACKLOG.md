@@ -34,6 +34,7 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 ## Bugs
 
 ## Ideas
+- [ ] (R261217) docs: A session just for cleaning up the docs, needing Ricky: tighten the muddy CLAUDE.md rules (plan versus an explicit go-ahead; where docs-only changes go, `next` or `main`, and when; a docs-only push's HISTORY.md line; the long no-other-session check) and find out why the docs benchmark doesn't catch what isn't kept clean (HANDOFF.md was 42 lines, over its 40-line limit, with the rule to trim stale information on updating it already in place since 2026-12-15); SWEEP-DOCS.md, CLAUDE.md in all five repos
 
 ## Planned
 
