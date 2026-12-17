@@ -12,6 +12,8 @@ included), deleted afterwards. Steps:
   5. delete the BACKLOG.md entries parked under "Built on Nightly-backlog" when Nightly-backlog was merged,
      add a HISTORY.md line, and note the publish in HANDOFF.md (its date line and first Done bullet);
   6. push main and next together (--atomic; main deploys and the release hook releases it). Nightly-* stay as they are.
+Tests (the watchdog plan's test watcher, tools/server/test-watcher): the preview's `tests` says how many commits on the
+Nightly-* branches still wait for the watcher or are being tested, and which failed. It warns; it never blocks.
 A preview (dry) does steps 1-5 and pushes nothing. The real run first checks that every branch is where the preview
 saw it (else 409). Any merge conflict stops it with nothing pushed. The README step of BSH and Portent is skipped
 (Ricky, 2026-12-12); the preview lists changed SQL files instead. Poly Runner: the <div class="ver"> label in
@@ -200,6 +202,35 @@ def build(where):
         raise PublishError(500, 'tools/build.py failed: ' + (p.stderr or p.stdout).strip()[-400:])
 
 
+TESTS_STATE = os.environ.get('SWEEP_TESTS_STATE', '/srv/sweeps/tests-state.json')
+
+
+def test_status(repo, c, names, base):
+    """What the test watcher knows about the commits the Nightly-* branches in `names` would bring to main (base: main before the merges):
+    {'waiting': n, 'running': n, 'failed': [{'branch', 'tests'}]}; None when the watcher has not run here."""
+    try:
+        with open(TESTS_STATE) as f:
+            seen = json.load(f).get('repos', {}).get(repo, {}).get('commits', {})
+    except (OSError, ValueError, AttributeError):
+        return None
+    out = {'waiting': 0, 'running': 0, 'failed': []}
+    failed = {}
+    for name in names:
+        for sha in c.git('rev-list', '--no-merges', 'origin/' + name, '--not', base).split():
+            if all(f.endswith('.md') or f in ('.gitignore', '.gitattributes') or f.startswith('sweep-reports/')
+                   for f in c.git('diff-tree', '--no-commit-id', '--name-only', '-r', '--root', sha).split()):
+                continue                                  # docs only: the watcher tests nothing
+            e = seen.get(sha)
+            if not e:
+                out['waiting'] += 1
+            elif e.get('status') == 'running':
+                out['running'] += 1
+            elif e.get('status') == 'failed':
+                failed.setdefault(name, set()).update(e.get('failed') or ['a test'])
+    out['failed'] = [{'branch': b, 'tests': sorted(t)} for b, t in sorted(failed.items())]
+    return out
+
+
 def refs(clone):
     out = {}
     for line in clone.git('for-each-ref', '--format=%(refname:strip=3) %(objectname)', 'refs/remotes/origin').split('\n'):
@@ -302,6 +333,7 @@ def run(repo, bare, user, now, expect=None, changelog=None, push=False, tmp_root
         if not out['branches']:
             out['nothing'] = True
             return out
+        out['tests'] = test_status(repo, c, [b['name'] for b in out['branches'] if b['name'].startswith('Nightly-')], start)
         out['sql'] = [f for f in c.files(start, 'HEAD') if f.endswith('.sql') and not f.startswith(('tests/', 'tools/'))]
         cur = current_version(repo, c)                    # 4. the version
         new = cur
