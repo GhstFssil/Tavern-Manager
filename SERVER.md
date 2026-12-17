@@ -56,7 +56,7 @@ Plain programs (no Claude usage) that do the routine work the sweeps used to do.
 |---|---|
 | `sweep` | the sweeps' routine git work (open a clean clone, merge the shared branches, close and push) in a few commands, so a sweep spends no time on it |
 | `test-watcher`, `test-watcher-quick.js` | after each sweep, runs the tests on what the sweep built on its `Nightly-*` branch and writes any failure into BACKLOG.md as a `tests:` entry |
-| `daily-checks` | once a day (03:23): checks the server's copies match the live files, `floor.png` regenerates the same, and Poly Runner's builds are identical twice; results in `/srv/sweeps/logs/daily-checks.txt` |
+| `daily-checks` | once a day (03:23): checks the server's copies match the live files, `floor.png` regenerates the same, Poly Runner's builds are identical twice, no sweep failed in the last 24 hours, the sweep cycle is running (or paused), and the disks have room; results in `/srv/sweeps/logs/daily-checks.txt` |
 | `session-watchdog` | four times a day: archives Remote Control sessions idle for 6 hours so they don't pile up |
 | `docs-checks.sh` | the docs benchmark's mechanical checks for all five repos (rule counts, HANDOFF and BACKLOG form, HISTORY lines, versions) and the comparison of their shared rules |
 | `sweep-stats.py` | the benchmark's tables: `new` lists finished sweeps' stats; `update` fills in all the other scorecard tables |

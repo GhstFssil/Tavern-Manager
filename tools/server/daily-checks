@@ -6,6 +6,8 @@
 #   1. server copies: each file in tools/server/ (README.md's table) against the live one it names (copies on `next`)
 #   2. floor.png: `python3 tools/make_floor.py` in a fresh clone of main makes the committed picture byte for byte
 #   3. Poly Runner: tools/build.py and tools/mk_pe_embed.py give identical output twice running
+#   4. health (Watchdog plan, step 4): a sweep that failed in the last 24 hours, a stopped sweep cycle, low disk
+#      (no GitHub checks on purpose: the mirror goes at B5)
 GIT=/srv/git
 OUT=/srv/sweeps/logs/daily-checks.txt
 TMP=$(mktemp -d /tmp/daily-checks.XXXXXX) || exit 2
@@ -63,6 +65,48 @@ if [ -d "$TMP/pr/tools" ]; then
   python3 tools/build.py --check >/dev/null 2>&1 && say "ok build --check: committed game file matches src/" || say "FAIL build --check: committed game file differs from src/"
   cd /
 else say "FAIL build: could not clone poly-runner main"; fi
+
+# 4. health
+LOGS=/srv/sweeps/logs; now=$(date +%s)
+bad=0
+for md in $(find "$LOGS" -maxdepth 1 -name '*.md' -mmin -1440 ! -name 'daily-checks*' 2>/dev/null | sort); do
+  line=$(sed -n 2p "$md"); b=$(basename "$md" .md)
+  case "$line" in
+    Sweep:*", finished. "*) ;;
+    *"stopped: on usage credits"*) ;;
+    Sweep:*) bad=1; say "FAIL sweep $b: $(echo "${line#*), }" | cut -c1-160)" ;;
+    *) bad=1; say "FAIL sweep $b: no sweep line (setup or clone failed)" ;;
+  esac
+done
+[ $bad = 0 ] && say "ok sweeps: none failed in the last 24 hours"
+if systemctl --user is-active --quiet sweep-cycle.service; then
+  verdict=$(python3 -I - "$now" <<'PYEOF'
+import json, sys, datetime
+from zoneinfo import ZoneInfo
+now = int(sys.argv[1]); tz = ZoneInfo('America/Chicago')
+def ts(t): return datetime.datetime.strptime(t, '%Y-%m-%d %H:%M').replace(tzinfo=tz).timestamp()
+try:
+    p = json.load(open('/srv/sweeps/paused'))
+    until = p.get('until') if isinstance(p, dict) else None
+    if not until or ts(until) > now:
+        print('ok cycle: paused' + (' until ' + until if until else '')); sys.exit()
+except FileNotFoundError: pass
+except Exception: print('ok cycle: paused (pause file unreadable)'); sys.exit()
+try: nxt = json.load(open('/srv/sweeps/cycle-state.json'))['next']['at']
+except Exception: print('FAIL cycle: cycle-state.json has no next slot'); sys.exit()
+late = int((now - ts(nxt)) // 60)
+print('FAIL cycle: next slot %s is %d min past (sweep-cycle is running but not starting sweeps)' % (nxt, late) if late > 120
+      else 'ok cycle: running, next slot ' + nxt)
+PYEOF
+)
+  say "$verdict"
+else say "FAIL cycle: sweep-cycle.service is not running"; fi
+for mnt in / /srv; do
+  read -r avail pct <<DFEOF
+$(df -Pk "$mnt" | awk 'NR==2 {print int($4/1048576), $5}')
+DFEOF
+  if [ "${avail:-0}" -lt 20 ] || [ "${pct%\%}" -gt 90 ]; then say "FAIL disk $mnt: ${avail} GB free, $pct used"; else say "ok disk $mnt: ${avail} GB free, $pct used"; fi
+done
 
 { echo "daily-checks $(TZ=America/Chicago date '+%Y-%m-%d %H:%M') (copies read from $REF)"; cat "$REPORT"; } > "$TMP/final"
 if [ "$1" = "-" ]; then cat "$TMP/final"; else cp "$TMP/final" "$OUT"; fi

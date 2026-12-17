@@ -325,3 +325,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-17 07:06 | next | SERVER.md: Watchdog scripts section (name and plain-words purpose of each)
 - 2026-12-17 09:35 | next | HANDOFF.md: watchdog plan step 3 done; trimmed older Done bullets
 - 2026-12-17 09:44 | main (docs) | BACKLOG.md: docs cleanup session entry (Ricky)
+- 2026-12-17 09:52 | next | tools/server/daily-checks: health check (failed sweep, stopped cycle, disk; no GitHub checks); docs; BACKLOG step 4 entry removed
