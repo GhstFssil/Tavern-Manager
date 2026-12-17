@@ -312,3 +312,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 18:07 | Nightly-backlog | sweep report and state: efficiency 83, matching the night's HISTORY line
 - 2026-12-16 18:34 | v15 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog; version 14.3 to 15; 1 parked BACKLOG entries deleted; no SQL change
 - 2026-12-16 19:55 | main | docs: sweeps run no tests; the test watcher (tools/server/test-watcher in tavern-manager) runs them: SWEEPS.md Testing rules and The test watcher (Tests:/Fixes-test: lines), sweep files' test mentions (Ricky: watchdog plan step 2)
+- 2026-12-16 20:33 | main (Docs page) | Dials: credits 0 to 10 (Gh_stF_ssil)
