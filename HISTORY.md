@@ -323,3 +323,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 22:00 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
 - 2026-12-17 07:06 | next | Watchdog plan step 3: `sweep-stats.py update` (all table work without judgement, in place), shared-rules comparison in `tools/docs-checks.sh`, `tools/server/daily-checks` + timer (server copies, floor.png, Poly Runner builds); SWEEP-DOCS.md, SWEEP-PERF-ETC.md, tools/server/README.md updated
 - 2026-12-17 07:06 | next | SERVER.md: Watchdog scripts section (name and plain-words purpose of each)
+- 2026-12-17 09:35 | next | HANDOFF.md: watchdog plan step 3 done; trimmed older Done bullets
