@@ -306,3 +306,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 18:31 | next | sweep helper: a branch sweep's close ends by telling the session to send its message and run nothing else; installed at /srv/sweeps/sweep
 - 2026-12-16 18:31 | main | docs: HANDOFF records the sweep helper's first real run and the open credits usage line
 - 2026-12-16 18:33 | next | sweep helper: the usage line reads the installed sweep-stats.py (/srv/backlog-service), so a run on credits says so; installed
+- 2026-12-16 18:33 | main | docs: HANDOFF, the credits usage line is fixed

@@ -1,5 +1,5 @@
 # Handoff
-Last updated 2026-12-16 18:31 (first real sweep on the helper; close ends the session; sweeps paused until Fri 2026-12-18 09:10).
+Last updated 2026-12-16 18:33 (first real sweep on the helper; close ends the session; sweeps paused until Fri 2026-12-18 09:10).
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: four doors to Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
 
@@ -14,7 +14,7 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 - 2026-12-13 07:10 (cycle), 07:25 (usage): sweep cycle changed (Ricky): no daytime limits (`DAY_START`/`DAY_END`/`NO_BROWSER` gone), every sweep at the same pace around the clock; the docs benchmark takes the day's last slot (`last_slot()`: 23:15 at 45 min) instead of the first from 6:00; an overrun past midnight is followed right away by the day's docs run (`docs_day()`: it counts for the day before, so the next night's slot still runs). `tools/server/cycle` (v14), installed at `/srv/sweeps/cycle`, service restarted 07:02; SWEEPS.md, SERVER.md on `main`. Usage (Ricky): per day (midnight to midnight; the 12% goal and the health HUD, finished days only, today "(so far)") and per cycle (`sweep-stats.py usage-cycles`: a round of every sweep but docs; hours, sweeps %, other use); scorecard "Usage by cycles", SWEEP-DOCS.md step 5 and a usage line in its message (`main`); service `/trends` `usage.cycles`, Trends tab "Usage" section (v14). Stats tool and service installed. Tests: sweep stats 54/54, service 119/119, docs page 158/158, account 32/32.
 
 ## In progress
-- Watchdog plan step 1 (sweep helper, SWEEPS.md, The sweep helper) had its first real run 2026-12-16 18:05 (`nightly tavern-backlog`, by hand): open, notes, recs, close worked and `main` merged into `next`. The session named its report with a made-up time (first close refused) and committed a score fix after close; both ruled out since (SWEEPS.md; the helper's close says to run nothing else, installed; code on `next`), not yet seen in a real run. Ricky: after `sweep close` a session is done.
+- Watchdog plan step 1 (sweep helper, SWEEPS.md, The sweep helper) had its first real run 2026-12-16 18:05 (`nightly tavern-backlog`, by hand): open, notes, recs, close worked and `main` merged into `next`. The session named its report with a made-up time (first close refused) and committed a score fix after close; both ruled out since (SWEEPS.md; the helper's close says to run nothing else, installed; code on `next`), not yet seen in a real run. The helper's usage line now reports credit runs (fixed and installed the same day). Ricky: after `sweep close` a session is done.
 - Sweeps paused 2026-12-16 (on usage credits) by `/srv/sweeps/paused`, until Fri 2026-12-18 09:10; `sweep-cycle.service` keeps running. Credit tracking, the `credits` dial ($0) and the pause are installed; the Sweeps tab's credit line and Pause/Resume button are on `next` until a publish.
 - Live (landing v14.2): backlog editor, Nightly Sweep Questions and Docs pages, service `backlog-service` (`SERVER.md`, Services). `/srv/sweeps/nightly` and `/srv/sweeps/cycle` match `tools/server/` (installed 2026-12-12 with the sweep cycle).
 
@@ -35,7 +35,6 @@ Landing page for the whole project ("the Unassuming Tavern") on theunassumingtav
 2. Friday 2026-12-18, after the 09:00 weekly reset: run one sweep by hand (`/srv/sweeps/nightly <key>`) and check it names its report right and does nothing after `sweep close` before the cycle resumes (extend the pause if needed).
 
 ## Gotchas
-- Open: the helper's usage line reads `/srv/www/tavern-manager/tools/sweep-stats.py`, which can't detect credits, so a run on credits reports "weekly +0%"; `nightly` reads `/srv/backlog-service/sweep-stats.py`, which can.
 - Server: Node 22 from NodeSource and `python3-markdown` installed 2026-12-15 (SERVER.md, Sweeps). Pushes go to `origin` (`/srv/git`); until B5 refused forwards show in `/srv/git/forward.log` (`SERVER.md`, Mirror until B5).
 - Restarting `claude-remote` ends every session on the box: do it over SSH (`SERVER.md`, Services).
 - Start work by merging the shared branches (CLAUDE.md, Shipping); a docs-only push to `main` starts from `main` alone.
