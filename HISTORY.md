@@ -318,3 +318,6 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 20:50 | main | docs: the test watcher passed a real sweep (Poly Runner backlog, by hand 20:30: nightly started the watcher, 4 named tests passed); BACKLOG.md watchdog step 2 entry deleted, HANDOFF updated (Ricky: watchdog plan step 2 done)
 - 2026-12-16 21:15 | main | docs: SWEEP-BACKLOG.md, a backlog night that built fewer items than the backlog dial goes on to other sweeps' tasks, not only after a night that built nothing (Ricky)
 - 2026-12-16 21:40 | main | docs: BACKLOG.md watchdog plan entry 5, the cost check of the test watcher after the first full cycle (Ricky)
+- 2026-12-16 21:41 | main (backlog editor) | BACKLOG: added "(R261216) Another idea for this section, but it will be b..." (Gh_stF_ssil)
+- 2026-12-16 21:49 | main (backlog editor) | BACKLOG: edited 2 entries (Gh_stF_ssil)
+- 2026-12-16 22:00 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)

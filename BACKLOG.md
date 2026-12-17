@@ -19,6 +19,12 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 - Here: the Server section, B4 and B5. Parking does not move its date: none starts before 2026-12-20.
 - Here: the interval map's skip, move and change controls, if they need a session. The map itself is not parked.
 - Poly Runner: the One Surface phases and questions (with the auto-slab, 360-degree slopes and the two Surface Run items) and Level progression with its questions.
+- [ ] (R261216) Another idea for this section, but it will be best to wait until after collecting at least a few days of data after the friday reset.
+  Consider restructuring the test sweeps by removing the ones that run on individual repos and creating a unified one that runs on all.
+  Instead of running on a set schedule, set up the test watchdog function to trigger another helper function when one or more tests fail, bumping each regular sweep back one interval and adding a run of the new test sweep to the next available slot to fix the error.
+  It would be best to make these new test sessions purely troubleshooters, and offload the current test bookkeeping/benchmarking/improvement functions to other sweeps.
+  Goal: to improve test sweep usage efficiency and close gaps in the new process at the same time.
+  Possible further efficiency improvement: Balance the number of sweeps per repo better and stagger them by blocks (e.g. the backlog block runs the backlog sweeps for all repos), slotting a test troubleshooter in only at the end of a block; that way, the troubleshooter is running as little as possible and more likely to make a worthwhile number of fixes per session, without introducing any risk of a failure in one project escaping into its next sweep.
 
 ## Watchdog plan: sessions Ricky starts (sweeps leave this section)
 Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-15). Build in this order. Every step changes the server's scripts or sweep rules.
@@ -49,7 +55,9 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
   - A (Ricky, 2026-12-16): yes, weekly, no code changes, writing one report file on main that the tab shows
   - Needs a session (2026-12-16): your answer asks for it in a session you start; it needs a weekly slot in the server's run list and cycle
 - [ ] (C261216) perf-etc: The art slice can't check the floor picture: the server lacks the two Python libraries that draw it (numpy, Pillow); Q: install them there, in a session you start?; Rec: yes (65%); tools/make_floor.py, SWEEP-PERF-ETC.md slice 5; asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes
 - [ ] (C261216) backlog: Efficiency: the page tests print only failures and the final count (all lines with VERBOSE=1); Q: make it?; Rec: yes (70%); tests/page-mock.js ok(); asked 2026-12-16
+  - A (Ricky, 2026-12-16): Clarify what the ask here is.
 
 ## Watch (untested)
 
