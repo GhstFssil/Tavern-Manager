@@ -311,6 +311,7 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 18:07 | Nightly-backlog | backlog: built the Forecast tab's per-repo dial suggestions; report sweep-reports/2026-12-16-backlog.md; 2 min, efficiency 83
 - 2026-12-16 18:07 | Nightly-backlog | sweep report and state: efficiency 83, matching the night's HISTORY line
 - 2026-12-16 18:34 | v15 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog; version 14.3 to 15; 1 parked BACKLOG entries deleted; no SQL change
+- 2026-12-16 19:40 | next | tools: the test watcher (watchdog plan step 2): tools/server/test-watcher, test-watcher-quick.js, test-watcher.service; nightly starts it after each sweep session and waits up to 15 min for the sweep lock; publish.py reports the watcher's view of the Nightly branches in the preview, docs.js shows it (a warning, never a block); tests: test-watcher-smoke 18/18, publish-smoke 39/39, docs-page-smoke 182/182. Installed /srv/sweeps and /srv/backlog-service, backlog-service restarted
 - 2026-12-16 19:55 | main | docs: sweeps run no tests; the test watcher (tools/server/test-watcher in tavern-manager) runs them: SWEEPS.md Testing rules and The test watcher (Tests:/Fixes-test: lines), sweep files' test mentions (Ricky: watchdog plan step 2)
 - 2026-12-16 20:33 | main (Docs page) | Dials: credits 0 to 10 (Gh_stF_ssil)
 - 2026-12-16 20:35 | main (Docs page) | Dials: credits 10 to 6 (Gh_stF_ssil)
@@ -320,3 +321,6 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 21:41 | main (backlog editor) | BACKLOG: added "(R261216) Another idea for this section, but it will be b..." (Gh_stF_ssil)
 - 2026-12-16 21:49 | main (backlog editor) | BACKLOG: edited 2 entries (Gh_stF_ssil)
 - 2026-12-16 22:00 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
+- 2026-12-17 07:06 | next | Watchdog plan step 3: `sweep-stats.py update` (all table work without judgement, in place), shared-rules comparison in `tools/docs-checks.sh`, `tools/server/daily-checks` + timer (server copies, floor.png, Poly Runner builds); SWEEP-DOCS.md, SWEEP-PERF-ETC.md, tools/server/README.md updated
+- 2026-12-17 07:06 | next | SERVER.md: Watchdog scripts section (name and plain-words purpose of each)
+- 2026-12-17 09:35 | next | HANDOFF.md: watchdog plan step 3 done; trimmed older Done bullets
