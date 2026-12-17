@@ -297,3 +297,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 13:06 | main | docs: sweeps use the helper /srv/sweeps/sweep for setup, close and asked dates (SWEEPS.md, The sweep helper; SWEEP-BACKLOG.md)
 - 2026-12-16 18:07 | Nightly-backlog | backlog: built the Forecast tab's per-repo dial suggestions; report sweep-reports/2026-12-16-backlog.md; 2 min, efficiency 83
 - 2026-12-16 18:31 | main | docs: sweeps run nothing after sweep close, and runs without a time label put no time in file names (the first real helper run did both)
+- 2026-12-16 18:31 | main | docs: HANDOFF records the sweep helper's first real run and the open credits usage line
