@@ -375,6 +375,33 @@ window.TavernTrends = (function () {
               use: use.map(function (r) { return [r[0], num(r[2])]; }) } };
   }
 
+  // The two health checks, per repo (health() in tools/sweep-stats.py): +1 turns toward output, -1 toward
+  // efficiency, 0 holds (within max(2, 15%) of the target).
+  function turn(value, target) { return Math.abs(value - target) <= Math.max(2, 0.15 * target) ? 0 : value > target ? 1 : -1; }
+
+  // dials: {repo: that repo's dials, or null}. One line per repo with backlog counts, its dials one step along.
+  function repoDials(d, dials, labels) {
+    var bl = (d.backlog && d.backlog.rows) || [], pr = (d.progress && d.progress.rows) || [], out = [];
+    Object.keys(dials || {}).forEach(function (repo) {
+      var mine = bl.filter(function (r) { return r[1] === repo; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+      if (!dials[repo] || !mine.length) return;
+      var q = num(mine[mine.length - 1][2]) || 0, items = num(mine[mine.length - 1][3]) || 0;
+      var done = mean(pr.filter(function (r) { return r[1] === repo; }).map(function (r) { return num(r[2]); }));
+      var parts = [];
+      function dial(name, step, why) {
+        var x = dials[repo].filter(function (v) { return v.name === name; })[0], now = x ? num(x.value) : null;
+        if (now == null) return;
+        var want = step ? Math.max(Math.min(now, 1), now + step) : now;   // never stepped down below 1
+        parts.push(name + ' ' + (want === now ? now + ', hold' : now + ' \u2192 ' + want) + ' (' + why + ')');
+      }
+      // more open items than a night's work: build more; fewer open questions than open items: ask more
+      if (done != null) dial('backlog', turn(items, done), items + ' open items, about ' + show(done, 1) + ' completed a night');
+      dial('questions', -turn(q, items), q + ' open questions, ' + items + ' open items');
+      if (parts.length) out.push(((labels || {})[repo] || repo) + ': ' + parts.join('; ') + '.');
+    });
+    return out;
+  }
+
   function joined(title, color, past, ahead, goal, dp) {   // past (solid) running into the forecast (dashed)
     var labels = past.map(function (p) { return p[0]; }).concat(ahead.map(function (p) { return p[0]; }));
     var n = past.length;
@@ -386,7 +413,7 @@ window.TavernTrends = (function () {
     return f;
   }
 
-  function forecast(box, d, interval, today) {
+  function forecast(box, d, interval, today, dials, labels) {
     var p = project(d, interval, today), pct = function (v) { return v == null ? '-' : show(v, 1) + '%'; };
     box.innerHTML = '';
     var s = section('Next 7 days', (interval ? 'At the interval dial\'s ' + interval + ' min: about ' + p.runs + ' runs a day. ' : 'No interval dial, so the past pace stands. ')
@@ -404,6 +431,11 @@ window.TavernTrends = (function () {
       ? 'Suggested dials: none fits. One run takes about ' + show(p.perRun, 1) + '%, over the ' + p.goal + '% a day goal at any interval.'
       : 'Suggested dial for the ' + p.goal + '% a day goal: interval ' + want + ' min (about ' + runsAt(want) + ' runs, ' + show(runsAt(want) * p.perRun, 1) + '% a day)'
         + (want === interval ? ', as it is set.' : '. Set it on the Dials tab.')));
+    var per = repoDials(d, dials, labels);
+    if (per.length) {
+      s.appendChild(el('p', 'bl-note tr-repo-dials-head', 'Each repo\'s dials, a step at a time, from the two backlog health checks. Set them on the Dials tab.'));
+      per.forEach(function (t) { s.appendChild(el('p', 'bl-note tr-repo-dial', t)); });
+    }
     var g = grid(), ahead = function (k) { return p.days.map(function (x) { return [x.day, x[k]]; }); };
     if (p.perDay != null) g.appendChild(joined('Usage per day (% of the weekly limit)', TEAL, p.past.use, ahead('usage'), p.goal, 1));
     if (p.past.days.length) {
