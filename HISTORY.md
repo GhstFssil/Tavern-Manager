@@ -297,3 +297,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 13:06 | main | docs: sweeps use the helper /srv/sweeps/sweep for setup, close and asked dates (SWEEPS.md, The sweep helper; SWEEP-BACKLOG.md)
 - 2026-12-16 18:07 | Nightly-backlog | Forecast tab suggests each repo's backlog and questions dials from the two backlog health checks (C261216, answered yes)
 - 2026-12-16 18:07 | Nightly-backlog | backlog: built the Forecast tab's per-repo dial suggestions; report sweep-reports/2026-12-16-backlog.md; 2 min, efficiency 83
+- 2026-12-16 18:07 | Nightly-backlog | sweep report and state: efficiency 83, matching the night's HISTORY line
