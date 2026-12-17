@@ -277,8 +277,21 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-15 22:12 | main | Publish button notes each publish in HANDOFF.md (date line, first Done bullet); CLAUDE.md: delete stale information when updating HANDOFF.md; 3 BACKLOG entries done (Ricky)
 - 2026-12-15 22:16 | main (Docs page) | Dials: edits:docs 10 to any, edits:perf-etc 2 to 3, edits:tests 2 to 3 (Gh_stF_ssil)
 - 2026-12-15 22:45 | main (backlog editor) | BACKLOG: added "(R261215) Sweeps Weekly Digest: A sweep that runs once a ..." (Gh_stF_ssil)
+- 2026-12-16 06:20 | Nightly-backlog | backlog: Forecast tab and suggested interval, HISTORY lines in sweep-stats new, tighter docs-checks; report sweep-reports/2026-12-16-0615-backlog.md; 6 min, efficiency 82
+- 2026-12-16 07:31 | Nightly-perf-etc | perf-etc: deleted the Lifebrained move tools, SQL-slice skip rule, reviewed slice 5 (art); report sweep-reports/2026-12-16-0730-perf-etc.md; 1 min, efficiency 80
+- 2026-12-16 07:56 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
 - 2026-12-16 06:18 | Nightly-backlog | backlog: Sweeps/Trends Forecast tab: the next week's usage and backlog at the interval dial (Ricky's idea, part 1)
 - 2026-12-16 06:18 | Nightly-backlog | backlog: Forecast tab suggests the interval dial that keeps usage within the 12% a day goal (part 2)
 - 2026-12-16 06:20 | Nightly-backlog | backlog: sweep-stats.py new prints each sweep's HISTORY.md lines for judging Impact (approved efficiency idea)
 - 2026-12-16 06:20 | Nightly-backlog | backlog: docs-checks.sh lists only the last 7 days' commits without a HISTORY.md line (main and next) and each live version (approved efficiency idea)
 - 2026-12-16 06:20 | Nightly-backlog | backlog: Forecast tab and suggested interval, HISTORY lines in sweep-stats new, tighter docs-checks; report sweep-reports/2026-12-16-0615-backlog.md; 6 min, efficiency 82
+- 2026-12-16 07:31 | Nightly-perf-etc | deleted the spent Lifebrained move tools (inventory, export, check, move test) and their mentions (Ricky's answer, 2026-12-14)
+- 2026-12-16 07:31 | Nightly-perf-etc | SQL slice skips tests and timing when the SQL it loads is unchanged (Ricky's answer, 2026-12-14)
+- 2026-12-16 07:31 | Nightly-perf-etc | perf-etc: deleted the Lifebrained move tools, SQL-slice skip rule, reviewed slice 5 (art); report sweep-reports/2026-12-16-0730-perf-etc.md; 1 min, efficiency 80
+- 2026-12-16 09:13 | v14.3 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 14.2 to 14.3; 6 parked BACKLOG entries deleted; no SQL change
+- 2026-12-16 09:40 | main (Docs page) | Dials: interval 75 to 80 (Gh_stF_ssil)
+- 2026-12-16 12:03 | main (docs) | backlog sweep: with no unassigned or own entry to build, it takes other sweeps' open tasks, oldest first, before the test sweep (Ricky)
+- 2026-12-16 12:29 | main (docs) | usage credits: `credits` dial (default $0), rules; sweep cycle paused until Fri 09:10 (Ricky)
+- 2026-12-16 12:30 | main (docs) | HANDOFF: deleted a stale decision to stay under 40 lines
+- 2026-12-16 12:35 | main (docs) | SWEEPS.md: pausing the cycle (Ricky)
+- 2026-12-16 13:06 | main | docs: sweeps use the helper /srv/sweeps/sweep for setup, close and asked dates (SWEEPS.md, The sweep helper; SWEEP-BACKLOG.md)

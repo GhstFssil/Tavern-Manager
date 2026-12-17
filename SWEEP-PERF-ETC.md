@@ -11,7 +11,7 @@ Never change features, sign-in or dev-only rules, addresses in `config.js`, the 
 - 1. The landing: `index.html`, `app.js`, `style.css`, `config.js` (read only).
 - 2. The backlog editor and the Nightly Sweep Questions page: `backlog.html`, `backlog.js`, `backlog.css`, `questions.html`, `questions.js`.
 - 3. The backlog service: `tools/backlog-service/`.
-- 4. etc., SQL: `supabase/tavern-account.sql`, `tools/lifebrained-export.sql`, `tools/lifebrained-check.sql`, `tools/supabase-inventory.sql`.
+- 4. etc., SQL: `supabase/tavern-account.sql`.
 - 5. etc., art: `tools/make_floor.py`, `assets/` (floor, fonts and their licenses), `favicon.svg`.
 - 6. etc., the server copies: `tools/server/` and what `SERVER.md` says about them.
 - 7. etc., the rest: `docs/`, `vendor/` (read only: note versions), `.github/workflows/` (until B5 retires them: read only).
@@ -24,7 +24,7 @@ Make a change only if (a) it saves a measurable amount, (b) the output is provab
 **Nothing worth measuring**: say "nothing to measure" in the report and the message, and go on to economy.
 
 ## The work: slices 4 to 7 (etc.)
-- 4, SQL: run the SQL tests (SWEEPS.md, Testing rules) and read each file for edges (re-running it, an empty table, a user with no profile) and work that grows with the tables (`EXPLAIN` on a filled throwaway database). Never change the SQL here: findings go to Ricky (he runs it in Supabase).
+- 4, SQL: first hash the SQL the test loads (`cat supabase/tavern-account.sql ../BSH-Companion/supabase/{schema,campaigns,username-login}.sql ../Lifebrained/supabase-setup.sql | git hash-object --stdin`). If it equals the state file's `SQL checked:` value, skip the tests and timing and say so. Otherwise note the new value on that line, run the SQL tests (SWEEPS.md, Testing rules) and read the file for edges (re-running it, an empty table, a user with no profile) and work that grows with the tables (`EXPLAIN` on a filled throwaway database). Never change the SQL here: findings go to Ricky (he runs it in Supabase).
 - 5, art: `python3 tools/make_floor.py` in a copy (`git worktree add /tmp/etc HEAD`) must make a `floor.png` identical to the committed one (it is seeded); font files are the ones the CSS loads, each with its license; nothing in `assets/` is unused.
 - 6, the server copies: `sh -n` each shell script and check each copy against the live file `tools/server/README.md` says it is (`diff`, reading only: this is the one thing under `/srv` and `~/.config` this sweep may read, and it never writes there). A copy that differs, a step that would fail, or a claim in `SERVER.md` that isn't so goes to Ricky with a Rec; the sweep never changes a copy here.
 - 7, the rest: `docs/` against the code and `SERVER.md` (stale pages, facts held in two places); `vendor/` is the version ARCHITECTURE.md says.
