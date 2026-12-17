@@ -30,7 +30,7 @@ Two kinds of sweep. A **no-branch sweep** (Branch "none") changes no code and ke
 - Never build from a `## Task:` section of BACKLOG.md.
 
 ## Names
-- Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-12-backlog`. Under the sweep cycle a sweep can run more than once a day, so the prompt gives each run its label, `YYYY-MM-DD HH:MM`: "tonight" and "the night" then mean that run, and `<night>` is `YYYY-MM-DD-HHMM-<tag>` (BACKLOG.md entry codes keep the date). A BACKLOG.md entry starts `(CYYMMDD) <tag>: `, tonight's date as YYMMDD, for example `(C261212) backlog: `.
+- Tonight: today's date in America/Chicago, `YYYY-MM-DD`. `<night>` is `YYYY-MM-DD-<tag>`, for example `2026-12-12-backlog`. Under the sweep cycle a sweep can run more than once a day, so the prompt gives each run its label, `YYYY-MM-DD HH:MM`: "tonight" and "the night" then mean that run, and `<night>` is `YYYY-MM-DD-HHMM-<tag>` (BACKLOG.md entry codes keep the date). A prompt with no label (a run by hand) means no time in any file name: never make one up. A BACKLOG.md entry starts `(CYYMMDD) <tag>: `, tonight's date as YYMMDD, for example `(C261212) backlog: `.
 - Branch sweeps: state `sweep-reports/STATE-<tag>.md`, report `sweep-reports/<night>.md`, screenshots and other files `sweep-reports/<night>/`, all on the branch.
 
 ## State (branch sweeps)
@@ -53,6 +53,7 @@ If the branch has none yet, start with the sweep file's starting values and an e
 - `/srv/sweeps/sweep recs` (the backlog sweep): SWEEP-BACKLOG.md, Asked questions.
 - `/srv/sweeps/sweep usage`: the minutes so far and the usage line.
 - `/srv/sweeps/sweep close <tag> --line "..." --trailer "<attribution line>"` (`--trailer` once for each attribution line this session was given): writes the HISTORY.md line, finishes and pushes the branch, commits `/tmp/sweep-main` to `main`, merges `main` into `next` and prints the usage line ("Writing to main").
+  - **`sweep close` is the last command of the session.** After it succeeds (or exits 2), send the message and run nothing else: no edits, commits, pushes or score changes. Settle the minutes and efficiency score before running it; a mistake noticed later stays. The docs benchmark closes once per repo, so this applies after its last close.
 
 If it stops, it says why: fix that and run the same command again. If you can't, say so in the message. Never resolve a conflict.
 
