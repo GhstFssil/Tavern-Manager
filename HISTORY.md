@@ -319,3 +319,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 21:40 | main | docs: BACKLOG.md watchdog plan entry 5, the cost check of the test watcher after the first full cycle (Ricky)
 - 2026-12-16 21:41 | main (backlog editor) | BACKLOG: added "(R261216) Another idea for this section, but it will be b..." (Gh_stF_ssil)
 - 2026-12-16 21:49 | main (backlog editor) | BACKLOG: edited 2 entries (Gh_stF_ssil)
+- 2026-12-16 22:00 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
