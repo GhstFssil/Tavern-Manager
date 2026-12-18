@@ -55,6 +55,7 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
   - Needs a session (2026-12-16): your answer asks for it in a session you start; it needs a weekly slot in the server's run list and cycle
 - [ ] (C261216) perf-etc: The art slice can't check the floor picture: the server lacks the two Python libraries that draw it (numpy, Pillow); Q: install them there, in a session you start?; Rec: yes (65%); tools/make_floor.py, SWEEP-PERF-ETC.md slice 5; asked 2026-12-16
   - A (Ricky, 2026-12-16): yes
+  - Needs a session (2026-12-17): installing Python libraries is a change to the server itself
 - [ ] (C261216) backlog: Efficiency: the page tests print only failures and the final count (all lines with VERBOSE=1); Q: make it?; Rec: yes (70%); tests/page-mock.js ok(); asked 2026-12-16
   - A (Ricky, 2026-12-16): Clarify what the ask here is.
 

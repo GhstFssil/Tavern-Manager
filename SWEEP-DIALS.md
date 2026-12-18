@@ -9,4 +9,4 @@ The numbers the sweeps work to (SWEEPS.md, Dials). Ricky sets them on the Tavern
 - `edits:tests`: 3: tests the test sweep changes a night, at most
 - `edits:docs`: any: recommendations the docs benchmark writes a night, at most
 - `interval`: 80: minutes between the sweep cycle's slots, at least 15 (SWEEPS.md, The sweep cycle)
-- `credits`: 6: dollars of usage credits the sweeps may spend a week; 0: none (SWEEPS.md, The sweep cycle)
+- `credits`: 20: dollars of usage credits the sweeps may spend a week; 0: none (SWEEPS.md, The sweep cycle)
