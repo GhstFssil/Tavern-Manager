@@ -329,3 +329,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-17 17:53 | main (Docs page) | Dials: credits 6 to 20 (Gh_stF_ssil)
 - 2026-12-17 23:30 | Nightly-backlog | backlog: nothing built; report sweep-reports/2026-12-17-2330-backlog.md; 3 min, efficiency 90
 - 2026-12-18 07:59 | main (Docs page) | Dials: credits 20 to 5 (Gh_stF_ssil)
+- 2026-12-18 09:10 | v16 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog; version 15 to 16; no SQL change

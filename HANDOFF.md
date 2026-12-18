@@ -1,10 +1,10 @@
 # Handoff
-Last updated 2026-12-17 07:30 (watchdog plan step 4, health check, added to `daily-checks`).
+Last updated 2026-12-18 09:10 (version 16 published with the Publish button).
 ## Goal
 Landing page for the whole project ("the Unassuming Tavern") on theunassumingtavern.dev: four doors to Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. Task: Tavern server closed 2026-12-11 (one Tavern account, home server, backlog editor; HISTORY.md). Its leftovers, B4 (backups) and B5 (GitHub sunset), are in BACKLOG.md "Server: on or after 2026-12-20".
 
 ## Done
-- 2026-12-14 09:19: v14.2 published: `next`, `Nightly-backlog` (the Sweeps tab's interval map) and `Nightly-perf-etc` merged. Latest publish (Publish button): 2026-12-16 18:34, version 15 (next, Nightly-backlog).
+- 2026-12-14 09:19: v14.2 published: `next`, `Nightly-backlog` (the Sweeps tab's interval map) and `Nightly-perf-etc` merged. Latest publish (Publish button): 2026-12-18 09:10, version 16 (next, Nightly-backlog).
 - 2026-12-13 16:24: v14.1 published with the Publish button: the Sweeps/Trends page (`sweeps.html`), `tools/docs-checks.sh`, `tools/measure-landing.js`.
 - 2026-12-14: session watchdog (Ricky: a plain program, not a Claude session) installed and run once: `session-watchdog.timer` archives sessions idle 6 hours (`SERVER.md`, Services); copies in `tools/server/` on `next`.
 - 2026-12-14 14:21 (`next`): the Trends page's readout, backlog counts and health HUD work out any finished day the scorecard lacks from the sweep logs and git (`sweep-stats.py` `catch_up`); the 23:45 docs run records a day only a day later. Installed and `backlog-service` restarted 15:05; the code is on `next`, not yet on `main`. Tests: sweep stats 58/58, service 122/122.
