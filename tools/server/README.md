@@ -20,3 +20,5 @@ Copies of what runs on the home server (`SERVER.md` says how they fit together).
 | `session-watchdog.service`, `session-watchdog.timer` | `~/.config/systemd/user/` (timer enabled) |
 | `test-watcher`, `test-watcher-quick.js` | `/srv/sweeps/` (SWEEPS.md, The test watcher) |
 | `test-watcher.service` | `~/.config/systemd/user/` (enabled; started by `nightly`, not a timer) |
+| `daily-checks` | `~/.local/bin/`: daily checks that need no judgement (server copies match the live files, `floor.png` regenerates identically, Poly Runner's builds are byte-identical, no sweep failed in 24 hours, the sweep cycle is running or paused, disk space; no GitHub checks, the mirror goes at B5); writes `/srv/sweeps/logs/daily-checks.txt` (`ok`/`FAIL`/`skip` lines) |
+| `daily-checks.service`, `daily-checks.timer` | `~/.config/systemd/user/` (timer enabled, 03:23 Chicago) |

@@ -97,7 +97,8 @@ async function setup(b, w, who) {
         branches: [{ name: 'next', commits: ['abc1234 Feature <b>x</b>'], release: true }, { name: 'Nightly-backlog', commits: ['def5678 Fix', 'aaa1111 Fix two'], release: true }],
         version: poly ? { from: '218.1', to: '219', kind: 'whole' } : { from: '8', to: '9', kind: 'whole' },
         backlog: ['[x] (C261212) backlog: built one'], sql: poly ? [] : ['supabase/campaigns.sql'],
-        changelog: poly ? 'Version 219\n## Changed\n- Feature x\n' : null });
+        changelog: poly ? 'Version 219\n## Changed\n- Feature x\n' : null,
+        tests: poly ? null : { waiting: 1, running: 0, failed: [{ branch: 'Nightly-backlog', tests: ['roster.js'] }] } });
     }
     if (u.pathname.endsWith('/logs/file')) return json(rt, { name: u.searchParams.get('name'), text: 'log ' + u.searchParams.get('name') + '\n<i>x</i>' });
     const sq = /\/sql\/([a-z-]+)$/.exec(u.pathname);
@@ -293,6 +294,8 @@ async function setup(b, w, who) {
       && (await p.textContent('.dc-pub-branches')).includes('Nightly-backlog: 2 commits, makes a release') && await p.locator('.dc-pub b').count() === 0, w + 'px dev: publish: preview, version and branches, text as text');
     ok((await p.textContent('.dc-pub-sql')).includes('re-run supabase/campaigns.sql') && (await p.textContent('.dc-pub-backlog summary')).startsWith('Deletes 1 parked BACKLOG entry')
       && await p.locator('.dc-pub-changelog').count() === 0 && await p.locator('.dc-pub-sweep').count() === 0, w + 'px dev: publish: SQL, parked entries, no changelog outside Poly Runner');
+    ok((await p.textContent('.dc-pub-tests')) === 'Tests: 1 commit waiting to be tested; Nightly-backlog failed roster.js. You can still publish.' && await p.locator('.dc-pub-do').isVisible(),
+      w + 'px dev: publish: the test watcher warns and does not block');
     ok(t.pubs.length === 0 && t.api.some(a => a === 'POST /api/backlog/publish/bsh-companion?dry=1'), w + 'px dev: publish: the preview is a dry run');
     await p.click('.dc-pub-do'); await p.waitForSelector('.dc-pub .bl-note.warn:has-text("Something moved")');
     ok(t.pubs.length === 1 && t.pubs[0][1].state.main === 'a'.repeat(40) && await p.locator('.dc-pub-do').isVisible(), w + 'px dev: publish: 409 shows a fresh preview');

@@ -7,7 +7,9 @@
 #                           <date>-<HHMM>-<repo>-<tag> and the sweep labels everything "<date> HH:MM", so a sweep that
 #                           runs twice a day overwrites nothing; tools/sweep-stats.py adds its rows to that day
 # The helper (/srv/sweeps/sweep, SWEEPS.md "The sweep helper") sets up each clone before its session starts.
-# Exit 75: another run holds the lock (the cycle tries again next slot).
+# Exit 75: another run holds the lock for over 15 minutes (the cycle tries again next slot). The test watcher
+# (/srv/sweeps/test-watcher, SWEEPS.md "The test watcher") takes the same lock for one test at a time, so a run waits
+# for it; after each sweep session ends, this script starts it (test-watcher.service) to test what the sweep built.
 set -u
 export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
 export NODE_PATH="$(npm root -g 2>/dev/null)"
@@ -16,7 +18,7 @@ ROOT=/srv/sweeps; WORK=$ROOT/work; LOGS=$ROOT/logs; CAP=90m
 mkdir -p "$WORK" "$LOGS"
 HELPER=${SWEEP_HELPER:-$ROOT/sweep}
 exec 9>"$ROOT/.lock"
-flock -n 9 || { echo "nightly: another run is going; quitting"; exit 75; }
+flock -w "${SWEEP_LOCK_WAIT:-900}" 9 || { echo "nightly: another run is going; quitting"; exit 75; }
 STATS=${SWEEP_STATS:-/srv/backlog-service/sweep-stats.py}; rm -f "$ROOT/.credit-stop"
 SLOT=${SWEEP_SLOT:-}; DAY=$(date +%F)   # the day is fixed at the start, so a run past midnight keeps its label
 case "$SLOT" in '') ;; [01][0-9][0-5][0-9]|2[0-3][0-5][0-9]) ;; *) echo "nightly: SWEEP_SLOT must be HHMM"; exit 1 ;; esac
@@ -127,6 +129,7 @@ for l in open(sys.argv[1], errors="replace"):
         if t.strip(): last=t
 print(r or globals().get("last","(no final message)"))' "$LOGS/$night.log"
   } > "$LOGS/$night.md"
+  ${SWEEP_WATCH:-systemctl --user start --no-block test-watcher.service} >/dev/null 2>&1 || true   # no-op while it runs: it looks again before it ends
 }
 
 echo "$SWEEPS" | while IFS='|' read -r key repo tag file name phrase; do

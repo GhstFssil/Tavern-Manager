@@ -28,12 +28,12 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 
 ## Watchdog plan: sessions Ricky starts (sweeps leave this section)
 Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-15). Build in this order. Every step changes the server's scripts or sweep rules.
-- [ ] (C261215) backlog: 4, optional health check (not in the original ask; confirm with Ricky before building): flag a failed sweep, a stopped cycle, a refused GitHub forward, low disk or the GitHub token nearing expiry (2027-03-11).
 - [ ] (C261216) backlog: 5, cost check of the test watcher (Ricky, 2026-12-16): after the first full sweep cycle under the new rules (sweeps resume 2026-12-18 09:10; 15 sweeps), compare each sweep's own cost estimate with the old ones. Method: read the `result` lines of `/srv/sweeps/logs/*.log` (`total_cost_usd`, else the sum of `costUSD` in `model_usage_since_last_result`), with the minutes and `Counts: built` from the `.md` beside it; per sweep type and per item built. Baseline (2026-12-13 to 15, tests run by the sweeps): backlog sweeps $0.30 to $3.00 each, Poly Runner $1.63 to $3.00 for 4 to 8 items in 16 to 17 min; the first run under the new rules (Poly Runner backlog, 2026-12-16 20:30) $0.35, 3 items, 1 min. The $205 a week Ricky quotes is about $2 a point of the weekly limit in the old reports (rounded). Also count: `tests:` entries the watcher added, and how many were real regressions; what the test sweeps cost; whether the widened backlog rule (other sweeps' tasks up to the dial) raised a night's cost. Report in one short table; delete this entry afterwards.
 
 ## Bugs
 
 ## Ideas
+- [ ] (C261218) docs: Poly Runner's BACKLOG.md has 14 `**Q:**` questions under "## Planned" (One Surface Q1-Q6, Progression Q1-Q8, written 2026-12-11) that never show on the Nightly Sweep Questions page, which reads only "## Nightly Sweep Questions"; several `Efficiency:` and `Q:` entries in "## Nightly sweep suggestions" are also missed. Move them into the questions section in the usual `Q: ...; Rec: ... (NN%); where` form, and drop the `**Q:**` notation (Poly Runner BACKLOG.md line 9, SWEEPS.md) so questions live in one place; part of the docs overhaul
 - [ ] (R261217) docs: A session just for cleaning up the docs, needing Ricky: tighten the muddy CLAUDE.md rules (plan versus an explicit go-ahead; where docs-only changes go, `next` or `main`, and when; a docs-only push's HISTORY.md line; the long no-other-session check) and find out why the docs benchmark doesn't catch what isn't kept clean (HANDOFF.md was 42 lines, over its 40-line limit, with the rule to trim stale information on updating it already in place since 2026-12-15); SWEEP-DOCS.md, CLAUDE.md in all five repos
 
 ## Planned
@@ -41,6 +41,8 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 ## Built on Nightly-backlog (not yet published)
 
 ## Nightly Sweep Questions
+- [ ] (C261218) docs: [fact] HANDOFF.md is 40 lines (the rule is under 40) and says sweeps are paused until 2026-12-18 09:10, which has passed: join the two "Watchdog plan step 1" and "step 2" bullets in In progress into one, and drop the pause sentence from the "Sweeps paused" bullet; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, In progress
+- [ ] (C261218) docs: Efficiency: SWEEP-DOCS.md, Writing them, and the top paragraph say each repo gets "one HISTORY.md line", but `sweep close` writes it, so a hand-added line doubles it (happened tonight in Lifebrained); say "`sweep close` writes the HISTORY.md line" there; Q: make it?; Rec: yes (85%); SWEEP-DOCS.md, Writing them
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
   - A (Ricky, 2026-12-12): Read-only weekly sweep.
   - Needs a session (2026-12-13): a new sweep goes in the nightly run's list and the cycle on the server
@@ -49,13 +51,12 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
   - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
   - A (Ricky, 2026-12-14): yes, skip and change-sweep only, in a session you start
   - Needs a session (2026-12-16): your answer asks for it in a session you start; it changes the server's cycle script and the service
-- [ ] (C261215) docs: [fact] HANDOFF.md misses the 2026-12-15 publish: in the 2026-12-14 14:21 Done bullet "the code is on `next`, not yet on `main`" -> "on `main` since the 2026-12-15 11:35 Publish (`next`, `Nightly-backlog`, `Nightly-perf-etc`; no release, still 14.2)"; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done
-  - A (Ricky, 2026-12-15): yes
 - [ ] (C261216) backlog: Sweeps Weekly Digest (R261215): a weekly sweep summarizing all sweeps' work, read in a Sweeps/Trends tab; Q: build the sweep and tab together in a session you start (the server's run list and cycle need a weekly slot)?; Rec: yes, weekly, no code changes, writing one report file on main that the tab shows (70%); tools/server/nightly, tools/server/cycle, docs.js; asked 2026-12-16
   - A (Ricky, 2026-12-16): yes, weekly, no code changes, writing one report file on main that the tab shows
   - Needs a session (2026-12-16): your answer asks for it in a session you start; it needs a weekly slot in the server's run list and cycle
 - [ ] (C261216) perf-etc: The art slice can't check the floor picture: the server lacks the two Python libraries that draw it (numpy, Pillow); Q: install them there, in a session you start?; Rec: yes (65%); tools/make_floor.py, SWEEP-PERF-ETC.md slice 5; asked 2026-12-16
   - A (Ricky, 2026-12-16): yes
+  - Needs a session (2026-12-17): installing Python libraries is a change to the server itself
 - [ ] (C261216) backlog: Efficiency: the page tests print only failures and the final count (all lines with VERBOSE=1); Q: make it?; Rec: yes (70%); tests/page-mock.js ok(); asked 2026-12-16
   - A (Ricky, 2026-12-16): Clarify what the ask here is.
 

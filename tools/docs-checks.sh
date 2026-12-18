@@ -78,3 +78,40 @@ ns = re.search(r'Next slice: *(\S+)', st)
 print('  perf-etc: next slice %s' % (ns.group(1) if ns else '(state not fetched)'))
 EOF
 done
+
+# The shared-rules comparison (SWEEP-DOCS.md, The comparison): each repo's bullets under the shared CLAUDE.md sections
+# (Session economy, Docs, Testing, Shipping, Rules maintenance, from origin/main) against tavern-manager's. Per repo and
+# section: bullets identical, reworded (a close match, shown short), only in tavern-manager, only in the repo. The
+# sweep judges which differences are intended and which are drift.
+echo "== shared rules (each repo against tavern-manager)"
+python3 -I - "$DIR" <<'EOF'
+import difflib, re, subprocess, sys
+D = sys.argv[1]
+SECTIONS = ['Session economy', 'Docs', 'Testing', 'Shipping', 'Rules maintenance']
+def bullets(repo):
+    p = subprocess.run(['git', '-C', '%s/%s' % (D, repo), 'show', 'origin/main:CLAUDE.md'], capture_output=True, text=True, errors='replace')
+    if p.returncode: return None
+    out, sec = {}, None
+    for l in p.stdout.split('\n'):
+        if l.startswith('## '): sec = l[3:].strip()
+        elif l.startswith('- ') and sec in SECTIONS: out.setdefault(sec, []).append(l[2:].strip())
+    return out
+ref = bullets('tavern-manager')
+if ref is None: print('  no tavern-manager CLAUDE.md on origin/main'); sys.exit()
+for repo in ['poly-runner', 'bsh-companion', 'lifebrained', 'portent-companion']:
+    b = bullets(repo)
+    if b is None: print('  %s: no CLAUDE.md on origin/main' % repo); continue
+    for sec in SECTIONS:
+        a, c = list(ref.get(sec, [])), list(b.get(sec, []))
+        same = [x for x in a if x in c]
+        a = [x for x in a if x not in same]; c = [x for x in c if x not in same]
+        reworded = []
+        for x in list(a):
+            best = max(c, key=lambda y: difflib.SequenceMatcher(None, x, y).ratio(), default=None)
+            if best and difflib.SequenceMatcher(None, x, best).ratio() >= 0.6:
+                reworded.append((x, best)); a.remove(x); c.remove(best)
+        print('  %s / %s: %d identical, %d reworded, %d only in tavern-manager, %d only here' % (repo, sec, len(same), len(reworded), len(a), len(c)))
+        for x, y in reworded: print('    ~ %s' % x[:70])
+        for x in a: print('    - %s' % x[:70])
+        for x in c: print('    + %s' % x[:70])
+EOF
