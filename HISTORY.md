@@ -331,3 +331,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-18 07:59 | main (Docs page) | Dials: credits 20 to 5 (Gh_stF_ssil)
 - 2026-12-18 09:10 | v16 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog; version 15 to 16; no SQL change
 - 2026-12-18 09:14 | main (Docs page) | Dials: interval 80 to 48 (Gh_stF_ssil)
+- 2026-12-18 09:20 | main (docs) | docs: docs benchmark: 5 answers applied, five repos scored 8/9 8/9 8/9 7/9 8/9, 30 sweep rows added, 1 docs question, 1 efficiency; 3 min, efficiency 78
