@@ -31,7 +31,9 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
                                     or thinking) and task list; {"running": {"name": null, ...}} between two sweeps
   GET  /api/backlog/sweeps         -> {"running", "sweeps": [{"key", "repo", "tag", "name", "file", "running", "last",
                                     "message", "runs", "avg_minutes", "branch"}], "cycle": {"next", "interval", "last",
-                                    "done", "docs"} or null}  the sweeps manager (read-only): the sweep cycle's state; each
+                                    "done", "docs"} or null, "credits": {"on", "until", "week_reset", "week_usd", "today_usd", "runs", "cap"},
+                                    "pause": {"at", "until"} or null}
+  PUT  /api/backlog/pause          body {"paused": bool} -> {"pause"}: pause or resume the sweep cycle  the sweeps manager (read-only): the sweep cycle's state; each
                                     sweep in SWEEP_SCRIPT's table, its last run and message, its recent run minutes,
                                     and what its Nightly-<tag> branch holds over next (commits, unmerged reports)
   GET  /api/backlog/trends         -> {"commit", "docs": {"columns", "rows"}, "sweeps": {"columns", "rows", "summary", "nights"},
@@ -96,6 +98,7 @@ SWEEP_LOCK = os.environ.get('SWEEP_LOCK', '/srv/sweeps/.lock')
 SWEEP_SCRIPT = os.environ.get('SWEEP_SCRIPT', '/srv/sweeps/nightly')
 SWEEP_CYCLE = os.environ.get('SWEEP_CYCLE', '/srv/sweeps/cycle-state.json')
 SWEEP_CYCLE_SCRIPT = os.environ.get('SWEEP_CYCLE_SCRIPT', '/srv/sweeps/cycle')
+SWEEP_PAUSE = os.environ.get('SWEEP_PAUSE', '/srv/sweeps/paused')   # present: the cycle starts no sweep
 SCORECARD_REPO = os.environ.get('SCORECARD_REPO', 'tavern-manager')
 SWEEP_STATS = os.environ.get('SWEEP_STATS', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sweep-stats.py'))
 TZ = ZoneInfo(os.environ.get('TZ_NAME', 'America/Chicago'))
@@ -524,7 +527,55 @@ def sweeps_view():
     except Exception as e:  # the map is an extra: whatever the cycle's script does, the sweeps still show
         log('sweeps: no day plan: %r' % e)
         day = None
-    return {'running': running, 'sweeps': out, 'cycle': cycle_state(), 'day': day}
+    return {'running': running, 'sweeps': out, 'cycle': cycle_state(), 'day': day, 'credits': credits_view(), 'pause': pause_state()}
+
+
+def pause_state():
+    """The pause in force ({at, until}), or None: the cycle's own rule (paused() in its script)."""
+    try:
+        with open(SWEEP_PAUSE) as f:
+            p = json.load(f)
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        p = None
+    if not isinstance(p, dict):
+        return {'at': None, 'until': None}
+    until = p.get('until')
+    if until and datetime.now(TZ).strftime('%Y-%m-%d %H:%M') >= str(until):
+        return None
+    return {'at': p.get('at'), 'until': until}
+
+
+def set_pause(paused):
+    """Pause (until resumed) or resume the sweep cycle; a sweep already running finishes."""
+    if not isinstance(paused, bool):
+        raise Refusal(400, 'Say whether to pause.')
+    if paused:
+        with open(SWEEP_PAUSE + '.tmp', 'w') as f:
+            json.dump({'at': datetime.now(TZ).strftime('%Y-%m-%d %H:%M'), 'until': None}, f)
+        os.replace(SWEEP_PAUSE + '.tmp', SWEEP_PAUSE)
+    else:
+        try:
+            os.remove(SWEEP_PAUSE)
+        except FileNotFoundError:
+            pass
+    log('sweeps %s' % ('paused' if paused else 'resumed'))
+    return {'pause': pause_state()}
+
+
+def credits_view():
+    """The sweeps' usage-credit spend (sweep-stats.py credits) and the `credits` dial (cap), or None."""
+    try:
+        c = stats_tool().credits(SWEEP_LOGS)
+    except Exception as e:  # an extra: the sweeps still show
+        log('sweeps: no credit figures: %r' % e)
+        return None
+    try:
+        cap = next((d['value'] for d in dials_view(SCORECARD_REPO)['dials'] if d['name'] == 'credits'), 0)
+    except (Refusal, RuntimeError, ValueError):
+        cap = 0
+    return dict(c, cap=cap)
 
 
 def cycle_tool():
@@ -582,7 +633,12 @@ def day_plan(logs, table, now=None):
             else:
                 sim['done'].append(key)
         t = cyc.next_slot(now, iv)
+        pause = pause_state()
         while t.strftime('%Y-%m-%d') == today:
+            if pause and (not pause['until'] or t.strftime('%Y-%m-%d %H:%M') < pause['until']):
+                row(t.strftime('%H:%M'), 'idle', why='paused')
+                t = cyc.next_slot(t, iv)
+                continue
             key, why = cyc.choose(sim, t, iv, list(by_key))
             if key:
                 row(t.strftime('%H:%M'), 'planned', *by_key[key])
@@ -916,6 +972,8 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r'^' + re.escape(PREFIX) + r'/publish/([a-z0-9][a-z0-9-]*)$', path)
         if m:
             return 'publish', m.group(1)
+        if path == PREFIX + '/pause':
+            return 'pause', None
         m = re.match(r'^' + re.escape(PREFIX) + r'/dials/([a-z0-9][a-z0-9-]*)$', path)
         if m:
             return 'dials', m.group(1)
@@ -947,7 +1005,7 @@ class Handler(BaseHTTPRequestHandler):
             kind, name = self.route()
             if kind is None:
                 raise Refusal(404, 'Not found.')
-            if kind in ('repos', 'docs', 'docfile', 'sql', 'sqlfile', 'logs', 'logfile', 'running', 'sweeps', 'trends') and method != 'GET' or kind in ('repo', 'dials') and method not in ('GET', 'PUT') or kind == 'publish' and method != 'POST':
+            if kind in ('repos', 'docs', 'docfile', 'sql', 'sqlfile', 'logs', 'logfile', 'running', 'sweeps', 'trends') and method != 'GET' or kind in ('repo', 'dials') and method not in ('GET', 'PUT') or kind == 'publish' and method != 'POST' or kind == 'pause' and method != 'PUT':
                 raise Refusal(405, 'Method not allowed.')
             if not SUPABASE_URL or not SUPABASE_KEY:
                 raise Refusal(503, 'The backlog service has no Tavern sign-in settings.')
@@ -964,6 +1022,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(200, {'running': sweep_running()})
             if kind == 'sweeps':
                 return self.send_json(200, sweeps_view())
+            if kind == 'pause':
+                return self.send_json(200, set_pause(self.read_body().get('paused')))
             if kind == 'trends':
                 return self.send_json(200, trends_view())
             if kind == 'logfile':

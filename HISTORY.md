@@ -291,10 +291,38 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-16 09:13 | v14.3 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 14.2 to 14.3; 6 parked BACKLOG entries deleted; no SQL change
 - 2026-12-16 09:40 | main (Docs page) | Dials: interval 75 to 80 (Gh_stF_ssil)
 - 2026-12-16 12:03 | main (docs) | backlog sweep: with no unassigned or own entry to build, it takes other sweeps' open tasks, oldest first, before the test sweep (Ricky)
+- 2026-12-16 12:29 | next | usage credits tracked in dollars: sweep-stats credits(), the `credits` dial caps the sweep cycle (default $0), per-run line, Sweeps tab (Ricky)
 - 2026-12-16 12:29 | main (docs) | usage credits: `credits` dial (default $0), rules; sweep cycle paused until Fri 09:10 (Ricky)
 - 2026-12-16 12:30 | main (docs) | HANDOFF: deleted a stale decision to stay under 40 lines
+- 2026-12-16 12:35 | next | Sweeps tab: Pause/Resume sweeps button (/srv/sweeps/paused, PUT /api/backlog/pause) (Ricky)
 - 2026-12-16 12:35 | main (docs) | SWEEPS.md: pausing the cycle (Ricky)
+- 2026-12-16 13:06 | next | tools: sweep helper (git setup, close, asked dates) with its test; nightly runs it and has SWEEPS.md and the sweep file read by separate commands (watchdog plan step 1)
 - 2026-12-16 13:06 | main | docs: sweeps use the helper /srv/sweeps/sweep for setup, close and asked dates (SWEEPS.md, The sweep helper; SWEEP-BACKLOG.md)
+- 2026-12-16 18:07 | Nightly-backlog | backlog: built the Forecast tab's per-repo dial suggestions; report sweep-reports/2026-12-16-backlog.md; 2 min, efficiency 83
 - 2026-12-16 18:07 | Nightly-backlog | Forecast tab suggests each repo's backlog and questions dials from the two backlog health checks (C261216, answered yes)
 - 2026-12-16 18:07 | Nightly-backlog | backlog: built the Forecast tab's per-repo dial suggestions; report sweep-reports/2026-12-16-backlog.md; 2 min, efficiency 83
 - 2026-12-16 18:07 | Nightly-backlog | sweep report and state: efficiency 83, matching the night's HISTORY line
+- 2026-12-16 18:31 | main | docs: sweeps run nothing after sweep close, and runs without a time label put no time in file names (the first real helper run did both)
+- 2026-12-16 18:31 | next | sweep helper: a branch sweep's close ends by telling the session to send its message and run nothing else; installed at /srv/sweeps/sweep
+- 2026-12-16 18:31 | main | docs: HANDOFF records the sweep helper's first real run and the open credits usage line
+- 2026-12-16 18:33 | next | sweep helper: the usage line reads the installed sweep-stats.py (/srv/backlog-service), so a run on credits says so; installed
+- 2026-12-16 18:33 | main | docs: HANDOFF, the credits usage line is fixed
+- 2026-12-16 18:07 | Nightly-backlog | Forecast tab suggests each repo's backlog and questions dials from the two backlog health checks (C261216, answered yes)
+- 2026-12-16 18:07 | Nightly-backlog | backlog: built the Forecast tab's per-repo dial suggestions; report sweep-reports/2026-12-16-backlog.md; 2 min, efficiency 83
+- 2026-12-16 18:07 | Nightly-backlog | sweep report and state: efficiency 83, matching the night's HISTORY line
+- 2026-12-16 18:34 | v15 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog; version 14.3 to 15; 1 parked BACKLOG entries deleted; no SQL change
+- 2026-12-16 19:40 | next | tools: the test watcher (watchdog plan step 2): tools/server/test-watcher, test-watcher-quick.js, test-watcher.service; nightly starts it after each sweep session and waits up to 15 min for the sweep lock; publish.py reports the watcher's view of the Nightly branches in the preview, docs.js shows it (a warning, never a block); tests: test-watcher-smoke 18/18, publish-smoke 39/39, docs-page-smoke 182/182. Installed /srv/sweeps and /srv/backlog-service, backlog-service restarted
+- 2026-12-16 19:55 | main | docs: sweeps run no tests; the test watcher (tools/server/test-watcher in tavern-manager) runs them: SWEEPS.md Testing rules and The test watcher (Tests:/Fixes-test: lines), sweep files' test mentions (Ricky: watchdog plan step 2)
+- 2026-12-16 20:33 | main (Docs page) | Dials: credits 0 to 10 (Gh_stF_ssil)
+- 2026-12-16 20:35 | main (Docs page) | Dials: credits 10 to 6 (Gh_stF_ssil)
+- 2026-12-16 20:50 | main | docs: the test watcher passed a real sweep (Poly Runner backlog, by hand 20:30: nightly started the watcher, 4 named tests passed); BACKLOG.md watchdog step 2 entry deleted, HANDOFF updated (Ricky: watchdog plan step 2 done)
+- 2026-12-16 21:15 | main | docs: SWEEP-BACKLOG.md, a backlog night that built fewer items than the backlog dial goes on to other sweeps' tasks, not only after a night that built nothing (Ricky)
+- 2026-12-16 21:40 | main | docs: BACKLOG.md watchdog plan entry 5, the cost check of the test watcher after the first full cycle (Ricky)
+- 2026-12-16 21:41 | main (backlog editor) | BACKLOG: added "(R261216) Another idea for this section, but it will be b..." (Gh_stF_ssil)
+- 2026-12-16 21:49 | main (backlog editor) | BACKLOG: edited 2 entries (Gh_stF_ssil)
+- 2026-12-16 22:00 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
+- 2026-12-17 07:06 | next | Watchdog plan step 3: `sweep-stats.py update` (all table work without judgement, in place), shared-rules comparison in `tools/docs-checks.sh`, `tools/server/daily-checks` + timer (server copies, floor.png, Poly Runner builds); SWEEP-DOCS.md, SWEEP-PERF-ETC.md, tools/server/README.md updated
+- 2026-12-17 07:06 | next | SERVER.md: Watchdog scripts section (name and plain-words purpose of each)
+- 2026-12-17 09:35 | next | HANDOFF.md: watchdog plan step 3 done; trimmed older Done bullets
+- 2026-12-17 09:44 | main (docs) | BACKLOG.md: docs cleanup session entry (Ricky)
+- 2026-12-17 17:53 | main (Docs page) | Dials: credits 6 to 20 (Gh_stF_ssil)

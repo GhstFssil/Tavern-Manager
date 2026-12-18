@@ -350,6 +350,8 @@
       var d = await api('/sweeps'), body = $('bl-body');
       body.innerHTML = '';
       var live = el('section', 'bl-sec dc-live dc-sweeps-live'); liveRender(live, d.running, true); body.appendChild(live);
+      if (d.pause !== undefined) body.appendChild(pauseBox(d.pause));  // undefined: an older service
+      if (d.credits) body.appendChild(el('p', 'bl-note dc-credits', creditNote(d.credits)));
       if (d.day && d.day.rows.length) body.appendChild(dayMap(d.day));  // no day: an older service
       if (!d.sweeps.length) { body.appendChild(el('p', 'bl-note', 'The nightly script lists no sweeps.')); }
       var byRepo = {}, order = [];
@@ -361,8 +363,32 @@
         sec.appendChild(ul); body.appendChild(sec);
       });
       history.replaceState(null, '', '#' + SWEEPS);
-      show(cycleNote(d.cycle));
+      show(cycleNote(d.cycle, d.pause));
     } catch (e) { failed(e); } finally { busy = false; }
+  }
+
+  // Pause or resume the sweep cycle (PUT /api/backlog/pause).
+  function pauseBox(p) {
+    var box = el('div', 'dc-pause');
+    var until = p && p.until ? ' until ' + p.until : '';
+    var msg = el('p', 'bl-note', p ? 'Sweeps are paused' + until + '. A sweep already running finishes.' : 'Sweeps are on: the cycle starts one each slot.');
+    var b = el('button', 'bl-btn dc-pause-btn', p ? 'Resume sweeps' : 'Pause sweeps'); b.type = 'button';
+    b.addEventListener('click', async function () {
+      b.disabled = true;
+      try { await api('/pause', { paused: !p }, 'PUT'); } catch (e) { b.disabled = false; failed(e); return; }
+      openSweeps();
+    });
+    box.appendChild(msg); box.appendChild(b);
+    return box;
+  }
+
+  // What the sweeps have spent in usage credits (SWEEPS.md, The sweep cycle): the sessions' own estimates.
+  function creditNote(c) {
+    var usd = function (v) { return '$' + Number(v).toFixed(2); };
+    var t = 'Usage credits (sweeps only, estimated): ' + usd(c.week_usd) + ' this week, ' + usd(c.today_usd) + ' today; cap $' + c.cap + ' a week (the credits dial).';
+    if (!c.on) return t;
+    var until = new Date(c.until * 1000).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    return t + ' On credits until ' + until + (c.week_usd >= c.cap ? ': the sweeps wait until then.' : ': the sweeps run until the cap is spent.');
   }
 
   // Today's interval map: the runs so far, the one going, then each slot to come (/sweeps "day").
@@ -383,7 +409,8 @@
   }
 
   // The sweep cycle's state (SWEEPS.md, The sweep cycle): its next slot and interval, the round so far.
-  function cycleNote(c) {
+  function cycleNote(c, paused) {
+    if (paused) return 'Read-only, in run order. The sweep cycle is paused.';
     if (!c || !c.next) return 'Read-only, in run order. The sweep cycle has not started yet.';
     var t = 'Read-only, in run order. The sweep cycle: a slot every ' + c.interval + ' min (the interval dial, Dials tab); next slot ' + c.next.slice(11) + '.';
     if (c.done && c.done.length) t += ' This round so far: ' + c.done.length + ' sweep' + (c.done.length === 1 ? '' : 's') + '.';

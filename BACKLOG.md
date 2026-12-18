@@ -19,16 +19,22 @@ Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads
 - Here: the Server section, B4 and B5. Parking does not move its date: none starts before 2026-12-20.
 - Here: the interval map's skip, move and change controls, if they need a session. The map itself is not parked.
 - Poly Runner: the One Surface phases and questions (with the auto-slab, 360-degree slopes and the two Surface Run items) and Level progression with its questions.
+- [ ] (R261216) Another idea for this section, but it will be best to wait until after collecting at least a few days of data after the friday reset.
+  Consider restructuring the test sweeps by removing the ones that run on individual repos and creating a unified one that runs on all.
+  Instead of running on a set schedule, set up the test watchdog function to trigger another helper function when one or more tests fail, bumping each regular sweep back one interval and adding a run of the new test sweep to the next available slot to fix the error.
+  It would be best to make these new test sessions purely troubleshooters, and offload the current test bookkeeping/benchmarking/improvement functions to other sweeps.
+  Goal: to improve test sweep usage efficiency and close gaps in the new process at the same time.
+  Possible further efficiency improvement: Balance the number of sweeps per repo better and stagger them by blocks (e.g. the backlog block runs the backlog sweeps for all repos), slotting a test troubleshooter in only at the end of a block; that way, the troubleshooter is running as little as possible and more likely to make a worthwhile number of fixes per session, without introducing any risk of a failure in one project escaping into its next sweep.
 
 ## Watchdog plan: sessions Ricky starts (sweeps leave this section)
 Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-15). Build in this order. Every step changes the server's scripts or sweep rules.
-- [ ] (C261215) backlog: 2, test watcher: a plain program on a timer. Ricky (2026-12-15): sweeps run no tests at all (read as every sweep but the test sweep, whose work is running tests), and Publish warns while tests are waiting, running or failed (it doesn't block). Each commit lists its tests in a `Tests:` line in its message (not a per-repo doc). The watcher runs them on new commits on `next` and `Nightly-*`, only while no sweep runs, pausing around the 13:30 reboot. A test failing twice, an overrun or a cut-off test becomes a `tests:` entry under Bugs in that repo's BACKLOG.md (the backlog sweep takes it). The quick browser check goes to the watcher too; a bugs sweep fix's test runs before and after the fix, and the fix is unproven until both are in. Until the watcher runs, sweeps test as now. Changes every SWEEPS.md Testing rules, the Publish button and `tools/server/`.
-- [ ] (C261215) backlog: 3, scripted checks: one command for all the docs benchmark's table updates (it still judges Impact); the five repos' shared-rules comparison in `tools/docs-checks.sh`; a daily script for the slice checks that need no judgement (server copies match the live files, `floor.png` regenerates identically, Poly Runner's byte-identical builds).
 - [ ] (C261215) backlog: 4, optional health check (not in the original ask; confirm with Ricky before building): flag a failed sweep, a stopped cycle, a refused GitHub forward, low disk or the GitHub token nearing expiry (2027-03-11).
+- [ ] (C261216) backlog: 5, cost check of the test watcher (Ricky, 2026-12-16): after the first full sweep cycle under the new rules (sweeps resume 2026-12-18 09:10; 15 sweeps), compare each sweep's own cost estimate with the old ones. Method: read the `result` lines of `/srv/sweeps/logs/*.log` (`total_cost_usd`, else the sum of `costUSD` in `model_usage_since_last_result`), with the minutes and `Counts: built` from the `.md` beside it; per sweep type and per item built. Baseline (2026-12-13 to 15, tests run by the sweeps): backlog sweeps $0.30 to $3.00 each, Poly Runner $1.63 to $3.00 for 4 to 8 items in 16 to 17 min; the first run under the new rules (Poly Runner backlog, 2026-12-16 20:30) $0.35, 3 items, 1 min. The $205 a week Ricky quotes is about $2 a point of the weekly limit in the old reports (rounded). Also count: `tests:` entries the watcher added, and how many were real regressions; what the test sweeps cost; whether the widened backlog rule (other sweeps' tasks up to the dial) raised a night's cost. Report in one short table; delete this entry afterwards.
 
 ## Bugs
 
 ## Ideas
+- [ ] (R261217) docs: A session just for cleaning up the docs, needing Ricky: tighten the muddy CLAUDE.md rules (plan versus an explicit go-ahead; where docs-only changes go, `next` or `main`, and when; a docs-only push's HISTORY.md line; the long no-other-session check) and find out why the docs benchmark doesn't catch what isn't kept clean (HANDOFF.md was 42 lines, over its 40-line limit, with the rule to trim stale information on updating it already in place since 2026-12-15); SWEEP-DOCS.md, CLAUDE.md in all five repos
 
 ## Planned
 
@@ -47,9 +53,11 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
   - A (Ricky, 2026-12-15): yes
 - [ ] (C261216) backlog: Sweeps Weekly Digest (R261215): a weekly sweep summarizing all sweeps' work, read in a Sweeps/Trends tab; Q: build the sweep and tab together in a session you start (the server's run list and cycle need a weekly slot)?; Rec: yes, weekly, no code changes, writing one report file on main that the tab shows (70%); tools/server/nightly, tools/server/cycle, docs.js; asked 2026-12-16
   - A (Ricky, 2026-12-16): yes, weekly, no code changes, writing one report file on main that the tab shows
-- [ ] (C261216) backlog: Forecast's dial suggestions (R261215): only the interval is suggested, for the 12% a day usage goal; Q: should it also suggest each repo's backlog and questions dials, from the health checks (open items about a night's work, open questions about the open items)?; Rec: yes, from those two checks (60%); trends.js forecast(); asked 2026-12-16
-  - A (Ricky, 2026-12-16): yes, from those two checks
-- [ ] (C261216) perf-etc: The art slice can't check the floor picture: the server lacks the two Python libraries that draw it (numpy, Pillow); Q: install them there, in a session you start?; Rec: yes (65%); tools/make_floor.py, SWEEP-PERF-ETC.md slice 5
+  - Needs a session (2026-12-16): your answer asks for it in a session you start; it needs a weekly slot in the server's run list and cycle
+- [ ] (C261216) perf-etc: The art slice can't check the floor picture: the server lacks the two Python libraries that draw it (numpy, Pillow); Q: install them there, in a session you start?; Rec: yes (65%); tools/make_floor.py, SWEEP-PERF-ETC.md slice 5; asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes
+- [ ] (C261216) backlog: Efficiency: the page tests print only failures and the final count (all lines with VERBOSE=1); Q: make it?; Rec: yes (70%); tests/page-mock.js ok(); asked 2026-12-16
+  - A (Ricky, 2026-12-16): Clarify what the ask here is.
 
 ## Watch (untested)
 
