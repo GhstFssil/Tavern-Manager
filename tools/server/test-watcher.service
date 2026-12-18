@@ -1,0 +1,11 @@
+[Unit]
+Description=Test watcher: tests what the sweeps built (/srv/sweeps/test-watcher; SWEEPS.md, The test watcher)
+
+[Service]
+Type=oneshot
+ExecStart=/srv/sweeps/test-watcher
+Nice=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

@@ -235,6 +235,31 @@ def main():
         check('poly: pending entry dated and kept once', c[0]['v'] == 'v219' and c[0]['d'] == 'Dec 13, 2026' and c[1]['v'] == 'v218.3', c[:2])
         pr.commit('Docs and src only', {'src/notes.js': 'n\n'}, 'next')
         check('poly: a change outside its release paths makes no release', preview(pr)['version']['kind'] == 'none')
+        # the test watcher's view (tools/server/test-watcher): waiting, running, failed; docs-only commits count for nothing
+        t2 = os.path.join(tmp, 't2'); os.makedirs(t2)
+        tr = Repo(t2, 'tavern-manager', {'app.js': "const APP_VERSION = '11';\n"})
+        state_file = os.path.join(tmp, 'tests-state.json')
+        publish.TESTS_STATE = state_file
+        tr.commit('A', {'x.js': '1\n'}, 'Nightly-backlog')
+        a = tr.rev('Nightly-backlog')
+        tr.commit('B', {'x.js': '2\n'}, 'Nightly-backlog')
+        b = tr.rev('Nightly-backlog')
+        tr.commit('C', {'y.js': '1\n'}, 'Nightly-perf-etc')
+        c = tr.rev('Nightly-perf-etc')
+        tr.commit('Notes', {'NOTES.md': 'n\n'}, 'Nightly-perf-etc')
+        check('tests: None when the watcher has not run here', preview(tr)['tests'] is None)
+        with open(state_file, 'w') as f:
+            json.dump({'repos': {'tavern-manager': {'commits': {a: {'status': 'passed'}, b: {'status': 'running'}}}}}, f)
+        t = preview(tr)['tests']
+        check('tests: one running, one waiting (the docs-only commit counts for nothing), none failed',
+              t == {'waiting': 1, 'running': 1, 'failed': []}, t)
+        with open(state_file, 'w') as f:
+            json.dump({'repos': {'tavern-manager': {'commits': {a: {'status': 'failed', 'failed': ['roster.js']},
+                       b: {'status': 'failed', 'failed': ['roster.js', 'sql.mjs']}, c: {'status': 'passed'}}}}}, f)
+        t = preview(tr)['tests']
+        check('tests: failures grouped by branch, a failure never blocks the publish',
+              t == {'waiting': 0, 'running': 0, 'failed': [{'branch': 'Nightly-backlog', 'tests': ['roster.js', 'sql.mjs']}]}
+              and go(tr, preview(tr))['pushed'], t)
     finally:
         print('%d passed, %d failed' % (passed, failed))
         if failed:

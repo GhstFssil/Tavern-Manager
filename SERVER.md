@@ -50,6 +50,17 @@ If Remote Control keeps exiting, run it by hand in tmux (`tmux new -s claude`, t
 - Tools for the tests: Node 22 with its npm (NodeSource apt repo, `/etc/apt/sources.list.d/nodesource.list`, updated by unattended-upgrades via `52unattended-upgrades-nodesource`; `/usr/etc/npmrc` keeps global modules in `/usr/local`), Python `markdown` (apt `python3-markdown`, for BSH's `tools/build_guide.py`), Playwright for Python (`pip --user`) and node (global, same version), Chromium headless shell in `~/.cache/ms-playwright`. Node scripts need `NODE_PATH=$(npm root -g)` (the script sets it).
 - The rules for the sweeps themselves are each repo's `SWEEPS.md`.
 
+## Watchdog scripts
+Plain programs (no Claude usage) that do the routine work the sweeps used to do. Copies are in `tools/server/` (`tools/server/README.md` says where each lives); the first two are in `tools/`.
+| Script | What it does |
+|---|---|
+| `sweep` | the sweeps' routine git work (open a clean clone, merge the shared branches, close and push) in a few commands, so a sweep spends no time on it |
+| `test-watcher`, `test-watcher-quick.js` | after each sweep, runs the tests on what the sweep built on its `Nightly-*` branch and writes any failure into BACKLOG.md as a `tests:` entry |
+| `daily-checks` | once a day (03:23): checks the server's copies match the live files, `floor.png` regenerates the same, Poly Runner's builds are identical twice, no sweep failed in the last 24 hours, the sweep cycle is running (or paused), and the disks have room; results in `/srv/sweeps/logs/daily-checks.txt` |
+| `session-watchdog` | four times a day: archives Remote Control sessions idle for 6 hours so they don't pile up |
+| `docs-checks.sh` | the docs benchmark's mechanical checks for all five repos (rule counts, HANDOFF and BACKLOG form, HISTORY lines, versions) and the comparison of their shared rules |
+| `sweep-stats.py` | the benchmark's tables: `new` lists finished sweeps' stats; `update` fills in all the other scorecard tables |
+
 ## Mirror until B5
 GitHub stays in step until Ricky archives it at B5; then this section goes (with `post-receive`'s forward, `sync-from-github`, `git-sync.timer` and the token).
 - Every push to the server is forwarded to GitHub. It never forces: if GitHub has moved on, the push says "NOT forwarded" and `/srv/git/forward.log` says why (both sides changed the same branch: merge and push again). The working copies' `github` remote is for reading only.

@@ -63,6 +63,16 @@
     if (v.kind === 'decimal') return 'Version ' + v.from + ' \u2192 ' + v.to + ' (nightly fixes: one decimal per branch that makes a release).';
     return 'No release: only docs, tests or tools change. The version stays ' + v.from + '.';
   }
+  // The test watcher's view of the nightly branches' commits (a warning only: publishing never waits for tests).
+  function pubTests(t) {
+    if (!t) return null;
+    var parts = [];
+    if (t.waiting) parts.push(plural(t.waiting, 'commit') + ' waiting to be tested');
+    if (t.running) parts.push(plural(t.running, 'commit') + ' being tested now');
+    t.failed.forEach(function (f) { parts.push(f.branch + ' failed ' + f.tests.join(', ')); });
+    return parts.length ? el('p', 'bl-note warn dc-pub-tests', 'Tests: ' + parts.join('; ') + '. You can still publish.')
+      : el('p', 'bl-note dc-pub-tests', 'Tests: the nightly branches\' commits all passed.');
+  }
   function pubRender(d, note) {
     var box = $('dc-pub'), name = REPO_LABELS[d.repo] || d.repo; box.innerHTML = '';
     box.appendChild(el('h2', '', 'Publish ' + name));
@@ -81,6 +91,7 @@
       li.appendChild(det); ul.appendChild(li);
     });
     box.appendChild(el('h3', '', 'Merged into main')); box.appendChild(ul);
+    var tw = pubTests(d.tests); if (tw) box.appendChild(tw);
     if (d.backlog.length) {
       var bd = el('details', 'dc-pub-backlog'); bd.appendChild(el('summary', '', 'Deletes ' + d.backlog.length + ' parked BACKLOG ' + (d.backlog.length === 1 ? 'entry' : 'entries') + ' (Built on Nightly-backlog)'));
       var bl = el('ul'); d.backlog.forEach(function (x) { bl.appendChild(el('li', '', x)); }); bd.appendChild(bl); box.appendChild(bd);

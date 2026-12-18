@@ -1,0 +1,7 @@
+[Unit]
+Description=Daily checks that need no judgement (server copies, floor.png, Poly Runner builds)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/daily-checks
+SuccessExitStatus=1
