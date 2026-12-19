@@ -1,8 +1,8 @@
 Next slice: 7
 
-## Tests added by nights
+## Tests added by runs
 
-## Time and efficiency by nights
+## Time and efficiency by runs
 - 2026-12-12-perf-etc: 2 min, efficiency 85
 - 2026-12-12-run2-perf-etc: 5 min, efficiency 80
 - 2026-12-13-1500-perf-etc: 2 min, efficiency 85
