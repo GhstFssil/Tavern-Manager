@@ -14,7 +14,7 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
   PUT  /api/backlog/dials/<repo>   body {"base", "values": {name: whole number, or "any" for edits:*}}
                                    -> 200 {"commit"} one commit (SWEEP-DIALS.md + its HISTORY.md line); 409 as above
   GET  /api/backlog/docs/<repo>    -> {"repo", "branches": [{"name", "commit", "files": [{"path", "size"}]}]}
-                                    every .md file on main, next and each Nightly-* branch (read-only)
+                                    every .md file on main, next and each Sweep-* branch (read-only)
   GET  /api/backlog/docs/<repo>/file?branch=<b>&path=<p>
        -> {"repo", "branch", "commit", "path", "text"}  one of those files
   GET  /api/backlog/sql            -> {"files": [{"repo", "file", "tag", "date", "size", "previous", "changed"}]}
@@ -22,7 +22,7 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
                                     previous = the release before that has one, changed = differs from it
   GET  /api/backlog/sql/<repo>     -> {"repo", "file", "tag", "text"}  that file
   GET  /api/backlog/logs           -> {"logs": [{"name", "date", "repo", "sweep", "started", "ended", "status", "ok", "size"}]}
-                                    the nightly sweep summaries (<date>-<repo>-<tag>.md in SWEEP_LOGS), newest first
+                                    the sweep summaries (<date>-<repo>-<tag>.md in SWEEP_LOGS), newest first
   GET  /api/backlog/logs/file?name=<name>  -> {"name", "text"}  one of them (never the .log whole sessions)
   GET  /api/backlog/logs/running   -> {"running": null | {"name", "repo", "tag", "sweep", "started", "last", "minutes",
                                     "idle", "tools", "message", "steps": [{"at", "what"}], "todos": [{"text", "status"}]}}
@@ -35,19 +35,19 @@ and listens on localhost only (Caddy sends /api/backlog/* here).
                                     "pause": {"at", "until"} or null}
   PUT  /api/backlog/pause          body {"paused": bool} -> {"pause"}: pause or resume the sweep cycle  the sweeps manager (read-only): the sweep cycle's state; each
                                     sweep in SWEEP_SCRIPT's table, its last run and message, its recent run minutes,
-                                    and what its Nightly-<tag> branch holds over next (commits, unmerged reports)
+                                    and what its Sweep-<tag> branch holds over next (commits, unmerged reports)
   GET  /api/backlog/trends         -> {"commit", "docs": {"columns", "rows"}, "sweeps": {"columns", "rows", "summary", "nights"},
                                     "backlog": {"columns", "rows", "summary"}, "progress": {"columns", "rows", "summary"},
                                     "usage": {"columns", "rows", "goal", "cycles": {"columns", "rows"}}, "health": [{"key", "name", "status", "now",
-                                    "target", "text", "dial"}]}  everything the nightly run scores and tracks, from
+                                    "target", "text", "dial"}]}  everything the sweep run scores and tracks, from
                                     DOCS-SCORECARD.md on SCORECARD_REPO's main: the docs scores, the sweep stats (each
-                                    row with its stat score; summary and night totals), the backlog counts, the work done
-                                    per night (readout), usage per day and per cycle and the health HUD, summed up by SWEEP_STATS
+                                    row with its stat score; summary and daily totals), the backlog counts, the work done
+                                    per day (readout), usage per day and per cycle and the health HUD, summed up by SWEEP_STATS
                                     (tools/sweep-stats.py, installed beside this file). A finished day the scorecard
                                     doesn't have yet gets its backlog counts and progress from SWEEP_LOGS and git
   POST /api/backlog/publish/<repo>?dry=1  body {}  -> {"repo", "state", "branches": [{"name", "commits", "release"}],
                                     "version": {"from", "to", "kind"}, "backlog", "sql", "changelog", "nothing",
-                                    "commit", "sweep_running"}  the Publish button's preview: next and every Nightly-*
+                                    "commit", "sweep_running"}  the Publish button's preview: next and every Sweep-*
                                     merged into main and bumped in a throwaway clone (publish.py, beside this file);
                                     nothing pushed. 409 {"error", "conflict": {"merge", "files"}} on a merge conflict
   POST /api/backlog/publish/<repo>  body {"state", "changelog"?}  -> the same plus "pushed": true: does it for real
@@ -62,8 +62,8 @@ into the repo itself, so the usual post-receive hook deploys and forwards it.
 Settings (environment): GIT_ROOT (default /srv/git), SUPABASE_URL, SUPABASE_KEY
 (the publishable key from the landing's config.js), HOST (127.0.0.1), PORT (8090),
 TZ_NAME (America/Chicago, for HISTORY.md times), RELEASES_ROOT (/srv/releases),
-SWEEP_LOGS (/srv/sweeps/logs), SWEEP_LOCK (/srv/sweeps/.lock, the nightly run's lock; only looked up in
-/proc/locks, never taken), SWEEP_SCRIPT (/srv/sweeps/nightly, read for its table of sweeps), SWEEP_CYCLE (/srv/sweeps/cycle-state.json), SWEEP_CYCLE_SCRIPT
+SWEEP_LOGS (/srv/sweeps/logs), SWEEP_LOCK (/srv/sweeps/.lock, the sweep run's lock; only looked up in
+/proc/locks, never taken), SWEEP_SCRIPT (/srv/sweeps/run, read for its table of sweeps), SWEEP_CYCLE (/srv/sweeps/cycle-state.json), SWEEP_CYCLE_SCRIPT
 (/srv/sweeps/cycle, loaded for its slot rules, never run as the cycle), SCORECARD_REPO
 (tavern-manager), SWEEP_STATS (sweep-stats.py beside this file).
 """
@@ -95,7 +95,7 @@ RELEASES_ROOT = os.environ.get('RELEASES_ROOT', '/srv/releases')
 SQL_FILES = {'bsh-companion': 'campaigns.sql', 'lifebrained': 'supabase-setup.sql', 'portent-companion': 'portent.sql'}   # repo -> its release's SQL file
 SWEEP_LOGS = os.environ.get('SWEEP_LOGS', '/srv/sweeps/logs')
 SWEEP_LOCK = os.environ.get('SWEEP_LOCK', '/srv/sweeps/.lock')
-SWEEP_SCRIPT = os.environ.get('SWEEP_SCRIPT', '/srv/sweeps/nightly')
+SWEEP_SCRIPT = os.environ.get('SWEEP_SCRIPT', '/srv/sweeps/run')
 SWEEP_CYCLE = os.environ.get('SWEEP_CYCLE', '/srv/sweeps/cycle-state.json')
 SWEEP_CYCLE_SCRIPT = os.environ.get('SWEEP_CYCLE_SCRIPT', '/srv/sweeps/cycle')
 SWEEP_PAUSE = os.environ.get('SWEEP_PAUSE', '/srv/sweeps/paused')   # present: the cycle starts no sweep
@@ -110,7 +110,7 @@ MAX_SUMMARY = 200               # characters
 AUTH_CACHE_SECONDS = 60
 REPO_RE = re.compile(r'^[a-z0-9][a-z0-9-]*$')
 SHA_RE = re.compile(r'^[0-9a-f]{40}$')
-BRANCH_RE = re.compile(r'^(main|next|Nightly-[A-Za-z0-9._-]+)$')   # the branches the docs reader shows
+BRANCH_RE = re.compile(r'^(main|next|Sweep-[A-Za-z0-9._-]+)$')   # the branches the docs reader shows
 MAX_DOC = 4 * 1024 * 1024       # one doc the reader sends, bytes
 LOG_RE = re.compile(r'^(\d{4}-\d{2}-\d{2})-([a-z0-9][a-z0-9-]*)\.md$')   # a sweep summary's file name
 LOG_HEAD_RE = re.compile(r'^Sweep: (.+) \(([a-z0-9-]+)\)\. Started (\S+ \S+), ended ([^,]+), (.+?)\. Whole session', re.M)
@@ -177,7 +177,7 @@ def read_file(name, commit, path):
 
 
 def doc_branches(name):
-    """main, next, then each Nightly-* branch, each with its .md files (path, size)."""
+    """main, next, then each Sweep-* branch, each with its .md files (path, size)."""
     out = []
     refs = git(name, 'for-each-ref', '--format=%(refname:short) %(objectname)', 'refs/heads/').decode().split('\n')
     pairs = [l.split(' ') for l in refs if l.strip()]
@@ -321,8 +321,8 @@ def sweep_log(name):
 # ---------- the running sweep, the sweeps manager ----------
 
 def sweep_lock_held():
-    """True if some process holds the nightly run's lock. Looked up in /proc/locks (by inode), never taken:
-    taking it, even for a moment, could make the night's `flock -n` give up. None if it can't be told."""
+    """True if some process holds the sweep run's lock. Looked up in /proc/locks (by inode), never taken:
+    taking it, even for a moment, could make a run's `flock -n` give up. None if it can't be told."""
     try:
         ino = os.stat(SWEEP_LOCK).st_ino
     except OSError:
@@ -340,7 +340,7 @@ def sweep_lock_held():
 
 
 def sweep_table():
-    """[(key, repo, tag, file, name)] from the nightly script's SWEEPS table, in run order."""
+    """[(key, repo, tag, file, name)] from the run script's SWEEPS table, in run order."""
     try:
         with open(SWEEP_SCRIPT, errors='replace') as f:
             text = f.read(256 * 1024)
@@ -482,10 +482,10 @@ def run_minutes(started, ended):
 
 
 def branch_over_next(repo, tag):
-    """What Nightly-<tag> holds that next (or main, if there's no next) doesn't, or None if it has no such branch."""
+    """What Sweep-<tag> holds that next (or main, if there's no next) doesn't, or None if it has no such branch."""
     if repo not in repos():
         return None
-    br = 'Nightly-' + tag
+    br = 'Sweep-' + tag
     def has(b):
         try:
             git(repo, 'rev-parse', '--verify', '-q', 'refs/heads/%s^{commit}' % b)
@@ -692,7 +692,7 @@ def scores_table(text):
         if line.startswith('#'):
             inside = line.strip() == '## Scores'
             continue
-        if inside and line.startswith('| Night |'):
+        if inside and line.startswith('| Day |'):
             cols = [c.strip() for c in line.strip().strip('|').split('|')]
             break
     return cols, (stats_tool().table_rows(text, '## Scores', len(cols)) if cols else [])

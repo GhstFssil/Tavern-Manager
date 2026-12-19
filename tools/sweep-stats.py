@@ -1,34 +1,34 @@
 #!/usr/bin/env python3
-"""Nightly sweep stats for the docs benchmark (SWEEP-DOCS.md, Sweep efficiency).
+"""Sweep stats for the docs benchmark (SWEEP-DOCS.md, Sweep efficiency).
 
   python3 tools/sweep-stats.py new [--table DOCS-SCORECARD.md] [--logs /srv/sweeps/logs] [--git /srv/git]
-      Table rows for every finished sweep in the logs that the table doesn't have yet (night + sweep), oldest
+      Table rows for every finished sweep in the logs that the table doesn't have yet (day + sweep), oldest
       first, with Impact "?" for the benchmark to judge. Read from each sweep's summary (.md: start, end, how it
       ended, its own efficiency score) and whole session (.log: turns, tokens, cost), and its repo's commits
       made between its start and end (every branch, no merges; files and lines leave out HISTORY.md).
   python3 tools/sweep-stats.py update [--table ...] [--logs ...] [--git ...]
       All the table work that needs no judgement, written into the table file in place: appends the new rows of
-      "Backlog by nights", "Usage by nights" and "Progress by nights", then replaces the efficiency, backlog, progress,
+      "Backlog by days", "Usage by days" and "Progress by days", then replaces the efficiency, backlog, progress,
       usage and usage-by-cycles trend tables. Run after `new`'s rows (Impact judged) are appended.
   python3 tools/sweep-stats.py backlog [--table ...] [--logs ...] [--git ...]
-      "Backlog by nights" rows the table doesn't have yet, one per repo per finished night: its open questions
-      (under "## Nightly Sweep Questions") and open items (every other `- [ ]` entry) in BACKLOG.md on `main` at the
-      end of the night's run, and how many of each the run added and removed (its first sweep's start against its
+      "Backlog by days" rows the table doesn't have yet, one per repo per finished day: its open questions
+      (under "## Sweep Questions") and open items (every other `- [ ]` entry) in BACKLOG.md on `main` at the
+      end of the day's run, and how many of each the run added and removed (its first sweep's start against its
       last one's end, so daytime edits don't count; an entry moved into the questions is an item removed and a
-      question added). A night still running is left for the next night.
+      question added). A day still running is left for the next day.
   python3 tools/sweep-stats.py backlog-trends [--table ...]
-      Each count's average and trend per repo, and for all repos (night totals).
+      Each count's average and trend per repo, and for all repos (day totals).
   python3 tools/sweep-stats.py progress [--table ...] [--logs ...] [--git ...]
-      "Progress by nights" rows the table doesn't have yet, one per repo per finished night: items completed in the
+      "Progress by days" rows the table doesn't have yet, one per repo per finished day: items completed in the
       run (from git: newly parked under "## Built on ..." or gone from the open items, not moved to the questions),
-      Ricky's answers since the previous night's run (`- A (Ricky...` lines added on `main`), and the sweeps' own
+      Ricky's answers since the previous day's run (`- A (Ricky...` lines added on `main`), and the sweeps' own
       Counts lines summed (built, added, asked, resolved, own; "-" before the sweeps wrote them).
   python3 tools/sweep-stats.py progress-trends [--table ...]
       The readout: completed, answered, contributions (built + added + asked + resolved + own) and own, each its
-      average a night and last night's, per repo and all repos. health() (used by the backlog service's /trends)
+      average a day and yesterday's, per repo and all repos. health() (used by the backlog service's /trends)
       gives the efficiency health HUD from the backlog, progress and usage tables.
   python3 tools/sweep-stats.py usage [--table ...] [--logs ...]
-      "Usage by nights" rows the table doesn't have yet, one per finished sweep: the weekly usage percent at its
+      "Usage by days" rows the table doesn't have yet, one per finished sweep: the weekly usage percent at its
       session's first and last reading (the rate_limit_event lines in its .log, seven-day window), what the sweep
       itself used (the rise between them; under 2%, its five-hour window's rise / 12, rounded up to a tenth, since
       whole weekly percents hide a small run), and what everything else used since the previous sweep's last reading
@@ -38,28 +38,28 @@
       other use and the week's percent at the end; today, not over yet, is marked "(so far)" and left out of the
       averages and trends.
   python3 tools/sweep-stats.py usage-cycles [--table ...]
-      Per cycle (a round of the sweep cycle: every sweep but the docs benchmark once; before the cycle, each night
+      Per cycle (a round of the sweep cycle: every sweep but the docs benchmark once; before the cycle, each day
       was one): its first and last run, sweeps, hours to the next cycle's start, the sweeps' total, other use and the
       week's percent at its end; the cycle still going is marked "(so far)" and left out of the averages and trends.
       The docs benchmark runs once a day, not once a cycle: its own use counts per day only.
   python3 tools/sweep-stats.py trends [--table DOCS-SCORECARD.md]
-      The summary table: per sweep, each stat's average over all its nights and its trend (the mean of its
-      last 7 nights less the mean of the 7 before; blank under 8 nights), the stat score and its gap to the
+      The summary table: per sweep, each stat's average over all its days and its trend (the mean of its
+      last 7 days less the mean of the 7 before; blank under 8 days), the stat score and its gap to the
       sweep's own score. Plus an All row.
 
 Logs are <date>-<HHMM>-<repo>-<tag>.md/.log from the sweep cycle (since 2026-12-12): each run's rows are labelled
-"<date> HH:MM", and every total "a night" (night totals, backlog, progress, usage per night) is per day: all the runs
-that started that date, counted once the day has passed. Older logs: <date>-<repo>-<tag>, one night each, and
-<date>-run2-<repo>-<tag> (the old SWEEP_RUN exception), its own night "<date> run 2".
+"<date> HH:MM", and every total "a day" (day totals, backlog, progress, usage per day) is per day: all the runs
+that started that date, counted once the day has passed. Older logs: <date>-<repo>-<tag>, one day each, and
+<date>-run2-<repo>-<tag> (the old SWEEP_RUN exception), its own day "<date> run 2".
 
-The table lives in DOCS-SCORECARD.md under "### Stats by nights" (appended, never edited, except a "?" Impact
+The table lives in DOCS-SCORECARD.md under "### Stats by days" (appended, never edited, except a "?" Impact
 the benchmark fills in later). Columns: COLUMNS below.
 
-Stat score, 1 to 100, per night (needs Impact):
+Stat score, 1 to 100, per day (needs Impact):
   output   = OUTPUT[impact]: 0 -> 10 (nothing done, or it failed), 1 -> 60 (share checked, nothing to show),
              2 -> 80 (solid: an item built, a fix with tests, a real finding), 3 -> 100 (major)
-  economy  = min(1, the sweep's median cost over its earlier nights / tonight's cost)    (1 with no earlier night)
-  speed    = min(1, the sweep's median minutes over its earlier nights / tonight's minutes)
+  economy  = min(1, the sweep's median cost over its earlier days / this run's cost)    (1 with no earlier day)
+  speed    = min(1, the sweep's median minutes over its earlier days / this run's minutes)
   stat     = output x (0.75 + 0.25 x (0.6 x economy + 0.4 x speed)), halved if it didn't finish, rounded
 So a sweep at its usual cost and time scores its output; one that costs twice its usual and takes twice as long
 loses an eighth. Gap = own score - stat score: positive means it rates itself higher than its stats do.
@@ -77,19 +77,19 @@ import time
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo('America/Chicago')
-COLUMNS = ['Night', 'Sweep', 'Ended', 'Own', 'Min', 'Turns', 'Tokens k', 'Out k', 'Cost $', 'Commits', 'Files', 'Lines', 'Impact']
-HEADING = '### Stats by nights'
+COLUMNS = ['Day', 'Sweep', 'Ended', 'Own', 'Min', 'Turns', 'Tokens k', 'Out k', 'Cost $', 'Commits', 'Files', 'Lines', 'Impact']
+HEADING = '### Stats by days'
 OUTPUT = {0: 10, 1: 60, 2: 80, 3: 100}
 HISTORY_WINDOW = 14       # earlier nights the medians use
 TREND = 7
-# <date>[-runN|-HHMM]-<repo>-<tag>: runN from the old nightly script's SWEEP_RUN, HHMM from the sweep cycle
+# <date>[-runN|-HHMM]-<repo>-<tag>: runN from the old run script's SWEEP_RUN, HHMM from the sweep cycle
 LOG_RE = re.compile(r'^(?P<date>\d{4}-\d{2}-\d{2})(?:-run(?P<run>[2-9]))?(?:-(?P<slot>[0-2]\d[0-5]\d))?-(?P<rest>.+)\.(?P<ext>md|log)$')
 SLOT_LABEL_RE = re.compile(r' \d\d:\d\d$')
 
 
 def run_of(m):
     """One sweep run's label, the first column of its per-sweep rows: its date, "<date> run N" (an extra run of a
-    day under the old nightly script) or, under the sweep cycle, "<date> HH:MM" (its start), so a sweep that runs
+    day under the old run script) or, under the sweep cycle, "<date> HH:MM" (its start), so a sweep that runs
     twice a day keeps both rows."""
     if m.group('slot'):
         return '%s %s:%s' % (m.group('date'), m.group('slot')[:2], m.group('slot')[2:])
@@ -97,7 +97,7 @@ def run_of(m):
 
 
 def day_of(label):
-    """The night (the day, since the sweep cycle) a run label counts toward: "<date> HH:MM" counts toward its
+    """The day a run label counts toward: "<date> HH:MM" counts toward its
     date; the old labels are their own night."""
     return SLOT_LABEL_RE.sub('', label)
 
@@ -204,7 +204,7 @@ def fmt(v, nd=0):
 
 
 def collect(logs, git_root, history=None):
-    """{(night, sweep): row} for every finished sweep in the logs; `history`, if given, gets each one's HISTORY.md lines."""
+    """{(day, sweep): row} for every finished sweep in the logs; `history`, if given, gets each one's HISTORY.md lines."""
     rows = {}
     try:
         names = sorted(os.listdir(logs))
@@ -266,7 +266,7 @@ def read_text(path):
 
 
 def read_table(path):
-    """The rows under "### Stats by nights"."""
+    """The rows under "### Stats by days"."""
     return table_rows(read_text(path), HEADING, len(COLUMNS))
 
 
@@ -278,7 +278,7 @@ def num(v):
 
 
 def stat_scores(rows):
-    """[(row, stat or None)] in table order; medians from each sweep's earlier nights."""
+    """[(row, stat or None)] in table order; medians from each sweep's earlier days."""
     seen, out = {}, []
     for r in sorted(rows, key=lambda r: r[0]):
         d = dict(zip(COLUMNS, r))
@@ -316,7 +316,7 @@ def avg_trend(vals, nd=0):
 
 
 ND = {'Cost $': 2, 'Impact': 1}   # decimals shown
-SUMMARY = ['Sweep', 'Nights', 'Own', 'Stat', 'Gap', 'Min', 'Turns', 'Tokens k', 'Cost $', 'Commits', 'Lines', 'Impact']
+SUMMARY = ['Sweep', 'Days', 'Own', 'Stat', 'Gap', 'Min', 'Turns', 'Tokens k', 'Cost $', 'Commits', 'Lines', 'Impact']
 
 
 def mean(vals):
@@ -325,17 +325,17 @@ def mean(vals):
 
 
 def night_totals(scored):
-    """Per night: scores and impact as means over its sweeps, the rest summed."""
+    """Per day: scores and impact as means over its sweeps, the rest summed."""
     out = []
-    for n in sorted(set(day_of(d['Night']) for d, _ in scored)):
-        items = [x for x in scored if day_of(x[0]['Night']) == n]
+    for n in sorted(set(day_of(d['Day']) for d, _ in scored)):
+        items = [x for x in scored if day_of(x[0]['Day']) == n]
 
         def total(col):
             vals = [num(d[col]) for d, _ in items if num(d[col]) is not None]
             return sum(vals) if vals else None
         own = mean([num(d['Own']) for d, _ in items])
         stat = mean([s for _, s in items])
-        out.append({'Night': n, 'Sweeps': len(items), 'Own': own, 'Stat': stat,
+        out.append({'Day': n, 'Sweeps': len(items), 'Own': own, 'Stat': stat,
                     'Gap': own - stat if own is not None and stat is not None else None,
                     'Min': total('Min'), 'Turns': total('Turns'), 'Tokens k': total('Tokens k'), 'Cost $': total('Cost $'),
                     'Commits': total('Commits'), 'Lines': total('Lines'), 'Impact': mean([num(d['Impact']) for d, _ in items])})
@@ -355,7 +355,7 @@ def summary(rows):
         cells += [avg_trend([num(d[c]) for d, _ in items], ND.get(c, 0)) for c in SUMMARY[5:]]
         out.append(cells)
     per = night_totals(scored)
-    out.append(['All (night totals; scores and impact: means)', str(len(per))] + [avg_trend([p[c] for p in per], ND.get(c, 0)) for c in SUMMARY[2:]])
+    out.append(['All (day totals; scores and impact: means)', str(len(per))] + [avg_trend([p[c] for p in per], ND.get(c, 0)) for c in SUMMARY[2:]])
     return out
 
 
@@ -369,21 +369,21 @@ def trends(rows):
 
 # ---------- backlog trends ----------
 
-BL_HEADING = '### Backlog by nights'
-BL_COLUMNS = ['Night', 'Repo', 'Questions', 'Items', 'Q added', 'Q removed', 'Items added', 'Items removed']
-BL_SUMMARY = ['Repo', 'Nights', 'Questions', 'Items', 'Q added', 'Q removed', 'Items added', 'Items removed']
+BL_HEADING = '### Backlog by days'
+BL_COLUMNS = ['Day', 'Repo', 'Questions', 'Items', 'Q added', 'Q removed', 'Items added', 'Items removed']
+BL_SUMMARY = ['Repo', 'Days', 'Questions', 'Items', 'Q added', 'Q removed', 'Items added', 'Items removed']
 OPEN_RE = re.compile(r'^- \[ \] (.+)$')
 PARKED_RE = re.compile(r'^- \[[ x]\] (.+)$')   # parked entries are written either way
 
 
 def backlog_entries(text):
-    """(questions, items): the keys of the open entries, under "## Nightly Sweep Questions" and everywhere else
-    but "## Built on ..." (entries built on a nightly branch, parked until it is published).
+    """(questions, items): the keys of the open entries, under "## Sweep Questions" and everywhere else
+    but "## Built on ..." (entries built on a sweep branch, parked until it is published).
     A key is the entry up to its first ";" (later "; asked ..." notes and answers don't change it)."""
     qs, items, in_q, built = set(), set(), False, False
     for line in (text or '').split('\n'):
         if line.startswith('## '):
-            in_q = line.lower().startswith('## nightly sweep questions')
+            in_q = line.lower().startswith('## sweep questions')
             built = line.lower().startswith('## built on')   # parked, built: not open (from 2026-12-12 night 2 on)
             continue
         m = OPEN_RE.match(line)
@@ -394,7 +394,7 @@ def backlog_entries(text):
 
 
 def built_entries(text):
-    """The keys of the entries under "## Built on ..." (built on a nightly branch, parked until it is published)."""
+    """The keys of the entries under "## Built on ..." (built on a sweep branch, parked until it is published)."""
     out, inside = set(), False
     for line in (text or '').split('\n'):
         if line.startswith('## '):
@@ -456,7 +456,7 @@ def suite_nights(logs):
 
 
 def cycle_day(logs, night):
-    """True if any of the night's logs is the sweep cycle's (<date>-HHMM-...)."""
+    """True if any of the day's logs is the sweep cycle's (<date>-HHMM-...)."""
     try:
         return any((lambda m: m and m.group('slot') and m.group('date') == night)(LOG_RE.match(n)) for n in os.listdir(logs))
     except OSError:
@@ -494,7 +494,7 @@ def catch_up(rows, build, logs, git_root):
 
 
 def backlog_summary(rows):
-    """One row per repo, then All (night totals): each count's average and trend."""
+    """One row per repo, then All (day totals): each count's average and trend."""
     out = []
     def line(name, items):
         return [name, str(len(items))] + [avg_trend([num(r[c]) for r in items]) for c in range(2, len(BL_COLUMNS))]
@@ -504,15 +504,15 @@ def backlog_summary(rows):
     for n in sorted(set(r[0] for r in rows)):
         items = [r for r in rows if r[0] == n]
         per.append([n, 'All'] + [str(sum(num(r[c]) or 0 for r in items)) for c in range(2, len(BL_COLUMNS))])
-    out.append(line('All (night totals)', per))
+    out.append(line('All (day totals)', per))
     return out
 
 
-# ---------- progress: work done per night, contributions, health ----------
+# ---------- progress: work done per day, contributions, health ----------
 
-PR_HEADING = '### Progress by nights'
-PR_COLUMNS = ['Night', 'Repo', 'Completed', 'Answered', 'Built', 'Added', 'Asked', 'Resolved', 'Own']
-PR_SUMMARY = ['Repo', 'Nights', 'Completed', 'Completed last', 'Answered', 'Answered last', 'Contributions', 'Contributions last', 'Own', 'Own last']
+PR_HEADING = '### Progress by days'
+PR_COLUMNS = ['Day', 'Repo', 'Completed', 'Answered', 'Built', 'Added', 'Asked', 'Resolved', 'Own']
+PR_SUMMARY = ['Repo', 'Days', 'Completed', 'Completed last', 'Answered', 'Answered last', 'Contributions', 'Contributions last', 'Own', 'Own last']
 COUNTS = ('built', 'added', 'asked', 'resolved', 'own')
 COUNTS_RE = re.compile(r'Counts: built (\d+), added (\d+), asked (\d+), resolved (\d+), own (\d+)')
 ANSWER_RE = re.compile(r'^\s*- A \(Ricky\b')
@@ -521,7 +521,7 @@ USAGE_GOAL = 12           # sweeps' percent of the weekly limit a day (Ricky, 20
 
 def answers_between(git_root, repo, t0, t1):
     """New answer lines from Ricky (`- A (Ricky...`) put in BACKLOG.md on `main` between unix times t0 and t1, from
-    each commit's diff, so an answer the night's sweep already removed still counts. An answer only reworded in a
+    each commit's diff, so an answer the day's sweep already removed still counts. An answer only reworded in a
     commit (removed and added under the same date) is not counted again."""
     path = os.path.join(git_root, repo + '.git')
     p = subprocess.run(['git', '-C', path, 'log', 'main', '--first-parent', '-p', '--format=@%H', '--since=@%d' % t0,
@@ -565,11 +565,11 @@ def night_counts(logs):
 
 
 def progress_rows(logs, git_root, repos=None, after=''):
-    """{(night, repo): row} for every finished night. Completed: entries newly parked under "## Built on ..."
+    """{(day, repo): row} for every finished day. Completed: entries newly parked under "## Built on ..."
     (an item or an answered question built) or the open items at the run's start that are gone at its end, whichever
-    is more (a parked entry is rewritten, so it can't be matched to the item it was; the larger count covers both). Answered: Ricky's answers since the previous night's
+    is more (a parked entry is rewritten, so it can't be matched to the item it was; the larger count covers both). Answered: Ricky's answers since the previous day's
     run ended (the first night: since its own start). An item whose text is now in a question was moved, not
-    completed. Built to Own: the sweeps' Counts lines ("-" if none). `after`: only later nights."""
+    completed. Built to Own: the sweeps' Counts lines ("-" if none). `after`: only later days."""
     out = {}
     nights = suite_nights(logs)
     counts = night_counts(logs)
@@ -621,12 +621,12 @@ def progress_summary(rows):
             cells += [avg_trend(vals, 1) if any(v is not None for v in vals) else '-', fmt(vals[-1]) if vals else '-']
         return cells
     out = [line(repo, [r for r in rows if r[1] == repo]) for repo in sorted(set(r[1] for r in rows))]
-    out.append(line('All (night totals)', night_sums(rows)))
+    out.append(line('All (day totals)', night_sums(rows)))
     return out
 
 
 def night_sums(rows):
-    """Progress rows summed per night (a column is '-' when any repo's is)."""
+    """Progress rows summed per day (a column is '-' when any repo's is)."""
     per = []
     for n in sorted(set(r[0] for r in rows)):
         items = [r for r in rows if r[0] == n]
@@ -667,7 +667,7 @@ def health(bl_rows, pr_rows, us_rows):
     out.append({'key': 'usage', 'name': 'Usage toward %d%% a day' % USAGE_GOAL, 'status': st or 'none', 'now': now, 'target': USAGE_GOAL,
                 'text': 'No usage readings yet.' if now is None else 'The last day, the sweeps used %s%% of the week (goal %d%%).' % (fmt(now), USAGE_GOAL),
                 'dial': None if now is None or st == 'on' else ('output' if now < USAGE_GOAL else 'efficiency')})
-    # 2. open items toward the items completed a night
+    # 2. open items toward the items completed a day
     nights = sorted(set(r[0] for r in bl_rows))
     items = [sum(num(r[3]) or 0 for r in bl_rows if r[0] == n) for n in nights]
     qs = [sum(num(r[2]) or 0 for r in bl_rows if r[0] == n) for n in nights]
@@ -679,8 +679,8 @@ def health(bl_rows, pr_rows, us_rows):
         goal.append(sum(seen) / len(seen) if seen else None)
     st = heading(items, goal, lambda t: max(2, 0.15 * t))
     g = goal[-1] if goal else None
-    out.append({'key': 'items', 'name': 'Open items toward a night\'s work', 'status': st or 'none', 'now': items[-1] if items else None, 'target': g,
-                'text': 'No backlog counts yet.' if g is None else '%s open items; the sweeps complete about %s a night.' % (fmt(items[-1]), fmt(g, 1)),
+    out.append({'key': 'items', 'name': 'Open items toward a day\'s work', 'status': st or 'none', 'now': items[-1] if items else None, 'target': g,
+                'text': 'No backlog counts yet.' if g is None else '%s open items; the sweeps complete about %s a day.' % (fmt(items[-1]), fmt(g, 1)),
                 'dial': None if g is None or st == 'on' else ('output' if items[-1] > g else 'efficiency')})
     # 3. open questions toward open items
     st = heading(qs, items, lambda t: max(2, 0.15 * t))
@@ -698,7 +698,7 @@ def health(bl_rows, pr_rows, us_rows):
     else:
         st = 'new' if con else 'none'
     out.append({'key': 'contributions', 'name': 'Contributions trending up', 'status': st, 'now': con[-1] if con else None, 'target': None,
-                'text': 'No Counts lines yet (the sweeps write them from 2026-12-13).' if not con else '%s contributions last night%s.' % (
+                'text': 'No Counts lines yet (the sweeps write them from 2026-12-13).' if not con else '%s contributions yesterday%s.' % (
                     fmt(con[-1]), '' if len(con) < 2 else ', %s before' % fmt(con[-2])),
                 'dial': 'output' if st in ('down', 'flat') else None})
     return out
@@ -706,8 +706,8 @@ def health(bl_rows, pr_rows, us_rows):
 
 # ---------- usage (weekly limit) ----------
 
-US_HEADING = '### Usage by nights'
-US_COLUMNS = ['Night', 'Sweep', 'Start %', 'End %', 'Sweep %', 'Other use before %']
+US_HEADING = '### Usage by days'
+US_COLUMNS = ['Day', 'Sweep', 'Start %', 'End %', 'Sweep %', 'Other use before %']
 US_SUMMARY = ['Day', 'Sweeps', 'Sweeps %', 'Other use %', 'Week at end %']
 US_CYCLES = ['Cycle', 'Last run', 'Sweeps', 'Hours', 'Sweeps %', 'Other use %', 'Week at end %']
 DOCS_SWEEP = 'tavern-manager docs'   # once a day, not once a cycle
@@ -721,12 +721,12 @@ FIVE_HOUR_PER_WEEK = 12   # five-hour percent / this = weekly percent (Ricky, 20
 # Once a plan limit is used up, sessions spend usage credits and the weekly percent stops moving, so credit use is
 # counted in dollars: each session's own total_cost_usd estimate (not the bill). Sweep logs only.
 UNKNOWN_USD = 1.0     # a run on credits that ended without a cost (cut off): about an average run
-GUARD_USD = 0.1       # a run the nightly script stopped as it started
+GUARD_USD = 0.1       # a run the run script stopped as it started
 WEEK = 7 * 86400
 
 
 def limit_events(path):
-    """(each rate_limit_event's info, the session's total_cost_usd or None, stopped by the nightly's guard)."""
+    """(each rate_limit_event's info, the session's total_cost_usd or None, stopped by the run script's guard)."""
     infos, cost, stopped = [], None, False
     try:
         f = open(path, errors='replace')
@@ -873,7 +873,7 @@ def pct1(v):
 
 
 def usage_rows(logs):
-    """{(night, sweep): row} for every finished sweep, in start order (dict order), each chained to the sweep before it."""
+    """{(day, sweep): row} for every finished sweep, in start order (dict order), each chained to the sweep before it."""
     found = []
     try:
         names = sorted(os.listdir(logs))

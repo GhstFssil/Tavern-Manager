@@ -36,19 +36,19 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 
 ## Planned
 
-## Built on Nightly-backlog (not yet published)
+## Built on sweep branches (not yet published)
 
-## Nightly Sweep Questions
+## Sweep Questions
 - [ ] (C261219) perf-etc: docs/tavern-account.md still reads as a draft "for Ricky's approval" with open points and a "needs OK on the landing's no-backend rule" line, though the landing sign-in and roles are built; Q: mark it Status: done and drop the Open points section (or delete the file)?; Rec: mark done, drop Open points (70%); docs/tavern-account.md lines 2, 33, 36-38
-- [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
+- [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
   - A (Ricky, 2026-12-12): Read-only weekly sweep.
-  - Needs a session (2026-12-13): a new sweep goes in the nightly run's list and the cycle on the server
+  - Needs a session (2026-12-13): a new sweep goes in the sweep run's list and the cycle on the server
   - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
 - [ ] (C261214) backlog: Interval map controls (R261213): skip, move or swap one of today's runs from the map (the map itself is built); Q: add them, as a small overrides file the server's cycle script reads and the service writes?; Rec: yes, skip and change-sweep only, in a session you start (60%); tools/server/cycle, tools/backlog-service, docs.js dayMap(); asked 2026-12-14
   - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
   - A (Ricky, 2026-12-14): yes, skip and change-sweep only, in a session you start
   - Needs a session (2026-12-16): your answer asks for it in a session you start; it changes the server's cycle script and the service
-- [ ] (C261216) backlog: Sweeps Weekly Digest (R261215): a weekly sweep summarizing all sweeps' work, read in a Sweeps/Trends tab; Q: build the sweep and tab together in a session you start (the server's run list and cycle need a weekly slot)?; Rec: yes, weekly, no code changes, writing one report file on main that the tab shows (70%); tools/server/nightly, tools/server/cycle, docs.js; asked 2026-12-16
+- [ ] (C261216) backlog: Sweeps Weekly Digest (R261215): a weekly sweep summarizing all sweeps' work, read in a Sweeps/Trends tab; Q: build the sweep and tab together in a session you start (the server's run list and cycle need a weekly slot)?; Rec: yes, weekly, no code changes, writing one report file on main that the tab shows (70%); tools/server/run, tools/server/cycle, docs.js; asked 2026-12-16
   - A (Ricky, 2026-12-16): yes, weekly, no code changes, writing one report file on main that the tab shows
   - Needs a session (2026-12-16): your answer asks for it in a session you start; it needs a weekly slot in the server's run list and cycle
 - [ ] (C261216) perf-etc: The art slice can't check the floor picture: the server lacks the two Python libraries that draw it (numpy, Pillow); Q: install them there, in a session you start?; Rec: yes (65%); tools/make_floor.py, SWEEP-PERF-ETC.md slice 5; asked 2026-12-16
@@ -56,7 +56,7 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
   - Needs a session (2026-12-17): installing Python libraries is a change to the server itself
 - [ ] (C261216) backlog: Efficiency: the page tests print only failures and the final count (all lines with VERBOSE=1); Q: make it?; Rec: yes (70%); tests/page-mock.js ok(); asked 2026-12-16
   - A (Ricky, 2026-12-16): Clarify what the ask here is.
-- [ ] (C261218) docs: Poly Runner's BACKLOG.md has 14 `**Q:**` questions under "## Planned" (One Surface Q1-Q6, Progression Q1-Q8) and several `Efficiency:`/`Q:` entries in "## Nightly sweep suggestions" that never show on the Nightly Sweep Questions page; Q: move them into its questions section in the usual `Q: ...; Rec: ... (NN%); where` form and drop the `**Q:**` notation (Poly Runner BACKLOG.md line 9, SWEEPS.md), in a session you start (it changes another repo)?; Rec: yes (75%); Poly Runner BACKLOG.md, SWEEPS.md; asked 2026-12-18 17:36
+- [ ] (C261218) docs: Poly Runner's BACKLOG.md has 14 `**Q:**` questions under "## Planned" (One Surface Q1-Q6, Progression Q1-Q8) and several `Efficiency:`/`Q:` entries in "## Sweep suggestions" that never show on the Sweep Questions page; Q: move them into its questions section in the usual `Q: ...; Rec: ... (NN%); where` form and drop the `**Q:**` notation (Poly Runner BACKLOG.md line 9, SWEEPS.md), in a session you start (it changes another repo)?; Rec: yes (75%); Poly Runner BACKLOG.md, SWEEPS.md; asked 2026-12-18 17:36
   - A (Ricky, 2026-12-18): yes
   - Needs a session (2026-12-18): it changes another repo / is a session Ricky starts
 - [ ] (R261217) docs: a docs cleanup session needing Ricky: tighten the muddy CLAUDE.md rules (plan vs go-ahead; where docs-only changes go; a docs-only push's HISTORY.md line; the long no-other-session check) and find why the docs benchmark misses what isn't kept clean (HANDOFF.md was 42 lines over its 40 limit); Q: start that session?; Rec: yes, after the two open docs entries above are answered (70%); SWEEP-DOCS.md, CLAUDE.md in all five repos; asked 2026-12-18 17:36

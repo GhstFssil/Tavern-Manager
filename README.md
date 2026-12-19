@@ -1,6 +1,6 @@
 # The Unassuming Tavern (landing page)
 
-A single static page: a worn wooden tavern floor in 32-bit pixel art, a title sign reading "the Unassuming Tavern", and four bright orange and teal buttons that open Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. No build step. Its backends are the Tavern account sign-in (corner of the page; the shared Supabase project in `config.js`) and, for dev accounts, the backlog service behind the Backlog, Nightly Sweep Questions, Docs and Sweeps/Trends pages; it keeps no data of its own.
+A single static page: a worn wooden tavern floor in 32-bit pixel art, a title sign reading "the Unassuming Tavern", and four bright orange and teal buttons that open Poly Runner, Bloodsoup Hell, Lifebrained and Portent Companion. No build step. Its backends are the Tavern account sign-in (corner of the page; the shared Supabase project in `config.js`) and, for dev accounts, the backlog service behind the Backlog, Sweep Questions, Docs and Sweeps/Trends pages; it keeps no data of its own.
 
 ## Deploy (home server)
 Ricky's home server hosts everything (`SERVER.md`): the repo is `/srv/git/tavern-manager.git` (`origin`), Caddy serves `main` from `/srv/www/tavern-manager`, and the Cloudflare Tunnel `tavern` puts it online with https. Pushing `main` to the server publishes it.

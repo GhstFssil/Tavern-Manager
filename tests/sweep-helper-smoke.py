@@ -14,7 +14,7 @@ HELPER = os.path.join(ROOT, 'tools/server/sweep')
 FAILS = []
 BACKLOG = """# Backlog
 
-## Nightly Sweep Questions
+## Sweep Questions
 - [ ] (C261201) backlog: twice and sure; Q: do it?; Rec: yes, do it (85%); a.js; asked 2026-12-10, 2026-12-11
 - [ ] (C261202) backlog: twice and unsure; Q: do it?; Rec: no (60%); a.js; asked 2026-12-10, 2026-12-11
 - [ ] (C261203) backlog: Efficiency: waits for him; Q: make it?; Rec: yes (90%); a.js; asked 2026-12-10, 2026-12-11
@@ -78,12 +78,12 @@ def main():
     write(seed, 'app.js', 'one\n')
     commit(seed, 'BACKLOG.md', BACKLOG, 'seed')
     sh(seed, 'git', 'push', '-q', 'origin', 'main', 'main:next')
-    sh(seed, 'git', 'switch', '-qc', 'Nightly-bugs')
+    sh(seed, 'git', 'switch', '-qc', 'Sweep-bugs')
     commit(seed, 'bugs.js', 'fix\n', 'a bugs fix')
-    sh(seed, 'git', 'push', '-q', 'origin', 'Nightly-bugs')
-    sh(seed, 'git', 'switch', '-qc', 'Nightly-perf', 'main')
+    sh(seed, 'git', 'push', '-q', 'origin', 'Sweep-bugs')
+    sh(seed, 'git', 'switch', '-qc', 'Sweep-perf', 'main')
     commit(seed, 'app.js', 'perf\n', 'perf')
-    sh(seed, 'git', 'push', '-q', 'origin', 'Nightly-perf')
+    sh(seed, 'git', 'push', '-q', 'origin', 'Sweep-perf')
     sh(seed, 'git', 'switch', '-q', 'main')
     commit(seed, 'app.js', 'main\n', 'main moves on')
     sh(seed, 'git', 'push', '-q', 'origin', 'main')
@@ -91,11 +91,11 @@ def main():
     # open
     clone()
     rc, out = sweep('open', 'backlog', '--start', '1000')
-    check('open: a new branch from main', rc == 0 and sh(work, 'git', 'branch', '--show-current') == 'Nightly-backlog', out)
+    check('open: a new branch from main', rc == 0 and sh(work, 'git', 'branch', '--show-current') == 'Sweep-backlog', out)
     check('open: the other branch merged', os.path.exists(os.path.join(work, 'bugs.js')), out)
-    check('open: the conflicting one left out and named', 'NOT MERGED (conflict): origin/Nightly-perf' in out
+    check('open: the conflicting one left out and named', 'NOT MERGED (conflict): origin/Sweep-perf' in out
           and sh(work, 'git', 'status', '--porcelain') == '', out)
-    check('open: identity', sh(work, 'git', 'config', 'user.name') == 'Lifebrained nightly sweep')
+    check('open: identity', sh(work, 'git', 'config', 'user.name') == 'Lifebrained sweep')
     check('open: start recorded', open(os.path.join(top, 'sweep-start')).read() == '1000')
 
     # recs
@@ -121,8 +121,8 @@ def main():
     write(tree, 'BACKLOG.md', '- [ ] (C261216) backlog: added by the session\n', 'a')
     rc, out = sweep('close', 'backlog', '--line', 'built one; 5 min, efficiency 90', '--trailer', 'Co-Authored-By: X <x@y>')
     check('close: succeeds with main moved', rc == 0, out)
-    line = '- 2026-12-16 08:45 | Nightly-backlog | backlog: built one; 5 min, efficiency 90'
-    check('close: history on the branch', line in show('Nightly-backlog', 'HISTORY.md'))
+    line = '- 2026-12-16 08:45 | Sweep-backlog | backlog: built one; 5 min, efficiency 90'
+    check('close: history on the branch', line in show('Sweep-backlog', 'HISTORY.md'))
     check('close: history once on main', show('main', 'HISTORY.md').count(line) == 1)
     check('close: next has main', show('next', 'HISTORY.md').count(line) == 1)
     check('close: the other push kept', show('main', 'other.md') == 'x')
@@ -143,7 +143,7 @@ def main():
     # the test sweep a backlog night turns into
     rc, out = sweep('open', 'tests')
     check('open: a second sweep in the same clone', rc == 0
-          and sh(work, 'git', 'branch', '--show-current') == 'Nightly-tests', out)
+          and sh(work, 'git', 'branch', '--show-current') == 'Sweep-tests', out)
     check('open: keeps the start', open(os.path.join(top, 'sweep-start')).read() == '1000')
 
     # a branch that exists, and a next that conflicts with main's notes
@@ -154,7 +154,7 @@ def main():
     before = sh(bare, 'git', 'rev-parse', 'next')
     clone()
     rc, out = sweep('open', 'backlog')
-    check('open: an existing branch', rc == 0 and 'on Nightly-backlog.' in out, out)
+    check('open: an existing branch', rc == 0 and 'on Sweep-backlog.' in out, out)
     sweep('notes')
     write(tree, 'BACKLOG.md', 'note\n', 'a')
     write(work, 'sweep-reports/2026-12-16-0845-backlog.md', 'again\n', 'a')

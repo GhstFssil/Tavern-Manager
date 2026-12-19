@@ -1,11 +1,11 @@
 // Docs smoke test: signed out and user accounts are turned away (the service is never asked); a dev account opens
 // the Docs button on the landing, sees four repo tabs, the branches with their doc counts, a doc grouped by folder,
-// switches to a Nightly branch's sweep report, keeps the doc across a branch switch, opens one from the address,
+// switches to a Sweep branch's sweep report, keeps the doc across a branch switch, opens one from the address,
 // and doc text is shown as text (no HTML). The SQL files box lists each repo's newest release SQL (changed or not)
 // and downloads and copies it. The Sweep logs tab lists the summaries by night, newest first, with how each ended; its
 // Running now button shows the sweep going now (task list, last message, steps, a quiet one warned) and closes again.
 // The Sweeps tab lists each sweep by repo with its last run, branch over next and message, and opens its log. The
-// Trends tab draws the health HUD, the readout, nightly totals (usage against its goal, contributions), docs scores, own vs
+// Trends tab draws the health HUD, the readout, daily totals (usage against its goal, contributions), docs scores, own vs
 // stat scores and backlog counts with goal lines, with hover values and tables. The Forecast tab projects the next week at
 // the interval dial. The
 // Publish button previews (version, branches, SQL, parked entries, Poly Runner's changelog), handles a 409 with a fresh
@@ -23,7 +23,7 @@ async function setup(b, w, who) {
   let paused = null;
   const dials = { 'bsh-companion': [{ name: 'backlog', value: 2, what: 'BACKLOG.md items a backlog night builds, at most' }, { name: 'questions', value: 5, what: 'questions for <b>Ricky</b>, about (a guide, not a limit)' }, { name: 'edits:tests', value: 3, what: 'tests the test sweep changes a night, at most' }],
     'tavern-manager': [{ name: 'backlog', value: 2, what: 'items, at most' }, { name: 'edits:perf-etc', value: 'any', what: 'changes, at most' }, { name: 'interval', value: 75, what: 'minutes between slots' }, { name: 'questions', value: 5, what: 'questions, about' }], 'poly-runner': [{ name: 'backlog', value: 4, what: 'items, at most' }] };
-  const files = { main: ['BACKLOG.md', 'HANDOFF.md', 'docs/notes.md'], next: ['BACKLOG.md', 'HANDOFF.md'], 'Nightly-backlog': ['HANDOFF.md', 'sweep-reports/2026-12-11-backlog.md'] };
+  const files = { main: ['BACKLOG.md', 'HANDOFF.md', 'docs/notes.md'], next: ['BACKLOG.md', 'HANDOFF.md'], 'Sweep-backlog': ['HANDOFF.md', 'sweep-reports/2026-12-11-backlog.md'] };
   await p.route('**/api/backlog/**', rt => { const q = rt.request(), u = new URL(q.url());
     api.push(q.method() + ' ' + u.pathname + u.search);
     if (q.headers().authorization !== 'Bearer tok-dev') return json(rt, { error: 'dev only' }, 403);
@@ -44,7 +44,7 @@ async function setup(b, w, who) {
       { key: 'poly-bugs', repo: 'poly-runner', tag: 'bugs', name: 'bugs in the code', file: 'SWEEP-BUGS.md', running: true,
         last: { name: '2026-12-12-poly-runner-bugs.md', date: '2026-12-12', started: '2026-12-12 01:29', ended: '02:08 (39 min)', status: 'finished', ok: true },
         message: 'Fixed <i>two</i> bugs.', runs: [{ date: '2026-12-12', minutes: 39, ok: true }], avg_minutes: 39,
-        branch: { name: 'Nightly-bugs', base: 'next', ahead: 2, commits: ['abc1234 2026-12-12 Fix jump', 'def5678 2026-12-11 Fix fall'], reports: ['sweep-reports/2026-12-12-bugs.md'] } },
+        branch: { name: 'Sweep-bugs', base: 'next', ahead: 2, commits: ['abc1234 2026-12-12 Fix jump', 'def5678 2026-12-11 Fix fall'], reports: ['sweep-reports/2026-12-12-bugs.md'] } },
       { key: 'tavern-backlog', repo: 'tavern-manager', tag: 'backlog', name: 'backlog', file: 'SWEEP-BACKLOG.md', running: false,
         last: { name: '2026-12-12-tavern-manager-backlog.md', date: '2026-12-12', started: '2026-12-12 03:40', ended: '03:40 (0 min)', status: 'exited with code 1', ok: false },
         message: 'Stopped.', runs: [{ date: '2026-12-12', minutes: 0, ok: false }], avg_minutes: 0, branch: null },
@@ -64,21 +64,21 @@ async function setup(b, w, who) {
         dials[r].forEach(d => { if (d.name in body.values) d.value = body.values[d.name]; }); return json(rt, { commit: 'c'.repeat(40) }); }
       return json(rt, { repo: r, commit: (dialPuts.length ? 'b' : 'a').repeat(40), dials: dials[r] }); }
     if (u.pathname.endsWith('/trends')) return json(rt, { commit: 'a'.repeat(40),
-      docs: { columns: ['Night', 'Lifebrained', 'Tavern', 'Worst problem tonight'], rows: [['2026-12-11', '7/8', '5/8', 'x'], ['2026-12-12', '8/9', '6/9', '<b>y</b>']] },
-      sweeps: { columns: ['Night', 'Sweep', 'Ended', 'Own', 'Min', 'Turns', 'Tokens k', 'Out k', 'Cost $', 'Commits', 'Files', 'Lines', 'Impact', 'Stat'],
+      docs: { columns: ['Day', 'Lifebrained', 'Tavern', 'Worst problem tonight'], rows: [['2026-12-11', '7/8', '5/8', 'x'], ['2026-12-12', '8/9', '6/9', '<b>y</b>']] },
+      sweeps: { columns: ['Day', 'Sweep', 'Ended', 'Own', 'Min', 'Turns', 'Tokens k', 'Out k', 'Cost $', 'Commits', 'Files', 'Lines', 'Impact', 'Stat'],
         rows: [['2026-12-11', 'poly-runner bugs', 'ok', '78', '39', '57', '4320', '26', '2.09', '5', '7', '107', '2', 80],
                ['2026-12-12', 'poly-runner bugs', 'ok', '80', '30', '50', '4000', '20', '1.50', '3', '5', '90', '2', 80],
                ['2026-12-12', 'tavern-manager docs', 'ok', '76', '8', '36', '2766', '32', '1.99', '3', '5', '133', '?', null]],
-        summary: { columns: ['Sweep', 'Nights', 'Own', 'Stat'], rows: [['poly-runner bugs', '2', '79', '80'], ['All (night totals; scores and impact: means)', '2', '78', '80']] },
-        nights: [{ Night: '2026-12-11', Sweeps: 1, Own: 78, Stat: 80, Gap: -2, Min: 39, Turns: 57, 'Tokens k': 4320, 'Cost $': 2.09, Commits: 5, Lines: 107, Impact: 2 },
-                 { Night: '2026-12-12', Sweeps: 2, Own: 78, Stat: 80, Gap: -2, Min: 38, Turns: 86, 'Tokens k': 6766, 'Cost $': 3.49, Commits: 6, Lines: 223, Impact: 2 }] },
-      backlog: { columns: ['Night', 'Repo', 'Questions', 'Items', 'Q added', 'Q removed', 'Items added', 'Items removed'],
+        summary: { columns: ['Sweep', 'Days', 'Own', 'Stat'], rows: [['poly-runner bugs', '2', '79', '80'], ['All (day totals; scores and impact: means)', '2', '78', '80']] },
+        nights: [{ Day: '2026-12-11', Sweeps: 1, Own: 78, Stat: 80, Gap: -2, Min: 39, Turns: 57, 'Tokens k': 4320, 'Cost $': 2.09, Commits: 5, Lines: 107, Impact: 2 },
+                 { Day: '2026-12-12', Sweeps: 2, Own: 78, Stat: 80, Gap: -2, Min: 38, Turns: 86, 'Tokens k': 6766, 'Cost $': 3.49, Commits: 6, Lines: 223, Impact: 2 }] },
+      backlog: { columns: ['Day', 'Repo', 'Questions', 'Items', 'Q added', 'Q removed', 'Items added', 'Items removed'],
         rows: [['2026-12-11', 'tavern-manager', '0', '21', '0', '0', '2', '0'], ['2026-12-12', 'tavern-manager', '8', '14', '8', '0', '0', '6']],
-        summary: { columns: ['Repo', 'Nights', 'Questions'], rows: [['tavern-manager', '2', '4'], ['All (night totals)', '2', '4']] } },
-      progress: { columns: ['Night', 'Repo', 'Completed', 'Answered', 'Built', 'Added', 'Asked', 'Resolved', 'Own'],
+        summary: { columns: ['Repo', 'Days', 'Questions'], rows: [['tavern-manager', '2', '4'], ['All (day totals)', '2', '4']] } },
+      progress: { columns: ['Day', 'Repo', 'Completed', 'Answered', 'Built', 'Added', 'Asked', 'Resolved', 'Own'],
         rows: [['2026-12-11', 'tavern-manager', '2', '8', '-', '-', '-', '-', '-'], ['2026-12-12', 'tavern-manager', '6', '3', '2', '1', '2', '0', '2']],
-        summary: { columns: ['Repo', 'Nights', 'Completed', 'Completed last', 'Answered', 'Answered last', 'Contributions', 'Contributions last', 'Own', 'Own last'],
-          rows: [['tavern-manager', '2', '4.0', '6', '5.5', '3', '-', '7', '-', '2'], ['All (night totals)', '2', '4.0', '6', '5.5', '3', '-', '7', '-', '2']] } },
+        summary: { columns: ['Repo', 'Days', 'Completed', 'Completed last', 'Answered', 'Answered last', 'Contributions', 'Contributions last', 'Own', 'Own last'],
+          rows: [['tavern-manager', '2', '4.0', '6', '5.5', '3', '-', '7', '-', '2'], ['All (day totals)', '2', '4.0', '6', '5.5', '3', '-', '7', '-', '2']] } },
       usage: { columns: ['Day', 'Sweeps', 'Sweeps %', 'Other use %', 'Week at end %'], rows: [['2026-12-11', '1', '1', '-', '5'], ['2026-12-12', '13', '20', '13', '30']], goal: 12,
         cycles: { columns: ['Cycle', 'Last run', 'Sweeps', 'Hours', 'Sweeps %', 'Other use %', 'Week at end %'],
           rows: [['2026-12-13 00:45', '2026-12-13 08:15', '12', '9.0', '7', '3', '40'], ['2026-12-13 09:45 (so far)', '2026-12-13 12:00', '4', '-', '2', '1', '43']] } },
@@ -94,11 +94,11 @@ async function setup(b, w, who) {
       if (pb[1] === 'tavern-manager') return json(rt, { repo: pb[1], state: st, branches: [], nothing: true, sweep_running: false });
       const poly = pb[1] === 'poly-runner';
       return json(rt, { repo: pb[1], state: st, nothing: false, sweep_running: poly, commit: 'c'.repeat(40), pushed: !u.searchParams.get('dry') || undefined,
-        branches: [{ name: 'next', commits: ['abc1234 Feature <b>x</b>'], release: true }, { name: 'Nightly-backlog', commits: ['def5678 Fix', 'aaa1111 Fix two'], release: true }],
+        branches: [{ name: 'next', commits: ['abc1234 Feature <b>x</b>'], release: true }, { name: 'Sweep-backlog', commits: ['def5678 Fix', 'aaa1111 Fix two'], release: true }],
         version: poly ? { from: '218.1', to: '219', kind: 'whole' } : { from: '8', to: '9', kind: 'whole' },
         backlog: ['[x] (C261212) backlog: built one'], sql: poly ? [] : ['supabase/campaigns.sql'],
         changelog: poly ? 'Version 219\n## Changed\n- Feature x\n' : null,
-        tests: poly ? null : { waiting: 1, running: 0, failed: [{ branch: 'Nightly-backlog', tests: ['roster.js'] }] } });
+        tests: poly ? null : { waiting: 1, running: 0, failed: [{ branch: 'Sweep-backlog', tests: ['roster.js'] }] } });
     }
     if (u.pathname.endsWith('/logs/file')) return json(rt, { name: u.searchParams.get('name'), text: 'log ' + u.searchParams.get('name') + '\n<i>x</i>' });
     const sq = /\/sql\/([a-z-]+)$/.exec(u.pathname);
@@ -132,13 +132,13 @@ async function setup(b, w, who) {
     await p.click('a[href="docs.html"]'); await p.waitForSelector('.dc-text');
     ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Tavern|Poly Runner|Bloodsoup Hell|Lifebrained', w + 'px dev: the four repo tabs in order, no sweep tabs');
     ok(await p.locator('#dc-live-btn').isHidden(), w + 'px dev: no Running now button on a repo tab');
-    ok((await p.locator('#dc-branch option').allTextContents()).join('|') === 'main (3)|next (2)|Nightly-backlog (2)', w + 'px dev: branches with doc counts');
+    ok((await p.locator('#dc-branch option').allTextContents()).join('|') === 'main (3)|next (2)|Sweep-backlog (2)', w + 'px dev: branches with doc counts');
     ok(await p.locator('#dc-file optgroup[label="docs/"]').count() === 1, w + 'px dev: docs grouped by folder');
     ok((await p.textContent('.dc-text')) === 'tavern-manager main HANDOFF.md\n<b>not bold</b>' && await p.locator('.dc-text b').count() === 0, w + 'px dev: HANDOFF.md first, shown as text');
-    await p.selectOption('#dc-branch', 'Nightly-backlog'); await p.waitForSelector('.dc-text:has-text("Nightly-backlog HANDOFF.md")');
+    await p.selectOption('#dc-branch', 'Sweep-backlog'); await p.waitForSelector('.dc-text:has-text("Sweep-backlog HANDOFF.md")');
     ok(true, w + 'px dev: branch switch keeps the doc');
     await p.selectOption('#dc-file', 'sweep-reports/2026-12-11-backlog.md'); await p.waitForSelector('.dc-text:has-text("sweep-reports/2026-12-11-backlog.md")');
-    ok(decodeURIComponent(new URL(p.url()).hash) === '#tavern-manager|Nightly-backlog|sweep-reports/2026-12-11-backlog.md', w + 'px dev: a sweep report, kept in the address');
+    ok(decodeURIComponent(new URL(p.url()).hash) === '#tavern-manager|Sweep-backlog|sweep-reports/2026-12-11-backlog.md', w + 'px dev: a sweep report, kept in the address');
     if (w === 390) await p.screenshot({ path: require('os').tmpdir() + '/tavern-docs-390.png', fullPage: true });
     await p.goto(base); await p.goto(base + 'docs.html#poly-runner|next|BACKLOG.md'); await p.waitForSelector('.dc-text:has-text("poly-runner next BACKLOG.md")');
     ok((await p.textContent('.bl-tab.on')) === 'Poly Runner', w + 'px dev: opens the doc named in the address');
@@ -196,7 +196,7 @@ async function setup(b, w, who) {
     const bug = p.locator('.dc-sweep[data-key=poly-bugs]');
     ok(await bug.locator('.dc-badge').count() === 1 && (await bug.locator('.dc-sweep-last').textContent()) === 'Last run 2026-12-12, 01:29 to 02:08 (39 min), finished.'
       && (await bug.locator('.dc-sweep-runs').textContent()) === 'About 39 min a run over the last 1 run.'
-      && (await bug.locator('.dc-sweep-branch summary').textContent()) === 'Nightly-bugs: 2 commits over next, 1 unmerged report', w + 'px dev: sweeps: last run, minutes, branch');
+      && (await bug.locator('.dc-sweep-branch summary').textContent()) === 'Sweep-bugs: 2 commits over next, 1 unmerged report', w + 'px dev: sweeps: last run, minutes, branch');
     ok(await p.locator('.dc-sweep[data-key=tavern-backlog] .dc-sweep-last.warn').count() === 1 && (await p.textContent('.dc-sweep[data-key=tavern-docs] .dc-sweep-last')) === 'No run yet.'
       && await p.locator('.dc-sweep[data-key=tavern-docs] .dc-sweep-log').count() === 0, w + 'px dev: sweeps: a failed run stands out, a sweep never run');
     await bug.locator('.dc-sweep-msg summary').click();
@@ -209,8 +209,8 @@ async function setup(b, w, who) {
     await p.click('.dc-sweep[data-key=poly-bugs] .dc-sweep-log'); await p.waitForSelector('.dc-text:has-text("log 2026-12-12-poly-runner-bugs.md")');
     ok((await p.textContent('.bl-tab.on')) === 'Sweep logs' && await p.locator('#dc-live-btn').isVisible(), w + 'px dev: sweeps: opens a sweep\'s log');
     await p.click('.bl-tab[data-repo="~trends"]'); await p.waitForSelector('.tr-chart');
-    ok((await p.locator('.tr-sec h2').allTextContents()).join('|') === 'Efficiency health|Readout|Every night|Usage|Docs scores|Sweeps|Backlogs' && await p.locator('#dc-pick').isHidden(), w + 'px dev: trends: seven sections, no menus');
-    ok((await p.locator('.tr-hud-status').allTextContents()).join('|') === 'Drifting|Heading there|On track|One night so far'
+    ok((await p.locator('.tr-sec h2').allTextContents()).join('|') === 'Efficiency health|Readout|Every day|Usage|Docs scores|Sweeps|Backlogs' && await p.locator('#dc-pick').isHidden(), w + 'px dev: trends: seven sections, no menus');
+    ok((await p.locator('.tr-hud-status').allTextContents()).join('|') === 'Drifting|Heading there|On track|One day so far'
       && (await p.locator('.tr-hud-card.bad .tr-hud-dial').textContent()).startsWith('Turn toward efficiency') && await p.locator('.tr-hud-card.good').count() === 2
       && (await p.textContent('.tr-hud-sum')) === 'Overall: the checks pull both ways; hold the dials.', w + 'px dev: trends: health HUD, a word for each status, which way to turn');
     ok((await p.locator('.tr-tile-num').allTextContents()).join('|') === '4.0|5.5|6|3|-|7|-|2' && (await p.locator('.tr-readout tbody td').first().textContent()) === 'Tavern',
@@ -252,7 +252,7 @@ async function setup(b, w, who) {
     // 12% a day holds 8 runs of 1.5%: the first 5-minute step with 8 runs or fewer is 160 min
     ok((await p.textContent('.tr-suggest')) === 'Suggested dial for the 12% a day goal: interval 160 min (about 8 runs, 12.0% a day). Set it on the Dials tab.', w + 'px dev: forecast: the interval that meets the usage goal');
     // per repo: 14 open items against 4 completed a night (build more), 8 open questions against 14 items (ask more)
-    ok((await p.locator('.tr-repo-dial').allTextContents()).join('|') === 'Tavern: backlog 2 \u2192 3 (14 open items, about 4.0 completed a night); questions 5 \u2192 6 (8 open questions, 14 open items).', w + 'px dev: forecast: each repo\'s backlog and questions dials from the health checks');
+    ok((await p.locator('.tr-repo-dial').allTextContents()).join('|') === 'Tavern: backlog 2 \u2192 3 (14 open items, about 4.0 completed a day); questions 5 \u2192 6 (8 open questions, 14 open items).', w + 'px dev: forecast: each repo\'s backlog and questions dials from the health checks');
     // the other ways: stepped down, held at 1, held within the checks' tolerance
     const other = await p.evaluate(() => {
       const box = document.createElement('div'), rows = [['2026-12-12', 'a', '12', '1'], ['2026-12-12', 'b', '9', '8']];
@@ -260,7 +260,7 @@ async function setup(b, w, who) {
         { a: [{ name: 'backlog', value: 4 }, { name: 'questions', value: 1 }], b: [{ name: 'backlog', value: 2 }, { name: 'questions', value: 5 }], c: null });
       return [...box.querySelectorAll('.tr-repo-dial')].map(e => e.textContent);
     });
-    ok(other.join('|') === 'a: backlog 4 \u2192 3 (1 open items, about 6.0 completed a night); questions 1, hold (12 open questions, 1 open items).|b: backlog 2, hold (8 open items, about 7.0 completed a night); questions 5, hold (9 open questions, 8 open items).', w + 'px dev: forecast: dials stepped down, held at 1 and held on target');
+    ok(other.join('|') === 'a: backlog 4 \u2192 3 (1 open items, about 6.0 completed a day); questions 1, hold (12 open questions, 1 open items).|b: backlog 2, hold (8 open items, about 7.0 completed a day); questions 5, hold (9 open questions, 8 open items).', w + 'px dev: forecast: dials stepped down, held at 1 and held on target');
     ok(await p.locator('.tr-chart').count() === 3 && await p.locator('.tr-table tbody tr').count() === 7 && await p.locator('#dc-pick').isHidden()
       && decodeURIComponent(new URL(p.url()).hash) === '#~forecast' && await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: forecast: three charts, seven days, kept in the address, no sideways scroll');
     // Dials: a card per repo, steppers, a guide note on questions, any on edits only, 409 reloads the card
@@ -291,10 +291,10 @@ async function setup(b, w, who) {
     ok(await p.locator('#dc-pub-btn').isVisible(), w + 'px dev: publish: button on a repo tab');
     await p.click('#dc-pub-btn'); await p.waitForSelector('.dc-pub-ver');
     ok((await p.textContent('.dc-pub-ver')).startsWith('Version 8 \u2192 9') && (await p.locator('.dc-pub-branches > li').count()) === 2
-      && (await p.textContent('.dc-pub-branches')).includes('Nightly-backlog: 2 commits, makes a release') && await p.locator('.dc-pub b').count() === 0, w + 'px dev: publish: preview, version and branches, text as text');
+      && (await p.textContent('.dc-pub-branches')).includes('Sweep-backlog: 2 commits, makes a release') && await p.locator('.dc-pub b').count() === 0, w + 'px dev: publish: preview, version and branches, text as text');
     ok((await p.textContent('.dc-pub-sql')).includes('re-run supabase/campaigns.sql') && (await p.textContent('.dc-pub-backlog summary')).startsWith('Deletes 1 parked BACKLOG entry')
       && await p.locator('.dc-pub-changelog').count() === 0 && await p.locator('.dc-pub-sweep').count() === 0, w + 'px dev: publish: SQL, parked entries, no changelog outside Poly Runner');
-    ok((await p.textContent('.dc-pub-tests')) === 'Tests: 1 commit waiting to be tested; Nightly-backlog failed roster.js. You can still publish.' && await p.locator('.dc-pub-do').isVisible(),
+    ok((await p.textContent('.dc-pub-tests')) === 'Tests: 1 commit waiting to be tested; Sweep-backlog failed roster.js. You can still publish.' && await p.locator('.dc-pub-do').isVisible(),
       w + 'px dev: publish: the test watcher warns and does not block');
     ok(t.pubs.length === 0 && t.api.some(a => a === 'POST /api/backlog/publish/bsh-companion?dry=1'), w + 'px dev: publish: the preview is a dry run');
     await p.click('.dc-pub-do'); await p.waitForSelector('.dc-pub .bl-note.warn:has-text("Something moved")');

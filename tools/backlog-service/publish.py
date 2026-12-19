@@ -1,19 +1,19 @@
-"""Publish button (Ideas plan step 3, Ricky 2026-12-12): publish what `next` and every `Nightly-*` branch hold to
+"""Publish button (Ideas plan step 3, Ricky 2026-12-12): publish what `next` and every `Sweep-*` branch hold to
 `main` as the right version, the way each repo's CLAUDE.md Shipping says, with no tests (publishing runs none).
 
 Used by backlog_service.py (POST /api/backlog/publish/<repo>[?dry=1]). All the work happens in a throwaway clone of
 the bare repo (merges need a working tree; the clone behaves like an agent's checkout, HISTORY.md's union driver
 included), deleted afterwards. Steps:
   1. merge main into next;
-  2. merge each Nightly-* branch that holds anything over main into main (--no-ff);
+  2. merge each Sweep-* branch that holds anything over main into main (--no-ff);
   3. merge next into main (--no-ff);
-  4. bump the version: the next whole number if next makes a release (even with nightlies: Ricky, 2026-12-12),
-     else one decimal for each nightly branch that makes a release, else nothing (docs, tests, tools);
-  5. delete the BACKLOG.md entries parked under "Built on Nightly-backlog" when Nightly-backlog was merged,
+  4. bump the version: the next whole number if next makes a release (even with sweep branches: Ricky, 2026-12-12),
+     else one decimal for each sweep branch that makes a release, else nothing (docs, tests, tools);
+  5. delete the BACKLOG.md entries parked under "Built on sweep branches" when Sweep-backlog was merged,
      add a HISTORY.md line, and note the publish in HANDOFF.md (its date line and first Done bullet);
-  6. push main and next together (--atomic; main deploys and the release hook releases it). Nightly-* stay as they are.
+  6. push main and next together (--atomic; main deploys and the release hook releases it). Sweep-* stay as they are.
 Tests (the watchdog plan's test watcher, tools/server/test-watcher): the preview's `tests` says how many commits on the
-Nightly-* branches still wait for the watcher or are being tested, and which failed. It warns; it never blocks.
+Sweep-* branches still wait for the watcher or are being tested, and which failed. It warns; it never blocks.
 A preview (dry) does steps 1-5 and pushes nothing. The real run first checks that every branch is where the preview
 saw it (else 409). Any merge conflict stops it with nothing pushed. The README step of BSH and Portent is skipped
 (Ricky, 2026-12-12); the preview lists changed SQL files instead. Poly Runner: the <div class="ver"> label in
@@ -36,7 +36,7 @@ CACHE_RE = re.compile(r"(const CACHE\s*=\s*'[a-z]+-v)([^']+)(')")
 LABEL_FILE = 'src/ui/page-body.html'
 LABEL_RE = re.compile(r'(<div class="ver">v)([0-9.]+)(</div>)')
 CHANGELOG = 'src/data/changelog.json'
-PARKED = '## Built on Nightly-backlog'
+PARKED = '## Built on sweep branches'
 MAX_CHANGELOG = 20000
 
 
@@ -102,7 +102,7 @@ def parse_changelog(text):
 
 
 def drop_parked(text):
-    """BACKLOG.md without the entries under "Built on Nightly-backlog"; returns (text, deleted entry lines)."""
+    """BACKLOG.md without the entries under "Built on sweep branches"; returns (text, deleted entry lines)."""
     out, gone, inside = [], [], False
     for line in text.split('\n'):
         if line.startswith('## '):
@@ -206,7 +206,7 @@ TESTS_STATE = os.environ.get('SWEEP_TESTS_STATE', '/srv/sweeps/tests-state.json'
 
 
 def test_status(repo, c, names, base):
-    """What the test watcher knows about the commits the Nightly-* branches in `names` would bring to main (base: main before the merges):
+    """What the test watcher knows about the commits the Sweep-* branches in `names` would bring to main (base: main before the merges):
     {'waiting': n, 'running': n, 'failed': [{'branch', 'tests'}]}; None when the watcher has not run here."""
     try:
         with open(TESTS_STATE) as f:
@@ -235,7 +235,7 @@ def refs(clone):
     out = {}
     for line in clone.git('for-each-ref', '--format=%(refname:strip=3) %(objectname)', 'refs/remotes/origin').split('\n'):
         name, _, sha = line.partition(' ')
-        if name == 'main' or name == 'next' or name.startswith('Nightly-'):
+        if name == 'main' or name == 'next' or name.startswith('Sweep-'):
             out[name] = sha
     return out
 
@@ -257,7 +257,7 @@ def poly_draft(c, cur, new, whole, subjects, today):
     top = entries[0] if entries else None
     if top and vtuple(top.get('v', '')) > vtuple(cur):       # a session already wrote the next version's entry
         return changelog_text(top)
-    title = ('Version %s' % new) if whole else 'Nightly fixes'
+    title = ('Version %s' % new) if whole else 'Sweep fixes'
     return changelog_text({'t': title, 'g': [['Changed', [s.split(' ', 1)[1] for s in subjects] or ['Small fixes.']]]})
 
 
@@ -308,16 +308,16 @@ def run(repo, bare, user, now, expect=None, changelog=None, push=False, tmp_root
             if c.git('rev-list', '--count', 'next..main') != '0':
                 c.merge('main', 'main into next', gen)
             c.git('checkout', '-q', 'main')
-        nightly_releases, backlog_merged, rel_subjects = 0, False, []
-        for name in sorted(n for n in state if n.startswith('Nightly-')):    # 2. each Nightly-* into main
+        sweep_releases, backlog_merged, rel_subjects = 0, False, []
+        for name in sorted(n for n in state if n.startswith('Sweep-')):    # 2. each Sweep-* into main
             if c.git('rev-list', '--count', 'main..origin/' + name) == '0':
                 continue
             before = c.git('rev-parse', 'HEAD')
             subj = c.subjects('main', 'origin/' + name)
             c.merge('origin/' + name, '%s into main' % name, gen)
             rel = makes_release(repo, c.files(before, 'HEAD'))
-            nightly_releases += rel
-            backlog_merged |= name == 'Nightly-backlog'
+            sweep_releases += rel
+            backlog_merged |= name == 'Sweep-backlog'
             if rel:
                 rel_subjects += subj
             out['branches'].append({'name': name, 'commits': subj, 'release': rel})
@@ -333,13 +333,13 @@ def run(repo, bare, user, now, expect=None, changelog=None, push=False, tmp_root
         if not out['branches']:
             out['nothing'] = True
             return out
-        out['tests'] = test_status(repo, c, [b['name'] for b in out['branches'] if b['name'].startswith('Nightly-')], start)
+        out['tests'] = test_status(repo, c, [b['name'] for b in out['branches'] if b['name'].startswith('Sweep-')], start)
         out['sql'] = [f for f in c.files(start, 'HEAD') if f.endswith('.sql') and not f.startswith(('tests/', 'tools/'))]
         cur = current_version(repo, c)                    # 4. the version
         new = cur
-        if next_rel or nightly_releases:
-            new = bumped(cur, next_rel, nightly_releases)
-        out['version'] = {'from': cur, 'to': new, 'kind': 'whole' if next_rel else 'decimal' if nightly_releases else 'none'}
+        if next_rel or sweep_releases:
+            new = bumped(cur, next_rel, sweep_releases)
+        out['version'] = {'from': cur, 'to': new, 'kind': 'whole' if next_rel else 'decimal' if sweep_releases else 'none'}
         changed = []
         if new != cur:
             if repo == 'poly-runner':

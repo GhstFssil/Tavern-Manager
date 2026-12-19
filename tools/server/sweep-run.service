@@ -1,0 +1,8 @@
+[Unit]
+Description=Every sweep once, one after another, by hand only since the sweep cycle (/srv/sweeps/run)
+
+[Service]
+Type=oneshot
+ExecStart=/srv/sweeps/run
+TimeoutStartSec=23h
+Nice=5

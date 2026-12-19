@@ -342,3 +342,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-19 06:24 | Nightly-perf-etc | perf-etc: slice 7 reviewed (docs, vendor, workflow), nothing changed; report sweep-reports/2026-12-19-0624-perf-etc.md; 3 min, efficiency 85
 - 2026-12-19 08:12 | main (Docs page) | Dials: interval 48 to 80 (Gh_stF_ssil)
 - 2026-12-19 09:39 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; no release (version stays 16); no SQL change
+- 2026-12-19 09:52 | v17 | Sweeps no longer say night or nightly (they run around the clock; Ricky): branches Sweep-*, script /srv/sweeps/run, "## Sweep Questions", "Built on sweep branches", Sweep Questions page, scorecard "by days", commit subjects "Sweep <run>"; the docs benchmark keeps Sweep-docs here for its report; systemd-timesyncd installed (clock was 75 s fast)

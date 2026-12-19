@@ -1,16 +1,16 @@
-/* Docs (docs.html) and Sweeps/Trends (sweeps.html, body data-page="sweeps"): dev accounts only, read-only. Every .md file of each repo on main, next and each Nightly-*
+/* Docs (docs.html) and Sweeps/Trends (sweeps.html, body data-page="sweeps"): dev accounts only, read-only. Every .md file of each repo on main, next and each Sweep-*
    branch (the sweep reports are there), through the backlog service (/api/backlog/docs/...), which checks the
    sign-in again on every request. Loads after backlog.js for BACKLOG_API, REPO_LABELS and REPO_ORDER. The address
    keeps the open doc (#repo|branch|path), so a doc can be bookmarked or reloaded. Above the docs, "SQL files": the
    SQL file of BSH's, Lifebrained's and Portent Companion's newest server release (/api/backlog/sql), to download or copy for Supabase.
-   docs.html has the repo tabs; sweeps.html has the rest (an old docs.html#~... address goes there): "Sweep logs": each nightly sweep's summary (/api/backlog/logs), newest first, with how it ended,
+   docs.html has the repo tabs; sweeps.html has the rest (an old docs.html#~... address goes there): "Sweep logs": each sweep's summary (/api/backlog/logs), newest first, with how it ended,
    and a "Running now" button: the sweep going now, if any (/api/backlog/logs/running), refreshed every 30 s while open.
    Then "Sweeps", the read-only sweeps manager (/api/backlog/sweeps): each sweep's last run, its message, its recent
-   run minutes and what its Nightly-<tag> branch holds over next. Then "Trends" (/api/backlog/trends, drawn by
-   trends.js): everything the nightly run scores and tracks, night by night. Then "Dials" (/api/backlog/dials/<repo>):
+   run minutes and what its Sweep-<tag> branch holds over next. Then "Trends" (/api/backlog/trends, drawn by
+   trends.js): everything the sweeps score and track, day by day. Then "Dials" (/api/backlog/dials/<repo>):
    each repo's SWEEP-DIALS.md on main, the numbers its sweeps work to, with a Save per repo (one commit to main; a 409
    reloads that repo's card). On a repo tab, the Publish button
-   (/api/backlog/publish/<repo>): a preview first (?dry=1: what next and each Nightly-* branch bring, the version
+   (/api/backlog/publish/<repo>): a preview first (?dry=1: what next and each Sweep-* branch bring, the version
    before and after, the parked BACKLOG entries it deletes, changed SQL files, Poly Runner's CHANGELOG entry to
    edit), then "Publish to main" sends the branches the preview saw; a 409 (something moved) shows a fresh preview. */
 (function () {
@@ -60,10 +60,10 @@
   function plural(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }
   function pubVersion(v) {
     if (v.kind === 'whole') return 'Version ' + v.from + ' \u2192 ' + v.to + ' (next makes a release: the next whole number).';
-    if (v.kind === 'decimal') return 'Version ' + v.from + ' \u2192 ' + v.to + ' (nightly fixes: one decimal per branch that makes a release).';
+    if (v.kind === 'decimal') return 'Version ' + v.from + ' \u2192 ' + v.to + ' (sweep fixes: one decimal per branch that makes a release).';
     return 'No release: only docs, tests or tools change. The version stays ' + v.from + '.';
   }
-  // The test watcher's view of the nightly branches' commits (a warning only: publishing never waits for tests).
+  // The test watcher's view of the sweep branches' commits (a warning only: publishing never waits for tests).
   function pubTests(t) {
     if (!t) return null;
     var parts = [];
@@ -71,15 +71,15 @@
     if (t.running) parts.push(plural(t.running, 'commit') + ' being tested now');
     t.failed.forEach(function (f) { parts.push(f.branch + ' failed ' + f.tests.join(', ')); });
     return parts.length ? el('p', 'bl-note warn dc-pub-tests', 'Tests: ' + parts.join('; ') + '. You can still publish.')
-      : el('p', 'bl-note dc-pub-tests', 'Tests: the nightly branches\' commits all passed.');
+      : el('p', 'bl-note dc-pub-tests', 'Tests: the sweep branches\' commits all passed.');
   }
   function pubRender(d, note) {
     var box = $('dc-pub'), name = REPO_LABELS[d.repo] || d.repo; box.innerHTML = '';
     box.appendChild(el('h2', '', 'Publish ' + name));
     if (note) box.appendChild(el('p', 'bl-note warn', note));
-    if (d.sweep_running) box.appendChild(el('p', 'bl-note warn dc-pub-sweep', 'A nightly sweep is running now. If it is in this repo, it may push while you publish (then nothing is pushed and you look again).'));
+    if (d.sweep_running) box.appendChild(el('p', 'bl-note warn dc-pub-sweep', 'A sweep is running now. If it is in this repo, it may push while you publish (then nothing is pushed and you look again).'));
     if (d.nothing) {
-      box.appendChild(el('p', 'bl-note dc-pub-nothing', 'Nothing to publish: next and the nightly branches hold nothing over main.'));
+      box.appendChild(el('p', 'bl-note dc-pub-nothing', 'Nothing to publish: next and the sweep branches hold nothing over main.'));
       return pubButtons(box, null);
     }
     box.appendChild(el('p', 'bl-note dc-pub-ver', pubVersion(d.version)));
@@ -93,7 +93,7 @@
     box.appendChild(el('h3', '', 'Merged into main')); box.appendChild(ul);
     var tw = pubTests(d.tests); if (tw) box.appendChild(tw);
     if (d.backlog.length) {
-      var bd = el('details', 'dc-pub-backlog'); bd.appendChild(el('summary', '', 'Deletes ' + d.backlog.length + ' parked BACKLOG ' + (d.backlog.length === 1 ? 'entry' : 'entries') + ' (Built on Nightly-backlog)'));
+      var bd = el('details', 'dc-pub-backlog'); bd.appendChild(el('summary', '', 'Deletes ' + d.backlog.length + ' parked BACKLOG ' + (d.backlog.length === 1 ? 'entry' : 'entries') + ' (Built on sweep branches)'));
       var bl = el('ul'); d.backlog.forEach(function (x) { bl.appendChild(el('li', '', x)); }); bd.appendChild(bl); box.appendChild(bd);
     }
     box.appendChild(d.sql.length ? el('p', 'bl-note warn dc-pub-sql', 'SQL changed: re-run ' + d.sql.join(', ') + ' in the Supabase SQL editor after publishing.')
@@ -104,7 +104,7 @@
       box.appendChild(el('p', 'bl-note', 'Title on the first line, then "## Heading" lines and "- " changes. Players see this.'));
       ta = el('textarea', 'dc-pub-changelog'); ta.value = d.changelog; ta.setAttribute('aria-label', 'CHANGELOG entry'); box.appendChild(ta);
     }
-    box.appendChild(el('p', 'bl-note', 'Publishing merges, bumps and pushes main and next (no tests). The server deploys main and makes the release; the nightly branches carry on.'));
+    box.appendChild(el('p', 'bl-note', 'Publishing merges, bumps and pushes main and next (no tests). The server deploys main and makes the release; the sweep branches carry on.'));
     pubButtons(box, function () { pubGo(d, ta ? ta.value : null); });
   }
   function pubButtons(box, go) {
@@ -227,7 +227,7 @@
       if (b.commits.length) { var ul = el('ul'); b.commits.forEach(function (c) { ul.appendChild(el('li', '', c)); }); d.appendChild(ul); }
       if (b.reports.length) { var ur = el('ul'); b.reports.forEach(function (c) { ur.appendChild(el('li', '', c)); }); d.appendChild(ur); }
       li.appendChild(d);
-    } else if (w.tag !== 'docs') li.appendChild(el('p', 'bl-note', 'No Nightly-' + w.tag + ' branch yet.'));
+    } else if (w.tag !== 'docs') li.appendChild(el('p', 'bl-note', 'No Sweep-' + w.tag + ' branch yet.'));
     if (w.message) {
       var m = el('details', 'dc-sweep-msg'); m.appendChild(el('summary', '', 'Its last message'));
       m.appendChild(el('pre', 'dc-text', w.message)); li.appendChild(m);
@@ -310,7 +310,7 @@
       busy = true; save.disabled = true; msg.className = 'bl-note dc-dial-msg'; msg.textContent = 'Saving...';
       try {
         await api('/dials/' + r, { base: d.commit, values: v.out }, 'PUT');
-        dialCard(sec, r, await api('/dials/' + r), 'Saved to main. The sweeps use it from tonight.');
+        dialCard(sec, r, await api('/dials/' + r), 'Saved to main. The sweeps use it from their next run.');
       } catch (e) {
         if (e && e.status === 409 && e.dials) dialCard(sec, r, e, 'Someone changed these dials or main since you loaded them, so nothing was saved. Here are the latest.');
         else { msg.className = 'bl-note dc-dial-msg warn'; msg.textContent = (e && e.error) || 'The backlog service is not reachable.'; dirty(); }
@@ -350,7 +350,7 @@
         dialCard(sec, r, got[i]); body.appendChild(sec);
       });
       history.replaceState(null, '', '#' + DIALS);
-      show("Each repo's SWEEP-DIALS.md on main: the numbers its nightly sweeps work to. Saving makes one commit to main.");
+      show("Each repo's SWEEP-DIALS.md on main: the numbers its sweeps work to. Saving makes one commit to main.");
     } catch (e) { failed(e); } finally { busy = false; }
   }
 
@@ -364,7 +364,7 @@
       if (d.pause !== undefined) body.appendChild(pauseBox(d.pause));  // undefined: an older service
       if (d.credits) body.appendChild(el('p', 'bl-note dc-credits', creditNote(d.credits)));
       if (d.day && d.day.rows.length) body.appendChild(dayMap(d.day));  // no day: an older service
-      if (!d.sweeps.length) { body.appendChild(el('p', 'bl-note', 'The nightly script lists no sweeps.')); }
+      if (!d.sweeps.length) { body.appendChild(el('p', 'bl-note', 'The run script lists no sweeps.')); }
       var byRepo = {}, order = [];
       d.sweeps.forEach(function (w) { if (!byRepo[w.repo]) { byRepo[w.repo] = []; order.push(w.repo); } byRepo[w.repo].push(w); });
       order.forEach(function (r) {
@@ -436,7 +436,7 @@
       if (!logList) logList = (await api('/logs')).logs;
       $('dc-branch-lab').hidden = true; $('dc-file-name').textContent = 'Log';
       var sel = $('dc-file'), groups = {}; sel.innerHTML = '';
-      logList.forEach(function (e) {  // one group per night, newest first
+      logList.forEach(function (e) {  // one group per day, newest first
         if (!groups[e.date]) { groups[e.date] = document.createElement('optgroup'); groups[e.date].label = e.date; sel.appendChild(groups[e.date]); }
         var o = document.createElement('option'); o.value = e.name;
         o.textContent = logLabel(e) + ', ' + (e.status || 'no status line');

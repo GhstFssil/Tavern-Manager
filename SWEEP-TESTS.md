@@ -1,13 +1,13 @@
-# Nightly sweep: the test suite
+# Sweep: the test suite
 
-Tag `tests`, branch `Nightly-tests` (a branch sweep), one test area per night, at most the `edits:tests` dial of tests changed. It is not scheduled on its own: a backlog night that finds nothing left to build becomes a test sweep night (SWEEP-BACKLOG.md, "When there is nothing to build"). Every such night this sweep checks one area's tests for failing, flaky, stale and unclear ones, makes slow ones faster with the same checks, and writes tests for features in that area with no test. It changes only `tests/`, never the page, the backlog service, the SQL or the server. The shared rules are in `SWEEPS.md`: read it first, then this file (its "Take tonight's share" step: the state file's "Next area"). Together with CLAUDE.md they are the whole job.
+Tag `tests`, branch `Sweep-tests` (a branch sweep), one test area per run, at most the `edits:tests` dial of tests changed. It is not scheduled on its own: a backlog run that finds nothing left to build becomes a test sweep run (SWEEP-BACKLOG.md, "When there is nothing to build"). Every such run this sweep checks one area's tests for failing, flaky, stale and unclear ones, makes slow ones faster with the same checks, and writes tests for features in that area with no test. It changes only `tests/`, never the page, the backlog service, the SQL or the server. The shared rules are in `SWEEPS.md`: read it first, then this file (its "Take this run's share" step: the state file's "Next area"). Together with CLAUDE.md they are the whole job.
 
 Never change features, looks, sign-in rules or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
 
 ## State
-`sweep-reports/STATE-tests.md` holds `Next area: landing` (the starting value) and "Tests added by nights". Areas, in order, and their tests (SWEEPS.md, Testing rules): landing (`tests/account-smoke.js`), backlog pages (`tests/backlog-page-smoke.js`, `tests/questions-page-smoke.js`), backlog service (`tests/backlog-service-smoke.py`), SQL (`tests/tavern-sql.sh`, `tests/supabase-stub.sql`); after SQL comes landing.
+`sweep-reports/STATE-tests.md` holds `Next area: landing` (the starting value) and "Tests added by runs". Areas, in order, and their tests (SWEEPS.md, Testing rules): landing (`tests/account-smoke.js`), backlog pages (`tests/backlog-page-smoke.js`, `tests/questions-page-smoke.js`), backlog service (`tests/backlog-service-smoke.py`), SQL (`tests/tavern-sql.sh`, `tests/supabase-stub.sql`); after SQL comes landing.
 
-**Nightly cap: the `edits:tests` dial (SWEEPS.md, Dials).** Each test added, edited (a fix, an update, a rename, a speed-up) or deleted counts as one (a check added to an existing file counts as one), in this order: stale updates and flaky fixes, then missing tests, then unclear and slow ones. Work past the cap goes in the report only; the area comes round again in four test nights. A regression is never touched, so it never counts.
+**Scheduled cap: the `edits:tests` dial (SWEEPS.md, Dials).** Each test added, edited (a fix, an update, a rename, a speed-up) or deleted counts as one (a check added to an existing file counts as one), in this order: stale updates and flaky fixes, then missing tests, then unclear and slow ones. Work past the cap goes in the report only; the area comes round again in four test runs. A regression is never touched, so it never counts.
 
 ## The work
 1. **Run the area**, every test in it, one at a time, three times each; keep the times.
@@ -22,14 +22,14 @@ Never change features, looks, sign-in rules or design: anything like that goes t
 After any change, run each test you changed 3 times (a combine: the new test; a deletion: nothing). Don't run the area or the whole suite again: commit when those pass. A new test file goes in ARCHITECTURE.md's "Run and test" on the branch.
 
 ## Economy
-Read the area for economy as much as for failures: each test's run time, and the tokens a night spends reading it, are a cost. Economy changes come after the slow ones in the nightly cap.
+Read the area for economy as much as for failures: each test's run time, and the tokens a run spends reading it, are a cost. Economy changes come after the slow ones in the scheduled cap.
 - **Combine**: two tests that check the same code and usually run together (the same area, the same setup) become one when that saves time (one boot, page load or build instead of two) and keeps every check, with the same values and thresholds. Record before and after times (3 runs each). A combine counts as one test changed.
 - **Stale**: a test, fixture or helper nothing runs or names (grep the tests, the runner, the docs and the state files) is deleted (one test changed); one you are not sure of goes in the report.
 - **Wording**: a check message, comment or first line that would say the same in fewer, plainer words gets them. Never change what a check checks.
 - **Docs**: two docs that point back and forth for the same thing, or a doc line that would be simpler with the same result, are not edited here (docs other than the tests' own README belong to `main`): write each as a question for Ricky with a Rec (combine into which file, or the simpler text).
 
 ## BACKLOG.md on `main`
-Only in the "For Ricky" commit (SWEEPS.md): questions, regressions and flaky tests it could not fix, under "## Bugs" or "## Nightly Sweep Questions". The branch never edits BACKLOG.md.
+Only in the "For Ricky" commit (SWEEPS.md): questions, regressions and flaky tests it could not fix, under "## Bugs" or "## Sweep Questions". The branch never edits BACKLOG.md.
 
 ## The message
 Name the sweep "the test suite", and give the area, the pass / flaky / failing counts before and after, the total time before and after (and what economy saved), and the tests changed (one line each).

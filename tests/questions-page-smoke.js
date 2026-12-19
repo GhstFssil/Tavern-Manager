@@ -1,4 +1,4 @@
-// Nightly Sweep Questions smoke test: signed out and user accounts are turned away; a dev account sees each repo's
+// Sweep Questions smoke test: signed out and user accounts are turned away; a dev account sees each repo's
 // open questions (tab counts, ticked entries hidden, a saved answer prefilled), answers one, takes the Rec on another,
 // saves (exact text checked), then saves through a 409. Landing shows the button to devs only. Mocked Supabase and
 // backlog service; 390px and 1280px. Run from the repo root: node tests/questions-page-smoke.js .
@@ -7,7 +7,7 @@ const path = require('path');
 const { serve, ok, done, openBacklogPage } = require('./page-mock.js');
 const root = process.argv[2] || '.';
 
-const FIXTURE = '# Backlog\n\n## Bugs\n- [ ] (R261201) a bug\n\n## Nightly Sweep Questions\n- [ ] (C261211) backlog: Winded; Q: does the first turn count?; Rec: yes, it counts (85%); app.js start_turn; asked 2026-12-12\n- [ ] (C261212) perf-etc: Efficiency: read only the slice\'s files; Q: make it?; Rec: yes (90%); SWEEP-PERF-ETC.md, Slices\n- [ ] (C261210) tests: already answered; Q: keep it?; Rec: no (60%); tests/x.js\n  - A (Ricky, 2026-12-11): keep it\n  - Needs a session (2026-12-12): it changes the server\n- [x] (C261209) perf-etc: Efficiency: old idea; Q: make it?; Rec: yes (70%); declined 2026-12-10\n\n## Watch (untested)\n';
+const FIXTURE = '# Backlog\n\n## Bugs\n- [ ] (R261201) a bug\n\n## Sweep Questions\n- [ ] (C261211) backlog: Winded; Q: does the first turn count?; Rec: yes, it counts (85%); app.js start_turn; asked 2026-12-12\n- [ ] (C261212) perf-etc: Efficiency: read only the slice\'s files; Q: make it?; Rec: yes (90%); SWEEP-PERF-ETC.md, Slices\n- [ ] (C261210) tests: already answered; Q: keep it?; Rec: no (60%); tests/x.js\n  - A (Ricky, 2026-12-11): keep it\n  - Needs a session (2026-12-12): it changes the server\n- [x] (C261209) perf-etc: Efficiency: old idea; Q: make it?; Rec: yes (70%); declined 2026-12-10\n\n## Watch (untested)\n';
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: '2-digit', month: '2-digit', day: '2-digit' }).format(new Date()).replace(/-/g, '');
 const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
@@ -28,7 +28,7 @@ const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year
 
     t = await openBacklogPage(b, w, 'dev', FIXTURE); const p = t.p;
     await p.goto(base); await p.waitForSelector('.acct-dev'); await p.click('.acct-chip');
-    ok(await p.locator('a[href="questions.html"]').count() === 1, w + 'px dev: Nightly Sweep Questions button on the landing');
+    ok(await p.locator('a[href="questions.html"]').count() === 1, w + 'px dev: Sweep Questions button on the landing');
     await p.click('a[href="questions.html"]'); await p.waitForSelector('.q-card');
     ok((await p.locator('.bl-tab').allTextContents()).join('|') === 'Tavern (3)|Poly Runner (0)|Bloodsoup Hell (0)|Lifebrained (0)', w + 'px dev: four tabs with counts ' + (await p.locator('.bl-tab').allTextContents()).join('|'));
     ok(await p.locator('.q-card').count() === 3, w + 'px dev: three open questions (ticked one hidden)');
@@ -49,7 +49,7 @@ const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year
     await p.click('#bl-save'); await p.waitForSelector('#bl-msg:has-text("Saved")');
     const want = FIXTURE.replace("asked 2026-12-12\n", "asked 2026-12-12\n  - A (Ricky, " + day + "): Yes, the first turn counts.\n")
       .replace("Slices\n", "Slices\n  - A (Ricky, " + day + "): yes\n");
-    ok(t.puts.length === 1 && t.puts[0].text === want && t.puts[0].base === 'a'.repeat(40) && t.puts[0].summary === 'Nightly Sweep Questions: 2 answers',
+    ok(t.puts.length === 1 && t.puts[0].text === want && t.puts[0].base === 'a'.repeat(40) && t.puts[0].summary === 'Sweep Questions: 2 answers',
        w + 'px dev: saved text exact ' + JSON.stringify(t.puts[0] && t.puts[0].text));
     ok(await p.isHidden('#bl-bar') && await p.locator('.q-card.answered').count() === 3, w + 'px dev: after save, all three answered');
 

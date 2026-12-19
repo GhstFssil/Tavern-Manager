@@ -1,9 +1,9 @@
 #!/usr/bin/python3 -I
-"""The routine work of a sweep night (SWEEPS.md, "The sweep helper"). Lives at /srv/sweeps/sweep, one copy for all
+"""The routine work of a sweep run (SWEEPS.md, "The sweep helper"). Lives at /srv/sweeps/sweep, one copy for all
 five repos. Plain program, no model calls. Run from the sweep's clone:
 
   sweep open <tag> [--start EPOCH]   git identity, the sweep's branch, the shared branches merged in (a conflict is
-                                     left out and named). /srv/sweeps/nightly runs it before the session starts.
+                                     left out and named). /srv/sweeps/run runs it before the session starts.
   sweep notes                        a fresh worktree of main in /tmp/sweep-main, for BACKLOG.md and notes
   sweep recs                         backlog: in that worktree's BACKLOG.md, a question asked twice with a Rec of 80%
                                      or more gets the Rec as its answer
@@ -16,7 +16,7 @@ It never resolves a conflict, forces a push or rebases a shared branch. Exit 1: 
 run the same command again (lines already written are not written twice). Exit 2: main has everything but next was
 left alone.
 
-The nightly run sets SWEEP_LABEL ("YYYY-MM-DD HH:MM" on the cycle, else the date) and SWEEP_LOG (the run's .log).
+The sweep run sets SWEEP_LABEL ("YYYY-MM-DD HH:MM" on the cycle, else the date) and SWEEP_LOG (the run's .log).
 """
 import argparse
 import datetime
@@ -37,9 +37,10 @@ STATS = os.environ.get('SWEEP_STATS', '/srv/backlog-service/sweep-stats.py')
 EMAIL = 'noreply@anthropic.com'
 NAMES = {'tavern-manager': 'Tavern', 'bsh-companion': 'BSH', 'lifebrained': 'Lifebrained',
          'portent-companion': 'Portent', 'poly-runner': 'Poly Runner'}
-NO_BRANCH = ('docs',)
+NO_BRANCH = ('docs',)   # these keep no branch, except in BRANCH_HOME
+BRANCH_HOME = 'tavern-manager'   # the docs benchmark keeps Sweep-docs here (report and state)
 TRAILER = 'Co-Authored-By: Claude <%s>' % EMAIL
-QUESTIONS = '## Nightly Sweep Questions'
+QUESTIONS = '## Sweep Questions'
 REC_RE = re.compile(r'Rec: (.+?) \((\d{1,3})%\)')
 DATE = r'\d{4}-\d\d-\d\d(?: run \d+)?'
 ASKED_RE = re.compile(r'; asked (%s(?:, %s)*)' % (DATE, DATE))
@@ -72,17 +73,24 @@ def label():
     return os.environ.get('SWEEP_LABEL') or datetime.datetime.now(TZ).strftime('%Y-%m-%d')
 
 
-def night(tag):
+def run_name(tag):
     """2026-12-16-0845-backlog, or 2026-12-16-backlog off the cycle."""
     return label().replace(' ', '-').replace(':', '') + '-' + tag
 
 
+def repo_name():
+    repo = os.path.basename(git('remote', 'get-url', 'origin').rstrip('/'))
+    return repo[:-4] if repo.endswith('.git') else repo
+
+
+def branchless(tag):
+    return tag in NO_BRANCH and repo_name() != BRANCH_HOME
+
+
 def identity():
-    url = git('remote', 'get-url', 'origin')
-    repo = os.path.basename(url.rstrip('/'))
-    repo = repo[:-4] if repo.endswith('.git') else repo
+    repo = repo_name()
     git('config', 'user.email', EMAIL)
-    git('config', 'user.name', '%s nightly sweep' % NAMES.get(repo, repo))
+    git('config', 'user.name', '%s sweep' % NAMES.get(repo, repo))
 
 
 def fetch():
@@ -97,19 +105,19 @@ def cmd_open(a):
         with open(START, 'w') as f:
             f.write(a.start)
     fetch()
-    if a.tag in NO_BRANCH:
+    if branchless(a.tag):
         print('Setup done: git identity set, origin fetched; this sweep keeps no branch.')
         return 0
     if git('status', '--porcelain'):
         raise Stop('the working copy has uncommitted changes; commit or undo them first')
-    branch = 'Nightly-' + a.tag
+    branch = 'Sweep-' + a.tag
     if has('refs/remotes/origin/' + branch):
         git('switch', '-q', '-C', branch, 'origin/' + branch)
         out = ['Setup done: on %s.' % branch]
     else:
         git('switch', '-q', '--no-track', '-C', branch, 'origin/main')
         out = ['Setup done: on %s, new from main.' % branch]
-    others = [r for r in git('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/Nightly-*').split('\n')
+    others = [r for r in git('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/Sweep-*').split('\n')
               if r and r != 'origin/' + branch]
     merged, skipped = [], []
     for ref in ['origin/main'] + others:
@@ -133,7 +141,7 @@ def cmd_open(a):
 # --- the notes worktree and BACKLOG.md ---
 
 def notes():
-    """The worktree of main, made once a night; kept until close pushes it."""
+    """The worktree of main, made once a run; kept until close pushes it."""
     identity()
     if os.path.isdir(MAIN_TREE):
         if git('rev-parse', '--git-common-dir', cwd=MAIN_TREE, ok=True).returncode == 0:
@@ -274,10 +282,10 @@ def push(refspec, cwd=None):
 
 
 def close_branch(tag, line, trailers):
-    branch = 'Nightly-' + tag
+    branch = 'Sweep-' + tag
     if git('branch', '--show-current') != branch:
         raise Stop('this clone is not on %s' % branch)
-    report = 'sweep-reports/%s.md' % night(tag)
+    report = 'sweep-reports/%s.md' % run_name(tag)
     if not os.path.isfile(report):
         raise Stop('write the report first: %s' % report)
     status = git('status', '--porcelain', '--untracked-files=all', ok=True).stdout
@@ -288,7 +296,7 @@ def close_branch(tag, line, trailers):
     append_history('.', line)
     git('add', '-A', '--', 'sweep-reports', 'HISTORY.md')
     if git('diff', '--cached', '--quiet', ok=True).returncode:
-        git('commit', '-q', '-m', message('Nightly %s: report and state' % night(tag), trailers))
+        git('commit', '-q', '-m', message('Sweep %s: report and state' % run_name(tag), trailers))
     r = push('HEAD:refs/heads/' + branch)
     if r.returncode:
         raise Stop('the push of %s was refused:\n%s' % (branch, r.stderr.strip()[-800:]))
@@ -327,7 +335,7 @@ def close_next(commit, tag, trailers):
         git('checkout', '-q', '--detach', 'origin/next', cwd=tree)
         if ancestor(commit, 'HEAD', cwd=tree):
             return True
-        r = git('merge', '-q', '--no-ff', '-m', message('Merge main into next (nightly %s)' % night(tag), trailers),
+        r = git('merge', '-q', '--no-ff', '-m', message('Merge main into next (sweep %s)' % run_name(tag), trailers),
                 commit, cwd=tree, ok=True)
         if r.returncode:
             git('merge', '--abort', cwd=tree, ok=True)
@@ -341,21 +349,21 @@ def cmd_close(a):
     identity()
     now = datetime.datetime.now(TZ)
     when = label() if ' ' in label() else label() + now.strftime(' %H:%M')
-    where = 'main (docs)' if a.tag in NO_BRANCH else 'Nightly-' + a.tag
+    where = 'main (docs)' if branchless(a.tag) else 'Sweep-' + a.tag
     line = '- %s | %s | %s: %s' % (when, where, a.tag, ' '.join(a.line.split()))
-    if a.tag not in NO_BRANCH:
+    if not branchless(a.tag):
         close_branch(a.tag, line, a.trailer)
-    subject = a.subject or 'Nightly %s%s' % (night(a.tag), '' if a.tag in NO_BRANCH else ': notes for Ricky')
+    subject = a.subject or 'Sweep %s%s' % (run_name(a.tag), '' if branchless(a.tag) else ': notes for Ricky')
     commit = close_main(a.tag, line, subject, a.trailer)
     in_next = close_next(commit, a.tag, a.trailer)
     git('worktree', 'remove', '--force', MAIN_TREE)
     print('Closed: %sand main are pushed%s.' % (
-        '' if a.tag in NO_BRANCH else 'Nightly-%s ' % a.tag,
+        '' if branchless(a.tag) else 'Sweep-%s ' % a.tag,
         ', main is merged into next' if in_next else
         '; main did NOT merge into next (left alone): say so in the message, never resolve it'))
     print('\n'.join(usage()))
-    if a.tag not in NO_BRANCH:   # the docs benchmark closes once per repo
-        print('The night is closed: send your message and run nothing else.')
+    if not branchless(a.tag):   # the docs benchmark closes once per repo, Tavern-Manager last
+        print('The run is closed: send your message and run nothing else.')
     return 0 if in_next else 2
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Test for tools/backlog-service/publish.py (the Docs page's Publish button), on sandbox bare repos in a temp
-folder: only next, only nightlies, both, docs-only, tests-only, a conflict, a moved branch (409), BSH's and
+folder: only next, only sweep branches, both, docs-only, tests-only, a conflict, a moved branch (409), BSH's and
 Portent's sw.js CACHE, Poly Runner's label and CHANGELOG, parked BACKLOG entries, SQL flagged, HANDOFF noted. Touches nothing in /srv.
 Usage: python3 tests/publish-smoke.py [repo root]
 """
@@ -37,7 +37,7 @@ def sh(*args, cwd=None):
     return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True, env=ENV).stdout.strip()
 
 
-BACKLOG = '# Backlog\n\n## Bugs\n- [ ] (R261211) open bug\n\n## Built on Nightly-backlog (not yet published)\n' \
+BACKLOG = '# Backlog\n\n## Bugs\n- [ ] (R261211) open bug\n\n## Built on sweep branches (not yet published)\n' \
           '- [x] (C261212) backlog: built one\n  - A (Ricky): yes\n- [x] (C261212) backlog: built two\n\n## Watch\n- keep\n'
 
 
@@ -103,21 +103,21 @@ def main():
         check('bump: decimals per branch', publish.bumped('11', False, 2) == '11.2' and publish.bumped('7.1', False, 1) == '7.2')
         t, gone = publish.drop_parked(BACKLOG)
         check('parked: entries gone, heading and other sections kept', gone == ['[x] (C261212) backlog: built one', '[x] (C261212) backlog: built two']
-              and '## Built on Nightly-backlog (not yet published)\n\n## Watch\n- keep' in t and '- [ ] (R261211) open bug' in t, t)
+              and '## Built on sweep branches (not yet published)\n\n## Watch\n- keep' in t and '- [ ] (R261211) open bug' in t, t)
         check('changelog: parse and continue lines', publish.parse_changelog('Title\n## Fixed\n- a\n  more\n- b\n## Faster\n- c\n')
               == ('Title', [['Fixed', ['a more', 'b']], ['Faster', ['c']]]))
         check('changelog: no items refused', err(lambda: publish.parse_changelog('Title only\n')) is not None)
         hand = '# Handoff\nLast updated 2026-12-01 10:00 (old).\n## Done\n- first\n- second\n## Next steps\n'
         one = publish.note_publish(hand, NOW, 'version 2', 'next; cache x-v2')
-        two = publish.note_publish(one, NOW, 'version 3', 'next, Nightly-backlog')
+        two = publish.note_publish(one, NOW, 'version 3', 'next, Sweep-backlog')
         check('handoff: date line and first Done bullet, no new line', 'Last updated 2026-12-13 10:05 (version 2 published' in one
               and '- first Latest publish (Publish button): 2026-12-13 10:05, version 2 (next; cache x-v2).\n- second' in one
               and one.count('\n') == hand.count('\n'), one)
-        check('handoff: the next publish replaces the note', two.count('Latest publish') == 1 and 'version 3 (next, Nightly-backlog).' in two
+        check('handoff: the next publish replaces the note', two.count('Latest publish') == 1 and 'version 3 (next, Sweep-backlog).' in two
               and 'x-v2' not in two, two)
         check('handoff: a Done with no bullet gets one', '## Done\n- Latest publish' in publish.note_publish('## Done\n## Next\n', NOW, 'version 2', 'next'))
 
-        # landing: only next makes a release -> whole number; nightlies untouched
+        # landing: only next makes a release -> whole number; sweep branches untouched
         r = Repo(tmp, 'tavern-manager', {'app.js': "const APP_VERSION = '11';\n"})
         r.commit('Feature on next', {'index.html': '<p>new</p>\n', 'HISTORY.md': '- n | next | feature\n'}, 'next')
         p = preview(r)
@@ -131,28 +131,28 @@ def main():
         h = r.show('main', 'HISTORY.md')
         check('next only: HISTORY keeps both lines, adds the publish line', '| next | feature' in h and
               "| v12 | Published with the Docs page's Publish button (ricky): next; version 11 to 12; no SQL change" in h, h)
-        check('next only: no nightlies, parked entries stay', '- [x] (C261212) backlog: built one' in r.show('main', 'BACKLOG.md'))
+        check('next only: no sweep branches, parked entries stay', '- [x] (C261212) backlog: built one' in r.show('main', 'BACKLOG.md'))
         check('nothing left: preview says so', preview(r)['nothing'])
 
-        # nightlies only (two make a release, one docs-only) -> two decimals; parked entries deleted
-        r.commit('Nightly fix', {'app.js': "const APP_VERSION = '12';\nfix();\n", 'HISTORY.md': '- b | Nightly-backlog | fix\n'}, 'Nightly-backlog')
-        r.commit('Perf', {'style.css': 'a{}\n'}, 'Nightly-perf-etc')
-        r.commit('Report', {'sweep-reports/x.md': 'report\n'}, 'Nightly-tests')
+        # sweep branches only (two make a release, one docs-only) -> two decimals; parked entries deleted
+        r.commit('Sweep fix', {'app.js': "const APP_VERSION = '12';\nfix();\n", 'HISTORY.md': '- b | Sweep-backlog | fix\n'}, 'Sweep-backlog')
+        r.commit('Perf', {'style.css': 'a{}\n'}, 'Sweep-perf-etc')
+        r.commit('Report', {'sweep-reports/x.md': 'report\n'}, 'Sweep-tests')
         p = preview(r)
-        check('nightlies: two decimals, docs-only branch counted no release', p['version'] == {'from': '12', 'to': '12.2', 'kind': 'decimal'}
-              and {b['name']: b['release'] for b in p['branches']} == {'Nightly-backlog': True, 'Nightly-perf-etc': True, 'Nightly-tests': False}, p)
-        check('nightlies: preview lists the parked entries', len(p['backlog']) == 2, p['backlog'])
-        nb = r.rev('Nightly-backlog')
+        check('sweep branches: two decimals, docs-only branch counted no release', p['version'] == {'from': '12', 'to': '12.2', 'kind': 'decimal'}
+              and {b['name']: b['release'] for b in p['branches']} == {'Sweep-backlog': True, 'Sweep-perf-etc': True, 'Sweep-tests': False}, p)
+        check('sweep branches: preview lists the parked entries', len(p['backlog']) == 2, p['backlog'])
+        nb = r.rev('Sweep-backlog')
         go(r, p)
         bl = r.show('main', 'BACKLOG.md')
-        check('nightlies: published 12.2, parked deleted', "'12.2'" in r.show('main', 'app.js') and 'built one' not in bl and 'open bug' in bl, bl)
-        check('nightlies: Nightly-* left alone, merged with --no-ff', r.rev('Nightly-backlog') == nb and
+        check('sweep branches: published 12.2, parked deleted', "'12.2'" in r.show('main', 'app.js') and 'built one' not in bl and 'open bug' in bl, bl)
+        check('sweep branches: Sweep-* left alone, merged with --no-ff', r.rev('Sweep-backlog') == nb and
               sh('git', '--git-dir', r.bare, 'merge-base', '--is-ancestor', nb, 'main') == '' and
-              'Publish: merge Nightly-backlog into main' in sh('git', '--git-dir', r.bare, 'log', '--format=%s', 'main'))
+              'Publish: merge Sweep-backlog into main' in sh('git', '--git-dir', r.bare, 'log', '--format=%s', 'main'))
 
         # both together -> whole number only
         r.commit('More', {'index.html': '<p>more</p>\n'}, 'next')
-        r.commit('Another fix', {'style.css': 'b{}\n'}, 'Nightly-perf-etc')
+        r.commit('Another fix', {'style.css': 'b{}\n'}, 'Sweep-perf-etc')
         p = preview(r)
         check('both: whole number only', p['version'] == {'from': '12.2', 'to': '13', 'kind': 'whole'}, p['version'])
 
@@ -177,7 +177,7 @@ def main():
 
         # conflict: stops, nothing pushed
         r.commit('A', {'style.css': 'next{}\n'}, 'next')
-        r.commit('B', {'style.css': 'nightly{}\n'}, 'Nightly-perf-etc')
+        r.commit('B', {'style.css': 'sweep{}\n'}, 'Sweep-perf-etc')
         main2 = r.rev('main')
         e = err(lambda: preview(r))
         check('conflict: named, nothing pushed', e and e.status == 409 and e.extra['conflict'] == {'merge': 'next into main', 'files': ['style.css']}
@@ -187,12 +187,12 @@ def main():
         b = Repo(tmp, 'bsh-companion', {'app.js': "  const APP_VERSION = '8';\n", 'sw.js': "const CACHE = 'bloodsoup-v68';\n",
                                          'supabase/campaigns.sql': 'a;\n',
                                          'HANDOFF.md': '# Handoff\nLast updated 2026-12-01 (x).\n## Done\n- did\n'})
-        b.commit('Rules', {'rules.js': '1\n', 'supabase/campaigns.sql': 'b;\n'}, 'Nightly-backlog')
+        b.commit('Rules', {'rules.js': '1\n', 'supabase/campaigns.sql': 'b;\n'}, 'Sweep-backlog')
         p = preview(b)
         check('bsh: SQL flagged', p['sql'] == ['supabase/campaigns.sql'], p['sql'])
         go(b, p)
         check('bsh: 8.1, cache bloodsoup-v69', "'8.1'" in b.show('main', 'app.js') and "'bloodsoup-v69'" in b.show('main', 'sw.js'))
-        check('bsh: HANDOFF gives the new version and cache', 'version 8.1 (Nightly-backlog; cache bloodsoup-v69).' in b.show('main', 'HANDOFF.md')
+        check('bsh: HANDOFF gives the new version and cache', 'version 8.1 (Sweep-backlog; cache bloodsoup-v69).' in b.show('main', 'HANDOFF.md')
               and b.show('next', 'HANDOFF.md') == b.show('main', 'HANDOFF.md'), b.show('main', 'HANDOFF.md'))
         check('bsh: HISTORY says re-run', 'SQL changed, re-run: supabase/campaigns.sql' in b.show('main', 'HISTORY.md'))
 
@@ -202,7 +202,7 @@ def main():
         go(lb, preview(lb))
         check('lifebrained: 9, cache v11', "APP_VERSION='9'" in lb.show('main', 'app.js') and "'lifebrained-v11'" in lb.show('main', 'sw.js'))
         pc = Repo(tmp, 'portent-companion', {'app.js': "  const APP_VERSION = '1';\n", 'sw.js': "const CACHE = 'portent-v1';\n"})
-        pc.commit('X', {'x.js': '1\n'}, 'Nightly-backlog')
+        pc.commit('X', {'x.js': '1\n'}, 'Sweep-backlog')
         go(pc, preview(pc))
         check('portent: 1.1, cache portent-v1.1', "'1.1'" in pc.show('main', 'app.js') and "'portent-v1.1'" in pc.show('main', 'sw.js'))
 
@@ -213,16 +213,16 @@ def main():
         pr = Repo(tmp, 'poly-runner', {'src/ui/page-body.html': '<div class="ver">v218.1</div>\n', 'src/game.js': 'g1\n',
                                         'src/data/changelog.json': json.dumps(cl, indent=2) + '\n', 'tools/build.py': build,
                                         'poly-runner.html': 'old\n'})
-        pr.commit('Wind fix', {'src/game.js': 'g2\n', 'poly-runner.html': 'built g2\n'}, 'Nightly-backlog')
-        pr.commit('Mob fix', {'src/mobs.js': 'm\n', 'poly-runner.html': 'built g2 m\n'}, 'Nightly-perf-etc')
+        pr.commit('Wind fix', {'src/game.js': 'g2\n', 'poly-runner.html': 'built g2\n'}, 'Sweep-backlog')
+        pr.commit('Mob fix', {'src/mobs.js': 'm\n', 'poly-runner.html': 'built g2 m\n'}, 'Sweep-perf-etc')
         p = preview(pr)
         check('poly: two decimals, draft from the subjects', p['version']['to'] == '218.3' and
-              p['changelog'] == 'Nightly fixes\n## Changed\n- Wind fix\n- Mob fix\n', p)
-        go(pr, p, changelog='Nightly fixes: wind\n## Fixed\n- The wind is fixed.\n')
+              p['changelog'] == 'Sweep fixes\n## Changed\n- Wind fix\n- Mob fix\n', p)
+        go(pr, p, changelog='Sweep fixes: wind\n## Fixed\n- The wind is fixed.\n')
         c = json.loads(pr.show('main', 'src/data/changelog.json'))
         html = pr.show('main', 'poly-runner.html')
         check('poly: label, edited CHANGELOG entry on top, rebuilt', 'v218.3' in pr.show('main', 'src/ui/page-body.html') and
-              c[0] == {'v': 'v218.3', 'd': 'Dec 13, 2026', 't': 'Nightly fixes: wind', 'g': [['Fixed', ['The wind is fixed.']]]}
+              c[0] == {'v': 'v218.3', 'd': 'Dec 13, 2026', 't': 'Sweep fixes: wind', 'g': [['Fixed', ['The wind is fixed.']]]}
               and c[1]['v'] == 'v218.1' and 'v218.3' in html and 'g2' in html, (c[:1], html))
         # a session already wrote the next version's entry: it is the draft, and it is replaced (not doubled)
         cl2 = json.loads(pr.show('main', 'src/data/changelog.json'))
@@ -240,13 +240,13 @@ def main():
         tr = Repo(t2, 'tavern-manager', {'app.js': "const APP_VERSION = '11';\n"})
         state_file = os.path.join(tmp, 'tests-state.json')
         publish.TESTS_STATE = state_file
-        tr.commit('A', {'x.js': '1\n'}, 'Nightly-backlog')
-        a = tr.rev('Nightly-backlog')
-        tr.commit('B', {'x.js': '2\n'}, 'Nightly-backlog')
-        b = tr.rev('Nightly-backlog')
-        tr.commit('C', {'y.js': '1\n'}, 'Nightly-perf-etc')
-        c = tr.rev('Nightly-perf-etc')
-        tr.commit('Notes', {'NOTES.md': 'n\n'}, 'Nightly-perf-etc')
+        tr.commit('A', {'x.js': '1\n'}, 'Sweep-backlog')
+        a = tr.rev('Sweep-backlog')
+        tr.commit('B', {'x.js': '2\n'}, 'Sweep-backlog')
+        b = tr.rev('Sweep-backlog')
+        tr.commit('C', {'y.js': '1\n'}, 'Sweep-perf-etc')
+        c = tr.rev('Sweep-perf-etc')
+        tr.commit('Notes', {'NOTES.md': 'n\n'}, 'Sweep-perf-etc')
         check('tests: None when the watcher has not run here', preview(tr)['tests'] is None)
         with open(state_file, 'w') as f:
             json.dump({'repos': {'tavern-manager': {'commits': {a: {'status': 'passed'}, b: {'status': 'running'}}}}}, f)
@@ -258,7 +258,7 @@ def main():
                        b: {'status': 'failed', 'failed': ['roster.js', 'sql.mjs']}, c: {'status': 'passed'}}}}}, f)
         t = preview(tr)['tests']
         check('tests: failures grouped by branch, a failure never blocks the publish',
-              t == {'waiting': 0, 'running': 0, 'failed': [{'branch': 'Nightly-backlog', 'tests': ['roster.js', 'sql.mjs']}]}
+              t == {'waiting': 0, 'running': 0, 'failed': [{'branch': 'Sweep-backlog', 'tests': ['roster.js', 'sql.mjs']}]}
               and go(tr, preview(tr))['pushed'], t)
     finally:
         print('%d passed, %d failed' % (passed, failed))

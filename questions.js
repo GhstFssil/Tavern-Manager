@@ -1,12 +1,12 @@
-/* Nightly Sweep Questions (questions.html): dev accounts only, like the backlog editor, and through the same
+/* Sweep Questions (questions.html): dev accounts only, like the backlog editor, and through the same
    backlog service (/api/backlog), which checks the sign-in again on every request. It shows the open entries under
-   "## Nightly Sweep Questions" in each repo's BACKLOG.md on main (the sweeps write them there: SWEEPS.md, For Ricky),
+   "## Sweep Questions" in each repo's BACKLOG.md on main (the sweeps write them there: SWEEPS.md, For Ricky),
    each with a field for Ricky's answer, and saves the answers as `  - A (Ricky, YYYY-MM-DD): ...` lines under their
    entries, one commit per repo. An answer no sweep can carry out has a `  - Needs a session (YYYY-MM-DD): why` line
    from the sweep that found it: those cards are marked and counted at the top, for Ricky to do in a session he
    starts. It reads main afresh on every open, so it always shows what the last sweep left.
    Loads after backlog.js and uses its model (parseBacklog, replayEdits, ...). */
-var QUESTIONS_HEAD = '## Nightly Sweep Questions';
+var QUESTIONS_HEAD = '## Sweep Questions';
 var ANSWER_RE = /^\s+- A \(Ricky, \d{4}-\d{2}-\d{2}\): ?/;
 var SESSION_RE = /^\s+- Needs a session \((\d{4}-\d{2}-\d{2})\): ?/;   // an answer no sweep can carry out (SWEEPS.md, Answers from Ricky)
 
@@ -71,7 +71,7 @@ if (typeof module !== 'undefined') {
 /* ---------- page ---------- */
 if (typeof document !== 'undefined') (function () {
   var repos = [], cur = '', state = {}, busy = false;
-  var page = QM.devPage('Nightly Sweep Questions are for dev accounts only.'), api = page.api, stop = page.stop;
+  var page = QM.devPage('Sweep Questions are for dev accounts only.'), api = page.api, stop = page.stop;
   var $ = function (id) { return document.getElementById(id); };
 
   function show(msg, warn) { var el = $('bl-msg'); el.textContent = msg || ''; el.className = 'bl-msg' + (warn ? ' warn' : ''); }
@@ -184,7 +184,7 @@ if (typeof document !== 'undefined') (function () {
     if (busy || !es.length) return;
     busy = true; $('bl-save').disabled = true; show('Saving...');
     var text = QM.serializeBacklog(QM.replayEdits(s.text, es).model);
-    var summary = 'Nightly Sweep Questions: ' + es.length + (es.length === 1 ? ' answer' : ' answers');
+    var summary = 'Sweep Questions: ' + es.length + (es.length === 1 ? ' answer' : ' answers');
     try {
       var j = await api('PUT', '/' + encodeURIComponent(cur), { base: s.commit, text: text, summary: summary });
       state[cur] = { commit: j.commit, text: text, drafts: {} };

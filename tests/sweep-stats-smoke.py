@@ -42,7 +42,7 @@ BL_START = '''# Backlog
 - [ ] (R261201) bug one
 - [ ] (R261202) bug two; detail
 - [x] (C261201) built thing
-## Nightly Sweep Questions
+## Sweep Questions
 - [ ] (C261210) backlog: question one; Q: x?; Rec: yes (60%)
 ## Future
 - [ ] (R261203) idea
@@ -50,7 +50,7 @@ BL_START = '''# Backlog
 BL_NIGHT = '''# Backlog
 ## Bugs
 - [ ] (R261202) bug two; detail changed
-## Nightly Sweep Questions
+## Sweep Questions
 - [ ] (C261210) backlog: question one; Q: x?; Rec: yes (60%); asked 2026-12-12
   - A (Ricky, 2026-12-12): yes
 - [ ] (C261212) backlog: bug one; Q: really?; Rec: no (55%)
@@ -81,7 +81,7 @@ def main():
     commit('2026-12-11 12:00:00', {'a.txt': 'x\n'}, 'before the night')
     commit('2026-12-11 12:30:00', {'BACKLOG.md': BL_START}, 'backlog before the nights')
     commit('2026-12-12 00:10:00', {'a.txt': 'x\ny\nz\n', 'HISTORY.md': 'h\nh\nh\nh\n'}, 'backlog: one')
-    commit('2026-12-12 00:20:00', {'b.txt': 'b\n', 'HISTORY.md': 'h\nh\nh\nh\n- 2026-12-12 00:20 | Nightly-backlog | backlog: built one\n'
+    commit('2026-12-12 00:20:00', {'b.txt': 'b\n', 'HISTORY.md': 'h\nh\nh\nh\n- 2026-12-12 00:20 | Sweep-backlog | backlog: built one\n'
                                    '- 2026-12-12 00:20 | next | someone else\n'}, 'backlog: two')
     commit('2026-12-12 00:35:00', {'BACKLOG.md': BL_NIGHT}, 'backlog changed in the night, between sweeps')
     commit('2026-12-12 00:50:00', {'c.txt': 'c\n'}, 'after the backlog sweep')
@@ -105,13 +105,13 @@ def main():
     os.utime(os.path.join(logs, '2026-12-12-demo-backlog.log'), (t_old, t_old))
     table = os.path.join(tmp, 'DOCS-SCORECARD.md')
     with open(table, 'w') as f:
-        f.write('# x\n\n### Stats by nights\n| Night | Sweep |\n|---|---|\n| 2026-12-11 | demo docs | ok | - | 4 | 1 | 1 | 1 | 0.10 | 0 | 0 | 0 | 1 |\n\n## Other\n| 2026-12-01 | not | in | the | table | - | - | - | - | - | - | - | - |\n')
+        f.write('# x\n\n### Stats by days\n| Day | Sweep |\n|---|---|\n| 2026-12-11 | demo docs | ok | - | 4 | 1 | 1 | 1 | 0.10 | 0 | 0 | 0 | 1 |\n\n## Other\n| 2026-12-01 | not | in | the | table | - | - | - | - | - | - | - | - |\n')
 
     p = run('new', '--table', table, '--logs', logs, '--git', git)
     rows = [[c.strip() for c in l.strip('|').split('|')] for l in p.stdout.strip().split('\n') if l.startswith('| ')]
     said = p.stdout.split('(not part of the table):\n')[-1].strip().split('\n')
     check('new: the sweep\'s own HISTORY.md line under the table, each once', said == [
-        '2026-12-12, demo backlog: - 2026-12-12 00:20 | Nightly-backlog | backlog: built one'], p.stdout)
+        '2026-12-12, demo backlog: - 2026-12-12 00:20 | Sweep-backlog | backlog: built one'], p.stdout)
     check('new: runs', p.returncode == 0, p.stderr)
     check('new: only rows not in the table, no header, oldest first', [r[1] for r in rows] == ['demo backlog', 'demo tests'], rows)
     b = rows[0] if rows else []
@@ -130,12 +130,12 @@ def main():
     check('backlog: finished nights only, counts at the end, no daytime edits', bl == [
         ['2026-12-11', 'demo', '1', '3', '0', '0', '0', '0'], ['2026-12-12', 'demo', '2', '2', '1', '0', '0', '1']], bl)
     with open(table, 'a') as f:
-        f.write('\n### Backlog by nights\n| Night | Repo |\n|---|---|\n' + p.stdout)
+        f.write('\n### Backlog by days\n| Day | Repo |\n|---|---|\n' + p.stdout)
     p = run('backlog', '--table', table, '--logs', logs, '--git', git)
     check('backlog: rows in the table are not printed again', p.returncode == 0 and p.stdout.strip() == '', p.stdout)
     p = run('backlog-trends', '--table', table)
     lines_bl = [l for l in p.stdout.split('\n') if l.startswith('| ')]
-    check('backlog trends: a row per repo and All', len(lines_bl) == 3 and lines_bl[1].startswith('| demo | 2 | 2 |') and lines_bl[2].startswith('| All (night totals) | 2 |'), p.stdout)
+    check('backlog trends: a row per repo and All', len(lines_bl) == 3 and lines_bl[1].startswith('| demo | 2 | 2 |') and lines_bl[2].startswith('| All (day totals) | 2 |'), p.stdout)
 
     # progress: completed and answered from git, the sweeps' Counts lines summed per night (the last line of each)
     with open(os.path.join(logs, '2026-12-12-demo-backlog.md'), 'a') as f:
@@ -148,7 +148,7 @@ def main():
     check('progress: an item moved into the questions is not completed, answers since the night before, Counts summed', pr == [
         ['2026-12-11', 'demo', '0', '0', '-', '-', '-', '-', '-'], ['2026-12-12', 'demo', '0', '1', '1', '1', '1', '0', '3']], pr)
     with open(table, 'a') as f:
-        f.write('\n### Progress by nights\n| Night | Repo |\n|---|---|\n' + p.stdout)
+        f.write('\n### Progress by days\n| Day | Repo |\n|---|---|\n' + p.stdout)
     p = run('progress', '--table', table, '--logs', logs, '--git', git)
     check('progress: rows in the table are not printed again', p.returncode == 0 and p.stdout.strip() == '', p.stdout)
     spec = importlib.util.spec_from_file_location('sweep_stats_catch_up', TOOL)
@@ -164,7 +164,7 @@ def main():
     p = run('progress-trends', '--table', table)
     pl = [l for l in p.stdout.split('\n') if l.startswith('| ')]
     check('progress trends: the readout per repo and All', len(pl) == 3 and pl[1] == '| demo | 2 | 0.0 | 0 | 0.5 | 1 | 6.0 | 6 | 3.0 | 3 |'
-          and pl[2].startswith('| All (night totals) | 2 | 0.0 | 0 | 0.5 | 1 |'), p.stdout)
+          and pl[2].startswith('| All (day totals) | 2 | 0.0 | 0 | 0.5 | 1 |'), p.stdout)
 
     # a second run of a day (SWEEP_RUN=2): logs <date>-run2-<repo>-<tag>, its own night "<date> run 2"
     md('2026-12-12-run2-demo-backlog.md', 'Sweep: backlog (demo). Started 2026-12-12 13:00, ended 13:20 (20 min), finished. Whole session: x.log', 'efficiency 75')
@@ -198,9 +198,9 @@ def main():
     check('cycle: one backlog row for the day, once it has passed', p.returncode == 0 and p.stdout.count('| 2026-11-20 | demo |') == 1 and '03:00' not in p.stdout, p.stdout + p.stderr)
     d = {k: m.night_of(m.LOG_RE.match(k)) for k in ('2026-11-20-0300-demo-backlog.md', '2026-12-12-run2-demo-backlog.md', '2026-12-12-demo-backlog.md')}
     check('cycle: night_of is the day; the old labels stand', list(d.values()) == ['2026-11-20', '2026-12-12 run 2', '2026-12-12'], d)
-    tot = m.night_totals([({'Night': '2026-11-20 03:00', 'Own': '60', 'Min': '20', 'Turns': '-', 'Tokens k': '-', 'Cost $': '1', 'Commits': '1', 'Lines': '1', 'Impact': '?'}, None),
-                          ({'Night': '2026-11-20 15:00', 'Own': '70', 'Min': '10', 'Turns': '-', 'Tokens k': '-', 'Cost $': '2', 'Commits': '1', 'Lines': '1', 'Impact': '?'}, None)])
-    check('cycle: night totals sum the day\'s runs', len(tot) == 1 and tot[0]['Night'] == '2026-11-20' and tot[0]['Sweeps'] == 2 and tot[0]['Min'] == 30, tot)
+    tot = m.night_totals([({'Day': '2026-11-20 03:00', 'Own': '60', 'Min': '20', 'Turns': '-', 'Tokens k': '-', 'Cost $': '1', 'Commits': '1', 'Lines': '1', 'Impact': '?'}, None),
+                          ({'Day': '2026-11-20 15:00', 'Own': '70', 'Min': '10', 'Turns': '-', 'Tokens k': '-', 'Cost $': '2', 'Commits': '1', 'Lines': '1', 'Impact': '?'}, None)])
+    check('cycle: night totals sum the day\'s runs', len(tot) == 1 and tot[0]['Day'] == '2026-11-20' and tot[0]['Sweeps'] == 2 and tot[0]['Min'] == 30, tot)
     tday = m.today()
     md(tday + '-0100-demo-backlog.md', 'Sweep: backlog (demo). Started %s 01:00, ended 01:05 (5 min), finished. Whole session: x.log' % tday, 'efficiency 60')
     check('cycle: today is not over yet', m.suite_nights(logs)[tday][3] is False, m.suite_nights(logs).get(tday))
@@ -210,8 +210,8 @@ def main():
                        ('efficiency:** about 2 minutes by the clock. Efficiency 85; waste', 85), ('Efficiency: the change; Rec: yes (70%)', 70),
                        ('efficiency questions asked 12 and\n7 min, efficiency 88; waste', 88), ('nothing', None), ('efficiency 250', None)):
         check('own score %r -> %r' % (text, want), m.own_score(text) == want, m.own_score(text))
-    q, i = m.backlog_entries('## Bugs\n- [ ] (R1) open\n## Built on Nightly-backlog (not yet published)\n- [ ] (R2) parked\n## Nightly Sweep Questions\n- [ ] (C3) q\n')
-    check('built entries: only the parked ones', m.built_entries('## Bugs\n- [ ] (R1) open\n## Built on Nightly-backlog\n- [ ] (R2) parked; x\n- [x] (C3) ticked\n') == {'(R2) parked', '(C3) ticked'})
+    q, i = m.backlog_entries('## Bugs\n- [ ] (R1) open\n## Built on sweep branches (not yet published)\n- [ ] (R2) parked\n## Sweep Questions\n- [ ] (C3) q\n')
+    check('built entries: only the parked ones', m.built_entries('## Bugs\n- [ ] (R1) open\n## Built on sweep branches\n- [ ] (R2) parked; x\n- [x] (C3) ticked\n') == {'(R2) parked', '(C3) ticked'})
     check('backlog entries: parked built entries are not open', len(i) == 1 and len(q) == 1, (q, i))
     on = lambda t: 1
     check('heading: on, toward, away, new, none', [m.heading([5], [5], on), m.heading([20, 15, 10], [5, 5, 5], on), m.heading([10, 20], [5, 5], on),
@@ -281,7 +281,7 @@ def main():
         ['2026-12-02', 'demo beta', '6', '6', '0', '2']], ur)
     ut = os.path.join(tmp, 'usage-table.md')
     with open(ut, 'w') as f:
-        f.write('### Usage by nights\n| h |\n' + '\n'.join(p.stdout.strip().split('\n')[:2]) + '\n')
+        f.write('### Usage by days\n| h |\n' + '\n'.join(p.stdout.strip().split('\n')[:2]) + '\n')
     p = run('usage', '--table', ut, '--logs', ul)
     check('usage: rows in the table are not printed again', p.returncode == 0 and '2026-12-01' not in p.stdout and p.stdout.count('\n') == 3, p.stdout)
     with open(ut, 'a') as f:

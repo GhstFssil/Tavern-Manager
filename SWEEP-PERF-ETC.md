@@ -1,15 +1,15 @@
-# Nightly sweep: performance & etc.
+# Sweep: performance & etc.
 
-Tag `perf-etc`, branch `Nightly-perf-etc` (a branch sweep), 7 slices, one a night (modeled on Poly Runner's performance sweep). Slices 1 to 3 measure the page, the backlog editor and the backlog service for wasted work and make them lighter only where the output is provably the same; slices 4 to 7 ("etc.") read the files no other sweep reads. Every slice is read for economy as much as for speed. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job.
+Tag `perf-etc`, branch `Sweep-perf-etc` (a branch sweep), 7 slices, one a run (modeled on Poly Runner's performance sweep). Slices 1 to 3 measure the page, the backlog editor and the backlog service for wasted work and make them lighter only where the output is provably the same; slices 4 to 7 ("etc.") read the files no other sweep reads. Every slice is read for economy as much as for speed. The shared rules are in `SWEEPS.md`: read it first, then this file. Together with CLAUDE.md they are the whole job.
 
 Never change features, sign-in or dev-only rules, addresses in `config.js`, the button names, looks or design: anything like that goes to Ricky (SWEEPS.md, For Ricky).
 
 ## State
-`sweep-reports/STATE-perf-etc.md` holds `Next slice: 1` (the starting value) and "Tests added by nights". Close the night by moving it on by one; after 7 comes 1.
+`sweep-reports/STATE-perf-etc.md` holds `Next slice: 1` (the starting value) and "Tests added by runs". Close the run by moving it on by one; after 7 comes 1.
 
 ## Slices
 - 1. The landing: `index.html`, `app.js`, `style.css`, `config.js` (read only).
-- 2. The backlog editor and the Nightly Sweep Questions page: `backlog.html`, `backlog.js`, `backlog.css`, `questions.html`, `questions.js`.
+- 2. The backlog editor and the Sweep Questions page: `backlog.html`, `backlog.js`, `backlog.css`, `questions.html`, `questions.js`.
 - 3. The backlog service: `tools/backlog-service/`.
 - 4. etc., SQL: `supabase/tavern-account.sql`.
 - 5. etc., art: `tools/make_floor.py`, `assets/` (floor, fonts and their licenses), `favicon.svg`.

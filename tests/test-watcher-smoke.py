@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Test for tools/server/test-watcher (+ test-watcher-quick.js): throwaway bare repos and a throwaway sweep folder;
-the real watcher runs against them. Checks: only sweep commits (Nightly-* not on main or next) are looked at; Tests
+the real watcher runs against them. Checks: only sweep commits (Sweep-* not on main or next) are looked at; Tests
 lines (names only, `none`, a smoke fallback); docs-only commits run nothing; a failing test runs twice and then adds
 one `tests:` entry under Bugs (not twice); an overrun and a cut-off run; Fixes-test (fails before, passes after;
 passes before = unproven); the quick browser check; the sweep lock is free between tests. Touches nothing in /srv.
@@ -106,13 +106,13 @@ def main():
                                       'tests/ok.js': OK_JS, 'tests/bad.js': BAD_JS, 'tests/slow.js': SLOW_JS,
                                       'tests/todos.js': 'console.log("SMOKE todos");\n',
                                       'tests/offline.js': 'console.log("SMOKE offline");\n'})
-        r.commit('older sweep work', {'a.js': '1\n'}, 'Nightly-backlog')
+        r.commit('older sweep work', {'a.js': '1\n'}, 'Sweep-backlog')
         out = watch('--baseline')
-        check('baseline marks what is there', 'Nightly-backlog: 1 commit(s) marked' in out and watch('--list').strip() == '', out)
+        check('baseline marks what is there', 'Sweep-backlog: 1 commit(s) marked' in out and watch('--list').strip() == '', out)
 
         # sessions Ricky starts (next) and docs-only sweep commits are never tested
         r.commit('session work', {'s.js': '1\n'}, 'next')
-        r.commit('notes', {'NOTES.md': 'n\n', 'sweep-reports/x.md': 'r\n'}, 'Nightly-backlog')
+        r.commit('notes', {'NOTES.md': 'n\n', 'sweep-reports/x.md': 'r\n'}, 'Sweep-backlog')
         check('a session commit on next and a docs-only sweep commit: nothing waiting, nothing run',
               watch('--list').count('waiting') == 1 and 'waiting' in watch('--list'))
         out = watch()
@@ -120,46 +120,46 @@ def main():
               and all(e['status'] == 'passed' for e in state()['lifebrained']['commits'].values()), out)
 
         # a named test passes
-        r.commit('fix one\n\nTests: ok.js', {'b.js': '1\n'}, 'Nightly-backlog')
+        r.commit('fix one\n\nTests: ok.js', {'b.js': '1\n'}, 'Sweep-backlog')
         out = watch()
         check('Tests line: only that file runs and passes', 'pass ok.js' in out and 'todos' not in logs(), out)
 
         # no Tests line: the smoke tests
-        r.commit('fix two', {'c.js': '1\n'}, 'Nightly-perf-etc')
+        r.commit('fix two', {'c.js': '1\n'}, 'Sweep-perf-etc')
         watch()
         check('no Tests line: the smoke tests run', 'SMOKE todos' in logs() and 'SMOKE offline' in logs(), logs())
 
         # Tests: none
         before = len(logs())
-        r.commit('tweak\n\nTests: none', {'d.txt': '1\n'}, 'Nightly-perf-etc')
+        r.commit('tweak\n\nTests: none', {'d.txt': '1\n'}, 'Sweep-perf-etc')
         watch()
         check('Tests: none runs nothing', len(logs()) == before)
 
         # names only: a command is not run; a name that is not a file falls back to the smoke tests
-        r.commit('odd\n\nTests: rm -rf x; ../../etc/passwd', {'e.js': '1\n'}, 'Nightly-tests')
+        r.commit('odd\n\nTests: rm -rf x; ../../etc/passwd', {'e.js': '1\n'}, 'Sweep-tests')
         out = watch()
         check('a line that names no test file runs the smoke tests, never a command', logs().count('SMOKE todos') == 2, out)
 
         # the quick browser check on a page change
-        r.commit('page\n\nTests: none', {'index.html': PAGE + '<p>more</p>\n'}, 'Nightly-tests')
+        r.commit('page\n\nTests: none', {'index.html': PAGE + '<p>more</p>\n'}, 'Sweep-tests')
         out = watch()
         check('a page change gets the quick browser check', 'pass quick check' in out, out)
-        r.commit('broken page\n\nTests: none', {'index.html': PAGE + '<script>throw new Error("boom")</script>\n'}, 'Nightly-tests')
+        r.commit('broken page\n\nTests: none', {'index.html': PAGE + '<script>throw new Error("boom")</script>\n'}, 'Sweep-tests')
         out = watch()
         check('a page that throws fails the quick browser check', 'failed quick check' in out and 'boom' in logs(), out)
         check('...and the failure is a tests: entry under Bugs on main, and next has it too',
               '## Bugs\n- [ ] (C261201) old bug\n- [ ] (C' in r.show('main', 'BACKLOG.md')
-              and 'tests: `quick check` on Nightly-tests failed at ' in r.show('main', 'BACKLOG.md')
+              and 'tests: `quick check` on Sweep-tests failed at ' in r.show('main', 'BACKLOG.md')
               and '## Ideas' in r.show('main', 'BACKLOG.md') and 'tests: `quick check`' in r.show('next', 'BACKLOG.md')
               and 'test watcher: 1 `tests:` entry' in r.show('main', 'HISTORY.md'), r.show('main', 'BACKLOG.md'))
 
         # a failing test runs twice, then one entry; nothing again on the next run
-        r.commit('breaks\n\nTests: bad.js', {'f.js': '1\n'}, 'Nightly-backlog')
+        r.commit('breaks\n\nTests: bad.js', {'f.js': '1\n'}, 'Sweep-backlog')
         out = watch()
         runs = logs().count('=== bad.js')
         entry = r.show('main', 'BACKLOG.md')
         check('a failing test runs twice and adds one entry with the telling line',
-              runs == 2 and 'failed bad.js' in out and 'tests: `bad.js` on Nightly-backlog failed at ' in entry
+              runs == 2 and 'failed bad.js' in out and 'tests: `bad.js` on Sweep-backlog failed at ' in entry
               and 'FAIL the thing is broken' in entry, (runs, out, entry))
         n = entry.count('tests: `bad.js`')
         watch()
@@ -169,33 +169,33 @@ def main():
               any(e['status'] == 'failed' and e.get('failed') == ['bad.js'] for e in st.values()), st)
 
         # an overrun is not run again
-        r.commit('hangs\n\nTests: slow.js', {'g.js': '1\n'}, 'Nightly-perf-etc')
+        r.commit('hangs\n\nTests: slow.js', {'g.js': '1\n'}, 'Sweep-perf-etc')
         t0 = time.time()
         out = watch(WATCH_TIMEOUT='3')
         check('an overrun is stopped and becomes an entry, once', 'overran slow.js' in out and logs().count('=== slow.js') == 1
-              and 'tests: `slow.js` on Nightly-perf-etc overran at ' in r.show('main', 'BACKLOG.md') and time.time() - t0 < 60, out)
+              and 'tests: `slow.js` on Sweep-perf-etc overran at ' in r.show('main', 'BACKLOG.md') and time.time() - t0 < 60, out)
 
         # a run that was cut off (the state still says running)
-        r.commit('cut\n\nTests: ok.js', {'h.js': '1\n'}, 'Nightly-tests')
-        sh('git', '--git-dir', r.bare, 'rev-parse', 'Nightly-tests')
-        tip = sh('git', '--git-dir', r.bare, 'rev-parse', 'Nightly-tests')
+        r.commit('cut\n\nTests: ok.js', {'h.js': '1\n'}, 'Sweep-tests')
+        sh('git', '--git-dir', r.bare, 'rev-parse', 'Sweep-tests')
+        tip = sh('git', '--git-dir', r.bare, 'rev-parse', 'Sweep-tests')
         s = json.load(open(os.path.join(sweeps, 'tests-state.json')))
-        s['repos']['lifebrained']['commits'][tip] = {'branch': 'Nightly-tests', 'status': 'running', 'now': 'ok.js'}
+        s['repos']['lifebrained']['commits'][tip] = {'branch': 'Sweep-tests', 'status': 'running', 'now': 'ok.js'}
         json.dump(s, open(os.path.join(sweeps, 'tests-state.json'), 'w'))
         out = watch()
-        check('a cut-off run becomes an entry', 'cut off' in r.show('main', 'BACKLOG.md') and 'tests: `ok.js` on Nightly-tests cut off' in r.show('main', 'BACKLOG.md'), out)
+        check('a cut-off run becomes an entry', 'cut off' in r.show('main', 'BACKLOG.md') and 'tests: `ok.js` on Sweep-tests cut off' in r.show('main', 'BACKLOG.md'), out)
 
         # Fixes-test: the test must fail before the fix and pass after
         r.commit('the bug\n\nTests: ok.js', {'t.js': '1\n', 'tests/gate.js': 'const fs = require("fs");\n'
-                 'if (!fs.existsSync("fixed.txt")) { console.log("FAIL not fixed"); process.exit(1); }\nconsole.log("ALL PASS");\n'}, 'Nightly-backlog')
+                 'if (!fs.existsSync("fixed.txt")) { console.log("FAIL not fixed"); process.exit(1); }\nconsole.log("ALL PASS");\n'}, 'Sweep-backlog')
         watch()
-        r.commit('the fix\n\nTests: gate.js\nFixes-test: gate.js', {'fixed.txt': 'yes\n'}, 'Nightly-backlog')
+        r.commit('the fix\n\nTests: gate.js\nFixes-test: gate.js', {'fixed.txt': 'yes\n'}, 'Sweep-backlog')
         out = watch()
         check('Fixes-test: fails before, passes after: proven', 'pass gate.js' in out and 'unproven' not in out, out)
-        r.commit('a fix of nothing\n\nTests: ok.js\nFixes-test: ok.js', {'u.js': '1\n'}, 'Nightly-backlog')
+        r.commit('a fix of nothing\n\nTests: ok.js\nFixes-test: ok.js', {'u.js': '1\n'}, 'Sweep-backlog')
         out = watch()
         check('Fixes-test: a test that passes without the fix leaves it unproven',
-              'unproven' in out and 'ok.js` on Nightly-backlog does not fail without the fix' in r.show('main', 'BACKLOG.md'), out)
+              'unproven' in out and 'ok.js` on Sweep-backlog does not fail without the fix' in r.show('main', 'BACKLOG.md'), out)
 
         # the sweep lock is held for one test at a time: a waiter gets it between tests
         got = []
@@ -206,7 +206,7 @@ def main():
             with open(os.path.join(sweeps, '.lock'), 'a') as f:
                 fcntl.flock(f, fcntl.LOCK_EX)
                 got.append(time.time())
-        r.commit('two tests\n\nTests: ok.js bad.js', {'v.js': '1\n'}, 'Nightly-perf-etc')
+        r.commit('two tests\n\nTests: ok.js bad.js', {'v.js': '1\n'}, 'Sweep-perf-etc')
         th = threading.Thread(target=waiter)
         th.start()
         t0 = time.time()

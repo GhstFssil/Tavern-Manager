@@ -26,9 +26,9 @@ for pair in \
   release:/srv/git/hooks/release deploy:/srv/git/hooks/deploy Caddyfile:/srv/www/Caddyfile \
   claude-remote.service:$HOME/.config/systemd/user/claude-remote.service git-sync.service:$HOME/.config/systemd/user/git-sync.service \
   git-sync.timer:$HOME/.config/systemd/user/git-sync.timer cloudflared-config.yml:$HOME/.cloudflared/config.yml \
-  cloudflared-tavern.service:$HOME/.config/systemd/user/cloudflared-tavern.service nightly:/srv/sweeps/nightly \
+  cloudflared-tavern.service:$HOME/.config/systemd/user/cloudflared-tavern.service run:/srv/sweeps/run \
   sweep:/srv/sweeps/sweep backlog-service.service:$HOME/.config/systemd/user/backlog-service.service cycle:/srv/sweeps/cycle \
-  sweep-cycle.service:$HOME/.config/systemd/user/sweep-cycle.service nightly-sweeps.service:$HOME/.config/systemd/user/nightly-sweeps.service \
+  sweep-cycle.service:$HOME/.config/systemd/user/sweep-cycle.service sweep-run.service:$HOME/.config/systemd/user/sweep-run.service \
   session-watchdog:$HOME/.local/bin/session-watchdog session-watchdog.service:$HOME/.config/systemd/user/session-watchdog.service \
   session-watchdog.timer:$HOME/.config/systemd/user/session-watchdog.timer test-watcher:/srv/sweeps/test-watcher \
   test-watcher-quick.js:/srv/sweeps/test-watcher-quick.js test-watcher.service:$HOME/.config/systemd/user/test-watcher.service \

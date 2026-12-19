@@ -1,9 +1,9 @@
 #!/usr/bin/python3 -I
 """The test watcher (watchdog plan step 2; Ricky, 2026-12-16). Runs the sweeps' tests, so the sweeps run none.
 Lives at /srv/sweeps/test-watcher with test-watcher-quick.js beside it; the user service test-watcher.service runs
-it, started by /srv/sweeps/nightly each time a sweep session ends. No model calls.
+it, started by /srv/sweeps/run each time a sweep session ends. No model calls.
 
-It looks in every repo for commits on the Nightly-* branches that are on neither main nor next (what sweeps built;
+It looks in every repo for commits on the Sweep-* branches that are on neither main nor next (what sweeps built;
 sessions Ricky starts are never looked at) and tests each branch's tip:
 - the test files the commits name in a `Tests:` line (`Tests: roster.js sql.mjs`, `Tests: none`). Only names of
   files in the repo's tests/ count, never commands. A commit that changes code and names none: the repo's smoke
@@ -40,7 +40,7 @@ QUICK_JS = os.path.join(HERE, 'test-watcher-quick.js')
 STATE = os.path.join(ROOT, 'tests-state.json')
 WATCH = os.path.join(ROOT, 'watch')
 LOGS = os.path.join(ROOT, 'test-logs')
-LOCK = os.path.join(ROOT, '.lock')                 # the sweeps' lock (nightly)
+LOCK = os.path.join(ROOT, '.lock')                 # the sweeps' lock (the run script)
 TIMEOUT = int(os.environ.get('WATCH_TIMEOUT', 600))
 REBOOT = (13 * 60 + 15, 13 * 60 + 40)              # no test starts in here (the reboot is 13:30)
 REPOS = ('bsh-companion', 'lifebrained', 'portent-companion', 'poly-runner', 'tavern-manager')
@@ -140,7 +140,7 @@ def resolve(path, repo, name):
 def waiting(path, repo, done):
     """{branch: [commit, ...]} still to be tested, oldest first."""
     out = {}
-    refs = git(path, 'for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/Nightly-*').split()
+    refs = git(path, 'for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/Sweep-*').split()
     seen = set()
     for ref in sorted(refs):
         shas = git(path, 'rev-list', '--no-merges', '--reverse', ref, '--not', 'origin/main', 'origin/next').split()

@@ -1,9 +1,9 @@
-/* Trends (the Docs page's "Trends" tab, docs.js): everything the nightly run scores and tracks, from
-   /api/backlog/trends (DOCS-SCORECARD.md on main, summed by tools/sweep-stats.py on the server): nightly totals,
+/* Trends (the Docs page's "Trends" tab, docs.js): everything the sweep run scores and tracks, from
+   /api/backlog/trends (DOCS-SCORECARD.md on main, summed by tools/sweep-stats.py on the server): daily totals,
    each project's docs score, each sweep's own score against its stat score, and each backlog's open questions and
    items; above them the health HUD (Ricky's four checks, each saying which way to turn the sweeps), the readout
-   (work done per night: completed, answered, contributions, own changes; all repos and each) and each backlog's
-   goal size (dashed: the items its sweeps complete a night). Small line charts (one y axis each, hover or arrow keys for every value) with the numbers in tables
+   (work done per day: completed, answered, contributions, own changes; all repos and each) and each backlog's
+   goal size (dashed: the items its sweeps complete a day). Small line charts (one y axis each, hover or arrow keys for every value) with the numbers in tables
    under each section. Colors: teal and orange checked for this dark surface (dataviz validator). */
 window.TavernTrends = (function () {
   var TEAL = '#10a998', ORANGE = '#ee7a14', GRID = 'rgba(255, 246, 224, .14)', INK = '#fff6e0', MUTED = 'rgba(255, 246, 224, .6)';
@@ -30,7 +30,7 @@ window.TavernTrends = (function () {
   }
   function show(v, dp) { return v == null ? '-' : dp ? v.toFixed(dp) : String(Math.round(v)); }
 
-  /* opts: {title, note, labels: [night], series: [{name, color, values}], max, dp} */
+  /* opts: {title, note, labels: [day], series: [{name, color, values}], max, dp} */
   function lineChart(opts) {
     var fig = el('figure', 'tr-chart');
     fig.appendChild(el('figcaption', 'tr-title', opts.title));
@@ -136,7 +136,7 @@ window.TavernTrends = (function () {
   }
   function grid() { return el('div', 'tr-grid'); }
 
-  var STATUS = { on: 'On track', toward: 'Heading there', away: 'Drifting', new: 'One night so far', up: 'Rising', flat: 'Flat', down: 'Falling', none: 'No data yet' };
+  var STATUS = { on: 'On track', toward: 'Heading there', away: 'Drifting', new: 'One day so far', up: 'Rising', flat: 'Flat', down: 'Falling', none: 'No data yet' };
   var GOOD = { on: 1, toward: 1, up: 1 }, BAD = { away: 1, down: 1, flat: 1 };
   var DIAL = { output: 'Turn toward output: more tasks and questions per sweep.', efficiency: 'Turn toward efficiency: less spent per sweep.' };
   function first(v) { return v == null ? '-' : String(v).split(' ')[0]; }   // '4.5 +1.0' -> '4.5'
@@ -159,21 +159,21 @@ window.TavernTrends = (function () {
     s.appendChild(g);
     var dials = (items || []).map(function (h) { return h.dial; }).filter(Boolean);
     var out = dials.filter(function (x) { return x === 'output'; }).length, eff = dials.length - out;
-    s.appendChild(el('p', 'bl-note tr-hud-sum', !dials.length ? 'Nothing to turn tonight.' : out > eff ? 'Overall: turn toward output.'
+    s.appendChild(el('p', 'bl-note tr-hud-sum', !dials.length ? 'Nothing to turn today.' : out > eff ? 'Overall: turn toward output.'
       : eff > out ? 'Overall: turn toward efficiency.' : 'Overall: the checks pull both ways; hold the dials.'));
     return s;
   }
 
   function readout(pr, name) {
-    var s = section('Readout', 'Work done per night by the sweeps. Completed: items built (or closed) in the night\'s run. Answered: your answers since the night before. Contributions: the sweeps\' own Counts (built, added, asked, resolved, own changes); own: changes on their own, never on the backlog.');
+    var s = section('Readout', 'Work done per day by the sweeps. Completed: items built (or closed) in the day\'s run. Answered: your answers since the day before. Contributions: the sweeps\' own Counts (built, added, asked, resolved, own changes); own: changes on their own, never on the backlog.');
     var rows = (pr && pr.summary && pr.summary.rows) || [];
     if (!pr || !pr.rows.length) { s.appendChild(el('p', 'bl-note', 'No progress counts yet.')); return s; }
     var all = rows[rows.length - 1], tiles = el('div', 'tr-tiles');
-    [['Completed a night (avg)', all[2]], ['Answered a night (avg)', all[4]], ['Completed last night', all[3]], ['Answered last night', all[5]],
-     ['Contributions a night (avg)', all[6]], ['Contributions last night', all[7]], ['Own changes a night (avg)', all[8]], ['Own changes last night', all[9]]].forEach(function (t) {
+    [['Completed a day (avg)', all[2]], ['Answered a day (avg)', all[4]], ['Completed yesterday', all[3]], ['Answered yesterday', all[5]],
+     ['Contributions a day (avg)', all[6]], ['Contributions yesterday', all[7]], ['Own changes a day (avg)', all[8]], ['Own changes yesterday', all[9]]].forEach(function (t) {
       var b = el('div', 'tr-tile'); b.appendChild(el('div', 'tr-tile-num', first(t[1]))); b.appendChild(el('div', 'tr-tile-label', t[0])); tiles.appendChild(b);
     });
-    s.appendChild(el('h3', 'tr-sub', 'All repos (' + all[1] + ' nights)'));
+    s.appendChild(el('h3', 'tr-sub', 'All repos (' + all[1] + ' days)'));
     s.appendChild(tiles);
     var t = el('table', 'tr-table tr-readout'), tr = el('tr');
     ['Repo', 'Completed avg', 'last', 'Answered avg', 'last', 'Contributions avg', 'last', 'Own avg', 'last'].forEach(function (c) { tr.appendChild(el('th', '', c)); });
@@ -186,12 +186,12 @@ window.TavernTrends = (function () {
     });
     t.appendChild(tb);
     var sc = el('div', 'tr-scroll'); sc.appendChild(t); s.appendChild(el('h3', 'tr-sub', 'Each repo')); s.appendChild(sc);
-    s.appendChild(table(pr.summary.columns, rows, 'Averages and trends (last 7 nights against the 7 before)'));
-    s.appendChild(table(pr.columns, pr.rows, 'Every night'));
+    s.appendChild(table(pr.summary.columns, rows, 'Averages and trends (last 7 days against the 7 before)'));
+    s.appendChild(table(pr.columns, pr.rows, 'Every day'));
     return s;
   }
 
-  // the goal size of each night's backlog: the mean items completed a night so far (from the progress rows)
+  // the goal size of each day's backlog: the mean items completed a day so far (from the progress rows)
   function goals(prRows, repo, nights) {
     var seen = [], out = [];
     nights.forEach(function (n) {
@@ -211,10 +211,10 @@ window.TavernTrends = (function () {
     box.appendChild(hud(d.health));
     box.appendChild(readout(pr, name));
 
-    // nightly totals
-    var s1 = section('Every night', 'The whole nightly run: all sweeps together.');
+    // daily totals
+    var s1 = section('Every day', 'The whole sweep run: all sweeps together.');
     if (nights.length) {
-      var lab = nights.map(function (p) { return p.Night; }), g1 = grid();
+      var lab = nights.map(function (p) { return p.Day; }), g1 = grid();
       g1.appendChild(lineChart({ title: 'Cost ($)', labels: lab, series: [{ name: 'cost', color: TEAL, values: nights.map(function (p) { return p['Cost $']; }) }], dp: 2 }));
       g1.appendChild(lineChart({ title: 'Minutes', labels: lab, series: [{ name: 'minutes', color: TEAL, values: nights.map(function (p) { return p.Min; }) }] }));
       g1.appendChild(lineChart({ title: 'Commits', labels: lab, series: [{ name: 'commits', color: TEAL, values: nights.map(function (p) { return p.Commits; }) }] }));
@@ -230,8 +230,8 @@ window.TavernTrends = (function () {
       });
       if (con.some(function (v) { return v != null; })) g1.appendChild(lineChart({ title: 'Contributions', labels: pn, series: [{ name: 'contributions', color: TEAL, values: con }] }));
       s1.appendChild(g1);
-      s1.appendChild(table(['Night', 'Sweeps', 'Own', 'Stat', 'Gap', 'Min', 'Turns', 'Tokens k', 'Cost $', 'Commits', 'Lines', 'Impact'], nights.map(function (p) {
-        return [p.Night, p.Sweeps, show(p.Own), show(p.Stat), show(p.Gap), show(p.Min), show(p.Turns), show(p['Tokens k']), show(p['Cost $'], 2), show(p.Commits), show(p.Lines), show(p.Impact, 1)];
+      s1.appendChild(table(['Day', 'Sweeps', 'Own', 'Stat', 'Gap', 'Min', 'Turns', 'Tokens k', 'Cost $', 'Commits', 'Lines', 'Impact'], nights.map(function (p) {
+        return [p.Day, p.Sweeps, show(p.Own), show(p.Stat), show(p.Gap), show(p.Min), show(p.Turns), show(p['Tokens k']), show(p['Cost $'], 2), show(p.Commits), show(p.Lines), show(p.Impact, 1)];
       })));
     } else s1.appendChild(el('p', 'bl-note', 'No sweep stats yet.'));
     box.appendChild(s1);
@@ -259,7 +259,7 @@ window.TavernTrends = (function () {
     box.appendChild(s5);
 
     // docs scores
-    var dc = d.docs, s2 = section('Docs scores', 'Checks passed out of checks scored, per project, each night (the docs benchmark).');
+    var dc = d.docs, s2 = section('Docs scores', 'Checks passed out of checks scored, per project, each day (the docs benchmark).');
     var repoCols = dc.columns.filter(function (c, i) { return i > 0 && dc.rows.some(function (r) { return /^\d+\/\d+$/.test(r[i]); }); });
     if (dc.rows.length && repoCols.length) {
       var g2 = grid(), dl = dc.rows.map(function (r) { return r[0]; });
@@ -279,7 +279,7 @@ window.TavernTrends = (function () {
     if (sw.rows.length) {
       var key = [{ name: 'own score', color: TEAL }, { name: 'stat score', color: ORANGE }];
       s3.appendChild(legend(key));
-      if (!sw.rows.some(function (r) { return r[ix('Stat')] != null; })) s3.appendChild(el('p', 'bl-note', 'No stat scores yet: they start with the first night the benchmark judges impact.'));
+      if (!sw.rows.some(function (r) { return r[ix('Stat')] != null; })) s3.appendChild(el('p', 'bl-note', 'No stat scores yet: they start with the first day the benchmark judges impact.'));
       var g3 = grid(), names = [];
       sw.rows.forEach(function (r) { if (names.indexOf(r[1]) < 0) names.push(r[1]); });
       names.sort().forEach(function (nm) {
@@ -290,17 +290,17 @@ window.TavernTrends = (function () {
           { name: 'stat score', color: ORANGE, values: rs.map(function (r) { return r[ix('Stat')]; }) }] }));
       });
       s3.appendChild(g3);
-      s3.appendChild(table(sw.summary.columns, sw.summary.rows, 'Averages and trends (last 7 nights against the 7 before)'));
-      s3.appendChild(table(cols, sw.rows, 'Every night'));
+      s3.appendChild(table(sw.summary.columns, sw.summary.rows, 'Averages and trends (last 7 days against the 7 before)'));
+      s3.appendChild(table(cols, sw.rows, 'Every day'));
     } else s3.appendChild(el('p', 'bl-note', 'No sweep stats yet.'));
     box.appendChild(s3);
 
     // backlog
-    var bl = d.backlog, s4 = section('Backlogs', 'Open questions (Nightly Sweep Questions) and open items in each BACKLOG.md at the end of each night\'s run; the tables add what each run added and removed.');
+    var bl = d.backlog, s4 = section('Backlogs', 'Open questions (Sweep Questions) and open items in each BACKLOG.md at the end of each day\'s run; the tables add what each run added and removed.');
     if (bl.rows.length) {
-      var bkey = [{ name: 'questions', color: ORANGE }, { name: 'items', color: TEAL }, { name: 'goal: items completed a night', color: TEAL, dash: true }];
+      var bkey = [{ name: 'questions', color: ORANGE }, { name: 'items', color: TEAL }, { name: 'goal: items completed a day', color: TEAL, dash: true }];
       s4.appendChild(legend(bkey));
-      s4.appendChild(el('p', 'bl-note', 'Goal sizes: open items about one night\'s work (the items completed a night, on average so far), open questions about the open items.'));
+      s4.appendChild(el('p', 'bl-note', 'Goal sizes: open items about one day\'s work (the items completed a day, on average so far), open questions about the open items.'));
       var g4 = grid(), repos = [], bn = [];
       bl.rows.forEach(function (r) { if (repos.indexOf(r[1]) < 0) repos.push(r[1]); if (bn.indexOf(r[0]) < 0) bn.push(r[0]); });
       var sum = function (c) { return bn.map(function (n) { return bl.rows.filter(function (r) { return r[0] === n; }).reduce(function (a, r) { return a + (num(r[c]) || 0); }, 0); }); };
@@ -316,8 +316,8 @@ window.TavernTrends = (function () {
             { name: 'goal', color: TEAL, dash: true, values: goals(pr.rows, rp, rs.map(function (r) { return r[0]; })) }] }));
       });
       s4.appendChild(g4);
-      s4.appendChild(table(bl.summary.columns, bl.summary.rows, 'Averages and trends (last 7 nights against the 7 before)'));
-      s4.appendChild(table(bl.columns, bl.rows, 'Every night'));
+      s4.appendChild(table(bl.summary.columns, bl.summary.rows, 'Averages and trends (last 7 days against the 7 before)'));
+      s4.appendChild(table(bl.columns, bl.rows, 'Every day'));
     } else s4.appendChild(el('p', 'bl-note', 'No backlog counts yet.'));
     box.appendChild(s4);
   }
@@ -330,7 +330,7 @@ window.TavernTrends = (function () {
   function total(v) { return v.reduce(function (a, b) { return a + (b || 0); }, 0); }
   function runsAt(interval) { return Math.ceil(1440 / Math.max(15, interval)) - REBOOT_SKIP; }
   function nights(rows) { return rows.map(function (r) { return r[0]; }).filter(function (n, i, a) { return a.indexOf(n) === i; }).sort().slice(-DAYS); }
-  function perNight(rows, ns, get) {   // a total per night over the repos' rows
+  function perNight(rows, ns, get) {   // a total per day over the repos' rows
     return ns.map(function (n) { return total(rows.filter(function (r) { return r[0] === n; }).map(get)); });
   }
 
@@ -394,8 +394,8 @@ window.TavernTrends = (function () {
         var want = step ? Math.max(Math.min(now, 1), now + step) : now;   // never stepped down below 1
         parts.push(name + ' ' + (want === now ? now + ', hold' : now + ' \u2192 ' + want) + ' (' + why + ')');
       }
-      // more open items than a night's work: build more; fewer open questions than open items: ask more
-      if (done != null) dial('backlog', turn(items, done), items + ' open items, about ' + show(done, 1) + ' completed a night');
+      // more open items than a day's work: build more; fewer open questions than open items: ask more
+      if (done != null) dial('backlog', turn(items, done), items + ' open items, about ' + show(done, 1) + ' completed a day');
       dial('questions', -turn(q, items), q + ' open questions, ' + items + ' open items');
       if (parts.length) out.push(((labels || {})[repo] || repo) + ': ' + parts.join('; ') + '.');
     });

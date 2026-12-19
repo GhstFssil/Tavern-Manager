@@ -61,7 +61,7 @@
 .bl-bar[hidden] { display: none; }
 .bl-sum { display: block; margin-top: 4px; color: var(--teal-hi); font-size: 19px; }
 @media (min-width: 900px) { .bl-bar { left: calc(50% - 430px); right: calc(50% - 430px); border: 4px solid var(--orange); border-bottom: 0; } }
-/* Nightly Sweep Questions (questions.html): one card per open question. */
+/* Sweep Questions (questions.html): one card per open question. */
 .q-list { margin-top: 14px; }
 .q-card { margin-top: 12px; padding: 10px 12px 12px; background: rgba(26, 11, 5, .88); border: 4px solid var(--orange-lo); line-height: 1.05; overflow-wrap: anywhere; }
 .q-card.eff { border-color: var(--teal-lo); }

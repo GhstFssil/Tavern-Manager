@@ -1,12 +1,12 @@
 #!/bin/sh
-# The docs benchmark's mechanical checks for every project at once (SWEEP-DOCS.md, The checks), so a night reads
+# The docs benchmark's mechanical checks for every project at once (SWEEP-DOCS.md, The checks), so a run reads
 # this output and only the docs it has to judge. Read-only. Run from this repo's root:
 #   sh tools/docs-checks.sh [DIR]      DIR holds the clones (default: this repo's parent folder)
 # Per repo (files read from origin/main, not the clone's working files, when it has one): CLAUDE.md's rule count (top-level "- " bullets; 22 to 28) and the files it names in backticks that are
 # missing; HANDOFF.md's line count (under 40), missing sections and its "Last updated" line; BACKLOG.md entries not in
 # the `- [ ] (XYYMMDD) text` form (a split's `(XYYMMDD, split ...)` too) and duplicate entries; non-merge commits on
 # main and next from the last 7 days (Chicago time) that add no HISTORY.md line, leaving out Ricky's own web edits ("Update <file>.md"); the perf-etc sweep's next slice (its
-# state file on Nightly-perf-etc, if fetched); and the live version (main's APP_VERSION or label, and sw.js CACHE) beside
+# state file on Sweep-perf-etc, if fetched); and the live version (main's APP_VERSION or label, and sw.js CACHE) beside
 # the newest version HANDOFF.md names ("vN", "Version N" or "N published"; numbers above the live one, the next version
 # or a cache count, are left out).
 DIR=${1:-$(cd "$(dirname "$0")/../.." && pwd)}
@@ -73,7 +73,7 @@ def vt(n): return [int(x) for x in n.split('.')]
 named = [n for m in re.findall(r'\b(?:v|[Vv]ersions? )(\d+(?:\.\d+)?)\b|\b(\d+(?:\.\d+)?) published\b', h or '') for n in m if n]
 if live: named = [n for n in named if vt(n) <= vt(live)]
 print('  version: live %s%s; newest HANDOFF.md names: %s' % (live or '(not found)', ', CACHE ' + cache if cache else '', max(named, key=vt) if named else 'none'))
-st = git('show', 'origin/Nightly-perf-etc:sweep-reports/STATE-perf-etc.md')
+st = git('show', 'origin/Sweep-perf-etc:sweep-reports/STATE-perf-etc.md')
 ns = re.search(r'Next slice: *(\S+)', st)
 print('  perf-etc: next slice %s' % (ns.group(1) if ns else '(state not fetched)'))
 EOF
