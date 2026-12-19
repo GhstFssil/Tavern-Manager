@@ -39,6 +39,7 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 ## Built on Nightly-backlog (not yet published)
 
 ## Nightly Sweep Questions
+- [ ] (C261219) perf-etc: docs/tavern-account.md still reads as a draft "for Ricky's approval" with open points and a "needs OK on the landing's no-backend rule" line, though the landing sign-in and roles are built; Q: mark it Status: done and drop the Open points section (or delete the file)?; Rec: mark done, drop Open points (70%); docs/tavern-account.md lines 2, 33, 36-38
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
   - A (Ricky, 2026-12-12): Read-only weekly sweep.
   - Needs a session (2026-12-13): a new sweep goes in the nightly run's list and the cycle on the server

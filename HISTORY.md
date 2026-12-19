@@ -339,3 +339,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-18 23:12 | main (docs) | docs: docs benchmark: 2 answers applied, 2 need a session, five repos scored 8/9 8/9 8/9 7/9 8/9, 16 sweep rows added, 1 docs question, 1 efficiency; 1 min, efficiency 85
 - 2026-12-19 05:36 | Nightly-backlog | backlog: nothing built (no open items); report sweep-reports/2026-12-19-0536-backlog.md; 4 min, efficiency 92
 - 2026-12-19 05:36 | Nightly-tests | tests: questions page test gained Discard, Reload and #repo checks; report sweep-reports/2026-12-19-0536-tests.md; 6 min, efficiency 90
+- 2026-12-19 06:24 | Nightly-perf-etc | perf-etc: slice 7 reviewed (docs, vendor, workflow), nothing changed; report sweep-reports/2026-12-19-0624-perf-etc.md; 3 min, efficiency 85
