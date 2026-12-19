@@ -39,8 +39,6 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 ## Built on Nightly-backlog (not yet published)
 
 ## Nightly Sweep Questions
-- [ ] (C261218) docs: [fact] HANDOFF.md is 40 lines (the rule is under 40) and says sweeps are paused until 2026-12-18 09:10, which has passed: join the two "Watchdog plan step 1" and "step 2" bullets in In progress into one, and drop the pause sentence from the "Sweeps paused" bullet; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, In progress; asked 2026-12-18
-- [ ] (C261218) docs: Efficiency: SWEEP-DOCS.md, Writing them, and the top paragraph say each repo gets "one HISTORY.md line", but `sweep close` writes it, so a hand-added line doubles it (happened tonight in Lifebrained); say "`sweep close` writes the HISTORY.md line" there; Q: make it?; Rec: yes (85%); SWEEP-DOCS.md, Writing them; asked 2026-12-18
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
   - A (Ricky, 2026-12-12): Read-only weekly sweep.
   - Needs a session (2026-12-13): a new sweep goes in the nightly run's list and the cycle on the server
@@ -58,7 +56,13 @@ Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-1
 - [ ] (C261216) backlog: Efficiency: the page tests print only failures and the final count (all lines with VERBOSE=1); Q: make it?; Rec: yes (70%); tests/page-mock.js ok(); asked 2026-12-16
   - A (Ricky, 2026-12-16): Clarify what the ask here is.
 - [ ] (C261218) docs: Poly Runner's BACKLOG.md has 14 `**Q:**` questions under "## Planned" (One Surface Q1-Q6, Progression Q1-Q8) and several `Efficiency:`/`Q:` entries in "## Nightly sweep suggestions" that never show on the Nightly Sweep Questions page; Q: move them into its questions section in the usual `Q: ...; Rec: ... (NN%); where` form and drop the `**Q:**` notation (Poly Runner BACKLOG.md line 9, SWEEPS.md), in a session you start (it changes another repo)?; Rec: yes (75%); Poly Runner BACKLOG.md, SWEEPS.md; asked 2026-12-18 17:36
+  - A (Ricky, 2026-12-18): yes
+  - Needs a session (2026-12-18): it changes another repo / is a session Ricky starts
 - [ ] (R261217) docs: a docs cleanup session needing Ricky: tighten the muddy CLAUDE.md rules (plan vs go-ahead; where docs-only changes go; a docs-only push's HISTORY.md line; the long no-other-session check) and find why the docs benchmark misses what isn't kept clean (HANDOFF.md was 42 lines over its 40 limit); Q: start that session?; Rec: yes, after the two open docs entries above are answered (70%); SWEEP-DOCS.md, CLAUDE.md in all five repos; asked 2026-12-18 17:36
+  - A (Ricky, 2026-12-18): yes, after the two open docs entries above are answered
+  - Needs a session (2026-12-18): it changes another repo / is a session Ricky starts
+- [ ] (C261218) docs: [decision] HANDOFF.md Next step 2 (Friday 2026-12-18: run one sweep by hand and check the report name, `sweep close` and the test watcher) looks done, since the cycle has run every slot today; Q: drop it, or is the check still open?; Rec: drop it (65%); HANDOFF.md, Next steps; asked 2026-12-19
+- [ ] (C261218) docs: Efficiency: `tools/docs-checks.sh` lists sweep report and state commits as having no HISTORY.md line, though `sweep close` writes theirs under another subject, so the benchmark re-judges the same 5 to 17 commits a night per repo; Q: make it skip commits whose subject starts `Nightly` or ends `report`/`report and state`?; Rec: yes (75%); tools/docs-checks.sh, HISTORY check; asked 2026-12-19
 
 ## Watch (untested)
 
