@@ -335,3 +335,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-18 12:01 | main | BACKLOG.md: logged Poly Runner questions outside the Nightly Sweep Questions section, and dropping the **Q:** notation (docs overhaul)
 - 2026-12-18 17:36 | Nightly-backlog | backlog: nothing built; 2 docs entries moved to Questions; report sweep-reports/2026-12-18-1736-backlog.md; 3 min, efficiency 80
 - 2026-12-18 18:24 | Nightly-perf-etc | perf-etc: slice 6, server copies all match live files, nothing built; report sweep-reports/2026-12-18-1824-perf-etc.md; 1 min, efficiency 85
+- 2026-12-18 21:25 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
