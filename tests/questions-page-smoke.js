@@ -62,6 +62,20 @@ const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year
     await p.click('#bl-save'); await p.waitForSelector('#bl-msg:has-text("Saved")');
     const last = t.puts[t.puts.length - 1];
     ok(last.base === 'c'.repeat(40) && last.text.includes('): No.\n') && last.text.includes('reworded') && !last.text.includes('drop it'), w + 'px dev: saved on top of the latest');
+    // Discard and Reload both ask first; declining keeps the typed answer, accepting drops it
+    const ta0 = p.locator('.q-card').first().locator('textarea');
+    let yes = false; p.removeAllListeners('dialog'); p.on('dialog', d => yes ? d.accept() : d.dismiss());
+    await ta0.fill('scratch'); await p.click('#bl-discard');
+    ok(await ta0.inputValue() === 'scratch' && await p.isVisible('#bl-bar'), w + 'px dev: Discard declined keeps the unsaved answer');
+    yes = true; await p.click('#bl-discard');
+    ok(await ta0.inputValue() === 'No.' && await p.isHidden('#bl-bar'), w + 'px dev: Discard accepted restores the saved answer');
+    await ta0.fill('scratch'); yes = false; await p.click('#bl-reload');
+    ok(await ta0.inputValue() === 'scratch', w + 'px dev: Reload declined keeps the unsaved answer');
+    yes = true; await p.click('#bl-reload'); await p.waitForFunction(() => document.querySelector('.q-card textarea').value === 'No.');
+    ok(await p.isHidden('#bl-bar'), w + 'px dev: Reload accepted loads the latest copy and drops the unsaved answer');
+    // the address's #repo opens that tab
+    await p.goto(base); await p.goto(base + 'questions.html#lifebrained'); await p.waitForSelector('.bl-stop:has-text("No open questions")');
+    ok((await p.getAttribute('.bl-tab.on', 'data-repo')) === 'lifebrained', w + 'px dev: #lifebrained opens the Lifebrained tab');
     ok(t.errs.filter(e => !/40[0349]|Failed to load resource/.test(e)).length === 0, w + 'px dev: no console errors ' + t.errs.join('|'));
     await p.close();
   }
