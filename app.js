@@ -1,5 +1,5 @@
 /* The Unassuming Tavern landing page. Plain JS, no build step. Search for the "---------- name ----------" markers to find a section. */
-var APP_VERSION = '9';
+var APP_VERSION = '16';
 
 /* ---------- doors (links from config.js) ---------- */
 function doorUrl(site, domain) {
@@ -57,8 +57,9 @@ fitFloor();
 window.addEventListener('resize', fitFloor);
 
 /* ---------- Tavern account (sign-in; hidden while config.js has no tavernUrl/tavernKey) ---------- */
-// Sign-in stays local to this page. The library loads only when the Tavern project is configured.
-var acct = { sb: null, user: null, busy: false };
+// Sign-in stays local to this page. The library loads only when the Tavern project is configured, and then only
+// for a visitor with a saved session or once Sign in is pressed.
+var acct = { sb: null, user: null, busy: false, cfg: null, ready: null };
 
 function acctConfigured(cfg) {
   var url = ((cfg && cfg.tavernUrl) || '').trim(), key = ((cfg && cfg.tavernKey) || '').trim();
@@ -76,17 +77,35 @@ function acctLoadLib(done) {
   document.head.appendChild(s);
 }
 
+// supabase-js saves a session under sb-<project ref>-auth-token; tests/account-smoke.js guards the name.
+function acctSessionKey(url) { return 'sb-' + new URL(url).hostname.split('.')[0] + '-auth-token'; }
+function acctHasSession(url) {
+  try { return !!localStorage.getItem(acctSessionKey(url)); } catch (e) { return true; }  // can't tell: load it
+}
+
+// Loads the library and makes the client once; later calls share the same promise (a failed load may be retried).
+function acctClient() {
+  if (!acct.ready) acct.ready = new Promise(function (res, rej) {
+    acctLoadLib(function (err) {
+      if (err || !window.supabase) { acct.ready = null; return rej(new Error('lib')); }
+      if (!acct.sb) acct.sb = window.supabase.createClient(acct.cfg.url, acct.cfg.key);
+      res(acct.sb);
+    });
+  });
+  return acct.ready;
+}
+
 async function acctLoadUser(user) {
   var me = { id: user.id, username: '', name: '', dev: false };
-  try {
-    var p = await acct.sb.from('profiles').select('username,name').eq('id', user.id).maybeSingle();
-    if (p.data) { me.username = p.data.username || ''; me.name = p.data.name || ''; }
-  } catch (e) { /* no profile: show the email name instead */ }
+  // The profile and the dev check don't depend on each other: ask both at once (one round trip, not two).
+  var r = await Promise.all([
+    acct.sb.from('profiles').select('username,name').eq('id', user.id).maybeSingle().then(null, function () { return {}; }),
+    acct.sb.rpc('is_dev').then(null, function () { return { error: true }; })
+  ]);
+  var p = r[0] || {}, d = r[1] || {};
+  if (p.data) { me.username = p.data.username || ''; me.name = p.data.name || ''; }  // no profile: show the email name instead
   if (!me.username) me.username = ((user.user_metadata || {}).username) || (user.email || '').split('@')[0];
-  try {
-    var d = await acct.sb.rpc('is_dev');
-    me.dev = !d.error && d.data === true;
-  } catch (e) { me.dev = false; }
+  me.dev = !d.error && d.data === true;
   return me;
 }
 
@@ -129,7 +148,8 @@ function acctOpen() {
   if (acct.user) {
     h += '<p class="acct-line"></p>' + (acct.user.dev ? '<div class="acct-row"><a class="acct-btn acct-link" href="backlog.html">Backlog</a></div>' +
       '<div class="acct-row"><a class="acct-btn acct-link" href="questions.html">Nightly Sweep Questions</a></div>' +
-      '<div class="acct-row"><a class="acct-btn acct-link" href="docs.html">Docs</a></div>' : '') +
+      '<div class="acct-row"><a class="acct-btn acct-link" href="docs.html">Docs</a></div>' +
+      '<div class="acct-row"><a class="acct-btn acct-link" href="sweeps.html">Sweeps/Trends</a></div>' : '') +
          '<div class="acct-row"><button type="button" class="acct-btn" data-act="out">Sign out</button>' +
          '<button type="button" class="acct-btn alt" data-act="close">Close</button></div>';
   } else {
@@ -137,9 +157,10 @@ function acctOpen() {
          '<label>Password<input name="pw" type="password" autocomplete="current-password" required></label>' +
          '<p class="acct-msg" role="alert"></p><div class="acct-row"><button type="submit" class="acct-btn">Sign in</button>' +
          '<button type="button" class="acct-btn alt" data-act="close">Close</button></div>' +
-         '<p class="acct-note">Same account as Bloodsoup Hell and Lifebrained.</p></form>';
+         '<p class="acct-note">Same account as Bloodsoup Hell, Lifebrained and Portent Companion.</p></form>';
   }
   panel.innerHTML = h;
+  if (!acct.user) acctClient().catch(function () {});  // start the library while the visitor types
   if (acct.user) panel.querySelector('.acct-line').textContent = 'Signed in as ' + acct.user.username + (acct.user.name ? ' (' + acct.user.name + ')' : '') + (acct.user.dev ? ', dev' : '');
   panel.addEventListener('click', function (e) {
     var a = e.target.getAttribute && e.target.getAttribute('data-act');
@@ -160,6 +181,7 @@ async function acctSignIn(form) {
   acct.busy = true;
   msg.textContent = 'Opening the door...';
   try {
+    await acctClient().catch(function () { throw new Error('Could not sign in. Try again in a moment.'); });
     var email = who.toLowerCase();
     if (who.indexOf('@') < 0) {
       var found = await acct.sb.rpc('login_email', { p_username: who });
@@ -191,14 +213,14 @@ async function acctSignOut() {
 function initAccount() {
   var c = acctConfigured(window.TAVERN_CONFIG);
   if (!c) return;  // not configured: no sign-in, nothing loaded
-  acctLoadLib(async function (err) {
-    if (err || !window.supabase) return;
-    acct.sb = window.supabase.createClient(c.url, c.key);
+  acct.cfg = c;
+  if (!acctHasSession(c.url)) { acctRender(); return; }  // no saved session: the library waits for Sign in
+  acctClient().then(async function () {
     try {
       var s = await acct.sb.auth.getSession();
       if (s.data && s.data.session) acct.user = await acctLoadUser(s.data.session.user);
     } catch (e) { acct.user = null; }
     acctRender();
-  });
+  }, function () {});
 }
 initAccount();

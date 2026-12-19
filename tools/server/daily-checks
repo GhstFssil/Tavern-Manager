@@ -1,0 +1,114 @@
+#!/bin/sh
+# Daily checks that need no judgement (Watchdog plan, step 3). Read-only on everything but its own scratch folder.
+# Lines: "ok|FAIL|skip <check>: detail". Written to /srv/sweeps/logs/daily-checks.txt (the slice sweeps and the docs
+# benchmark read it instead of redoing these); exit 1 if any FAIL. Run by daily-checks.timer; by hand: daily-checks [-]
+# (a "-" prints instead of writing the file).
+#   1. server copies: each file in tools/server/ (README.md's table) against the live one it names (copies on `next`)
+#   2. floor.png: `python3 tools/make_floor.py` in a fresh clone of main makes the committed picture byte for byte
+#   3. Poly Runner: tools/build.py and tools/mk_pe_embed.py give identical output twice running
+#   4. health (Watchdog plan, step 4): a sweep that failed in the last 24 hours, a stopped sweep cycle, low disk
+#      (no GitHub checks on purpose: the mirror goes at B5)
+GIT=/srv/git
+OUT=/srv/sweeps/logs/daily-checks.txt
+TMP=$(mktemp -d /tmp/daily-checks.XXXXXX) || exit 2
+trap 'rm -rf "$TMP"' EXIT
+REPORT="$TMP/report"; : > "$REPORT"
+say() { echo "$*" >> "$REPORT"; }
+# One run at a time with the sweeps and the test watcher (they hold this lock); give up after 20 minutes.
+exec 9>/srv/sweeps/.lock
+flock -w 1200 9 || { echo "FAIL lock: sweep lock not free in 20 minutes" > "$REPORT"; cat "$REPORT"; exit 1; }
+
+# 1. server copies
+TM="$GIT/tavern-manager.git"
+REF=next; git --git-dir="$TM" rev-parse -q --verify refs/heads/next >/dev/null || REF=main
+for pair in \
+  post-receive:/srv/git/hooks/post-receive sync-from-github:/srv/git/hooks/sync-from-github \
+  release:/srv/git/hooks/release deploy:/srv/git/hooks/deploy Caddyfile:/srv/www/Caddyfile \
+  claude-remote.service:$HOME/.config/systemd/user/claude-remote.service git-sync.service:$HOME/.config/systemd/user/git-sync.service \
+  git-sync.timer:$HOME/.config/systemd/user/git-sync.timer cloudflared-config.yml:$HOME/.cloudflared/config.yml \
+  cloudflared-tavern.service:$HOME/.config/systemd/user/cloudflared-tavern.service nightly:/srv/sweeps/nightly \
+  sweep:/srv/sweeps/sweep backlog-service.service:$HOME/.config/systemd/user/backlog-service.service cycle:/srv/sweeps/cycle \
+  sweep-cycle.service:$HOME/.config/systemd/user/sweep-cycle.service nightly-sweeps.service:$HOME/.config/systemd/user/nightly-sweeps.service \
+  session-watchdog:$HOME/.local/bin/session-watchdog session-watchdog.service:$HOME/.config/systemd/user/session-watchdog.service \
+  session-watchdog.timer:$HOME/.config/systemd/user/session-watchdog.timer test-watcher:/srv/sweeps/test-watcher \
+  test-watcher-quick.js:/srv/sweeps/test-watcher-quick.js test-watcher.service:$HOME/.config/systemd/user/test-watcher.service \
+  daily-checks:$HOME/.local/bin/daily-checks daily-checks.service:$HOME/.config/systemd/user/daily-checks.service \
+  daily-checks.timer:$HOME/.config/systemd/user/daily-checks.timer; do
+  f=${pair%%:*}; live=${pair#*:}
+  if ! git --git-dir="$TM" show "$REF:tools/server/$f" > "$TMP/copy" 2>/dev/null; then say "FAIL copy $f: not in tools/server/ on $REF"
+  elif [ ! -e "$live" ]; then say "FAIL copy $f: live file $live missing"
+  elif cmp -s "$TMP/copy" "$live"; then say "ok copy $f"
+  else say "FAIL copy $f: differs from $live ($(diff "$TMP/copy" "$live" | grep -c '^[<>]') lines)"; fi
+done
+git --git-dir="$TM" show "$REF:tools/backlog-service/backlog_service.py" > "$TMP/copy" 2>/dev/null
+if cmp -s "$TMP/copy" /srv/backlog-service/backlog_service.py; then say "ok copy backlog_service.py"; else say "FAIL copy backlog_service.py: differs from /srv/backlog-service/backlog_service.py"; fi
+
+# 2. floor.png
+if python3 -c 'import numpy, PIL' 2>/dev/null; then
+  git clone -q "$TM" "$TMP/tm" 2>/dev/null && git -C "$TMP/tm" checkout -q main 2>/dev/null
+  if [ -f "$TMP/tm/tools/make_floor.py" ] && (cd "$TMP/tm" && python3 tools/make_floor.py >/dev/null 2>&1); then
+    if git -C "$TMP/tm" diff --quiet -- assets/floor.png; then say "ok floor.png regenerates identically"; else say "FAIL floor.png: make_floor.py makes a different picture than main's"; fi
+  else say "FAIL floor.png: make_floor.py failed"; fi
+else say "skip floor.png: numpy/Pillow not installed on the server (open question in Tavern BACKLOG.md)"; fi
+
+# 3. Poly Runner byte-identical builds
+git clone -q "$GIT/poly-runner.git" "$TMP/pr" 2>/dev/null && git -C "$TMP/pr" checkout -q main 2>/dev/null
+if [ -d "$TMP/pr/tools" ]; then
+  cd "$TMP/pr" || exit 2
+  snap() { git ls-files -z | xargs -0 sha256sum 2>/dev/null | sha256sum | cut -d' ' -f1; }
+  for tool in build.py mk_pe_embed.py; do
+    [ -f "tools/$tool" ] || { say "skip build $tool: not in poly-runner main"; continue; }
+    python3 "tools/$tool" >/dev/null 2>&1 || { say "FAIL build $tool: exits nonzero"; continue; }
+    a=$(snap); python3 "tools/$tool" >/dev/null 2>&1; b=$(snap)
+    if [ "$a" = "$b" ]; then say "ok build $tool: byte-identical twice"; else say "FAIL build $tool: second run changed files"; fi
+  done
+  python3 tools/build.py --check >/dev/null 2>&1 && say "ok build --check: committed game file matches src/" || say "FAIL build --check: committed game file differs from src/"
+  cd /
+else say "FAIL build: could not clone poly-runner main"; fi
+
+# 4. health
+LOGS=/srv/sweeps/logs; now=$(date +%s)
+bad=0
+for md in $(find "$LOGS" -maxdepth 1 -name '*.md' -mmin -1440 ! -name 'daily-checks*' 2>/dev/null | sort); do
+  line=$(sed -n 2p "$md"); b=$(basename "$md" .md)
+  case "$line" in
+    Sweep:*", finished. "*) ;;
+    *"stopped: on usage credits"*) ;;
+    Sweep:*) bad=1; say "FAIL sweep $b: $(echo "${line#*), }" | cut -c1-160)" ;;
+    *) bad=1; say "FAIL sweep $b: no sweep line (setup or clone failed)" ;;
+  esac
+done
+[ $bad = 0 ] && say "ok sweeps: none failed in the last 24 hours"
+if systemctl --user is-active --quiet sweep-cycle.service; then
+  verdict=$(python3 -I - "$now" <<'PYEOF'
+import json, sys, datetime
+from zoneinfo import ZoneInfo
+now = int(sys.argv[1]); tz = ZoneInfo('America/Chicago')
+def ts(t): return datetime.datetime.strptime(t, '%Y-%m-%d %H:%M').replace(tzinfo=tz).timestamp()
+try:
+    p = json.load(open('/srv/sweeps/paused'))
+    until = p.get('until') if isinstance(p, dict) else None
+    if not until or ts(until) > now:
+        print('ok cycle: paused' + (' until ' + until if until else '')); sys.exit()
+except FileNotFoundError: pass
+except Exception: print('ok cycle: paused (pause file unreadable)'); sys.exit()
+try: nxt = json.load(open('/srv/sweeps/cycle-state.json'))['next']['at']
+except Exception: print('FAIL cycle: cycle-state.json has no next slot'); sys.exit()
+late = int((now - ts(nxt)) // 60)
+print('FAIL cycle: next slot %s is %d min past (sweep-cycle is running but not starting sweeps)' % (nxt, late) if late > 120
+      else 'ok cycle: running, next slot ' + nxt)
+PYEOF
+)
+  say "$verdict"
+else say "FAIL cycle: sweep-cycle.service is not running"; fi
+for mnt in / /srv; do
+  read -r avail pct <<DFEOF
+$(df -Pk "$mnt" | awk 'NR==2 {print int($4/1048576), $5}')
+DFEOF
+  if [ "${avail:-0}" -lt 20 ] || [ "${pct%\%}" -gt 90 ]; then say "FAIL disk $mnt: ${avail} GB free, $pct used"; else say "ok disk $mnt: ${avail} GB free, $pct used"; fi
+done
+
+{ echo "daily-checks $(TZ=America/Chicago date '+%Y-%m-%d %H:%M') (copies read from $REF)"; cat "$REPORT"; } > "$TMP/final"
+if [ "$1" = "-" ]; then cat "$TMP/final"; else cp "$TMP/final" "$OUT"; fi
+grep -q '^FAIL' "$REPORT" && exit 1
+exit 0

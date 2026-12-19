@@ -127,3 +127,214 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-12 09:22 | main (docs) | SWEEPS: test budget, waits on a background test use its output file or process ID, never pgrep -f (it matched its own wait loop twice on 2026-12-12) (Ricky)
 - 2026-12-12 09:22 | Nightly-backlog | backlog: nothing built (1 done item removed, 3 moved to questions); report sweep-reports/2026-12-12-backlog.md; 1 min, efficiency 80
 - 2026-12-12 09:25 | Nightly-tests | tests: landing area, 2 checks added (door links, email sign-in), header and fixed sleep fixed; 28/28 pass; report sweep-reports/2026-12-12-tests.md; 4 min, efficiency 85
+- 2026-12-12 09:28 | Nightly-perf-etc | perf-etc: landing: profile and dev check asked at once (sign-in 941 to 442 ms on the mock); report sweep-reports/2026-12-12-perf-etc.md; 2 min, efficiency 85
+- 2026-12-12 09:35 | main (docs) | docs: four projects scored (Lifebrained 8/9, Poly 8/9, BSH 7/9, Tavern 6/9), first sweep efficiency scores (All 74), 9 recommendations; 7 min, efficiency 76
+- 2026-12-12 09:22 | Nightly-backlog | backlog: nothing built (1 done item removed, 3 moved to questions); report sweep-reports/2026-12-12-backlog.md; 1 min, efficiency 80
+- 2026-12-12 09:28 | Nightly-perf-etc | perf-etc: landing: profile and dev check asked at once (sign-in 941 to 442 ms on the mock); report sweep-reports/2026-12-12-perf-etc.md; 2 min, efficiency 85
+- 2026-12-12 09:58 | next | Docs page: Running now button in Sweep logs (the sweep going now, from its live .log) and a read-only Sweeps tab (sweeps manager: last run, minutes, branch over next, message); service routes /logs/running and /sweeps, deployed (Ricky asked; the sweeps manager Rec taken)
+- 2026-12-12 09:59 | main | HANDOFF.md and BACKLOG.md from next (Running now and Sweeps tab unpublished; sweeps manager entry done)
+- 2026-12-12 10:00 | v10 | publish: Running now view and Sweeps tab on the Docs page (APP_VERSION 10)
+- 2026-12-12 10:05 | main | docs benchmark: recommendations become docs: questions in each repo's BACKLOG.md (not the scorecard or message); sweep stats table (own score, minutes, turns, tokens, cost, commits, files, lines, impact) with tools/sweep-stats.py new/trends and a stat score (Ricky)
+- 2026-12-12 10:17 | main (docs) | CLAUDE.md Project: the docs benchmark also writes its recommendation questions to each repo's BACKLOG.md (Ricky approved)
+- 2026-12-12 10:28 | v11 | Docs page Trends tab (trends.js; service /trends with sweep-stats.py beside it): nightly totals, docs scores, own vs stat scores, backlog counts; backlog trends (sweep-stats.py backlog, backlog-trends; Backlog by nights in DOCS-SCORECARD.md) in the docs benchmark (Ricky)
+- 2026-12-12 11:28 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 6 answers (Gh_stF_ssil)
+- 2026-12-12 12:50 | main | Docs benchmark covers a fifth repo, Portent Companion (SWEEP-DOCS.md: clone it if missing, scoring before it has code, its Scores column on its first night; SWEEPS.md, SERVER.md, ARCHITECTURE.md say five; HANDOFF)
+- 2026-12-12 12:52 | main | HANDOFF: the Portent line folded into the docs benchmark bullet (keeps it under 40 lines)
+- 2026-12-12 12:55 | next | tools/server/nightly: the Tavern sweeps also clone portent-companion (for the docs benchmark); not installed to /srv/sweeps/nightly (Ricky installs it)
+- 2026-12-12 13:45 | main | BACKLOG: Portent Companion door, approved by Ricky for when its version 1 is live
+- 2026-12-12 13:03 | next, main | nightly: SWEEP_RUN=2 for an extra run of a day (logs <date>-run2-*, its prompt names the night '<date> run 2'); sweep-stats.py counts it as its own night so the first run's rows stand (Ricky's exception for today's second run). Test: sweep stats 29/29.
+- 2026-12-12 13:04 | next, main | removed tools/__pycache__ committed by mistake; .gitignore has __pycache__/
+- 2026-12-12 14:29 | Nightly-backlog | backlog: built lazy sign-in library load and tests/overflow-check.js; report sweep-reports/2026-12-12-run2-backlog.md; 2 min, efficiency 85
+- 2026-12-12 14:35 | Nightly-perf-etc | perf-etc: slice 2 (backlog editor, questions page) measured; questions page parses once per load, not per keystroke; report sweep-reports/2026-12-12-run2-perf-etc.md; 5 min, efficiency 80
+- 2026-12-12 14:50 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
+- 2026-12-12 14:52 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 3 answers (Gh_stF_ssil)
+- 2026-12-12 15:47 | main (backlog editor) | BACKLOG: added 2 entries (Gh_stF_ssil)
+- 2026-12-12 16:30 | main (backlog editor) | BACKLOG: added 4, edited 5 entries (Gh_stF_ssil)
+- 2026-12-12 17:20 | main (backlog editor) | BACKLOG: added "(R261212) Change the backlog sweep rules so they work thr..." (Gh_stF_ssil)
+- 2026-12-12 17:43 | main (backlog editor) | BACKLOG: added 1, edited 3 entries (Gh_stF_ssil)
+- 2026-12-12 17:44 | main (backlog editor) | BACKLOG: edited "(R261212) My goal is for nightly sweeps is to use a total..." (Gh_stF_ssil)
+- 2026-12-12 18:12 | main (backlog editor) | BACKLOG: edited 2 entries (Gh_stF_ssil)
+- 2026-12-12 18:39 | main (docs) | docs: 2026-12-12 run 2 scored all five projects (Portent Companion added), 12 sweep rows with impact, 5 questions here and 6 in the other repos; 4 min, efficiency 80
+- 2026-12-12 18:45 | main | SERVER.md: Portent Companion is served (Caddy :8084 at home, /design/* refused; tunnel name and DNS added; ufw 8084 from home) and released by the release hook
+- 2026-12-12 18:45 | next | tools/server copies: Caddyfile (Portent Companion block; also the live no-cache header the copy lacked), cloudflared-config.yml (Portent name), release (Portent Companion in APPS, design/ left out of its zip)
+- 2026-12-12 18:59 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 5 answers (Gh_stF_ssil)
+- 2026-12-12 19:47 | main | docs: backlog sweep order is build-now answers, then bugs, then ideas, then other answered questions, oldest first (SWEEP-BACKLOG.md); every sweep ends its report and message with a Counts line for the Trends page (SWEEPS.md) (Ricky)
+- 2026-12-12 19:53 | main | docs: HANDOFF.md next steps carry Ricky's approved Ideas plan
+- 2026-12-12 20:05 | main | docs: CLAUDE.md Shipping: before each commit, check for another session working in the repo and warn Ricky (Ricky approved; rule count unchanged)
+- 2026-12-12 19:56 | next | tools: sweep-stats.py usage and usage-trends (each sweep's own weekly-usage rise from its session's readings, other use between sweeps kept apart, resets followed; test 33/33); nightly script copy writes a Usage line in each summary (Ricky's Ideas plan, step 2)
+- 2026-12-12 19:56 | main | docs: SWEEP-DOCS.md step 5, Usage (skipped until sweep-stats usage is published); DOCS-SCORECARD.md Usage trends and Usage by nights, seeded from the logs; ARCHITECTURE, SERVER, HANDOFF (Ideas plan, step 2)
+- 2026-12-12 19:59 | main | published next (tools and tests only: sweep-stats usage, nightly copy's Usage line, server file copies; no release, no bump) (Ricky)
+- 2026-12-12 19:59 | main | docs: nightly script installed with the Usage line; SWEEP-DOCS.md usage step no longer skipped; HANDOFF
+- 2026-12-12 14:28 | Nightly-backlog | backlog (2026-12-12 run 2): the sign-in library (220 KB) now loads only with a saved session or when the sign-in panel opens (Ricky's yes to perf-etc); account-smoke guards the session key
+- 2026-12-12 14:28 | Nightly-backlog | backlog (2026-12-12 run 2): tests/overflow-check.js, a reusable overflow check at 390/1280px with optional long text (Ricky's yes to the Efficiency question); named in SWEEP-BACKLOG.md and ARCHITECTURE.md
+- 2026-12-12 14:29 | Nightly-backlog | backlog: built lazy sign-in library load and tests/overflow-check.js; report sweep-reports/2026-12-12-run2-backlog.md; 2 min, efficiency 85
+- 2026-12-12 14:35 | Nightly-perf-etc | perf-etc: questions page keeps each backlog parsed once instead of 9 times per keystroke (2.9 to 2.4 ms a keystroke; flat with backlog length)
+- 2026-12-12 14:35 | Nightly-perf-etc | perf-etc: slice 2 (backlog editor, questions page) measured; questions page parses once per load, not per keystroke; report sweep-reports/2026-12-12-run2-perf-etc.md; 5 min, efficiency 80
+- 2026-12-12 20:12 | next | Ideas plan step 3: Docs page Publish button (preview, then merge next and Nightly-* into main, bump, push main and next together; tools/backlog-service/publish.py, tests/publish-smoke.py); service routes POST /publish/<repo>[?dry=1]
+- 2026-12-12 20:12 | main | HANDOFF: Ideas plan step 3 (Publish button) built on next, not yet published
+- 2026-12-12 14:28 | Nightly-backlog | backlog (2026-12-12 run 2): the sign-in library (220 KB) now loads only with a saved session or when the sign-in panel opens (Ricky's yes to perf-etc); account-smoke guards the session key
+- 2026-12-12 14:28 | Nightly-backlog | backlog (2026-12-12 run 2): tests/overflow-check.js, a reusable overflow check at 390/1280px with optional long text (Ricky's yes to the Efficiency question); named in SWEEP-BACKLOG.md and ARCHITECTURE.md
+- 2026-12-12 14:29 | Nightly-backlog | backlog: built lazy sign-in library load and tests/overflow-check.js; report sweep-reports/2026-12-12-run2-backlog.md; 2 min, efficiency 85
+- 2026-12-12 14:35 | Nightly-perf-etc | perf-etc: questions page keeps each backlog parsed once instead of 9 times per keystroke (2.9 to 2.4 ms a keystroke; flat with backlog length)
+- 2026-12-12 14:35 | Nightly-perf-etc | perf-etc: slice 2 (backlog editor, questions page) measured; questions page parses once per load, not per keystroke; report sweep-reports/2026-12-12-run2-perf-etc.md; 5 min, efficiency 80
+- 2026-12-12 20:14 | v12 | Published with the Docs page's Publish button (ricky): next, Nightly-backlog, Nightly-perf-etc; version 11 to 12; 2 parked BACKLOG entries deleted; no SQL change
+- 2026-12-12 20:15 | main | CLAUDE.md Shipping: publishing may also be done with the Tavern Docs page's Publish button (Ricky approved)
+- 2026-12-12 20:16 | main | HANDOFF: step 3 shipped (v12, service installed, CLAUDE.md wording)
+- 2026-12-12 20:17 | main | HANDOFF: Portent CLAUDE.md done (warn rule, Publish button)
+- 2026-12-12 20:23 | next | Portent's portent.sql in its releases and the Docs page's SQL files box (release hook, SQL_FILES; installed, v2 rebuilt)
+- 2026-12-12 20:23 | main | HANDOFF: Portent SQL file wired up (installed)
+- 2026-12-12 21:12 | next | Trends (Ideas plan step 4): efficiency health HUD, readout (completed, answered, contributions, own: avg a night and last night, all repos and each), backlog goal sizes, usage and contributions charts; sweep-stats.py progress/progress-trends/health (completed and answers from git, the sweeps' Counts lines), parked Built entries no longer counted open; /trends serves them. Tests: sweep stats 45/45, service 99/99, docs page 138/138, backlog 42/42, questions 34/34, account 32/32
+- 2026-12-12 21:13 | main (docs) | DOCS-SCORECARD.md: Progress trends and Progress by nights (seeded from git); SWEEP-DOCS.md step 6, Progress (Ideas plan step 4; skipped until v13); HANDOFF
+- 2026-12-12 21:43 | main (docs) | SWEEP-DIALS.md: the sweeps' dials (backlog items, efficiency improvements, questions as a guide, edits per sweep), set from the landing's Docs page; SWEEPS.md Dials and the sweep files point at it (Ideas plan step 5, Ricky)
+- 2026-12-12 21:47 | next | Docs page Dials tab and service dials route (GET/PUT /api/backlog/dials/<repo>, SWEEP-DIALS.md on main, one commit a save; Ideas plan step 5). Tests: service 115/115, docs page 154/154
+- 2026-12-12 21:47 | next | HANDOFF: under 40 lines
+- 2026-12-12 21:47 | main (docs) | HANDOFF: Ideas plan step 5 (dials)
+- 2026-12-12 21:51 | next | Fourth door "Portent Companion" to portent-companion.theunassumingtavern.dev (Ideas plan step 6; Portent v1 is live); CLAUDE.md doors and button names made four (Ricky approved), README, ARCHITECTURE
+- 2026-12-12 22:00 | next + main (docs) | Sweep cycle (Ideas plan step 7, Ricky): tools/server/cycle + sweep-cycle.service replace the 0:00 nightly timer (installed; first start 23:59:30); interval dial (45 min), reboot slot skipped, docs benchmark daily from 6:00, daytime no-browser sweeps only; nightly SWEEP_SLOT run labels replace SWEEP_RUN; sweep-stats rows per run, totals per day; Sweeps tab shows the cycle; SWEEPS.md in all five repos
+- 2026-12-12 22:04 | v13 | Published with the Docs page's Publish button (Gh_stF_ssil): next; version 12 to 13; no SQL change
+- 2026-12-13 06:00 | main (docs) | docs: five repos scored (Lifebrained 7/9, Poly 7/9, BSH 7/9, Tavern 4/9, Portent 8/9), 8 sweep rows, backlog and usage rows; 7 docs questions (Tavern 5 + 1 efficiency, Poly 1, Portent 1); 5 min, efficiency 80
+- 2026-12-13 07:10 | main | Sweep cycle rules: steady pace all day (no daytime limits), docs benchmark in the day's last slot, caught up right after an overrun past midnight (Ricky)
+- 2026-12-13 07:12 | next | tools/server/cycle: no daytime limits, docs benchmark in the day's last slot (last_slot), caught up after an overrun past midnight (docs_day) (Ricky); installed
+- 2026-12-13 07:13 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 6 answers (Gh_stF_ssil)
+- 2026-12-13 07:25 | main | Usage per day and per cycle: SWEEP-DOCS.md step 5 (usage-cycles, finished days only), scorecard "Usage by cycles" seeded, a usage line in the benchmark message (Ricky)
+- 2026-12-13 07:27 | next | Usage per day and per cycle: sweep-stats.py usage-cycles, finished days only for the health HUD, today "(so far)"; service /trends usage.cycles; Trends tab Usage section (Ricky); stats tool and service installed
+- 2026-12-13 07:24 | main (docs) | the docs benchmark applies Ricky's answers to its own docs: questions (SWEEP-DOCS.md, Ricky's answers; SWEEPS.md, Answers from Ricky) (Ricky)
+- 2026-12-13 07:33 | main (docs) | Portent's backlog and performance & etc. sweeps join the cycle (SWEEPS.md Order); answers no sweep can carry out get a Needs a session line (SWEEPS.md, Answers from Ricky; SWEEP-BACKLOG.md) (Ricky)
+- 2026-12-13 07:47 | next | Portent's backlog and performance & etc. sweeps in tools/server/nightly (installed); Questions page marks and counts answers that need a session (Ricky)
+- 2026-12-13 07:36 | main (Docs page) | Dials: interval 45 to 75 (Gh_stF_ssil)
+- 2026-12-13 08:46 | main (backlog editor) | BACKLOG: deleted "(R261212) My goal is for nightly sweeps is to use a total..." (Gh_stF_ssil)
+- 2026-12-13 08:50 | v14 | Published with the Docs page's Publish button (Gh_stF_ssil): next; version 13 to 14; no SQL change
+- 2026-12-13 08:55 | main (docs) | HANDOFF.md brought up to v14 (v13 and v14 published, Ideas plan finished, next step 1 done, Decisions on the security sweep and backlog dial); BACKLOG.md: the six done Ideas entries and four stale docs questions deleted, B5 step 1 no longer points at Ideas; SWEEP-DOCS.md: the two waits for v13 deleted (Ricky asked)
+- 2026-12-13 08:59 | main (backlog editor) | BACKLOG: added "(R261213) Move the sweeps, sweep logs, trends, and dials ..." (Gh_stF_ssil)
+- 2026-12-13 09:01 | main (Docs page) | Dials: backlog 2 to 4, efficiency 2 to 1, questions 5 to 3 (Gh_stF_ssil)
+- 2026-12-13 10:10 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next; no release (version stays 14); no SQL change
+- 2026-12-13 10:23 | main (backlog editor) | BACKLOG: added 1, edited 1 entries (Gh_stF_ssil)
+- 2026-12-13 11:21 | main (Docs page) | Dials: interval 75 to 150 (Gh_stF_ssil)
+- 2026-12-13 11:33 | main (backlog editor) | BACKLOG: added "(R261213) Add a 5 hour limit usage tracker for each sweep..." (Gh_stF_ssil)
+- 2026-12-13 11:36 | main (backlog editor) | BACKLOG: edited "(R261213) Add a 5 hour limit usage tracker for each sweep..." (Gh_stF_ssil)
+- 2026-12-13 11:37 | main (Docs page) | Dials: interval 150 to 75 (Gh_stF_ssil)
+- 2026-12-13 13:52 | Nightly-backlog | backlog: Sweeps/Trends page, five-hour usage estimate, tools/measure-landing.js, tools/docs-checks.sh; report sweep-reports/2026-12-13-1345-backlog.md; 7 min, efficiency 85
+- 2026-12-13 15:02 | Nightly-perf-etc | perf-etc: slice 3, backlog service save 2 git calls lighter; report sweep-reports/2026-12-13-1500-perf-etc.md; 2 min, efficiency 85
+- 2026-12-13 13:48 | Nightly-backlog | backlog: Sweep logs, Sweeps, Trends and Dials moved off the Docs page to their own Sweeps/Trends page (sweeps.html, account menu button; old docs.html#~ addresses redirect) (R261213)
+- 2026-12-13 13:49 | Nightly-backlog | backlog: sweep-stats usage: a sweep under 2% of the weekly limit is measured on its five-hour window / 12, rounded up to a tenth (FIVE_HOUR_PER_WEEK to retune) (R261213)
+- 2026-12-13 13:50 | Nightly-backlog | backlog: tools/measure-landing.js, the landing measurement (requests, bytes, sign-in times on the mock) kept for the perf-etc sweep's landing slices (C261212, answered yes)
+- 2026-12-13 13:51 | Nightly-backlog | backlog: tools/docs-checks.sh prints the docs benchmark's mechanical checks for all five repos at once (C261212, answered yes)
+- 2026-12-13 13:52 | Nightly-backlog | backlog: Sweeps/Trends page, five-hour usage estimate, tools/measure-landing.js, tools/docs-checks.sh; report sweep-reports/2026-12-13-1345-backlog.md; 7 min, efficiency 85
+- 2026-12-13 15:02 | Nightly-perf-etc | backlog service save: one ls-tree and one update-index for both files, not one each (13 to 11 git calls a save, same commit tree)
+- 2026-12-13 15:02 | Nightly-perf-etc | perf-etc: slice 3, backlog service save 2 git calls lighter; report sweep-reports/2026-12-13-1500-perf-etc.md; 2 min, efficiency 85
+- 2026-12-13 16:24 | v14.1 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 14 to 14.1; 4 parked BACKLOG entries deleted; no SQL change
+- 2026-12-13 17:57 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
+- 2026-12-13 18:45 | main (backlog editor) | BACKLOG: added 1, edited 1 entries (Gh_stF_ssil)
+- 2026-12-13 19:02 | main (docs) | BACKLOG: session-only items parked until 2026-12-18 (Ricky); Bloodsoup Hell email sign-in entry removed (Ricky)
+- 2026-12-13 22:01 | main (backlog editor) | BACKLOG: added 1, edited 7 entries (Gh_stF_ssil)
+- 2026-12-13 23:46 | main (docs) | (correction) lines missing for 22e4611, e599fbd, 2af8bd8 (2026-12-11, HANDOFF trims, part count) and e232d08 (2026-12-11, claude-remote.service runs without approval prompts)
+- 2026-12-13 23:49 | main (docs) | docs: applied 5 of Ricky's answers here (6 elsewhere), five repos scored (Lifebrained 9/9, Poly 8/9, BSH 9/9, Tavern 5/9, Portent 5/9), 14 sweep rows, 9 docs questions; 4 min, efficiency 76
+- 2026-12-14 07:37 | Nightly-backlog | backlog: interval map, lighter backlog redraw, shared page helpers and test mock; report sweep-reports/2026-12-14-0730-backlog.md; 7 min, efficiency 82
+- 2026-12-14 08:46 | Nightly-perf-etc | perf-etc: reviewed slice 4 (SQL), nothing built; report sweep-reports/2026-12-14-0845-perf-etc.md; 1 min, efficiency 80
+- 2026-12-14 07:32 | Nightly-backlog | Sweeps tab: today's interval map (runs so far, running, planned slots); needs the backlog service reinstalled
+- 2026-12-14 07:33 | Nightly-backlog | backlog editor redraws only the sections an edit touches (long backlogs stay quick)
+- 2026-12-14 07:34 | Nightly-backlog | dev pages share one sign-in and service helper (devPage in backlog.js)
+- 2026-12-14 07:36 | Nightly-backlog | tests: the page tests share their mocked sign-in and backlog service (tests/page-mock.js)
+- 2026-12-14 07:37 | Nightly-backlog | backlog: interval map, lighter backlog redraw, shared page helpers and test mock; report sweep-reports/2026-12-14-0730-backlog.md; 7 min, efficiency 82
+- 2026-12-14 08:46 | Nightly-perf-etc | perf-etc: reviewed slice 4 (SQL), nothing built; report sweep-reports/2026-12-14-0845-perf-etc.md; 1 min, efficiency 80
+- 2026-12-14 09:19 | v14.2 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 14.1 to 14.2; 4 parked BACKLOG entries deleted; no SQL change
+- 2026-12-14 11:36 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 10 answers (Gh_stF_ssil)
+- 2026-12-14 12:00 | main (docs) | SWEEPS.md: every sweep but the backlog tags its BACKLOG.md entries and completes its own and assigned ones before its own work (Ricky)
+- 2026-12-14 12:00 | main (docs) | HANDOFF.md: the sweeps' new own-entries-first rule
+- 2026-12-14 12:02 | main (docs) | sweep types on untagged BACKLOG.md entries (Ricky); SWEEPS.md, own entries first: the search finds split entries, Watch sections left alone
+- 2026-12-14 12:06 | main (docs) | backlog sweep: unassigned entries first, then its own oldest first; other sweeps' entries left to them (Ricky)
+- 2026-12-14 14:21 | next | Trends: a finished day the scorecard lacks gets its backlog and progress rows from the sweep logs and git (the docs benchmark, last slot of the day, recorded it a day late, so contributions showed "-") (Ricky)
+- 2026-12-14 15:06 | next | installed the Trends catch-up (sweep-stats.py, backlog_service.py) in /srv/backlog-service and restarted the service (Ricky)
+- 2026-12-14 15:06 | main (docs) | HANDOFF.md: the Trends catch-up, installed, its code waiting on next
+- 2026-12-14 15:18 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next; no release (version stays 14.2); no SQL change
+- 2026-12-14 19:56 | next | tools/server: copies of the session watchdog and its units (Ricky: archive idle sessions with a plain program, no Claude usage)
+- 2026-12-14 19:56 | main | docs: SERVER.md and HANDOFF.md cover the session watchdog (session-watchdog.timer)
+- 2026-12-14 19:56 | main | docs: HANDOFF.md back under 40 lines (oldest Done entry dropped)
+- 2026-12-14 20:05 | main (Docs page) | Dials: edits:perf-etc any to 2, edits:tests 3 to 2, questions 3 to 2 (Gh_stF_ssil)
+- 2026-12-14 23:49 | main (docs) | docs: applied 4 of Ricky's answers here (4 elsewhere), five repos scored 8/9 each, 19 sweep rows, 7 docs questions; 4 min, efficiency 80
+- 2026-12-15 02:31 | main (docs) | backlog: built 4 on Nightly-backlog, parked in BACKLOG.md; 2 min, efficiency 90
+- 2026-12-15 03:45 | Nightly-perf-etc | perf-etc: removed committed .pyc, added tools/measure-service.py; report sweep-reports/2026-12-15-0345-perf-etc.md; 0 min, efficiency 80
+- 2026-12-15 08:10 | main (Docs page) | Dials: interval 75 to 150 (Gh_stF_ssil)
+- 2026-12-15 09:06 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
+- 2026-12-15 02:31 | Nightly-backlog | backlog: docs benchmark runs tools/docs-checks.sh first; the script reads each repo's origin/main (SWEEP-DOCS.md, The checks)
+- 2026-12-15 02:31 | Nightly-backlog | backlog: sweep-stats reads the own score from 'NN min, efficiency NN' first (test added)
+- 2026-12-15 02:31 | Nightly-backlog | backlog: ARCHITECTURE.md's docs.html bullet split into a sub-bullet per sweep tab
+- 2026-12-15 02:31 | Nightly-backlog | backlog: built 4 efficiency items (docs-checks first and from origin/main, sweep-stats own score, ARCHITECTURE docs.html split); report sweep-reports/2026-12-15-0230-backlog.md; 2 min, efficiency 90
+- 2026-12-15 03:45 | Nightly-perf-etc | perf-etc: removed committed .pyc, added tools/measure-service.py; report sweep-reports/2026-12-15-0345-perf-etc.md; 0 min, efficiency 80
+- 2026-12-15 11:35 | main | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; no release (version stays 14.2); 6 parked BACKLOG entries deleted; no SQL change
+- 2026-12-15 11:44 | main (backlog editor) | BACKLOG: added "(R261215) A Forecast tab in Sweeps/Trends that shows an a..." (Gh_stF_ssil)
+- 2026-12-15 16:37 | main (Docs page) | Dials: interval 150 to 300 (Gh_stF_ssil)
+- 2026-12-15 18:49 | main (docs) | SWEEPS.md: every sweep report and message gives both usage readings, weekly and five-hour / 12 (Ricky)
+- 2026-12-15 20:04 | main (docs) | docs: applied Ricky's answer (HANDOFF.md records v14.2; 5 more applied elsewhere), five repos scored 7/9 each, 12 sweep rows, 6 docs questions; 4 min, efficiency 80
+- 2026-12-15 21:01 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
+- 2026-12-15 21:06 | main (backlog editor) | BACKLOG: added 2 entries (Gh_stF_ssil)
+- 2026-12-15 21:15 | main (Docs page) | Dials: interval 300 to 75 (Gh_stF_ssil)
+- 2026-12-15 21:33 | main (docs) | Server: Node 20 -> 22 (NodeSource, auto-updated) and python3-markdown installed for BSH; SERVER.md updated.
+- 2026-12-15 21:33 | main (docs) | HANDOFF back under 40 lines.
+- 2026-12-15 21:49 | main | docs: BACKLOG.md watchdog plan (with test offload) replaces its two planning questions; HANDOFF updated
+- 2026-12-15 22:00 | main (docs) | sweep rules: the backlog sweep turns each answered question into an open task and moves it from the questions section to Planned (Ricky)
+- 2026-12-15 22:07 | main (docs) | rules (Ricky): sweeps also check Planned and Built before asking; the other-session check no longer goes by file age; docs benchmark applies recommended answers and no-branch questions go to BACKLOG.md where those rules apply
+- 2026-12-15 22:12 | main | Publish button notes each publish in HANDOFF.md (date line, first Done bullet); CLAUDE.md: delete stale information when updating HANDOFF.md; 3 BACKLOG entries done (Ricky)
+- 2026-12-15 22:16 | main (Docs page) | Dials: edits:docs 10 to any, edits:perf-etc 2 to 3, edits:tests 2 to 3 (Gh_stF_ssil)
+- 2026-12-15 22:45 | main (backlog editor) | BACKLOG: added "(R261215) Sweeps Weekly Digest: A sweep that runs once a ..." (Gh_stF_ssil)
+- 2026-12-16 06:20 | Nightly-backlog | backlog: Forecast tab and suggested interval, HISTORY lines in sweep-stats new, tighter docs-checks; report sweep-reports/2026-12-16-0615-backlog.md; 6 min, efficiency 82
+- 2026-12-16 07:31 | Nightly-perf-etc | perf-etc: deleted the Lifebrained move tools, SQL-slice skip rule, reviewed slice 5 (art); report sweep-reports/2026-12-16-0730-perf-etc.md; 1 min, efficiency 80
+- 2026-12-16 07:56 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
+- 2026-12-16 06:18 | Nightly-backlog | backlog: Sweeps/Trends Forecast tab: the next week's usage and backlog at the interval dial (Ricky's idea, part 1)
+- 2026-12-16 06:18 | Nightly-backlog | backlog: Forecast tab suggests the interval dial that keeps usage within the 12% a day goal (part 2)
+- 2026-12-16 06:20 | Nightly-backlog | backlog: sweep-stats.py new prints each sweep's HISTORY.md lines for judging Impact (approved efficiency idea)
+- 2026-12-16 06:20 | Nightly-backlog | backlog: docs-checks.sh lists only the last 7 days' commits without a HISTORY.md line (main and next) and each live version (approved efficiency idea)
+- 2026-12-16 06:20 | Nightly-backlog | backlog: Forecast tab and suggested interval, HISTORY lines in sweep-stats new, tighter docs-checks; report sweep-reports/2026-12-16-0615-backlog.md; 6 min, efficiency 82
+- 2026-12-16 07:31 | Nightly-perf-etc | deleted the spent Lifebrained move tools (inventory, export, check, move test) and their mentions (Ricky's answer, 2026-12-14)
+- 2026-12-16 07:31 | Nightly-perf-etc | SQL slice skips tests and timing when the SQL it loads is unchanged (Ricky's answer, 2026-12-14)
+- 2026-12-16 07:31 | Nightly-perf-etc | perf-etc: deleted the Lifebrained move tools, SQL-slice skip rule, reviewed slice 5 (art); report sweep-reports/2026-12-16-0730-perf-etc.md; 1 min, efficiency 80
+- 2026-12-16 09:13 | v14.3 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog, Nightly-perf-etc; version 14.2 to 14.3; 6 parked BACKLOG entries deleted; no SQL change
+- 2026-12-16 09:40 | main (Docs page) | Dials: interval 75 to 80 (Gh_stF_ssil)
+- 2026-12-16 12:03 | main (docs) | backlog sweep: with no unassigned or own entry to build, it takes other sweeps' open tasks, oldest first, before the test sweep (Ricky)
+- 2026-12-16 12:29 | next | usage credits tracked in dollars: sweep-stats credits(), the `credits` dial caps the sweep cycle (default $0), per-run line, Sweeps tab (Ricky)
+- 2026-12-16 12:29 | main (docs) | usage credits: `credits` dial (default $0), rules; sweep cycle paused until Fri 09:10 (Ricky)
+- 2026-12-16 12:30 | main (docs) | HANDOFF: deleted a stale decision to stay under 40 lines
+- 2026-12-16 12:35 | next | Sweeps tab: Pause/Resume sweeps button (/srv/sweeps/paused, PUT /api/backlog/pause) (Ricky)
+- 2026-12-16 12:35 | main (docs) | SWEEPS.md: pausing the cycle (Ricky)
+- 2026-12-16 13:06 | next | tools: sweep helper (git setup, close, asked dates) with its test; nightly runs it and has SWEEPS.md and the sweep file read by separate commands (watchdog plan step 1)
+- 2026-12-16 13:06 | main | docs: sweeps use the helper /srv/sweeps/sweep for setup, close and asked dates (SWEEPS.md, The sweep helper; SWEEP-BACKLOG.md)
+- 2026-12-16 18:07 | Nightly-backlog | backlog: built the Forecast tab's per-repo dial suggestions; report sweep-reports/2026-12-16-backlog.md; 2 min, efficiency 83
+- 2026-12-16 18:07 | Nightly-backlog | Forecast tab suggests each repo's backlog and questions dials from the two backlog health checks (C261216, answered yes)
+- 2026-12-16 18:07 | Nightly-backlog | backlog: built the Forecast tab's per-repo dial suggestions; report sweep-reports/2026-12-16-backlog.md; 2 min, efficiency 83
+- 2026-12-16 18:07 | Nightly-backlog | sweep report and state: efficiency 83, matching the night's HISTORY line
+- 2026-12-16 18:31 | main | docs: sweeps run nothing after sweep close, and runs without a time label put no time in file names (the first real helper run did both)
+- 2026-12-16 18:31 | next | sweep helper: a branch sweep's close ends by telling the session to send its message and run nothing else; installed at /srv/sweeps/sweep
+- 2026-12-16 18:31 | main | docs: HANDOFF records the sweep helper's first real run and the open credits usage line
+- 2026-12-16 18:33 | next | sweep helper: the usage line reads the installed sweep-stats.py (/srv/backlog-service), so a run on credits says so; installed
+- 2026-12-16 18:33 | main | docs: HANDOFF, the credits usage line is fixed
+- 2026-12-16 18:07 | Nightly-backlog | Forecast tab suggests each repo's backlog and questions dials from the two backlog health checks (C261216, answered yes)
+- 2026-12-16 18:07 | Nightly-backlog | backlog: built the Forecast tab's per-repo dial suggestions; report sweep-reports/2026-12-16-backlog.md; 2 min, efficiency 83
+- 2026-12-16 18:07 | Nightly-backlog | sweep report and state: efficiency 83, matching the night's HISTORY line
+- 2026-12-16 18:34 | v15 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog; version 14.3 to 15; 1 parked BACKLOG entries deleted; no SQL change
+- 2026-12-16 19:40 | next | tools: the test watcher (watchdog plan step 2): tools/server/test-watcher, test-watcher-quick.js, test-watcher.service; nightly starts it after each sweep session and waits up to 15 min for the sweep lock; publish.py reports the watcher's view of the Nightly branches in the preview, docs.js shows it (a warning, never a block); tests: test-watcher-smoke 18/18, publish-smoke 39/39, docs-page-smoke 182/182. Installed /srv/sweeps and /srv/backlog-service, backlog-service restarted
+- 2026-12-16 19:55 | main | docs: sweeps run no tests; the test watcher (tools/server/test-watcher in tavern-manager) runs them: SWEEPS.md Testing rules and The test watcher (Tests:/Fixes-test: lines), sweep files' test mentions (Ricky: watchdog plan step 2)
+- 2026-12-16 20:33 | main (Docs page) | Dials: credits 0 to 10 (Gh_stF_ssil)
+- 2026-12-16 20:35 | main (Docs page) | Dials: credits 10 to 6 (Gh_stF_ssil)
+- 2026-12-16 20:50 | main | docs: the test watcher passed a real sweep (Poly Runner backlog, by hand 20:30: nightly started the watcher, 4 named tests passed); BACKLOG.md watchdog step 2 entry deleted, HANDOFF updated (Ricky: watchdog plan step 2 done)
+- 2026-12-16 21:15 | main | docs: SWEEP-BACKLOG.md, a backlog night that built fewer items than the backlog dial goes on to other sweeps' tasks, not only after a night that built nothing (Ricky)
+- 2026-12-16 21:40 | main | docs: BACKLOG.md watchdog plan entry 5, the cost check of the test watcher after the first full cycle (Ricky)
+- 2026-12-16 21:41 | main (backlog editor) | BACKLOG: added "(R261216) Another idea for this section, but it will be b..." (Gh_stF_ssil)
+- 2026-12-16 21:49 | main (backlog editor) | BACKLOG: edited 2 entries (Gh_stF_ssil)
+- 2026-12-16 22:00 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 2 answers (Gh_stF_ssil)
+- 2026-12-17 07:06 | next | Watchdog plan step 3: `sweep-stats.py update` (all table work without judgement, in place), shared-rules comparison in `tools/docs-checks.sh`, `tools/server/daily-checks` + timer (server copies, floor.png, Poly Runner builds); SWEEP-DOCS.md, SWEEP-PERF-ETC.md, tools/server/README.md updated
+- 2026-12-17 07:06 | next | SERVER.md: Watchdog scripts section (name and plain-words purpose of each)
+- 2026-12-17 09:35 | next | HANDOFF.md: watchdog plan step 3 done; trimmed older Done bullets
+- 2026-12-17 09:44 | main (docs) | BACKLOG.md: docs cleanup session entry (Ricky)
+- 2026-12-17 09:52 | next | tools/server/daily-checks: health check (failed sweep, stopped cycle, disk; no GitHub checks); docs; BACKLOG step 4 entry removed
+- 2026-12-17 17:53 | main (Docs page) | Dials: credits 6 to 20 (Gh_stF_ssil)
+- 2026-12-17 23:30 | Nightly-backlog | backlog: nothing built; report sweep-reports/2026-12-17-2330-backlog.md; 3 min, efficiency 90
+- 2026-12-18 07:59 | main (Docs page) | Dials: credits 20 to 5 (Gh_stF_ssil)
+- 2026-12-18 09:10 | v16 | Published with the Docs page's Publish button (Gh_stF_ssil): next, Nightly-backlog; version 15 to 16; no SQL change
+- 2026-12-18 09:14 | main (Docs page) | Dials: interval 80 to 48 (Gh_stF_ssil)
+- 2026-12-18 09:20 | main (docs) | docs: docs benchmark: 5 answers applied, five repos scored 8/9 8/9 8/9 7/9 8/9, 30 sweep rows added, 1 docs question, 1 efficiency; 3 min, efficiency 78
+- 2026-12-18 12:01 | main | BACKLOG.md: logged Poly Runner questions outside the Nightly Sweep Questions section, and dropping the **Q:** notation (docs overhaul)
+- 2026-12-18 17:36 | Nightly-backlog | backlog: nothing built; 2 docs entries moved to Questions; report sweep-reports/2026-12-18-1736-backlog.md; 3 min, efficiency 80
+- 2026-12-18 18:24 | Nightly-perf-etc | perf-etc: slice 6, server copies all match live files, nothing built; report sweep-reports/2026-12-18-1824-perf-etc.md; 1 min, efficiency 85
+- 2026-12-18 21:25 | main (backlog editor) | BACKLOG: Nightly Sweep Questions: 4 answers (Gh_stF_ssil)
+- 2026-12-18 23:12 | main (docs) | docs: docs benchmark: 2 answers applied, 2 need a session, five repos scored 8/9 8/9 8/9 7/9 8/9, 16 sweep rows added, 1 docs question, 1 efficiency; 1 min, efficiency 85
+- 2026-12-19 05:36 | Nightly-backlog | backlog: nothing built (no open items); report sweep-reports/2026-12-19-0536-backlog.md; 4 min, efficiency 92

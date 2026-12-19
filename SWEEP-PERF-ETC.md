@@ -11,7 +11,7 @@ Never change features, sign-in or dev-only rules, addresses in `config.js`, the 
 - 1. The landing: `index.html`, `app.js`, `style.css`, `config.js` (read only).
 - 2. The backlog editor and the Nightly Sweep Questions page: `backlog.html`, `backlog.js`, `backlog.css`, `questions.html`, `questions.js`.
 - 3. The backlog service: `tools/backlog-service/`.
-- 4. etc., SQL: `supabase/tavern-account.sql`, `tools/lifebrained-export.sql`, `tools/lifebrained-check.sql`, `tools/supabase-inventory.sql`.
+- 4. etc., SQL: `supabase/tavern-account.sql`.
 - 5. etc., art: `tools/make_floor.py`, `assets/` (floor, fonts and their licenses), `favicon.svg`.
 - 6. etc., the server copies: `tools/server/` and what `SERVER.md` says about them.
 - 7. etc., the rest: `docs/`, `vendor/` (read only: note versions), `.github/workflows/` (until B5 retires them: read only).
@@ -19,14 +19,14 @@ Never change features, sign-in or dev-only rules, addresses in `config.js`, the 
 ## The work: slices 1 to 3 (performance)
 Measure what headless runs can: the landing's load time, requests and bytes at load (fonts, the floor, the Supabase library only when configured), time to sign in and draw against the mocked project (`tests/account-smoke.js`'s setup); the editor's time to load a tab, redraws per edit (whole list redrawn for one change), payload sizes on save, work repeated after a 409; the service's time per request on the sandbox repos of `tests/backlog-service-smoke.py`, git commands per request, files read twice, and anything that scales badly with a long BACKLOG.md.
 
-Make a change only if (a) it saves a measurable amount, (b) the output is provably the same (the same page at 390px and 1280px, the same saved text and commits, plus the related tests) and (c) it is small and local. Record before and after numbers in the report. A change to the service needs installing on the server: say so (SWEEPS.md, Unattended rules). A bigger idea goes to "For Ricky" with the estimated gain and the risk, never into the code. Never trade away behaviour, safety or looks for speed.
+Make a change only if (a) it saves a measurable amount, (b) the output is provably the same (the same page at 390px and 1280px, the same saved text and commits, plus the related tests, named in `Tests:`) and (c) it is small and local. Record before and after numbers in the report. A change to the service needs installing on the server: say so (SWEEPS.md, Unattended rules). A bigger idea goes to "For Ricky" with the estimated gain and the risk, never into the code. Never trade away behaviour, safety or looks for speed.
 
 **Nothing worth measuring**: say "nothing to measure" in the report and the message, and go on to economy.
 
 ## The work: slices 4 to 7 (etc.)
-- 4, SQL: run the SQL tests (SWEEPS.md, Testing rules) and read each file for edges (re-running it, an empty table, a user with no profile) and work that grows with the tables (`EXPLAIN` on a filled throwaway database). Never change the SQL here: findings go to Ricky (he runs it in Supabase).
-- 5, art: `python3 tools/make_floor.py` in a copy (`git worktree add /tmp/etc HEAD`) must make a `floor.png` identical to the committed one (it is seeded); font files are the ones the CSS loads, each with its license; nothing in `assets/` is unused.
-- 6, the server copies: `sh -n` each shell script and check each copy against the live file `tools/server/README.md` says it is (`diff`, reading only: this is the one thing under `/srv` and `~/.config` this sweep may read, and it never writes there). A copy that differs, a step that would fail, or a claim in `SERVER.md` that isn't so goes to Ricky with a Rec; the sweep never changes a copy here.
+- 4, SQL: first hash the SQL the test loads (`cat supabase/tavern-account.sql ../BSH-Companion/supabase/{schema,campaigns,username-login}.sql ../Lifebrained/supabase-setup.sql | git hash-object --stdin`). If it equals the state file's `SQL checked:` value, skip the tests and timing and say so. Otherwise note the new value on that line, run the SQL tests (SWEEPS.md, Testing rules) and read the file for edges (re-running it, an empty table, a user with no profile) and work that grows with the tables (`EXPLAIN` on a filled throwaway database). Never change the SQL here: findings go to Ricky (he runs it in Supabase).
+- 5, art: `python3 tools/make_floor.py` in a copy (`git worktree add /tmp/etc HEAD`) must make a `floor.png` identical to the committed one (it is seeded); font files are the ones the CSS loads, each with its license; nothing in `assets/` is unused. `/srv/sweeps/logs/daily-checks.txt` (the daily checks, `tools/server/daily-checks`) already has the `floor.png` and server-copy results; read it instead of redoing them (a `skip` or a `FAIL` is yours to look into; a missing or day-old file: do them yourself).
+- 6, the server copies: `sh -n` each shell script and check each copy against the live file `tools/server/README.md` says it is (`diff`, reading only: this is the one thing under `/srv` and `~/.config` this sweep may read, and it never writes there). A copy that differs, a step that would fail, or a claim in `SERVER.md` that isn't so goes to Ricky with a Rec; the sweep never changes a copy here. The server-copy results are in the daily checks' file too (slice 5); do the `sh -n` and the step-would-fail reading yourself.
 - 7, the rest: `docs/` against the code and `SERVER.md` (stale pages, facts held in two places); `vendor/` is the version ARCHITECTURE.md says.
 
 ## Economy (every slice)
