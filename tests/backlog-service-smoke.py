@@ -193,6 +193,7 @@ def main():
     env = dict(os.environ, GIT_ROOT=git_root, SUPABASE_URL='http://127.0.0.1:%d' % sb.server_port,
                SUPABASE_KEY='pub-key', PORT=str(port), RELEASES_ROOT=rel, SWEEP_LOGS=logs,
                SWEEP_LOCK=os.path.join(tmp, 'sweep.lock'), SWEEP_SCRIPT=os.path.join(tmp, 'nightly'), SWEEP_CYCLE=os.path.join(tmp, 'cycle-state.json'),
+               SWEEP_PAUSE=os.path.join(tmp, 'paused'),
                SWEEP_CYCLE_SCRIPT=os.path.join(ROOT, 'tools', 'server', 'cycle'),
                SCORECARD_REPO='demo', SWEEP_STATS=os.path.join(ROOT, 'tools', 'sweep-stats.py'))
     logf = open(os.path.join(tmp, 'service.log'), 'w')
@@ -440,7 +441,17 @@ def main():
                   'docs': '2026-12-13', 'last': {'key': 'demo-docs', 'at': '2026-12-13 06:00', 'ended': '06:05', 'rc': 0}}, b.get('cycle'))
             check('sweeps: today\'s map is there, nothing from other days', (b.get('day') or {}).get('rows') is not None
                   and not [r for r in b['day']['rows'] if r['state'] in ('ran', 'failed')], b.get('day'))
+            check('sweeps: no credit use, cap 0 without the dial', (b.get('credits') or {}).get('week_usd') == 0 and b['credits']['on'] is False
+                  and b['credits']['cap'] == 0, b.get('credits'))
             day_check(tmp, env)
+            s1, _ = call(port, 'PUT', A + '/pause', 'user-token', {'paused': True})
+            s2, p1 = call(port, 'PUT', A + '/pause', 'dev-token', {'paused': True})
+            _, b1 = call(port, 'GET', A + '/sweeps', 'dev-token')
+            check('pause: dev only, then paused until resumed', s1 == 403 and s2 == 200 and p1['pause']['until'] is None and b1['pause'] == p1['pause']
+                  and os.path.isfile(env['SWEEP_PAUSE']), (s1, s2, p1, b1.get('pause')))
+            s3, _ = call(port, 'PUT', A + '/pause', 'dev-token', {'paused': 'no'})
+            s4, p2 = call(port, 'PUT', A + '/pause', 'dev-token', {'paused': False})
+            check('pause: bad body 400, resume clears it', s3 == 400 and s4 == 200 and p2['pause'] is None and not os.path.exists(env['SWEEP_PAUSE']), (s3, s4, p2))
             os.remove(cyc_md)
             s, _ = call(port, 'PUT', A + '/sweeps', 'dev-token', {})
             check('sweeps: PUT 405', s == 405)

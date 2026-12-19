@@ -15,49 +15,50 @@ Left over from Task: Tavern server (Parts A and C and B1-B3 done 2026-12-11; HIS
 
 ## Parked: bring up on or after Friday 2026-12-18
 Ricky parked these on 2026-12-13. On or after 2026-12-18, any session that reads this section brings them up with Ricky first thing. Before listing them, amend this list with any newer BACKLOG.md entries, in any repo, that follow from them.
-- Here: building the watchdog plan (its section below; the two-command sweep prompt changes the same script as step 1), the weekly security sweep, the two-command sweep prompt, the Publish button writing HANDOFF.md (each marked in its entry).
+- Here: building the watchdog plan (its section below), the weekly security sweep, the Publish button writing HANDOFF.md (each marked in its entry).
 - Here: the Server section, B4 and B5. Parking does not move its date: none starts before 2026-12-20.
 - Here: the interval map's skip, move and change controls, if they need a session. The map itself is not parked.
 - Poly Runner: the One Surface phases and questions (with the auto-slab, 360-degree slopes and the two Surface Run items) and Level progression with its questions.
+- [ ] (R261216) Another idea for this section, but it will be best to wait until after collecting at least a few days of data after the friday reset.
+  Consider restructuring the test sweeps by removing the ones that run on individual repos and creating a unified one that runs on all.
+  Instead of running on a set schedule, set up the test watchdog function to trigger another helper function when one or more tests fail, bumping each regular sweep back one interval and adding a run of the new test sweep to the next available slot to fix the error.
+  It would be best to make these new test sessions purely troubleshooters, and offload the current test bookkeeping/benchmarking/improvement functions to other sweeps.
+  Goal: to improve test sweep usage efficiency and close gaps in the new process at the same time.
+  Possible further efficiency improvement: Balance the number of sweeps per repo better and stagger them by blocks (e.g. the backlog block runs the backlog sweeps for all repos), slotting a test troubleshooter in only at the end of a block; that way, the troubleshooter is running as little as possible and more likely to make a worthwhile number of fixes per session, without introducing any risk of a failure in one project escaping into its next sweep.
 
 ## Watchdog plan: sessions Ricky starts (sweeps leave this section)
 Plain programs take over the sweeps' routine work (planned with Ricky, 2026-12-15). Build in this order. Every step changes the server's scripts or sweep rules.
-- [ ] (C261215) backlog: 1, helpers first (Ricky). Sweep open: `tools/server/nightly` switches to the branch, merges the shared branches, sets the git identity and records the start before the session begins. Sweep close: one command writes the HISTORY line, pushes to `main`, merges into `next` and prints the usage line; also script the `asked` dates and taking a Rec after two asks. Cut the replaced steps from all five repos' SWEEPS.md and backlog sweep files. Reports, merge conflicts and anything unusual stay with the session.
-- [ ] (C261215) backlog: 2, test watcher: a plain program on a timer. Ricky (2026-12-15): sweeps run no tests at all (read as every sweep but the test sweep, whose work is running tests), and Publish warns while tests are waiting, running or failed (it doesn't block). Each commit lists its tests in a `Tests:` line in its message (not a per-repo doc). The watcher runs them on new commits on `next` and `Nightly-*`, only while no sweep runs, pausing around the 13:30 reboot. A test failing twice, an overrun or a cut-off test becomes a `tests:` entry under Bugs in that repo's BACKLOG.md (the backlog sweep takes it). The quick browser check goes to the watcher too; a bugs sweep fix's test runs before and after the fix, and the fix is unproven until both are in. Until the watcher runs, sweeps test as now. Changes every SWEEPS.md Testing rules, the Publish button and `tools/server/`.
-- [ ] (C261215) backlog: 3, scripted checks: one command for all the docs benchmark's table updates (it still judges Impact); the five repos' shared-rules comparison in `tools/docs-checks.sh`; a daily script for the slice checks that need no judgement (server copies match the live files, `floor.png` regenerates identically, Poly Runner's byte-identical builds).
-- [ ] (C261215) backlog: 4, optional health check (not in the original ask; confirm with Ricky before building): flag a failed sweep, a stopped cycle, a refused GitHub forward, low disk or the GitHub token nearing expiry (2027-03-11).
+- [ ] (C261216) backlog: 5, cost check of the test watcher (Ricky, 2026-12-16): after the first full sweep cycle under the new rules (sweeps resume 2026-12-18 09:10; 15 sweeps), compare each sweep's own cost estimate with the old ones. Method: read the `result` lines of `/srv/sweeps/logs/*.log` (`total_cost_usd`, else the sum of `costUSD` in `model_usage_since_last_result`), with the minutes and `Counts: built` from the `.md` beside it; per sweep type and per item built. Baseline (2026-12-13 to 15, tests run by the sweeps): backlog sweeps $0.30 to $3.00 each, Poly Runner $1.63 to $3.00 for 4 to 8 items in 16 to 17 min; the first run under the new rules (Poly Runner backlog, 2026-12-16 20:30) $0.35, 3 items, 1 min. The $205 a week Ricky quotes is about $2 a point of the weekly limit in the old reports (rounded). Also count: `tests:` entries the watcher added, and how many were real regressions; what the test sweeps cost; whether the widened backlog rule (other sweeps' tasks up to the dial) raised a night's cost. Report in one short table; delete this entry afterwards.
 
 ## Bugs
 
 ## Ideas
 
 ## Planned
-- [ ] (C261214) perf-etc: delete the spent Lifebrained move tools (inventory, export, check queries, the move test) and their mentions; tools/supabase-inventory.sql, tools/lifebrained-export.sql, tools/lifebrained-check.sql, tests/tavern-migrate.sh, ARCHITECTURE.md, SWEEPS.md, SWEEP-PERF-ETC.md; answered 2026-12-14
-- [ ] (C261214) perf-etc: Efficiency: in the SQL slice, skip the tests and timing when no SQL file (here or the two it loads) changed since the last SQL night, noting that commit in the state file; SWEEP-PERF-ETC.md, The work: slices 4 to 7, item 4; answered 2026-12-14
 
 ## Built on Nightly-backlog (not yet published)
-- [x] (R261215) backlog: Forecast tab in Sweeps/Trends, the next week of trends and weekly usage (split 2026-12-16-0615, part 1); tests/docs-page-smoke.js
-- [x] (R261215) backlog: Forecast suggests the interval dial that meets the 12% a day usage goal (split 2026-12-16-0615, part 2); tests/docs-page-smoke.js
-- [x] (C261214) docs: Efficiency: `tools/sweep-stats.py new` prints each row's HISTORY.md lines under the table; tests/sweep-stats-smoke.py
-- [x] (C261215) docs: Efficiency: `tools/docs-checks.sh` lists only the last 7 days' commits without a HISTORY.md line and each live version; run on the five clones
 
 ## Nightly Sweep Questions
+- [ ] (C261218) docs: [fact] HANDOFF.md is 40 lines (the rule is under 40) and says sweeps are paused until 2026-12-18 09:10, which has passed: join the two "Watchdog plan step 1" and "step 2" bullets in In progress into one, and drop the pause sentence from the "Sweeps paused" bullet; update "Last updated"; Q: make it?; Rec: yes (85%); HANDOFF.md, In progress; asked 2026-12-18
+- [ ] (C261218) docs: Efficiency: SWEEP-DOCS.md, Writing them, and the top paragraph say each repo gets "one HISTORY.md line", but `sweep close` writes it, so a hand-added line doubles it (happened tonight in Lifebrained); say "`sweep close` writes the HISTORY.md line" there; Q: make it?; Rec: yes (85%); SWEEP-DOCS.md, Writing them; asked 2026-12-18
 - [ ] (C261212) backlog: Security sweep across server, repos and sites (R261211); Q: a new read-only nightly sweep, or a review session you start by hand?; Rec: a session you start about monthly that writes findings to BACKLOG.md and fixes nothing on its own (60%); SWEEPS.md; asked 2026-12-12, 2026-12-12 run 2
   - A (Ricky, 2026-12-12): Read-only weekly sweep.
   - Needs a session (2026-12-13): a new sweep goes in the nightly run's list and the cycle on the server
-  - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
-- [ ] (C261212) docs: Efficiency: in SWEEPS.md, The nightly run, have the prompt show SWEEPS.md and the sweep file in two commands, so the pair (about 30 KB) isn't cut off, saved to a file and read a second time; Q: make it?; Rec: yes (70%); SWEEPS.md, The nightly run (and `tools/server/nightly`)
-  - A (Ricky, 2026-12-12): yes
-  - Needs a session (2026-12-13): it changes the nightly run's prompt
   - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
 - [ ] (C261214) backlog: Interval map controls (R261213): skip, move or swap one of today's runs from the map (the map itself is built); Q: add them, as a small overrides file the server's cycle script reads and the service writes?; Rec: yes, skip and change-sweep only, in a session you start (60%); tools/server/cycle, tools/backlog-service, docs.js dayMap(); asked 2026-12-14
   - Parked by Ricky (2026-12-13): bring up again on or after Friday 2026-12-18.
   - A (Ricky, 2026-12-14): yes, skip and change-sweep only, in a session you start
   - Needs a session (2026-12-16): your answer asks for it in a session you start; it changes the server's cycle script and the service
-- [ ] (C261215) docs: [fact] HANDOFF.md misses the 2026-12-15 publish: in the 2026-12-14 14:21 Done bullet "the code is on `next`, not yet on `main`" -> "on `main` since the 2026-12-15 11:35 Publish (`next`, `Nightly-backlog`, `Nightly-perf-etc`; no release, still 14.2)"; update "Last updated"; Q: make it?; Rec: yes (90%); HANDOFF.md, Done
-  - A (Ricky, 2026-12-15): yes
 - [ ] (C261216) backlog: Sweeps Weekly Digest (R261215): a weekly sweep summarizing all sweeps' work, read in a Sweeps/Trends tab; Q: build the sweep and tab together in a session you start (the server's run list and cycle need a weekly slot)?; Rec: yes, weekly, no code changes, writing one report file on main that the tab shows (70%); tools/server/nightly, tools/server/cycle, docs.js; asked 2026-12-16
-- [ ] (C261216) backlog: Forecast's dial suggestions (R261215): only the interval is suggested, for the 12% a day usage goal; Q: should it also suggest each repo's backlog and questions dials, from the health checks (open items about a night's work, open questions about the open items)?; Rec: yes, from those two checks (60%); trends.js forecast(); asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes, weekly, no code changes, writing one report file on main that the tab shows
+  - Needs a session (2026-12-16): your answer asks for it in a session you start; it needs a weekly slot in the server's run list and cycle
+- [ ] (C261216) perf-etc: The art slice can't check the floor picture: the server lacks the two Python libraries that draw it (numpy, Pillow); Q: install them there, in a session you start?; Rec: yes (65%); tools/make_floor.py, SWEEP-PERF-ETC.md slice 5; asked 2026-12-16
+  - A (Ricky, 2026-12-16): yes
+  - Needs a session (2026-12-17): installing Python libraries is a change to the server itself
+- [ ] (C261216) backlog: Efficiency: the page tests print only failures and the final count (all lines with VERBOSE=1); Q: make it?; Rec: yes (70%); tests/page-mock.js ok(); asked 2026-12-16
+  - A (Ricky, 2026-12-16): Clarify what the ask here is.
+- [ ] (C261218) docs: Poly Runner's BACKLOG.md has 14 `**Q:**` questions under "## Planned" (One Surface Q1-Q6, Progression Q1-Q8) and several `Efficiency:`/`Q:` entries in "## Nightly sweep suggestions" that never show on the Nightly Sweep Questions page; Q: move them into its questions section in the usual `Q: ...; Rec: ... (NN%); where` form and drop the `**Q:**` notation (Poly Runner BACKLOG.md line 9, SWEEPS.md), in a session you start (it changes another repo)?; Rec: yes (75%); Poly Runner BACKLOG.md, SWEEPS.md; asked 2026-12-18 17:36
+- [ ] (R261217) docs: a docs cleanup session needing Ricky: tighten the muddy CLAUDE.md rules (plan vs go-ahead; where docs-only changes go; a docs-only push's HISTORY.md line; the long no-other-session check) and find why the docs benchmark misses what isn't kept clean (HANDOFF.md was 42 lines over its 40 limit); Q: start that session?; Rec: yes, after the two open docs entries above are answered (70%); SWEEP-DOCS.md, CLAUDE.md in all five repos; asked 2026-12-18 17:36
 
 ## Watch (untested)
 

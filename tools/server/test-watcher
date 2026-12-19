@@ -1,0 +1,456 @@
+#!/usr/bin/python3 -I
+"""The test watcher (watchdog plan step 2; Ricky, 2026-12-16). Runs the sweeps' tests, so the sweeps run none.
+Lives at /srv/sweeps/test-watcher with test-watcher-quick.js beside it; the user service test-watcher.service runs
+it, started by /srv/sweeps/nightly each time a sweep session ends. No model calls.
+
+It looks in every repo for commits on the Nightly-* branches that are on neither main nor next (what sweeps built;
+sessions Ricky starts are never looked at) and tests each branch's tip:
+- the test files the commits name in a `Tests:` line (`Tests: roster.js sql.mjs`, `Tests: none`). Only names of
+  files in the repo's tests/ count, never commands. A commit that changes code and names none: the repo's smoke
+  tests (SMOKE below).
+- a quick browser check (test-watcher-quick.js) when a commit changes page files.
+- `Fixes-test: <name>` (a bug fix): the test must fail on the commit before and pass on the fix.
+A test that fails is run once more. Failing twice, running over TIMEOUT or being cut off adds a `tests:` entry under
+Bugs in the repo's BACKLOG.md on main. It holds the sweep lock for one test at a time, so no sweep runs beside it,
+and starts nothing near the 13:30 reboot. Results: /srv/sweeps/tests-state.json (the Publish preview reads it);
+output: /srv/sweeps/test-logs/.
+
+Usage: test-watcher              test what is waiting
+       test-watcher --baseline   mark what is there now as already tested (at install)
+       test-watcher --list       show what is waiting; run nothing
+"""
+import datetime
+import fcntl
+import glob
+import json
+import os
+import re
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from zoneinfo import ZoneInfo
+
+TZ = ZoneInfo('America/Chicago')
+ROOT = os.environ.get('SWEEP_ROOT', '/srv/sweeps')
+GIT = os.environ.get('WATCH_GIT', '/srv/git')
+HERE = os.path.dirname(os.path.abspath(__file__))
+QUICK_JS = os.path.join(HERE, 'test-watcher-quick.js')
+STATE = os.path.join(ROOT, 'tests-state.json')
+WATCH = os.path.join(ROOT, 'watch')
+LOGS = os.path.join(ROOT, 'test-logs')
+LOCK = os.path.join(ROOT, '.lock')                 # the sweeps' lock (nightly)
+TIMEOUT = int(os.environ.get('WATCH_TIMEOUT', 600))
+REBOOT = (13 * 60 + 15, 13 * 60 + 40)              # no test starts in here (the reboot is 13:30)
+REPOS = ('bsh-companion', 'lifebrained', 'portent-companion', 'poly-runner', 'tavern-manager')
+SMOKE = {   # a code commit with no Tests line runs these
+    'bsh-companion': ['roster.js', 'sql.mjs'],
+    'lifebrained': ['todos.js', 'offline.js'],
+    'portent-companion': ['shell.js', 'engine.js'],
+    'poly-runner': ['chk.py', 'core/level_start_pose.py'],
+    'tavern-manager': ['account-smoke.js'],
+}
+SIBLINGS = {'BSH-Companion': 'bsh-companion', 'Lifebrained': 'lifebrained'}   # tavern-sql.sh wants these
+QUICK = 'quick check'
+DOC_FILES = ('.gitignore', '.gitattributes')
+
+
+def say(msg):
+    print(msg, flush=True)
+
+
+def now():
+    return datetime.datetime.now(TZ)
+
+
+def git(cwd, *args, ok=False):
+    p = subprocess.run(['git', '-C', cwd, *args], capture_output=True, text=True, errors='replace', timeout=600)
+    if p.returncode and not ok:
+        raise RuntimeError('git %s: %s' % (' '.join(args), p.stderr.strip()[-400:]))
+    return p if ok else p.stdout.strip()
+
+
+def load():
+    try:
+        with open(STATE) as f:
+            s = json.load(f)
+        if isinstance(s.get('repos'), dict):
+            return s
+    except (OSError, ValueError, AttributeError):
+        pass
+    return {'repos': {}}
+
+
+def save(s):
+    tmp = STATE + '.tmp'
+    with open(tmp, 'w') as f:
+        json.dump(s, f, indent=1)
+    os.replace(tmp, STATE)
+
+
+def clone(repo):
+    """The watcher's own clone of the server repo, fetched; None if there is no such repo."""
+    bare, path = os.path.join(GIT, repo + '.git'), os.path.join(WATCH, repo)
+    if not os.path.isdir(bare):
+        return None
+    if not os.path.isdir(os.path.join(path, '.git')):
+        os.makedirs(WATCH, exist_ok=True)
+        subprocess.run(['git', 'clone', '-q', bare, path], check=True, timeout=600)
+    git(path, 'fetch', '-q', '--prune', '--tags', 'origin')
+    return path
+
+
+def is_doc(f):
+    return f.endswith('.md') or f in DOC_FILES or f.startswith('sweep-reports/')
+
+
+def is_page(repo, f):
+    """A file a browser loads."""
+    if f.startswith(('tests/', 'tools/', 'supabase/', 'docs/')):
+        return False
+    if repo == 'poly-runner':      # loads three.js from a CDN: its smoke tests load the offline test copy instead
+        return False
+    return f.endswith(('.html', '.js', '.css', '.webmanifest'))
+
+
+def trailer(message, key):
+    """The names on every `key:` line of a commit message."""
+    out = []
+    for line in re.findall(r'^%s:[ \t]*(.*)$' % key, message, re.M | re.I):
+        out += [w for w in re.split(r'[\s,;]+', line) if w]
+    return out
+
+
+def resolve(path, repo, name):
+    """A name from a Tests line as a file under tests/ ('roster.js', 'core/dash_line.py'), or None."""
+    name = name.removeprefix('tests/')
+    tests = os.path.realpath(os.path.join(path, 'tests'))
+    tries = [name]
+    if repo == 'poly-runner' and '/' not in name:
+        stem = name if name.endswith('.py') else name + '.py'
+        tries += [os.path.relpath(f, tests) for f in sorted(glob.glob(os.path.join(tests, '*', stem)))]
+    for t in tries:
+        full = os.path.realpath(os.path.join(tests, t))
+        if full.startswith(tests + os.sep) and os.path.isfile(full) and t.endswith(('.js', '.mjs', '.py', '.sh')):
+            return os.path.relpath(full, tests)
+    return None
+
+
+def waiting(path, repo, done):
+    """{branch: [commit, ...]} still to be tested, oldest first."""
+    out = {}
+    refs = git(path, 'for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/Nightly-*').split()
+    seen = set()
+    for ref in sorted(refs):
+        shas = git(path, 'rev-list', '--no-merges', '--reverse', ref, '--not', 'origin/main', 'origin/next').split()
+        new = [c for c in shas if c not in seen and done.get(c, {}).get('status') not in ('passed', 'failed')]
+        seen.update(new)
+        if new:
+            out[ref.removeprefix('origin/')] = new
+    return out
+
+
+def plan(path, repo, shas):
+    """What to run for these commits, at the branch tip (checked out): (tests, fixes {test: commit}, code commits)."""
+    tests, fixes, code, smoke = [], {}, [], False
+    for sha in shas:
+        files = git(path, 'diff-tree', '--no-commit-id', '--name-only', '-r', '--root', sha).split('\n')
+        files = [f for f in files if f]
+        if all(is_doc(f) for f in files):
+            continue
+        code.append(sha)
+        message = git(path, 'log', '-1', '--format=%B', sha)
+        for name in trailer(message, 'Fixes-test'):
+            found = resolve(path, repo, name)
+            if found:
+                fixes[found] = sha
+        named = trailer(message, 'Tests')
+        found = [f for f in (resolve(path, repo, n) for n in named) if f]
+        tests += found
+        if not found and [n.lower() for n in named] != ['none']:
+            smoke = True
+        if any(is_page(repo, f) for f in files) and QUICK not in tests:
+            tests.insert(0, QUICK)
+    if smoke:
+        tests += [f for f in (resolve(path, repo, n) for n in SMOKE.get(repo, [])) if f]
+    return list(dict.fromkeys(tests)), fixes, code
+
+
+def command(path, repo, test):
+    """(argv, cwd) for one test."""
+    if test == QUICK:
+        return ['node', QUICK_JS, path, repo], path
+    if test.endswith('.py'):
+        if repo == 'poly-runner':                 # its tests need the test copy of the game built first
+            return ['sh', '-c', 'sh "$0/tests/setup.sh" >/dev/null && cd /tmp && exec python3 "$0/tests/$1"',
+                    path, test], path
+        return ['python3', 'tests/' + test, '.'], path
+    if test.endswith('.sh'):
+        script = ('up=$(pg_lsclusters -h | awk \'$1==17 && $2=="main" {print $4}\'); '
+                  '[ "$up" = down ] && sudo pg_ctlcluster 17 main start; sudo sh "tests/$0"; r=$?; '
+                  '[ "$up" = down ] && sudo pg_ctlcluster 17 main stop; exit $r')
+        return ['sh', '-c', script, test], path
+    if repo in ('bsh-companion', 'portent-companion'):
+        return ['node', test], os.path.join(path, 'tests')
+    return ['node', 'tests/' + test, '.'], path
+
+
+def run_one(path, repo, test, log):
+    """(ok, why, the output's last telling line). why: 'failed', 'overran', or '' when it passed."""
+    argv, cwd = command(path, repo, test)
+    env = dict(os.environ)
+    if 'NODE_PATH' not in env:
+        env['NODE_PATH'] = subprocess.run(['npm', 'root', '-g'], capture_output=True, text=True).stdout.strip()
+    with tempfile.TemporaryFile(mode='w+', errors='replace') as out:
+        p = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=out,
+                             stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            rc, why = p.wait(TIMEOUT), ''
+        except subprocess.TimeoutExpired:
+            rc, why = -1, 'overran'
+        finally:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)   # leftover browsers and servers too
+            except (ProcessLookupError, PermissionError):
+                pass
+            p.wait()
+        out.seek(0)
+        text = out.read()
+    ok = rc == 0
+    if test == 'chk.py':                           # exits 0 even when a check fails: these lines say it passed
+        ok = ok and all(w in text for w in ('build in sync', 'syntax OK', 'swallowed-code check: clean'))
+    elif repo == 'poly-runner' and test.endswith('.py'):
+        ok = ok and 'ALL PASS' in text
+    with open(log, 'a') as f:
+        f.write('=== %s (%s): %s\n%s\n' % (test, now().strftime('%H:%M'), 'pass' if ok else why or 'FAILED', text))
+    lines = [ln.strip() for ln in text.split('\n') if ln.strip()]
+    telling = [ln for ln in lines if re.search(r'FAIL|Error', ln)] or lines
+    return ok, '' if ok else why or 'failed', telling[-1][:160] if telling else ''
+
+
+def locked(fn):
+    """Run fn holding the sweep lock, outside the reboot window."""
+    while True:
+        t = now()
+        if not os.environ.get('WATCH_NO_REBOOT') and REBOOT[0] <= t.hour * 60 + t.minute < REBOOT[1]:
+            time.sleep(60)
+            continue
+        with open(LOCK, 'a') as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            t = now()
+            if not os.environ.get('WATCH_NO_REBOOT') and REBOOT[0] <= t.hour * 60 + t.minute < REBOOT[1]:
+                continue
+            r = fn()
+        time.sleep(float(os.environ.get('WATCH_GAP', 3)))   # let a waiting sweep take the lock
+        return r
+
+
+def checkout(path, repo, ref):
+    """A clean tree at ref, with its test dependencies."""
+    git(path, 'checkout', '-q', '-f', '--detach', ref)
+    git(path, 'clean', '-q', '-fdx', '-e', 'node_modules')
+    if repo == 'tavern-manager':
+        for name, sib in SIBLINGS.items():
+            other = clone(sib)
+            if other:
+                git(other, 'checkout', '-q', '-f', '--detach', 'origin/main')
+                link = os.path.join(WATCH, name)
+                if not os.path.exists(link):
+                    os.symlink(sib, link)
+    tests = os.path.join(path, 'tests')
+    if os.path.isfile(os.path.join(tests, 'package-lock.json')):
+        p = subprocess.run(['npm', 'ci', '--silent', '--no-audit', '--no-fund'], cwd=tests, capture_output=True,
+                           text=True, timeout=TIMEOUT)
+        if p.returncode:
+            raise RuntimeError('npm ci: ' + p.stderr.strip()[-300:])
+
+
+def attempt(path, repo, ref, test, log):
+    """Run a test at ref, a second time if it fails (not if it overruns). (ok, why, line)."""
+    def once():
+        checkout(path, repo, ref)
+        return run_one(path, repo, test, log)
+    r = locked(once)
+    if not r[0] and r[1] == 'failed':
+        r = locked(once)
+    return r
+
+
+def fix_check(path, repo, sha, test, log):
+    """A bug fix's test on the commit before it, with the fix's tests/: it must fail there."""
+    def once():
+        checkout(path, repo, sha + '^')
+        git(path, 'checkout', '-q', sha, '--', 'tests')
+        return run_one(path, repo, test, log)
+    return not locked(once)[0]
+
+
+def test_branch(state, repo, path, branch, shas):
+    """Test one branch's waiting commits. Returns the failures as [(test, why, line)]."""
+    done = state['repos'].setdefault(repo, {'commits': {}})['commits']
+    tip = git(path, 'rev-parse', 'origin/' + branch)
+    cut = [c for c in shas if done.get(c, {}).get('status') == 'running']
+    if cut:                                        # a reboot or a kill stopped the last run of these
+        test = done[cut[0]].get('now') or 'the run'
+        for c in shas:
+            done[c] = {'branch': branch, 'status': 'failed', 'failed': [test], 'at': now().strftime('%Y-%m-%d %H:%M')}
+        save(state)
+        return [(test, 'cut off', '')], tip
+    locked(lambda: git(path, 'checkout', '-q', '-f', '--detach', tip))
+    tests, fixes, code = plan(path, repo, shas)
+    for c in shas:
+        done[c] = {'branch': branch, 'status': 'running' if c in code else 'passed', 'tests': tests,
+                   'at': now().strftime('%Y-%m-%d %H:%M')}
+    save(state)
+    if not code:
+        return [], tip
+    say('%s %s: %s' % (repo, branch, ', '.join(tests) or 'nothing to run'))
+    os.makedirs(LOGS, exist_ok=True)
+    log = os.path.join(LOGS, '%s-%s.log' % (repo, tip[:10]))
+    failures = []
+    for test in list(dict.fromkeys(tests + list(fixes))):
+        for c in code:
+            done[c]['now'] = test
+        save(state)
+        try:
+            ok, why, line = attempt(path, repo, tip, test, log)
+            if ok and test in fixes and not fix_check(path, repo, fixes[test], test, log):
+                ok, why, line = False, 'does not fail without the fix, so the fix is unproven', ''
+        except (RuntimeError, OSError, subprocess.SubprocessError) as e:
+            ok, why, line = False, 'could not run', str(e)[:160]
+        say('  %s %s' % ('pass' if ok else why, test))
+        if not ok:
+            failures.append((test, why, line))
+        else:                                      # a later pass clears this test from earlier commits
+            for c, e in done.items():
+                if c not in code and e.get('branch') == branch and test in e.get('failed', []):
+                    e['failed'].remove(test)
+                    if not e['failed']:
+                        e['status'] = 'passed'
+    for c in code:
+        done[c].pop('now', None)
+        done[c]['status'] = 'failed' if failures else 'passed'
+        if failures:
+            done[c]['failed'] = [f[0] for f in failures]
+    save(state)
+    return failures, tip
+
+
+def add_entries(backlog, repo_failures, day):
+    """BACKLOG.md with a `tests:` entry under Bugs for each failure not already open. (text, how many added)."""
+    lines = backlog.split('\n')
+    new = []
+    for branch, tip, test, why, line in repo_failures:
+        key = 'tests: `%s` on %s ' % (test, branch)
+        if any(ln.startswith('- [ ]') and key in ln for ln in lines + new):
+            continue
+        said = ' (%s)' % ' '.join(line.replace('`', "'").split()) if line else ''
+        new.append('- [ ] (C%s) %s%s at %s%s' % (day, key, why, tip[:7], said))
+    if not new:
+        return backlog, 0
+    at = next((i for i, ln in enumerate(lines) if re.match(r'## Bugs\b', ln)), None)
+    if at is None:
+        while lines and not lines[-1]:
+            lines.pop()
+        lines += ['', '## Bugs'] + new + ['']
+    else:
+        end = next((i for i in range(at + 1, len(lines)) if lines[i].startswith('## ')), len(lines))
+        while end > at + 1 and not lines[end - 1].strip():
+            end -= 1
+        lines[end:end] = new
+    return '\n'.join(lines), len(new)
+
+
+def report(repo, failures):
+    """Write the failures to BACKLOG.md on main (a docs-only push), then bring main into next."""
+    for _ in range(3):
+        with tempfile.TemporaryDirectory(prefix='test-watcher-') as tmp:
+            d = os.path.join(tmp, repo)
+            subprocess.run(['git', 'clone', '-q', os.path.join(GIT, repo + '.git'), d], check=True, timeout=600)
+            git(d, 'config', 'user.name', 'Test watcher')
+            git(d, 'config', 'user.email', 'watcher@tavern.local')
+            git(d, 'checkout', '-q', '-B', 'main', 'origin/main')
+            path = os.path.join(d, 'BACKLOG.md')
+            try:
+                with open(path) as f:
+                    old = f.read()
+            except FileNotFoundError:
+                old = '# Backlog\n'
+            text, n = add_entries(old, failures, now().strftime('%y%m%d'))
+            if not n:
+                return
+            with open(path, 'w') as f:
+                f.write(text)
+            with open(os.path.join(d, 'HISTORY.md'), 'a') as f:
+                f.write('- %s | main | test watcher: %d `tests:` entr%s under Bugs (%s)\n'
+                        % (now().strftime('%Y-%m-%d %H:%M'), n, 'y' if n == 1 else 'ies',
+                           ', '.join(sorted({x[0] for x in failures}))))
+            git(d, 'add', 'BACKLOG.md', 'HISTORY.md')
+            git(d, 'commit', '-q', '-m', 'tests: failures for the backlog')
+            if git(d, 'push', '-q', 'origin', 'main', ok=True).returncode:
+                continue                           # main moved: take it again
+            if git(d, 'checkout', '-q', 'next', ok=True).returncode == 0:
+                if git(d, 'merge', '-q', '--no-edit', 'main', ok=True).returncode == 0:
+                    git(d, 'push', '-q', 'origin', 'next', ok=True)
+            say('  %s: %d BACKLOG entries added' % (repo, n))
+            return
+    say('  %s: could not push the BACKLOG entries (main kept moving)' % repo)
+
+
+def scan(state):
+    """[(repo, path, {branch: shas})] with work waiting."""
+    out = []
+    for repo in REPOS:
+        path = clone(repo)
+        if path:
+            w = waiting(path, repo, state['repos'].get(repo, {}).get('commits', {}))
+            if w:
+                out.append((repo, path, w))
+    return out
+
+
+def main(argv):
+    os.makedirs(ROOT, exist_ok=True)
+    state = load()
+    if argv[:1] == ['--list']:
+        for repo, _, w in scan(state):
+            for branch, shas in w.items():
+                say('%s %s: %d commit(s) waiting' % (repo, branch, len(shas)))
+        return 0
+    if argv[:1] == ['--baseline']:
+        for repo, _, w in scan(state):
+            done = state['repos'].setdefault(repo, {'commits': {}})['commits']
+            for branch, shas in w.items():
+                for c in shas:
+                    done[c] = {'branch': branch, 'status': 'passed', 'tests': [], 'at': 'baseline'}
+                say('%s %s: %d commit(s) marked' % (repo, branch, len(shas)))
+        save(state)
+        return 0
+    if argv:
+        say(__doc__)
+        return 2
+    mine = open(os.path.join(ROOT, '.test-watcher.lock'), 'a')
+    try:
+        fcntl.flock(mine, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        say('another test watcher is running')
+        return 0
+    tried = set()
+    while True:                                    # a sweep may end while this runs: look again until nothing is new
+        work = [(r, p, {b: s for b, s in w.items() if (r, b, s[-1]) not in tried}) for r, p, w in scan(state)]
+        work = [x for x in work if x[2]]
+        if not work:
+            return 0
+        for repo, path, branches in work:
+            failures = []
+            for branch, shas in branches.items():
+                tried.add((repo, branch, shas[-1]))
+                found, tip = test_branch(state, repo, path, branch, shas)
+                failures += [(branch, tip) + f for f in found]
+            if failures:
+                report(repo, failures)
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

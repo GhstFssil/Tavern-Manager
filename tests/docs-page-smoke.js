@@ -20,8 +20,9 @@ const root = process.argv[2] || '.';
 async function setup(b, w, who) {
   const { p, errs } = await openPage(b, w, who, { acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] });
   const puts = [], api = [], pubs = [], dialPuts = [];
+  let paused = null;
   const dials = { 'bsh-companion': [{ name: 'backlog', value: 2, what: 'BACKLOG.md items a backlog night builds, at most' }, { name: 'questions', value: 5, what: 'questions for <b>Ricky</b>, about (a guide, not a limit)' }, { name: 'edits:tests', value: 3, what: 'tests the test sweep changes a night, at most' }],
-    'tavern-manager': [{ name: 'backlog', value: 2, what: 'items, at most' }, { name: 'edits:perf-etc', value: 'any', what: 'changes, at most' }, { name: 'interval', value: 75, what: 'minutes between slots' }], 'poly-runner': [{ name: 'backlog', value: 4, what: 'items, at most' }] };
+    'tavern-manager': [{ name: 'backlog', value: 2, what: 'items, at most' }, { name: 'edits:perf-etc', value: 'any', what: 'changes, at most' }, { name: 'interval', value: 75, what: 'minutes between slots' }, { name: 'questions', value: 5, what: 'questions, about' }], 'poly-runner': [{ name: 'backlog', value: 4, what: 'items, at most' }] };
   const files = { main: ['BACKLOG.md', 'HANDOFF.md', 'docs/notes.md'], next: ['BACKLOG.md', 'HANDOFF.md'], 'Nightly-backlog': ['HANDOFF.md', 'sweep-reports/2026-12-11-backlog.md'] };
   await p.route('**/api/backlog/**', rt => { const q = rt.request(), u = new URL(q.url());
     api.push(q.method() + ' ' + u.pathname + u.search);
@@ -49,10 +50,13 @@ async function setup(b, w, who) {
         message: 'Stopped.', runs: [{ date: '2026-12-12', minutes: 0, ok: false }], avg_minutes: 0, branch: null },
       { key: 'tavern-docs', repo: 'tavern-manager', tag: 'docs', name: 'docs benchmark', file: 'SWEEP-DOCS.md', running: false, last: null, message: null, runs: [], avg_minutes: null, branch: null }],
       cycle: { next: '2026-12-13 06:45', interval: 45, done: ['poly-bugs'], docs: '2026-12-13', last: null },
+      credits: { on: true, until: 1797606000, week_reset: 1797606000, week_usd: 3.5, today_usd: 1, runs: 5, cap: 0 },
+      pause: paused,
       day: { date: '2026-12-13', rows: [{ at: '00:00', state: 'failed', repo: 'tavern-manager', name: 'backlog', why: null },
         { at: '01:29', state: 'running', repo: 'poly-runner', name: 'bugs in the code', why: null },
         { at: '13:30', state: 'idle', repo: null, name: null, why: 'the 13:30 <b>reboot</b>' },
         { at: '23:15', state: 'planned', repo: 'tavern-manager', name: 'docs benchmark', why: null }] } });
+    if (u.pathname.endsWith('/pause')) { paused = JSON.parse(q.postData()).paused ? { at: '2026-12-16 12:00', until: null } : null; return json(rt, { pause: paused }); }
     const dm = u.pathname.match(/\/dials\/([a-z-]+)$/);
     if (dm) { const r = dm[1]; if (!dials[r]) return json(rt, { error: 'This repo has no SWEEP-DIALS.md on main.' }, 404);
       if (q.method() === 'PUT') { const body = JSON.parse(q.postData()); dialPuts.push([r, body]);
@@ -93,7 +97,8 @@ async function setup(b, w, who) {
         branches: [{ name: 'next', commits: ['abc1234 Feature <b>x</b>'], release: true }, { name: 'Nightly-backlog', commits: ['def5678 Fix', 'aaa1111 Fix two'], release: true }],
         version: poly ? { from: '218.1', to: '219', kind: 'whole' } : { from: '8', to: '9', kind: 'whole' },
         backlog: ['[x] (C261212) backlog: built one'], sql: poly ? [] : ['supabase/campaigns.sql'],
-        changelog: poly ? 'Version 219\n## Changed\n- Feature x\n' : null });
+        changelog: poly ? 'Version 219\n## Changed\n- Feature x\n' : null,
+        tests: poly ? null : { waiting: 1, running: 0, failed: [{ branch: 'Nightly-backlog', tests: ['roster.js'] }] } });
     }
     if (u.pathname.endsWith('/logs/file')) return json(rt, { name: u.searchParams.get('name'), text: 'log ' + u.searchParams.get('name') + '\n<i>x</i>' });
     const sq = /\/sql\/([a-z-]+)$/.exec(u.pathname);
@@ -183,6 +188,11 @@ async function setup(b, w, who) {
     ok((await p.textContent('.dc-day h2')) === 'Today, 2026-12-13' && (await p.locator('.dc-day-row').allInnerTexts()).map(t => t.replace(/\s+/g, ' ').trim()).join('|')
       === '00:00 Tavern: backlog did not finish|01:29 Poly Runner: bugs in the code running now|13:30 the 13:30 <b>reboot</b> no sweep|23:15 Tavern: docs benchmark planned', w + 'px dev: sweeps: today\'s interval map');
     ok((await p.textContent('#bl-msg')) === 'Read-only, in run order. The sweep cycle: a slot every 45 min (the interval dial, Dials tab); next slot 06:45. This round so far: 1 sweep.', w + 'px dev: sweeps: the cycle\'s next slot ' + await p.textContent('#bl-msg'));
+    ok((await p.textContent('.dc-credits')) === 'Usage credits (sweeps only, estimated): $3.50 this week, $1.00 today; cap $0 a week (the credits dial). On credits until Fri 9:00 AM: the sweeps wait until then.', w + 'px dev: sweeps: usage credits ' + await p.textContent('.dc-credits'));
+    await p.click('.dc-pause-btn'); await p.waitForSelector('text=Resume sweeps');
+    ok((await p.textContent('.dc-pause p')) === 'Sweeps are paused. A sweep already running finishes.' && (await p.textContent('#bl-msg')).endsWith('paused.'), w + 'px dev: sweeps: pause button pauses');
+    await p.click('.dc-pause-btn'); await p.waitForSelector('text=Pause sweeps');
+    ok((await p.textContent('.dc-pause p')) === 'Sweeps are on: the cycle starts one each slot.', w + 'px dev: sweeps: resume button resumes');
     const bug = p.locator('.dc-sweep[data-key=poly-bugs]');
     ok(await bug.locator('.dc-badge').count() === 1 && (await bug.locator('.dc-sweep-last').textContent()) === 'Last run 2026-12-12, 01:29 to 02:08 (39 min), finished.'
       && (await bug.locator('.dc-sweep-runs').textContent()) === 'About 39 min a run over the last 1 run.'
@@ -241,6 +251,16 @@ async function setup(b, w, who) {
       && (await p.textContent('.bl-sec .bl-note')).includes('75 min: about 19 runs a day'), w + 'px dev: forecast: week and day usage at the interval dial, backlog ahead');
     // 12% a day holds 8 runs of 1.5%: the first 5-minute step with 8 runs or fewer is 160 min
     ok((await p.textContent('.tr-suggest')) === 'Suggested dial for the 12% a day goal: interval 160 min (about 8 runs, 12.0% a day). Set it on the Dials tab.', w + 'px dev: forecast: the interval that meets the usage goal');
+    // per repo: 14 open items against 4 completed a night (build more), 8 open questions against 14 items (ask more)
+    ok((await p.locator('.tr-repo-dial').allTextContents()).join('|') === 'Tavern: backlog 2 \u2192 3 (14 open items, about 4.0 completed a night); questions 5 \u2192 6 (8 open questions, 14 open items).', w + 'px dev: forecast: each repo\'s backlog and questions dials from the health checks');
+    // the other ways: stepped down, held at 1, held within the checks' tolerance
+    const other = await p.evaluate(() => {
+      const box = document.createElement('div'), rows = [['2026-12-12', 'a', '12', '1'], ['2026-12-12', 'b', '9', '8']];
+      window.TavernTrends.forecast(box, { backlog: { rows }, progress: { rows: [['2026-12-12', 'a', '6'], ['2026-12-12', 'b', '7']] } }, null, '2026-12-13',
+        { a: [{ name: 'backlog', value: 4 }, { name: 'questions', value: 1 }], b: [{ name: 'backlog', value: 2 }, { name: 'questions', value: 5 }], c: null });
+      return [...box.querySelectorAll('.tr-repo-dial')].map(e => e.textContent);
+    });
+    ok(other.join('|') === 'a: backlog 4 \u2192 3 (1 open items, about 6.0 completed a night); questions 1, hold (12 open questions, 1 open items).|b: backlog 2, hold (8 open items, about 7.0 completed a night); questions 5, hold (9 open questions, 8 open items).', w + 'px dev: forecast: dials stepped down, held at 1 and held on target');
     ok(await p.locator('.tr-chart').count() === 3 && await p.locator('.tr-table tbody tr').count() === 7 && await p.locator('#dc-pick').isHidden()
       && decodeURIComponent(new URL(p.url()).hash) === '#~forecast' && await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: forecast: three charts, seven days, kept in the address, no sideways scroll');
     // Dials: a card per repo, steppers, a guide note on questions, any on edits only, 409 reloads the card
@@ -274,6 +294,8 @@ async function setup(b, w, who) {
       && (await p.textContent('.dc-pub-branches')).includes('Nightly-backlog: 2 commits, makes a release') && await p.locator('.dc-pub b').count() === 0, w + 'px dev: publish: preview, version and branches, text as text');
     ok((await p.textContent('.dc-pub-sql')).includes('re-run supabase/campaigns.sql') && (await p.textContent('.dc-pub-backlog summary')).startsWith('Deletes 1 parked BACKLOG entry')
       && await p.locator('.dc-pub-changelog').count() === 0 && await p.locator('.dc-pub-sweep').count() === 0, w + 'px dev: publish: SQL, parked entries, no changelog outside Poly Runner');
+    ok((await p.textContent('.dc-pub-tests')) === 'Tests: 1 commit waiting to be tested; Nightly-backlog failed roster.js. You can still publish.' && await p.locator('.dc-pub-do').isVisible(),
+      w + 'px dev: publish: the test watcher warns and does not block');
     ok(t.pubs.length === 0 && t.api.some(a => a === 'POST /api/backlog/publish/bsh-companion?dry=1'), w + 'px dev: publish: the preview is a dry run');
     await p.click('.dc-pub-do'); await p.waitForSelector('.dc-pub .bl-note.warn:has-text("Something moved")');
     ok(t.pubs.length === 1 && t.pubs[0][1].state.main === 'a'.repeat(40) && await p.locator('.dc-pub-do').isVisible(), w + 'px dev: publish: 409 shows a fresh preview');
@@ -294,7 +316,7 @@ async function setup(b, w, who) {
     await p.click('.bl-tab[data-repo=tavern-manager]'); await p.waitForSelector('.dc-text:has-text("tavern-manager main")');
     await p.click('#dc-pub-btn'); await p.waitForSelector('.dc-pub-nothing');
     ok(await p.locator('.dc-pub-do').count() === 0, w + 'px dev: publish: nothing to publish');
-    ok(!t.api.some(a => !a.startsWith('GET ') && !a.startsWith('POST /api/backlog/publish/') && !a.startsWith('PUT /api/backlog/dials/')), w + 'px dev: only GET, except Publish and Dials');
+    ok(!t.api.some(a => !a.startsWith('GET ') && !a.startsWith('POST /api/backlog/publish/') && !a.startsWith('PUT /api/backlog/dials/') && a !== 'PUT /api/backlog/pause'), w + 'px dev: only GET, except Publish, Dials and Pause');
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), w + 'px dev: no sideways scroll');
     ok(t.errs.filter(e => !/40[0349]|Failed to load resource/.test(e)).length === 0, w + 'px dev: no console errors ' + t.errs.join('|'));
     await p.close();

@@ -6,6 +6,10 @@
       first, with Impact "?" for the benchmark to judge. Read from each sweep's summary (.md: start, end, how it
       ended, its own efficiency score) and whole session (.log: turns, tokens, cost), and its repo's commits
       made between its start and end (every branch, no merges; files and lines leave out HISTORY.md).
+  python3 tools/sweep-stats.py update [--table ...] [--logs ...] [--git ...]
+      All the table work that needs no judgement, written into the table file in place: appends the new rows of
+      "Backlog by nights", "Usage by nights" and "Progress by nights", then replaces the efficiency, backlog, progress,
+      usage and usage-by-cycles trend tables. Run after `new`'s rows (Impact judged) are appended.
   python3 tools/sweep-stats.py backlog [--table ...] [--logs ...] [--git ...]
       "Backlog by nights" rows the table doesn't have yet, one per repo per finished night: its open questions
       (under "## Nightly Sweep Questions") and open items (every other `- [ ]` entry) in BACKLOG.md on `main` at the
@@ -69,6 +73,7 @@ import re
 import statistics
 import subprocess
 import sys
+import time
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo('America/Chicago')
@@ -712,6 +717,108 @@ SMALL_RUN = 2             # a sweep whose weekly rise is under this many percent
 FIVE_HOUR_PER_WEEK = 12   # five-hour percent / this = weekly percent (Ricky, 2026-12-13; change it if the two drift apart)
 
 
+# ---------- usage credits (Ricky, 2026-12-16) ----------
+# Once a plan limit is used up, sessions spend usage credits and the weekly percent stops moving, so credit use is
+# counted in dollars: each session's own total_cost_usd estimate (not the bill). Sweep logs only.
+UNKNOWN_USD = 1.0     # a run on credits that ended without a cost (cut off): about an average run
+GUARD_USD = 0.1       # a run the nightly script stopped as it started
+WEEK = 7 * 86400
+
+
+def limit_events(path):
+    """(each rate_limit_event's info, the session's total_cost_usd or None, stopped by the nightly's guard)."""
+    infos, cost, stopped = [], None, False
+    try:
+        f = open(path, errors='replace')
+    except OSError:
+        return infos, cost, stopped
+    with f:
+        for line in f:
+            if 'rate_limit_event' not in line and 'total_cost_usd' not in line and 'credit_stop' not in line:
+                continue
+            try:
+                o = json.loads(line)
+                if o.get('type') == 'rate_limit_event':
+                    infos.append(dict(o['rate_limit_info']))
+                elif o.get('type') == 'result' and o.get('total_cost_usd') is not None:
+                    cost = float(o['total_cost_usd'])
+                elif o.get('type') == 'credit_stop':
+                    stopped = True
+            except (ValueError, KeyError, TypeError, AttributeError):
+                continue
+    return infos, cost, stopped
+
+
+def session_credits(events):
+    infos, cost, stopped = events
+    if not any(i.get('isUsingOverage') for i in infos):
+        return None
+    usd = cost if cost is not None else GUARD_USD if stopped else UNKNOWN_USD
+    return {'usd': usd, 'known': cost is not None, 'whole': bool(infos[0].get('isUsingOverage'))}
+
+
+def run_credits(path):
+    """None if the session used no usage credits, else {usd, known, whole (on credits from its start)}."""
+    return session_credits(limit_events(path))
+
+
+def credit_text(c):
+    t = 'about $%.2f' % c['usd']
+    if not c['known']:
+        t += ' (no cost reported; an assumed figure)'
+    elif not c['whole']:
+        t += ' at most (switched to credits partway)'
+    return t
+
+
+def credits(logs, now=None, skip=None):
+    """The sweeps' credit use: {on (the latest session was on credits and that limit has not reset), until,
+    week_reset, week_usd, today_usd, runs}. Times are epoch seconds; `skip` is a log left out of the sums."""
+    now = time.time() if now is None else now
+    found = []
+    try:
+        names = os.listdir(logs)
+    except OSError:
+        names = []
+    for n in names:
+        if not n.endswith('.log'):
+            continue
+        path = os.path.join(logs, n)
+        try:
+            at = os.path.getmtime(path)
+        except OSError:
+            continue
+        if at >= now - WEEK - 86400:
+            found.append((at, path, limit_events(path)))
+    found.sort(key=lambda x: x[:2])
+    last, reset = None, None
+    for _, _, (infos, _, _) in found:
+        for i in infos:
+            last = i
+            try:
+                reset = int(i['unifiedWindows']['seven_day']['resetsAt'])
+            except (KeyError, TypeError, ValueError):
+                pass
+    while reset is not None and reset <= now:
+        reset += WEEK
+    start = now - WEEK if reset is None else reset - WEEK
+    midnight = datetime.datetime.fromtimestamp(now, ZoneInfo('America/Chicago')).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    week_usd, today_usd, runs = 0.0, 0.0, 0
+    for at, path, events in found:
+        c = session_credits(events)
+        if not c or path == skip:
+            continue
+        if at >= start:
+            week_usd += c['usd']
+            runs += 1
+        if at >= midnight:
+            today_usd += c['usd']
+    until = (last or {}).get('resetsAt')
+    on = bool(last and last.get('isUsingOverage') and isinstance(until, (int, float)) and now < until)
+    return {'on': on, 'until': int(until) if on else None, 'week_reset': reset,
+            'week_usd': round(week_usd, 2), 'today_usd': round(today_usd, 2), 'runs': runs}
+
+
 def week_readings(path, window='seven_day'):
     """[(percent, resetsAt)] in session order: the seven-day (or five-hour) window of each rate_limit_event in a whole session."""
     out = []
@@ -861,13 +968,68 @@ def usage_cycles(rows):
     return out
 
 
+def table_span(lines, heading):
+    """(first, end) line indexes of the first table under `heading`, or None."""
+    for i, l in enumerate(lines):
+        if l.strip() == heading:
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith('|') and not lines[j].startswith('#'):
+                j += 1
+            if j >= len(lines) or not lines[j].startswith('|'):
+                return None
+            k = j
+            while k < len(lines) and lines[k].startswith('|'):
+                k += 1
+            return j, k
+    return None
+
+
+def update(path, logs, git):
+    """Everything of the docs benchmark's table work that needs no judgement, written into `path` in place: appends the
+    new Backlog, Usage and Progress rows, then replaces the five trend tables. Run it after the Impact rows of "Stats
+    by nights" are appended (the efficiency table reads them). Prints what it changed."""
+    lines = read_text(path).split('\n')
+    if lines == ['']:
+        sys.exit('update: cannot read ' + path)
+    def have(heading, ncols):
+        return {(r[0], r[1]) for r in table_rows('\n'.join(lines), heading, ncols)}
+    def append(heading, ncols, rows):
+        got = have(heading, ncols)
+        new = [rows[k] for k in sorted(rows) if k not in got] if heading != US_HEADING else [rows[k] for k in rows if k not in got]
+        span = table_span(lines, heading)
+        if span is None:
+            sys.exit('update: no table under ' + heading)
+        lines[span[1]:span[1]] = ['| ' + ' | '.join(r) + ' |' for r in new]
+        print('%s: %d new rows' % (heading, len(new)))
+    def replace(heading, table):
+        span = table_span(lines, heading)
+        if span is None:
+            sys.exit('update: no table under ' + heading)
+        lines[span[0]:span[1]] = table.split('\n')
+        print('%s: table replaced' % heading)
+    append(BL_HEADING, len(BL_COLUMNS), backlog_rows(logs, git))
+    append(US_HEADING, len(US_COLUMNS), usage_rows(logs))
+    append(PR_HEADING, len(PR_COLUMNS), progress_rows(logs, git))
+    def rows(heading, n):
+        return table_rows('\n'.join(lines), heading, n)
+    replace('## Sweep efficiency', trends(rows(HEADING, len(COLUMNS))))
+    replace('## Backlog trends', md_table(BL_SUMMARY, backlog_summary(rows(BL_HEADING, len(BL_COLUMNS)))))
+    replace('## Progress trends', md_table(PR_SUMMARY, progress_summary(rows(PR_HEADING, len(PR_COLUMNS)))))
+    replace('## Usage trends', md_table(US_SUMMARY, usage_summary(rows(US_HEADING, len(US_COLUMNS)))))
+    replace('### Usage by cycles', md_table(US_CYCLES, usage_cycles(rows(US_HEADING, len(US_COLUMNS)))))
+    with open(path, 'w') as f:
+        f.write('\n'.join(lines))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    ap.add_argument('cmd', choices=['new', 'trends', 'backlog', 'backlog-trends', 'progress', 'progress-trends', 'usage', 'usage-trends', 'usage-cycles'])
+    ap.add_argument('cmd', choices=['new', 'trends', 'backlog', 'backlog-trends', 'progress', 'progress-trends', 'usage', 'usage-trends', 'usage-cycles', 'update'])
     ap.add_argument('--table', default='DOCS-SCORECARD.md')
     ap.add_argument('--logs', default='/srv/sweeps/logs')
     ap.add_argument('--git', default='/srv/git')
     a = ap.parse_args()
+    if a.cmd == 'update':
+        return update(a.table, a.logs, a.git)
     text = read_text(a.table)
     if a.cmd == 'usage':
         have = {(r[0], r[1]) for r in table_rows(text, US_HEADING, len(US_COLUMNS))}
