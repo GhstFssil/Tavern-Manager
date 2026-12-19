@@ -340,3 +340,4 @@ Add a line with `echo '- ...' >> HISTORY.md`.
 - 2026-12-19 05:36 | Nightly-backlog | backlog: nothing built (no open items); report sweep-reports/2026-12-19-0536-backlog.md; 4 min, efficiency 92
 - 2026-12-19 05:36 | Nightly-tests | tests: questions page test gained Discard, Reload and #repo checks; report sweep-reports/2026-12-19-0536-tests.md; 6 min, efficiency 90
 - 2026-12-19 09:54 | Sweep-tests | state headings say "by runs" (the night/nightly rename; Ricky)
+- 2026-12-19 09:55 | Sweep-tests | state headings back to "by nights": renaming them on each branch made the branches conflict; left for the State rework (Ricky's docs update)
